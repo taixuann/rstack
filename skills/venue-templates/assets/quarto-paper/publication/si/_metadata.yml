@@ -1,0 +1,7 @@
+format:
+  docx:
+    reference-doc: ../../style/si.docx
+csl: ../../style/american-chemical-society.csl
+numbering:
+  prefix: "S"
+  style: {fig: Compact, figcap: "SI Caption", sch: "SI Caption", tbl: "SI Caption"}

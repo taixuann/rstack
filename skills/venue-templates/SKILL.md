@@ -25,22 +25,46 @@ Before writing any limit, style-file name, required section or statement into `t
 
 Length (words or pages, and what counts), abstract length and form, title limit, number of figures and tables, reference style and limit, required sections and their order, required statements (data availability, author contributions, competing interests, funding, AI-use disclosure), supporting-information rules, graphical abstract or table-of-contents entry if asked, file formats, and whether the first submission is format-free.
 
-## Where materials and devices work is published
+## Scope: Nature and ACS
 
-The usual homes are the journals of ACS, Wiley, the Royal Society of Chemistry, Elsevier, Springer Nature, IOP Publishing, AIP Publishing, APS, IEEE and MDPI. Each journal has its own author guidelines and most publishers give a LaTeX class and a Word template. Find the journal's page; do not assume one journal's rules from its publisher's flagship.
+This skill covers two publishers, Nature (Springer Nature) and ACS. Their official guideline values, each with a source URL and date, are in `references/specs/` (`nature.md`, `acs.md`, `README.md` lists the gaps). A value marked `not specified` there is `TODO: unknown` here. Another publisher: follow the currency rule above and record it in `target.md`.
 
-`references/journals_formatting.md` has the official starting pages for Nature Portfolio, Science, Elsevier and others, with the date they were reviewed. `references/nature_science_style.md` describes how Nature and Science papers are structured; use it for the checklist and the scaffold questions, never to write text for the user.
+`references/nature_science_style.md` describes how Nature papers are structured; use it for the checklist and the scaffold questions, never to write text for the user.
 
-## Templates
+## Quarto paper project
 
-Use the journal's official template when it gives one. Bundled, for drafting only:
+One writing piece is one Quarto project rooted at `docs/writing/<piece>/`: manuscript, SI, review rounds and slides share one `references.bib`, one `style/` and one `media/`. Look is defined in `style/` (read `style/README.md` in the template); the `.qmd` files hold text only. Nothing is numbered or cited by hand. Needs Quarto 1.4+ and xelatex.
 
-| File | What it is |
-|---|---|
-| `assets/journals/elsarticle-template-num.tex`, `-num-names.tex`, `-harv.tex` | Elsevier `elsarticle` examples, with their `.bst` files (LPPL, unmodified) |
-| `assets/journals/nature_article.tex` | a generic scaffold in the Nature layout; not an official Nature class |
+```
+assets/quarto-paper/            copy into docs/writing/<piece>/
+├── _quarto.yml                 shared: output-dir, render list, bibliography, filters, pdf geometry, pre/post-render
+├── references.bib
+├── style/                      reference docx x2, preambles, style.lua, labels.lua, compose_panels.py,
+│                               make_reference_docx.py, postprocess.py, CSL files, README.md
+├── figures/design/             all authored artwork (SVG): schemes, structures, composites
+├── media/                      figures.yml (+ sources.lock.yaml, _composed/ once built)
+├── publication/
+│   ├── manuscript/  si/        _metadata.yml (reference-doc, csl, numbering) + the .qmd
+│   ├── review/                 reviewer rounds: <round>/ comments (input, immutable) and the response
+│   └── submitted/              <round>/ outputs frozen by scripts/freeze.py
+├── slides/YYYY-MM-DD/        slides.qmd, built to pptx; every <date>_<name> file of a deck sits in its date folder
+├── scripts/freeze.py
+└── archived/                   old history, never edited (not in the template)
+```
 
-Copy a template to `docs/writing/<piece>/main.tex` only when that folder has no `main.tex`, and strip its sample text. The file you leave holds the preamble and one `\input` per section, no prose.
+1. Copy `assets/quarto-paper/` into `docs/writing/<piece>/`. Never over a folder that holds earlier submitted or review files: move those to `archived/` first.
+2. Style: build `style/manuscript.docx` from the journal's own Word template with `make_reference_docx.py` (the ACS Word template is US Letter, 1 in margins; ACS is a US publisher, so use Letter for the ACS manuscript and SI; no Nature page states a size). Take page, font, spacing, citation and figure rules from `references/specs/`, not from the `.qmd`.
+3. Numbers: figures, schemes, tables, equations and sections are numbered by `style/labels.lua` (`{#fig:x}`, `@fig:x`, `@fig:x [B]`). The SI prefix "S" is set in `si/_metadata.yml` (`numbering: prefix`). Never type "Figure 1".
+4. Citations: `[@key]`. Set `csl:` per document: `american-chemical-society.csl` (superscript, titles, DOI; matches a JACS proof) or `nature.csl`, for the manuscript and the SI alike. `nature-brackets.csl` if a journal wants [1]. Add `shortjournal` (CASSI) to each `.bib` entry.
+5. Figures: describe each in `media/figures.yml` with its panels. Every panel names its source: `analysis` (promoted artifact under `analysis/`), `design` (under `figures/design/`, all authored artwork, SVG preferred) or `external` (with `origin`). `compose_panels.py` builds `media/_composed/<name>.png` (plus `.svg` and a vector `.pdf` when a panel is SVG; PDF output uses the `.pdf`) with panel letters (case, bold, font per publisher) and records source hashes in `media/sources.lock.yaml`; a changed source is reported until you `--accept` it.
+6. `quarto render` writes `_output/publication/<doc>/<doc>.docx` and `_output/slides/<date>/slides.pptx`; add `--to pdf` for PDF. The docx is the reference look. Open it in Word to check.
+7. Git: one repository at the project root; `_output/`, `media/_composed/` and large binaries are not tracked. At a submission run `python3 scripts/freeze.py <round>`: it needs a clean tree and unchanged figure sources, builds, copies to `publication/submitted/<round>/`, hashes, commits and tags `<piece>/<round>`. It never pushes.
+
+Citation and numbering rules per publisher: `references/specs/citations.md`. Page, margin, alignment, table and figure-size requirements for the built docx and pdf: `references/output-requirements.md`; check a build with `scripts/check_output.py <file> --publisher acs|nature [--widths 9,14]`. Figure size is never typed in a qmd: `width:` in `media/figures.yml` sets it by panel count.
+
+## Presentation project
+
+Slides are the second style kind. Copy `assets/quarto-slides/` to `docs/reports/<question>/presentation/<date>_<slug>/` (read its `README.md`), fill `slides.qmd`, `quarto render slides.qmd`. Text and figures live in the qmd; the look lives in `postprocess.py`. Requirements: `references/output-requirements.md`.
 
 ## Check a PDF
 

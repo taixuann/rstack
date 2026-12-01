@@ -1,5 +1,5 @@
 ---
-piece: "TODO: unknown"          # the folder name, the same under docs/rstack/writing, reports, writing, presentation
+piece: "TODO: unknown"          # the folder name, the same under docs/rstack/writing, reports, writing, and under the report's presentation/
 kind: paper                     # paper or slides
 report: "TODO: unknown"         # folder under docs/reports/ this piece draws from; one report per topic, shared by pieces
 venue: "TODO: unknown"

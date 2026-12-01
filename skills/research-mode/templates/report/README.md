@@ -42,4 +42,4 @@ What must be shown to answer the question, and what proof would count: TODO. Met
 | kind | name | link |
 |---|---|---|
 | analysis | TODO (status: planned in design section 7 / planned / run / accepted) | `analysis/<name>/` |
-| paper or talk | TODO | `docs/writing/<piece>/` or `docs/presentation/<piece>/` |
+| paper or talk | TODO | `docs/writing/<piece>/` or `presentation/<piece>/` in this report |

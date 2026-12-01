@@ -21,7 +21,7 @@ Operating rules for agents in `<project>`. This file holds the project's rules. 
 | `docs/literature-review/references.yaml` | Which Zotero papers matter and why | Write; run `scripts/check_references.py` after |
 | `docs/rstack/` | The project's documents, flat, with `phase:` in front matter; `tasks.md` holds the tasks; `reviews/<phase>.md` holds exit reviews. Brainstorm and Inquiry notes are dated files in `docs/inputs/` (kinds `brainstorm`, `inquiry`); deep-research briefs go in `d-inquiry/`; never loose in `docs/rstack/` | Write |
 | `analysis/` | Scripts, figures, tables | Write |
-| `docs/rstack/writing/`, `docs/reports/`, `docs/writing/`, `docs/presentation/` | Control files, reports, manuscripts, slides (see `references/layout.md`) | Write only through the write-phase playbooks; the user writes all prose; numbers come from `analysis/` |
+| `docs/rstack/writing/`, `docs/reports/`, `docs/writing/` | Control files, reports, manuscripts, slides inside each report (see `references/layout.md`) | Write only through the write-phase playbooks; the user writes all prose; numbers come from `analysis/` |
 
 ## Zotero highlight colours
 

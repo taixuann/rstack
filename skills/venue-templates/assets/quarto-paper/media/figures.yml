@@ -1,0 +1,20 @@
+# Figures, built from source images by style/compose_panels.py before every render.
+# Rows stack top to bottom. Panels in a row sit left to right, centred, at one height. Letters follow reading order.
+# Each panel: src (relative to this project root), kind (analysis | scheme | external), origin (required for external).
+# `label: false`: a single image passed through untouched, no letter; `panels: N` says how many panels a ready-made image holds. Cite results as media/_composed/<name>.png.
+# Sources and their hashes are recorded in media/sources.lock.yaml (written on the first run).
+label:
+  case: upper        # upper (A, B, C: ACS) or lower (a, b, c: Nature)
+  bold: false        # Nature: true
+  font: Arial
+  size: 0.038        # letter height as a fraction of the figure width
+width:               # printed width of a figure, set once per publisher: one panel / two or more panels in a row
+  single: 9cm
+  multi: 14cm
+figures: {}
+# figures:
+#   figure-1:
+#     rows:
+#       - [{src: ../../../analysis/<study>/figures/<fig>/<fig>.png, kind: analysis}, {src: figures/design/scheme.svg, kind: design}]
+#       - [{src: figures/used/panel.png, kind: external, origin: "who made it, when, from what"}]
+#   figure-s2: {label: false, rows: [[{src: figures/used/x.png, kind: external, origin: "..."}]]}

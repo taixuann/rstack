@@ -28,8 +28,8 @@ def control(project, piece):
 
 
 def text_path(project, piece, kind):
-    """Slides are checked in docs/presentation/PIECE; a paper in main.tex and sections/ (number_check's default)."""
-    return Path(project) / "docs/presentation" / piece if kind == "slides" else None
+    """Slides are checked in docs/reports/REPORT/presentation/PIECE; a paper in main.tex and sections/ (number_check's default)."""
+    return nc.paths(project, piece)[1] / "presentation" / piece if kind == "slides" else None
 
 
 def set_keys(target, **kv):
@@ -57,7 +57,7 @@ def init(project, piece, kind):
     """Create the folders for one piece and copy the target template. Never writes into a folder that already holds files."""
     project = Path(project)
     ctl = control(project, piece)
-    text = project / ("docs/presentation" if kind == "slides" else "docs/writing") / piece
+    text = (nc.paths(project, piece)[1] / "presentation" if kind == "slides" else project / "docs/writing") / piece
     for d in (text,):
         if d.exists() and any(d.iterdir()):
             sys.exit(f"refused: {d} already holds files; ask the user")

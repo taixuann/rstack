@@ -8,7 +8,7 @@ Prepares talks and slides from an approved report; the user gives every line. Ac
 
 ## May write
 
-- `docs/presentation/<piece>/slides.md` structure (headings are the user's lines)
+- `docs/reports/<question>/presentation/<piece>/slides.md` structure (headings are the user's lines)
 - `docs/rstack/writing/<piece>/` for slide pieces only (`kind: slides`)
 - reads the writer's evidence report and never writes it
 

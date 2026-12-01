@@ -1,0 +1,40 @@
+::: {custom-style="BA_Title"}
+TODO: title
+:::
+
+::: {custom-style="BB_Author_Name"}
+TODO: authors
+:::
+
+::: {custom-style="BC_Author_Address"}
+TODO: affiliations
+:::
+
+::: {custom-style="BD_Abstract"}
+**ABSTRACT:** TODO
+:::
+
+::: {custom-style="BG_Keywords"}
+**KEYWORDS:** TODO
+:::
+
+TODO: main text. Cite with `[@key]`. A figure is `![Caption.](../../media/_composed/figure-1.png){#fig:name}`; its printed width comes from `media/figures.yml`, never from here
+and is cited as `@fig:name`, or `@fig:name [B]` for panel B. Schemes use `#sch:`, tables `#tbl:`.
+Panels are built from single images by `media/figures.yml`.
+
+# ASSOCIATED CONTENT
+
+TODO
+
+# AUTHOR INFORMATION
+
+TODO
+
+# ACKNOWLEDGMENT
+
+TODO
+
+# REFERENCES
+
+::: {#refs}
+:::

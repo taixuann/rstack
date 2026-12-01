@@ -9,7 +9,7 @@
 4. Presentation (slides from the same report)
 5. Peer review (a referee pass on the finished draft)
 
-**Reads and writes.** Reads `analysis/`, `docs/reports/<question>/`. Writes `docs/rstack/writing/<piece>/` and `docs/reports/<question>/` (the evidence files), `docs/writing/<piece>/` and `docs/presentation/<piece>/` (the user), `docs/rstack/tasks.md` (through project-admin). Gates move only through `scripts/writing.py gate`. Rows are in `layout.md`; a playbook states its own subset.
+**Reads and writes.** Reads `analysis/`, `docs/reports/<question>/`. Writes `docs/rstack/writing/<piece>/` and `docs/reports/<question>/` (the evidence files), `docs/writing/<piece>/` and `docs/reports/<question>/presentation/<piece>/` (the user), `docs/rstack/tasks.md` (through project-admin). Gates move only through `scripts/writing.py gate`. Rows are in `layout.md`; a playbook states its own subset.
 
 **Starting tasks.** Pick the piece and venue. Build and approve the report. Write the draft. Pass the number check. Run the critique modes and clear blocking findings. Peer-review pass. Submit. Tailor them to the project.
 

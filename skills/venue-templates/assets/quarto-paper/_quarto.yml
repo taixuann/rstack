@@ -1,0 +1,28 @@
+# Shared build settings. Look lives in style/. Text lives in publication/si/si.qmd, publication/manuscript/manuscript.qmd and slides/<YYYY-MM-DD>/slides.qmd (rename the placeholder folder to the deck's date).
+# Per-document style (reference-doc, csl, numbering) is set in the _metadata.yml next to each .qmd.
+project:
+  output-dir: _output
+  render:
+    - publication/si/si.qmd
+    - publication/manuscript/manuscript.qmd
+    - slides/*/slides.qmd
+  pre-render: python3 style/compose_panels.py
+  post-render: python3 style/postprocess.py
+bibliography: references.bib
+filters:
+  - style/labels.lua
+  - style/style.lua
+format:
+  docx: default
+  pdf:
+    documentclass: article
+    pdf-engine: xelatex
+    mainfont: "Times New Roman"
+    fontsize: 12pt
+    papersize: letter
+    geometry:
+      - top=2.54cm
+      - bottom=2.54cm
+      - left=2.54cm
+      - right=2.54cm
+    include-in-header: style/preamble.tex

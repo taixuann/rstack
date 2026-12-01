@@ -1,0 +1,14 @@
+---
+title: "TODO: talk title"
+author: "TODO: authors"
+---
+
+## TODO: first slide
+
+TODO: text. Cite with `[@key]`. A figure built by `media/figures.yml`:
+`![](../../media/_composed/figure-1.png)`. A new slide starts at every `##`.
+
+## References
+
+::: {#refs}
+:::

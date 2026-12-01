@@ -37,6 +37,8 @@ RETIRED = {
     r"\bNotion\b|notion-search": "tasks are in Todoist",
     r"design, progressing": "the phases are explore, design, analysis, write, closed",
     r"playbooks/(hillclimb|reproduce)": "moved to bundled skills (hillclimb, reproduce)",
+    r"(?<![\w.])schemes/|quarto-paper/presentation|\bkind: scheme\b": "figures/design/ (kind: design); slides/<YYYY-MM-DD>/",
+    r"docs/presentation": "docs/reports/<question>/presentation/<piece>/",
     r"03_literature-map|04_questions-and-hypotheses|05_methods-and-feasibility": "retired; questions, hypotheses, and methods live in docs/reports/<question>/",
 }
 RETIRED_SKIP = {"check_plugin.py", "check_layout.py"}  # define the names / test the flag on purpose

@@ -8,8 +8,8 @@
 new_figure takes the preset by name from tools/figrecipe/presets (RSTACK_PRESETS): nature-single is a closed box,
 nature-open an open L-frame (principle-frame-follows-the-data). It copies the preset into the run's config/ folder
 and loads that copy. save_figure sets about 4 major ticks on linear axes, checks the figure rules (figrules.check
-raises ValueError naming each violation), saves with figrecipe into figures/<figure>/ (<figure>.png, <figure>.yaml,
-<figure>_data/*.csv, <figure>.pdf), and records every line width or marker size that differs from the preset in the
+raises ValueError naming each violation), saves with figrecipe into figures/<figure>/ (<figure>.svg and <figure>.pdf are the sources of record; <figure>.png at 600 dpi is a preview; <figure>.yaml,
+<figure>_data/*.csv), and records every line width or marker size that differs from the preset in the
 run's style_overrides.json. Overrides are allowed; the reviewer reads the list.
 """
 import json
@@ -18,6 +18,7 @@ import shutil
 from pathlib import Path
 
 import figrecipe as fr
+import matplotlib
 import figrules
 import yaml
 from figrules import si_scale  # noqa: F401  (re-exported for scripts)
@@ -106,3 +107,5 @@ def save_figure(fig, figure, ticks=4, name=None):
         info.add_text("rstack-run", run_id)
         im.save(png, pnginfo=info, dpi=im.info.get("dpi"))
     raw_fig.savefig(out / f"{stem}.pdf", format="pdf", dpi=600, metadata={"Subject": f"rstack run {run_id}"} if run_id else None)
+    with matplotlib.rc_context({"svg.fonttype": "none"}):  # text stays text, so Illustrator and Inkscape can edit it
+        raw_fig.savefig(out / f"{stem}.svg", format="svg")

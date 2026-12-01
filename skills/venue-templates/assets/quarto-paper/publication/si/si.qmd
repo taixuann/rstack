@@ -1,0 +1,45 @@
+::: {custom-style="SI Title"}
+Supporting Information
+:::
+
+::: {custom-style="SI Paper Title"}
+TODO: title of the paper
+:::
+
+::: {custom-style="SI Authors"}
+TODO: authors
+:::
+
+::: {custom-style="SI Affiliation"}
+TODO: affiliation
+:::
+
+::: {custom-style="SI Contents Heading"}
+Content
+:::
+
+::: {#sec:contents custom-style="SI Contents"}
+:::
+
+{{< pagebreak >}}
+
+# TODO: section title {#sec:first}
+
+TODO: text, with a citation [@key]. See @fig:first [A] and @tbl:first, both in @sec:first.
+
+![TODO: caption.](../../media/_composed/figure-s1.png){#fig:first}
+
+: TODO: table caption. {#tbl:first}
+
+| TODO | TODO |
+|------|------|
+| TODO | TODO |
+
+{{< pagebreak >}}
+
+::: {custom-style="SI Subheading"}
+**References**
+:::
+
+::: {#refs}
+:::

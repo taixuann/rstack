@@ -1,0 +1,21 @@
+---
+report-date: "YYYY-MM-DD"
+source: "TODO: where the data and figures come from (path or run id)"
+---
+
+## TODO: slide title, the same on every slide of a report
+
+:::: {.columns}
+::: {.column width="50%"}
+![TODO: label above the left figure](media/placeholder.png)
+:::
+::: {.column width="50%"}
+![TODO: label above the right figure](media/placeholder.png)
+:::
+::::
+
+::: notes
+Condition: TODO: one line of measurement conditions, shown under the figures.
+
+TODO: speaker notes. Name the figure files and the run they came from.
+:::

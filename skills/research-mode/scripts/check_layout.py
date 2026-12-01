@@ -10,6 +10,7 @@ from pathlib import Path
 LAYOUT = Path(__file__).resolve().parents[1] / "references/layout.md"
 PHASES = ("explore", "design", "analysis", "write", "closed")
 OLD_NAMES = {"brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "d-brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "inquiry": "docs/rstack/d-inquiry/", **{x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}, **{"p-" + x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}}  # names before the flat layout and the short-lived p- folders
+OLD_DOCS = {"presentation": "docs/reports/<question>/presentation/<piece>/"}  # docs/ folders that moved
 OK_DIRS = ("d-inquiry", "reviews", "writing")
 ROOT_OK = {"data", "docs", "analysis", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
 
@@ -27,7 +28,11 @@ def check(project):
     docs = p / "docs"
     if docs.is_dir():
         ok = known_docs()
-        out += [f"UNKNOWN docs/{d.name}: not in references/layout.md" for d in sorted(docs.iterdir()) if d.is_dir() and d.name not in ok]
+        for d in sorted(x for x in docs.iterdir() if x.is_dir()):
+            if d.name in OLD_DOCS:
+                out.append(f"RENAME docs/{d.name}: use {OLD_DOCS[d.name]}")
+            elif d.name not in ok:
+                out.append(f"UNKNOWN docs/{d.name}: not in references/layout.md")
     st = p / "docs/rstack"
     if st.is_dir():
         for d in sorted(x for x in st.iterdir() if x.is_dir()):
@@ -40,6 +45,10 @@ def check(project):
             home = "docs/inputs/ as <date>_brainstorm_<slug>.md" if f.name.startswith("brainstorm") else "docs/inputs/ as <date>_inquiry_<slug>.md" if f.name.startswith("inquiry") else "docs/literature-review/" if f.name.startswith("claims") else None
             if home:
                 out.append(f"STRAY docs/rstack/{f.name}: move it to {home}")
+    for s in sorted(docs.glob("writing/*/slides")):
+        for f in sorted(x for x in s.rglob("*") if x.is_file() and re.match(r"\d{4}-\d{2}-\d{2}_", x.name)):
+            if f.parent.name != f.name[:10] or f.parent.parent != s:
+                out.append(f"MISPLACED {f.relative_to(p)}: a <date>_<name> file goes in slides/{f.name[:10]}/")
     reports = docs / "reports"
     if reports.is_dir():
         for fig_dir in sorted(reports.glob("*/results/figures")):
@@ -71,6 +80,17 @@ def selftest():
         assert any(l.startswith("RENAME docs/rstack/brainstorm") and "<date>_brainstorm_" in l for l in r), r
         assert any(l.startswith("UNKNOWN docs/rstack/notes") for l in r), r
         assert not any(l.startswith(("UNKNOWN docs/rstack/reviews", "RENAME docs/rstack/reviews")) for l in r), r
+        (p / "docs/writing/x/slides/2026-01-02").mkdir(parents=True)
+        (p / "docs/writing/x/slides/2026-01-02/2026-01-02_deck.pptx").write_text("x")
+        assert not any("MISPLACED" in l for l in check(p)), "dated file in its date folder flagged"
+        (p / "docs/writing/x/slides/2026-01-03_deck.key").write_text("x")
+        assert any(l.startswith("MISPLACED") and "slides/2026-01-03/" in l for l in check(p)), "stray dated file not flagged"
+        (p / "docs/writing/x/slides/2026-01-03_deck.key").unlink()
+        (p / "docs/presentation").mkdir()
+        assert any(l.startswith("RENAME docs/presentation") and "reports/<question>/presentation" in l for l in check(p)), "old presentation folder not flagged"
+        (p / "docs/presentation").rmdir()
+        (p / "docs/reports/demo/presentation/talk").mkdir(parents=True)
+        assert not any("presentation" in l for l in check(p)), "report presentation folder flagged"
         rfig = p / "docs/reports/demo/results/figures"
         rfig.mkdir(parents=True)
         (rfig / "broken.png").symlink_to("../../../analysis/missing.png")

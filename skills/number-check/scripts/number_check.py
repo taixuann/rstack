@@ -299,7 +299,7 @@ def selftest():
     good = check_draft(fx, "demo-paper")
     assert not fails(good), good
     assert sum(l.startswith("UNCHECKED") for l in good) == 2 and "1 lines exempted" in good[-1], good
-    assert not fails(check_report(fx, "demo-talk")) and not fails(check_draft(fx, "demo-talk", fx / "docs/presentation/demo-talk")), "slides on the paper's report"
+    assert not fails(check_report(fx, "demo-talk")) and not fails(check_draft(fx, "demo-talk", fx / "docs/reports/demo-paper/presentation/demo-talk")), "slides on the paper's report"
     bad = fails(check_draft(fx, "demo-paper", fx / "bad/results.tex"))
     want = ["is not in the report (nearest C1.n1", "is written with the unit mV", "uncertainty does not match", "more digits",
             "8.5 % is not in the report", "written with no unit", "n = 6 is not an n", "citation jones1999"]

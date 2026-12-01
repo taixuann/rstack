@@ -1,0 +1,11 @@
+format:
+  docx:
+    reference-doc: ../../style/manuscript.docx
+  pdf:
+    papersize: letter
+    geometry: [top=1in, bottom=1in, left=1in, right=1in]
+    include-in-header: ../../style/preamble-manuscript.tex
+csl: ../../style/american-chemical-society.csl
+numbering:
+  prefix: ""
+  style: {fig: Compact, figcap: VA_Figure_Caption, sch: VC_Scheme_Title, tbl: VD_Table_Title}

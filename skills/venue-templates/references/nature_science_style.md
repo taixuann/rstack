@@ -402,6 +402,6 @@ and knockout (d) cells. Scale bars, 10 μm.
 ## See Also
 
 - `venue_writing_styles.md` - Master style overview
-- `journals_formatting.md` - Technical formatting requirements
+- `specs/` - checked Nature and ACS formatting values
 - `reviewer_expectations.md` - What Nature/Science reviewers seek
 
