@@ -4,7 +4,7 @@ description: Audits claims against their sources, each statement in a draft, rep
 summary: "Audit each claim against the passage that supports it; provenance table as the result."
 category: core
 role: workflow
-allowed-tools: [Read, glob, grep, webfetch, research_search, experiments]
+allowed-tools: Read, glob, grep, webfetch, research_search, experiments
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

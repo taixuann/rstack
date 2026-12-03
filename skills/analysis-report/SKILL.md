@@ -4,7 +4,7 @@ description: Writes the trace and report for an analysis whose output a reader w
 summary: "The trace a reader will judge: every clause mapped to a step with its code and number, provenance, results, checks, decisions, rerun; prescribed headings verbatim."
 category: core
 role: support
-allowed-tools: [Read, Write, Edit, glob, grep]
+allowed-tools: Read, Write, Edit, glob, grep
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

@@ -1,10 +1,10 @@
 ---
 name: acceptance-checks
-description: Turns the acceptance criteria a task states into executable checks and runs them against the finished outputs before delivering, rather than trusting that a correct-looking analysis satisfies them; rehearses the hidden condition when the grader scores unseen instances from a described family; treats a stated formula, update rule or predicate as the oracle to implement first; so that every stated path, schema, unit, rounding rule, ordering, tolerance, threshold, named method and version, prescribed heading and self-consistency formula becomes a small test, any checker the task ships is run as the exit criterion, derived quantities are recomputed from the primitives, and conventions such as units, signs, coordinate frames and code tables are transcribed into named functions with hand-checked cases. Use whenever a task states how the result will be judged mechanically, ships a validation script, or specifies output formats and tolerances; a report a reader grades needs only its headings and files checked once, and free-form exploration with no stated criteria does not need it.
+description: "Turns the acceptance criteria a task states into executable checks and runs them against the finished outputs before delivering, rather than trusting that a correct-looking analysis satisfies them. Rehearses the hidden condition when a grader scores unseen instances; treats a stated formula, update rule or predicate as the oracle to implement first; makes every stated path, schema, unit, rounding rule, ordering, tolerance, threshold and named method a small test; runs any checker the task ships as the exit criterion; recomputes derived quantities from primitives. Use whenever a task states how the result will be judged mechanically, ships a validation script, or specifies output formats and tolerances. A report a reader grades needs only its headings and files checked once; free-form exploration with no stated criteria does not need it."
 summary: "Turn stated criteria into runnable tests; when the grader scores unseen instances, synthesise the described family and measure transfer; a stated formula or update rule is the oracle to implement first; run any shipped checker; verify conventions before delivering."
 category: core
 role: support
-allowed-tools: [Read, Bash, python, Grep, Glob]
+allowed-tools: Read, Bash, python, Grep, Glob
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

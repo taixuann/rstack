@@ -4,7 +4,7 @@ description: Reviews a manuscript, proposal, analysis or result the way a carefu
 summary: "Referee a manuscript, proposal or result: BLOCKING vs observations, calibrated verdict."
 category: core
 role: workflow
-allowed-tools: [Read, glob, grep, Bash, python, literature, webfetch, task]
+allowed-tools: Read, glob, grep, Bash, python, literature, webfetch, task
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences
@@ -19,6 +19,8 @@ metadata:
 ---
 
 # Peer review
+
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
 
 A review's job is to tell the authors, and the editor, whether the evidence supports the
 claims, and what would have to change if it does not. It is not a summary, not a list of

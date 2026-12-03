@@ -61,7 +61,13 @@ codex plugin marketplace add taixuann/rstack && codex plugin add rstack@rstack  
 agy plugin install https://github.com/taixuann/rstack   # Antigravity (converts the Claude Code manifest)
 ```
 
-Or run `bash scripts/install.sh [claude|codex|antigravity|all]` from a clone to install or update on every host present (Antigravity: clones into `~/.gemini/config/plugins/rstack`).
+```bash
+hermes plugins install taixuann/rstack --enable && hermes plugins auto-update on   # Hermes (per bot: hermes -p <bot> ...)
+```
+
+Hermes loads the skills as `rstack:<name>`. Claude-only names (`Agent`, `AskUserQuestion`, the Stop hook) map to Hermes tools in [the adapter](skills/research-mode/references/hermes-adapter.md); each entry skill points at it. `hermes plugins update rstack` updates by hand.
+
+Or run `bash scripts/install.sh [claude|codex|antigravity|hermes|all]` from a clone to install or update on every host present (Antigravity: clones into `~/.gemini/config/plugins/rstack`).
 
 Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `/plugin` > Marketplaces > `rstack`, or update once with `claude plugin update rstack@rstack`. In Claude Code on the web, declare rstack in the repo's `.claude/settings.json` (`extraKnownMarketplaces` and `enabledPlugins`); it loads from the second session on.
 

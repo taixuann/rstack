@@ -5,6 +5,8 @@ description: "Research agent style for rigorous, evidence-first work in research
 
 # Research mode
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every subagent prompt.
 
 ## Non-negotiables

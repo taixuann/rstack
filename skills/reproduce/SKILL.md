@@ -4,7 +4,7 @@ description: Reproduces a paper's result, a claim, an artifact or a previous run
 summary: "Reproduce a paper result or run with the target frozen first; verdict from a fixed set."
 category: core
 role: workflow
-allowed-tools: [Read, Write, Edit, Bash, python, glob, grep, webfetch, compute_job, experiments]
+allowed-tools: Read, Write, Edit, Bash, python, glob, grep, webfetch, compute_job, experiments
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

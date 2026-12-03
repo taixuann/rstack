@@ -5,6 +5,8 @@ description: "Fan out N parallel workers on independent slices or competing arms
 
 # Swarm
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Open a todo list with: Frame, Fan out, Aggregate, Report.
 
 ## Frame

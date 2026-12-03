@@ -5,6 +5,8 @@ description: "Set up the user's research defaults and, optionally, which models 
 
 # Setup research
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Two outputs. The profile says how THIS user works. The model rule says which model each role uses.
 
 ## 1. Profile

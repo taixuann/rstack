@@ -5,6 +5,8 @@ description: "Interactive intent router for rstack: interviews and interrogates 
 
 # Using rstack
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Start from **intention**, not command names. Run `interrogate` (interview mode) in 1–3 short questions (offering quick-select options or freeform answers) to clarify what the user wants to accomplish, which project (if any) it targets, and what concrete output counts as done.
 
 ## 1. Clarify the intention (`interrogate` interview mode)

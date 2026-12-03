@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Reflect
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Mine the current conversation for durable learnings, then route them into skill and playbook edits. Skip when the session is trivial or already covered by a skill that was followed correctly. One-offs are not learnings.
 
 ## 1. Locate the transcript

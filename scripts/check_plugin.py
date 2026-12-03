@@ -83,6 +83,10 @@ def problems():
     for k in ("name", "version", "description"):
         if claude[k] != codex[k]:
             errs.append(f".codex-plugin/plugin.json {k} differs from .claude-plugin/plugin.json")
+    hermes = json.loads((ROOT / "plugin.json").read_text())
+    for k in ("name", "version", "description"):
+        if claude[k] != hermes[k]:
+            errs.append(f"plugin.json (Hermes) {k} differs from .claude-plugin/plugin.json")
     want = {"playbooks": len(stems), "principles": len(principles), "bundled domain skills": len(domain)}
     for label, n in want.items():
         for name, text in (("plugin.json", plugin), ("README.md", readme)):

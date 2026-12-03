@@ -5,6 +5,8 @@ description: "Spawn N parallel candidates at the same task, pick a base, and gra
 
 # Arena
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Todo list: Frame, Fan out, Cross-judge, Pick, Graft, Verify.
 
 ## Frame

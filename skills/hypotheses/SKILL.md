@@ -4,7 +4,7 @@ description: Turns a research direction into testable hypotheses with prediction
 summary: "Turn a direction into falsifiable hypotheses and the discriminating experiment, powered."
 category: core
 role: workflow
-allowed-tools: [Read, Write, glob, grep, python, webfetch]
+allowed-tools: Read, Write, glob, grep, python, webfetch
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

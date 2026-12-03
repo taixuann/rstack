@@ -4,7 +4,7 @@ description: Generates and selects research directions, mapping what is known an
 summary: "Map what is known, generate many directions by named moves, shortlist three."
 category: core
 role: workflow
-allowed-tools: [Read, glob, grep, webfetch, research_search]
+allowed-tools: Read, glob, grep, webfetch, research_search
 license: MIT
 version: 1.0.0
 author: Synthetic Sciences

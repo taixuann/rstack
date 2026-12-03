@@ -5,6 +5,8 @@ description: "Adversarial review of a design, analysis, manuscript, or code: adv
 
 # Interrogate
 
+In Hermes, read `skills/research-mode/references/hermes-adapter.md` once per session first. It maps the Claude Code names below to Hermes tools.
+
 Adversaries try to break a work product. A finding survives only when a run or a traceable check proves it. Report findings; do not fix.
 
 ## Interview mode (probe a person's understanding)
