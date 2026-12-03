@@ -34,7 +34,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 
 Read the principle file in full for any principle you apply. Each principle `principle-<title>` lives at `principles/<title>.md` inside `research-mode`.
 
-- **General (always active across every playbook):** `question-first`, `sources-not-memory`, `prove-it-works`, `minimize-reader-load`, `never-block-on-the-human`, `guard-the-context-window`, `sequence-verifiable-units`.
+- **General (always active across every playbook):** `question-first`, `sources-not-memory`, `prove-it-works`, `minimize-reader-load`, `never-block-on-the-human`, `guard-the-context-window`, `sequence-verifiable-units`, `academic-ai-integrity`.
 - **Specific (per playbook):** each playbook declares its own `Specific principles:` line; load and apply those alongside the general ones.
 
 **Core**
@@ -49,6 +49,7 @@ Read the principle file in full for any principle you apply. Each principle `pri
 
 - **Raw Data Is Read-Only.** Touching measured data. Derive, never overwrite, and keep the script behind each derived file.
 - **Sources, Not Memory.** A claim needs a citation, constant, or prior result. Take it from a resolved source or a file.
+- **Academic AI Integrity.** Never fabricate data, citations, or research images; never write manuscript prose for the author; never upload confidential or under-review manuscripts to public AI; always disclose AI use per venue policy.
 - **Model the Domain.** Before analysis code. Name units, dimensions, sampling, subject and session structure.
 - **Exploratory vs Confirmatory.** Planning or reporting an analysis. Pre-state the plan and label post-hoc findings.
 
@@ -63,6 +64,11 @@ Read the principle file in full for any principle you apply. Each principle `pri
 - **Color Means One Thing.** Choosing colours or a colormap. One colour per condition across the project, legible in greyscale.
 - **Frame Follows the Data.** Setting up a figure. Closed box or open L-frame from the data, sizes from the preset, 3 to 5 ticks.
 - **Caption States the Conclusion.** Writing a caption for a paper. Finding first, then elements, then n and the error definition.
+
+**Slides**
+
+- **One Slide, One Job.** Designing or reviewing a deck. One job/exhibit per slide, pre-build discovery, ghost-deck test, density caps, uniform figure zone, zero shadows, Opening + Closing structure.
+- **Slide Caption and Takeaway.** Building slides with figures or citations. Centered 14 pt `Fig. N.` caption with verified conditions from `method/`/`log.md`, finding in `SUMMARY`/`KEY POINTS`/`QUESTION` band, `n / total` right footer, `Ref:`-only left footer, no raw paths on visible slides.
 
 **Delegation and communication**
 
@@ -91,7 +97,7 @@ Each phase has a brief at `references/phases/<phase>.md`: entry check, playbooks
 | explore | scope the question, deepen, then synthesize questions and methods | Literature review, Report init |
 | design | design the whole study and keep its log | Experimental design, Experiment log |
 | analysis | do the work | Experiment log (while experiments run), Raw intake, Analysis plan, Analysis run, Analysis review, Analysis reconcile, Package results |
-| write | the user writes; you prepare, guide, critique | Paper preparation, Paper writing, Paper critique, Presentation, Peer review |
+| write | the user writes; you prepare, guide, critique | Paper preparation, Paper writing, Paper critique, Paper reconcile, Paper package, Presentation, Peer review |
 | closed | done, with reason | Reviewer response |
 | any | | Inquiry, Project admin |
 
@@ -161,6 +167,8 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 - **Paper preparation.** Target and evidence report from the analysis outputs, one report per topic, frozen at the `report-approved` gate.
 - **Paper writing.** Guided by questions from main points to paragraphs; the number check runs on each draft.
 - **Paper critique.** Independent critic modes (reader, evidence, referee, prose), a findings ledger, the `critique-passed` gate.
+- **Paper reconcile.** Mandatory pre-submission audit: `sources` citation-to-page check, `sources.lock.yaml` figure provenance lock (zero AI images), `number-check`, `check_output.py`, and AI disclosure.
+- **Paper package.** Build `docs/writing/<piece>/submission-crate/` (RO-Crate 1.1) with the final manuscript and one reproducible sub-crate per figure (`build_rocrate.py`).
 - **Presentation.** Slides from the same report.
 - **Peer review.** Reviewing a manuscript, proposal, or analysis, yours or someone else's.
 

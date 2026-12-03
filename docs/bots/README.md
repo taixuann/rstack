@@ -17,12 +17,12 @@ Then open one session per role, in the project folder, and give it the start tex
 | [admin](admin.md) | project-admin, playbook-control | any |
 | [scholar](scholar.md) | literature-review, inquiry (explore mode), wiki-mode | explore |
 | [planner](planner.md) | report-init, experimental-design, experiment-log, inquiry (design mode) | explore end, design, analysis (log) |
-| [analyst](analyst.md) | raw-intake, analysis-plan, analysis-run, analysis-review (compare and accept), hillclimb, reproduce, package-results | analysis |
+| [analyst](analyst.md) | raw-intake, analysis-plan, analysis-run, analysis-review (compare and accept), analysis-reconcile, package-results | analysis |
 | [critic](critic.md) | paper-critique, peer-review, analysis-review (challenge) | analysis, write, exit reviews |
-| [writer](writer.md) | paper-preparation, paper-writing, reviewer-response | write, closed |
-| [presenter](presenter.md) | presentation | write |
+| [writer](writer.md) | paper-preparation, paper-writing, paper-reconcile, paper-package, reviewer-response | write, closed |
+| [presenter](presenter.md) | presentation | analysis (lab-report), write |
 
-All 21 playbooks are covered once. `inquiry` is split by mode, so no file has two writers.
+All 20 playbooks are covered once. `inquiry` is split by mode, so no file has two writers. (`hillclimb` and `reproduce` are bundled skills, not playbooks.)
 
 ## Rules every role follows
 

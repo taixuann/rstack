@@ -1,6 +1,6 @@
 # State charts
 
-Charts of things that move between states, each checked with TLC through `/rstack:statechart`. Pictures that only show structure (the playbook map, for example) are in [../overview/](../overview/README.md).
+Charts of things that move between states, each checked with TLC through `/rstack:statechart`. For the full playbook table, see [../playbooks.md](../playbooks.md).
 
 | Chart | What it shows |
 |---|---|

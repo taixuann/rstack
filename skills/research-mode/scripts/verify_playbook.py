@@ -45,7 +45,11 @@ def check(project):
     miss = []
     for item in done_when(mk["playbook"]):
         kind, _, rest = item.partition(" ")
-        rest = rest.format(**fill)
+        try:
+            rest = rest.format(**fill)
+        except KeyError as e:
+            miss.append(f"missing {e.args[0]}=... argument for '{item}' (pass {e.args[0]}=... to start)")
+            continue
         if kind == "file" and not glob.glob(str(Path(project) / rest)):
             miss.append(f"missing file: {rest}")
         elif kind == "cmd":

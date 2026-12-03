@@ -12,7 +12,7 @@ PHASES = ("explore", "design", "analysis", "write", "closed")
 OLD_NAMES = {"brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "d-brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "inquiry": "docs/rstack/d-inquiry/", **{x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}, **{"p-" + x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}}  # names before the flat layout and the short-lived p- folders
 OLD_DOCS = {"presentation": "docs/reports/<question>/presentation/<piece>/"}  # docs/ folders that moved
 OK_DIRS = ("d-inquiry", "reviews", "writing")
-ROOT_OK = {"data", "docs", "analysis", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
+ROOT_OK = {"data", "docs", "analysis", "dashboard", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
 
 
 def known_docs():
@@ -51,6 +51,10 @@ def check(project):
                 out.append(f"MISPLACED {f.relative_to(p)}: a <date>_<name> file goes in slides/{f.name[:10]}/")
     reports = docs / "reports"
     if reports.is_dir():
+        for pres in sorted(reports.glob("*/presentation")):
+            for f in sorted(x for x in pres.rglob("*") if x.is_file() and re.match(r"\d{4}-\d{2}-\d{2}_", x.name)):
+                if not f.parent.name.startswith(f.name[:10]) or f.parent.parent != pres:
+                    out.append(f"MISPLACED {f.relative_to(p)}: a <date>_<name> file goes in presentation/{f.name[:10]}_<slug>/")
         for fig_dir in sorted(reports.glob("*/results/figures")):
             if fig_dir.is_dir():
                 for f in sorted(fig_dir.iterdir()):
@@ -91,6 +95,9 @@ def selftest():
         (p / "docs/presentation").rmdir()
         (p / "docs/reports/demo/presentation/talk").mkdir(parents=True)
         assert not any("presentation" in l for l in check(p)), "report presentation folder flagged"
+        (p / "docs/reports/demo/presentation/2026-01-04_deck.pptx").write_text("x")
+        assert any(l.startswith("MISPLACED") and "presentation/2026-01-04_<slug>/" in l for l in check(p)), "stray dated file in presentation not flagged"
+        (p / "docs/reports/demo/presentation/2026-01-04_deck.pptx").unlink()
         rfig = p / "docs/reports/demo/results/figures"
         rfig.mkdir(parents=True)
         (rfig / "broken.png").symlink_to("../../../analysis/missing.png")

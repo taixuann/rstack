@@ -1,6 +1,6 @@
 # Playbooks
 
-rstack has 18 playbooks in `skills/research-mode/playbooks/`. `research-mode` picks one from the project phase (explore, design, analysis, write, closed) and the task.
+rstack has 20 playbooks in `skills/research-mode/playbooks/`. `research-mode` picks one from the project phase (explore, design, analysis, write, closed) and the task.
 
 | playbook | phase | for |
 |---|---|---|
@@ -17,8 +17,10 @@ rstack has 18 playbooks in `skills/research-mode/playbooks/`. `research-mode` pi
 | package-results | analysis | build a self-contained `package/` from the accepted runs; the user confirms every claim, nothing is guessed |
 | paper-preparation | write | target and the evidence report (one report per topic) from the analysis outputs; gate `report-approved` |
 | paper-writing | write | the user writes; you ask questions from main points to paragraphs; gate `draft-ready` |
-| paper-critique | write | critic modes reader, evidence, referee, prose; findings ledger; gate `critique-passed` |
-| presentation | write | slides from the same report; the user gives every line |
+| paper-critique | write | critic modes reader, evidence, referee, prose; findings ledger; understanding check; gate `critique-passed` |
+| paper-reconcile | write | mandatory pre-submission audit: `sources` citation-to-page check, `sources.lock.yaml` figure lock (zero AI images), `number-check`, `check_output.py` on `.pdf`/`.docx`, and AI disclosure |
+| paper-package | write | build `submission-crate/` (RO-Crate 1.1) with final manuscript and one reproducible sub-crate per figure (`build_rocrate.py`) |
+| presentation | analysis, write | `brainstorming` + `interrogate` -> locate `analysis/` figures, `method/` (`procedure/`), and `log.md` -> gap check -> Quarto `slides.qmd` -> `.pptx` (`lab-report` or `talk` mode, `check_output.py`, `number-check`, plus `critic` in `talk`) -> `project-admin` handoff (`## Done when`) |
 | peer-review | write | reviewing a manuscript, proposal or analysis |
 | reviewer-response | closed | answering reviewer comments |
 | project-admin | any | tasks (the only writer of `tasks.md`, mirrored to Todoist), README/AGENTS/CLAUDE, exit review, the phase brief, phase change |

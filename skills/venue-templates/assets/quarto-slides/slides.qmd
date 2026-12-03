@@ -1,21 +1,57 @@
 ---
-report-date: "YYYY-MM-DD"
-source: "TODO: where the data and figures come from (path or run id)"
+kicker: "LAB REPORT - PROJECT NAME"
+title: "TODO: Deck Title"
+date: "YYYY-MM-DD"
+# Internal provenance only (never rendered on visible slides)
+source: "TODO: data/raw/... and analysis/..."
+font: "Arial"
 ---
 
-## TODO: slide title, the same on every slide of a report
+## TODO: Section or Topic Header
 
 :::: {.columns}
 ::: {.column width="50%"}
-![TODO: label above the left figure](media/placeholder.png)
+**METHOD AND SETUP**
+
+- **Objective:** TODO: what this measurement tests
+- **Setup:** TODO: electrodes, instrument, or conditions from `method/`
 :::
 ::: {.column width="50%"}
-![TODO: label above the right figure](media/placeholder.png)
+**EXPERIMENT LOG AND DEVIATIONS**
+
+- **Run scope:** TODO: what was actually run (`log.md`)
+- **Open gaps:** TODO: unrecorded parameters (`TODO: unknown`)
 :::
 ::::
 
 ::: notes
-Condition: TODO: one line of measurement conditions, shown under the figures.
+Subtitle: Method, setup, and bench log (YYYY-MM-DD)
+:::
+
+## TODO: Section or Topic Header
+
+:::: {.columns}
+::: {.column width="50%"}
+![](media/placeholder.png)
+:::
+::: {.column width="50%"}
+![](media/placeholder.png)
+:::
+::::
+
+::: notes
+Subtitle: TODO: concise slide focus or finding
+Caption: Fig. 1. (A) Left panel and (B) right panel with conditions.
+Summary: TODO: one-sentence takeaway from this comparison.
 
 TODO: speaker notes. Name the figure files and the run they came from.
+:::
+
+## TODO: Section or Topic Header
+
+- **Key finding:** TODO: one-sentence takeaway
+- **Next step:** TODO: concrete follow-up action
+
+::: notes
+Subtitle: Summary and next steps
 :::

@@ -22,12 +22,12 @@ stateDiagram-v2
     s7: Review pending
     s8: Review passed
   }
-  state "Progressing" as s9 {
+  state "Analysis" as s9 {
     s10: Review pending
     s11: Review passed
   }
-  state "Ready for publish" as s12 {
-    s13: Review pending
+  state "Write" as s12 {
+    s13: Report -> Draft -> Critique -> Reconcile -> Package
     s14: Review passed
   }
   [*] --> s1

@@ -6,7 +6,7 @@ Phase: analysis. Review is called, not a stage every analysis passes through. St
 |---|---|---|
 | Self-check | After every run | Built into **Analysis run**: checks, figure rules, replay. No `review.md`. |
 | Changed run | A parameter, an input selection, a script, the shared lib or the environment changed. Same figure, different provenance. | Compare the two runs, then accept one. |
-| Challenge | A result will carry a claim, is surprising, a supervisor asks, or the analysis gate needs it | An independent reviewer attacks one run, or the whole analysis. |
+| Challenge | A result will carry a claim, is surprising, a supervisor asks, or the analysis gate needs it | An independent reviewer attacks one run, or the whole analysis, including the 7-mode AI failure check (implementation bugs, hallucinated results, shortcut reliance, bug-as-insight reframing, methodology fabrication, frame-lock, citation hallucinations). |
 
 The figure name is the question; each run is the evidence for it. One figure can have many runs, each with its own provenance, and any verified run can be accepted. If the changed run answers a different question, make a new figure task instead.
 

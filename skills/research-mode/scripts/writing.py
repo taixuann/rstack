@@ -2,7 +2,7 @@
 """State of one piece of writing: where it is, who owes what, and the only way through a gate.
 
   writing.py status PROJECT PIECE
-  writing.py gate PROJECT PIECE report-approved|draft-ready|critique-passed|back-to-prepare --approved-by-user
+  writing.py gate PROJECT PIECE report-approved|draft-ready|critique-passed|reconciled|packaged|back-to-prepare --approved-by-user
   writing.py finding PROJECT PIECE add --round N --mode MODE --severity blocks|should-fix|note --location FILE:LINE --text "..."
   writing.py finding PROJECT PIECE set ID fixed|rejected|open [--reason "..."]
   writing.py --selftest
@@ -28,8 +28,15 @@ def control(project, piece):
 
 
 def text_path(project, piece, kind):
-    """Slides are checked in docs/reports/REPORT/presentation/PIECE; a paper in main.tex and sections/ (number_check's default)."""
-    return nc.paths(project, piece)[1] / "presentation" / piece if kind == "slides" else None
+    """Slides are checked in docs/reports/REPORT/presentation/PIECE or docs/writing/PIECE/slides/; a paper in quarto-paper or main.tex/sections/."""
+    if kind != "slides":
+        return None
+    _, report, writing, _ = nc.paths(project, piece)
+    rep_slides = report / "presentation" / piece
+    if rep_slides.is_dir():
+        return rep_slides
+    wr_slides = writing / "slides"
+    return wr_slides if wr_slides.is_dir() else rep_slides
 
 
 def set_keys(target, **kv):
@@ -121,8 +128,12 @@ def status(project, piece):
     else:
         out.append(f"report: not approved; the report check has {len(fails(rep))} FAIL")
     path = text_path(project, piece, kind)
-    files = (sorted(path.rglob("*.md")) + sorted(path.rglob("*.tex")) if path and path.is_dir() else
-             sorted((writing / "sections").glob("*.tex")) + sorted((writing / "sections").glob("*.md")))
+    if path and path.is_dir():
+        files = sorted(path.rglob("*.qmd")) + sorted(path.rglob("*.md")) + sorted(path.rglob("*.tex"))
+    else:
+        defaults = [f for f in (writing / "main.tex", writing / "publication/manuscript/manuscript.qmd", writing / "publication/si/si.qmd") if f.is_file()]
+        sec = writing / "sections"
+        files = defaults + sorted(sec.glob("*.qmd")) + sorted(sec.glob("*.tex")) + sorted(sec.glob("*.md"))
     out.append("text:" + ("" if files else " nothing written yet"))
     for f in files:
         res = nc.check_draft(project, piece, f)
@@ -146,9 +157,15 @@ def status(project, piece):
                   "scaffold each section; ask questions; run the number check after each edit"),
         "critique": ("decide each open finding: fix it, or reject it with a reason; edit the text",
                      "run the checks and the critic; confirm each finding; record it in the ledger"),
+        "reconcile": ("verify AI disclosure statement and 1-to-1 report-writing sync",
+                      "run paper-reconcile checks, sync sources.lock.yaml, and draft AI disclosure"),
+        "package": ("review the submission-crate/ bundle",
+                    "run build_rocrate.py submission to assemble and verify submission-crate/"),
     }.get(stage, ("set the stage with the init skill", "nothing until the piece is set up"))
-    if t.get("critique_passed"):
-        you, me = "review by co-authors and supervisor, then submission", "nothing: the critique passed"
+    if t.get("packaged"):
+        you, me = "review by co-authors and supervisor, then submission", "nothing: submission-crate is packaged"
+    elif t.get("critique_passed") and stage == "critique":
+        you, me = "run paper-reconcile, then paper-package", "nothing: the critique passed"
     out += [f"next, you: {you}", f"next, assistant: {me}"]
     return out
 
@@ -161,11 +178,11 @@ def gate(project, piece, name, approved):
         sys.exit("refused: a gate passes only on the user's word. Ask, then pass --approved-by-user")
     t = nc.front(target)
     stage, today = t.get("stage"), datetime.date.today().isoformat()
-    need = {"report-approved": "prepare", "draft-ready": "write", "critique-passed": "critique"}
+    need = {"report-approved": "prepare", "draft-ready": "write", "critique-passed": "critique", "reconciled": "reconcile", "packaged": "package"}
     if name in need and stage != need[name]:
         sys.exit(f"refused: {name} needs stage {need[name]}, the piece is in {stage}")
     if name == "back-to-prepare":
-        set_keys(target, stage="prepare", report_approved=None, report_hashes=None, draft_ready=None, critique_passed=None)
+        set_keys(target, stage="prepare", report_approved=None, report_hashes=None, draft_ready=None, critique_passed=None, reconciled=None, packaged=None)
         log(project, piece, stage, "back to preparation", "the report needs a change", str(target), "stage: prepare")
         return "stage: prepare. The report may be changed; approve it again when it is complete."
     if name == "report-approved":
@@ -177,7 +194,7 @@ def gate(project, piece, name, approved):
         log(project, piece, "prepare", "report approved by the user", "report check passed", str(report), "stage: write")
         return "stage: write. The report is frozen."
     draft = nc.check_draft(project, piece, text_path(project, piece, t.get("kind")))
-    if any("no .tex or .md file" in l for l in draft):
+    if any("no .qmd, .tex, or .md file" in l or "no .tex or .md file" in l for l in draft):
         sys.exit("refused: there is no text yet")
     if name == "draft-ready":
         if any("changed since the report was approved" in l for l in draft):
@@ -187,6 +204,17 @@ def gate(project, piece, name, approved):
         return f"stage: critique. The number check has {len(fails(draft))} FAIL to clear first."
     if fails(draft):
         sys.exit("refused: the number check fails\n" + "\n".join(fails(draft)))
+    if name == "reconciled":
+        set_keys(target, reconciled=today, stage="package")
+        log(project, piece, "reconcile", "reconcile passed", "number check clean, report-writing sync verified", str(writing), "stage: package")
+        return "stage: package. Next: assemble submission-crate/ with paper-package."
+    if name == "packaged":
+        crate = writing / "submission-crate" / "ro-crate-metadata.json"
+        if not crate.is_file():
+            sys.exit(f"refused: missing {crate}; run build_rocrate.py submission first")
+        set_keys(target, packaged=today)
+        log(project, piece, "package", "submission-crate packaged", "RO-Crate 1.1 verified", str(crate.parent), "packaged")
+        return "packaged. Next: review by co-authors and supervisor, then submission."
     review = control(project, piece) / "review"
     missing = [m for m in ("reader", "evidence") if not list(review.glob(f"*-{m}.md"))]
     if missing:
@@ -194,9 +222,9 @@ def gate(project, piece, name, approved):
     blocks = [r for r in findings(project, piece) if r["status"] == "open" and r["severity"] == "blocks"]
     if blocks:
         sys.exit("refused: findings that block are still open: " + ", ".join(r["id"] for r in blocks))
-    set_keys(target, critique_passed=today)
-    log(project, piece, "critique", "critique passed", "number check clean, no open finding blocks", str(review), "critique_passed")
-    return "critique passed. Next: review by co-authors and supervisor."
+    set_keys(target, critique_passed=today, stage="reconcile")
+    log(project, piece, "critique", "critique passed", "number check clean, no open finding blocks", str(review), "stage: reconcile")
+    return "critique passed. Next: paper-reconcile, then paper-package."
 
 
 def selftest():
@@ -258,7 +286,7 @@ if __name__ == "__main__":
         if name == "init":
             s.add_argument("kind", choices=["paper", "slides"])
         if name == "gate":
-            s.add_argument("name", choices=["report-approved", "draft-ready", "critique-passed", "back-to-prepare"])
+            s.add_argument("name", choices=["report-approved", "draft-ready", "critique-passed", "reconciled", "packaged", "back-to-prepare"])
             s.add_argument("--approved-by-user", action="store_true")
         if name == "finding":
             s.add_argument("action", choices=["add", "set"])

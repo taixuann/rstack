@@ -34,3 +34,10 @@ Pick the job, then read the one reference it names:
 Other skills: `interrogate` (exit review adversaries), `setup-research` (reports missing external skills and tools, with install steps).
 
 **Reply:** what changed, what remains unknown, and the questions you need answered to fill it.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start project-admin`). Items: layout check passes and a new `decisions.tsv` row.
+
+- cmd python3 {scripts}/check_layout.py .
+- decision

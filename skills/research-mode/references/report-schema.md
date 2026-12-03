@@ -50,7 +50,7 @@ After approval the five evidence files are frozen (not the rest of the folder). 
 
 ## What the draft check does
 
-`number_check.py draft <project> <piece> [file or folder]` reads `.tex` and `.md`. With no path it reads `main.tex` and `sections/` of `docs/writing/<piece>/`.
+`number_check.py draft <project> <piece> [file or folder]` reads `.qmd`, `.tex`, and `.md`. With no path it reads `sections/`, `publication/manuscript/`, `publication/si/`, `main.tex`, and `slides.qmd` under `docs/writing/<piece>/`.
 
 1. **Skipped text.** Code blocks, inline code, comments, links, citation keys, labels, dates, list numbers, heading numbers, and the numbers of figures, tables, sections and equations.
 2. **Checked numbers.** A number with a unit the report uses, with `±`, with `%`, with a decimal point, or after `n =`.

@@ -25,3 +25,10 @@ Specific principles: `principle-sources-not-memory`, `principle-steelman-before-
 9. **Claims.** Write `docs/literature-review/claims.md`, the one claims file for papers and reports: one line per claim, with its source type (paper or report), with branches mechanism, evidence (cite and page), caveat, open question, and a Mermaid mindmap. Claims come only from answered items and from statements at `[source-checked]` or above. The user confirms before they feed `03` to `05`.
 
 **Reply:** misconceptions and unknowns found, questions added, items waiting for search or the supervisor, and the claims proposed.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start inquiry`). Items: a dated inquiry note in `docs/inputs/` and a new `decisions.tsv` row.
+
+- file docs/inputs/*_inquiry_*.md
+- decision

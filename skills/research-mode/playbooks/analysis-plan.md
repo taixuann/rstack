@@ -61,3 +61,12 @@ Start the folder with `rstack_run.py new <project> <name> --figure check:<fig> -
 11. **Approval.** Show the user the README, `docs/method.md` and the script outline. Do not run until they approve. Then add one task, "Analysis `<name>`", under the right goal of `docs/rstack/tasks.md` through **Project admin** (Tasks job); it is ticked when this README's Tasks are all done.
 
 **Reply:** the README summary, where `docs/method.md` and `docs/plan-review.md` are, the interrogate findings and what was decided, what is still `TODO: unknown`, and whether the ready check passes.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start analysis-plan analysis=analysis/<name>`). Items: plan files and a new `decisions.tsv` row.
+
+- file {analysis}/README.md
+- file {analysis}/docs/method.md
+- file {analysis}/inputs.yaml
+- decision

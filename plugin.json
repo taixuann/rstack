@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rstack",
-  "version": "0.38.0",
-  "description": "Research counterpart to pstack: research-mode with 18 playbooks, 24 principles, one agent (critic, six modes), using-rstack, setup-research, learn-mode, wiki-mode, playbook-control, plus 26 bundled domain skills.",
+  "version": "0.39.0",
+  "description": "Research counterpart to pstack: research-mode with 20 playbooks, 27 principles, one agent (critic, six modes), using-rstack, setup-research, learn-mode, wiki-mode, playbook-control, plus 26 bundled domain skills.",
   "author": {
     "name": "taixuann"
   },

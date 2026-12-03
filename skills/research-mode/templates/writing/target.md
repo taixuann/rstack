@@ -13,6 +13,8 @@ stage: prepare                  # prepare, write, critique (the stage of this pi
 # report_hashes: {}             from `number_check.py report`
 # draft_ready: <date>
 # critique_passed: <date>
+# reconciled: <date>
+# packaged: <date>
 ---
 
 # Target
@@ -29,6 +31,7 @@ Official instructions: TODO: unknown (URL). Checked: TODO: unknown (date).
 | References (style, limit) | TODO: unknown |
 | Required sections | TODO: unknown |
 | Required statements | TODO: unknown |
+| AI disclosure policy | TODO: unknown |
 | Anonymity | TODO: unknown |
 
 ## Checklist

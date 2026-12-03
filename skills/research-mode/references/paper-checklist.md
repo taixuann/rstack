@@ -26,15 +26,15 @@ The list for a research article. Paper preparation walks it and writes, for each
 | Methods | ethics approval, if people or animals are involved | `methods.yaml` |
 | Results | per claim: the statement in the user's words | `claims.yaml` |
 | Results | per number: value, unit, uncertainty and its kind, n, source file | `claims.yaml` |
-| Results | per figure: id, path, what it shows, the run behind it | `figures.yaml` |
+| Results | per figure: id, path, what it shows, the run behind it, source hash | `figures.yaml`, `media/sources.lock.yaml` |
 | Results | negative and null results that belong to the question | `claims.yaml` |
 | Discussion | limitations | `limitations.md` |
 | Discussion | alternative explanations still open | `limitations.md` |
 | Discussion | comparisons with the literature | `citations.yaml` |
 | Discussion | scope: what the claims do not cover | `limitations.md` |
-| Back matter | data and code availability | `target.md` |
-| Back matter | supplementary items | `figures.yaml` |
-| Back matter | AI-use disclosure, if the venue asks | `target.md` |
+| Back matter | data, code, and reproducible package (`submission-crate/`) | `target.md`, `docs/writing/<piece>/submission-crate/` |
+| Back matter | supplementary items (`sections/*.qmd`, `publication/si/`) | `figures.yaml`, `docs/writing/<piece>/sections/` |
+| Back matter | AI-use disclosure, if the venue asks | `target.md`, `paper-reconcile` |
 | Open items | every item still unknown, with an owner | `docs/rstack/writing/<piece>/todo.md` |
 
 The list follows the manuscript parts in `claude-scientific-writer`'s `scientific-writing` skill (MIT, K-Dense Inc.), rewritten for a materials and devices project.

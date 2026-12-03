@@ -1,14 +1,24 @@
 ### Paper writing
 
-Phase: write, stage: write. Output: the user's text in `docs/writing/<piece>/sections/`, one `.tex` file per section, pulled together by `main.tex`. Principles: `principle-the-user-writes-the-prose`, `principle-fixes-need-a-yes`. Skills: `interrogate` (interview mode), `number-check`, `venue-templates`, `academic-humanizer`. Reads `docs/reports/<topic>/`, `docs/rstack/writing/<piece>/`. Writes `docs/rstack/writing/<piece>/` control files only; the user writes `docs/writing/<piece>/`.
+Phase: write, stage: write. Output: the user's text in `docs/writing/<piece>/sections/`, rendered via Quarto (`.qmd` -> `.pdf` default; `.docx` only when collaborating with supervisors or co-authors; `.tex` optional when a venue mandates LaTeX). Enforce the parallel 1-to-1 Report-Writing sync rule (`analysis/` -> `report/` -> `writing/`): every number, claim, and figure in `docs/writing/<piece>/` must already exist in `docs/reports/<topic>/`; if writing reveals a missing figure or analysis, update `analysis/` and `report/` first. Specific principles: `principle-the-user-writes-the-prose`, `principle-fixes-need-a-yes`, `principle-academic-ai-integrity`. Skills: `interrogate` (interview mode), `number-check`, `venue-templates`, `academic-humanizer`. Reads `docs/reports/<topic>/`, `docs/rstack/writing/<piece>/`. Writes `docs/rstack/writing/<piece>/` control files only; the user writes `docs/writing/<piece>/`.
 
-1. **Check the gate.** `writing.py status <project> <piece>` says `stage: write` and the report is approved and unchanged. Otherwise stop and name the open gate. If `docs/writing/<piece>/` has no `main.tex`, ask the user for the venue's template (`venue-templates` can find the official one) and set up `main.tex` with one `\input` per section. That file holds no prose.
+1. **Check the gate and mode.** `writing.py status <project> <piece>` says `stage: write` and the report is approved and unchanged. Otherwise stop and name the open gate. Confirm the working mode:
+   - **Author-written (default):** the user writes every paragraph (`principle-the-user-writes-the-prose`); the assistant only builds question scaffolds, checks numbers, and audits prose.
+   - **Reconstruct / Import (exception):** if the user asks to convert or format an existing `.docx`/draft from the user or co-authors into `.qmd`, ask the user to confirm the exact scope first, preserve original arguments/wording verbatim without adding new claims or prose, and log the scope in `docs/rstack/decisions.tsv`.
+   Ensure `docs/writing/<piece>/` is initialized from `venue-templates/assets/quarto-paper/` (`_quarto.yml`, `media/figures.yml`, `sections/`), or `main.tex` when a venue requires LaTeX source.
 2. **Main points first.** Before any paragraph, use `interrogate` in interview mode. Ask the user to state the central contribution, then the main points of each section, one line each. Go in this order: figures, results, methods, introduction, discussion, then abstract and title last. Write the user's lines verbatim to `docs/rstack/writing/<piece>/scaffold/outline.md`, labelled `[user]`. Ask until every chosen claim has a point, every point names the report entries it rests on, and the points read as one line of argument. A point with no report entry is a gap: say so.
 3. **Scaffold a section.** Write `docs/rstack/writing/<piece>/scaffold/<section>.md`: the heading, the user's main points for it, and under each point the questions its paragraph must answer (what the reader must know first, what the content is, what it means), the report entries by id with value and unit copied, and the venue limits for the section. No sentence of manuscript prose.
-4. **The user writes** `docs/writing/<piece>/sections/<section>.tex`.
+4. **The user writes** `docs/writing/<piece>/sections/<section>.qmd` (or `.tex` when mandated).
 5. **Develop by questions.** Read the user's section. For each main point ask: where is its context, where is its evidence, where is its conclusion. Name each sentence that has no report entry behind it, and each scaffold question left unanswered. Ask where a reader who does not know the work would be lost. When the user asks how a passage reads, audit it with `academic-humanizer` and give the findings. Put every item as a question. Do not rewrite, and do not offer a replacement sentence.
-6. **Check the numbers.** Run `number_check.py draft <project> <piece> docs/writing/<piece>/sections/<section>.tex`. Show every FAIL with its line. A number that is not in the report is added by the analysis and Paper preparation, never by changing the report here.
+6. **Check the numbers.** Run `number_check.py draft <project> <piece> docs/writing/<piece>/sections/<section>.qmd`. Show every FAIL with its line. A number that is not in the report is added by the analysis and Paper preparation, never by changing the report here.
 7. **Mechanical fixes.** List citation format, unit format and typos, one per line: file, line, before, after. Apply only the ones the user accepts.
-8. **Gate.** When the user says the draft is ready for critique, run `writing.py gate <project> <piece> draft-ready --approved-by-user`.
+8. **Gate and hand off.** When the user says the draft is ready for critique, run `writing.py gate <project> <piece> draft-ready --approved-by-user`. Then run **Project admin** (Keeping records) to log the milestone in `docs/rstack/decisions.tsv` and update `docs/rstack/tasks.md`.
 
 **Reply:** the sections written, the open questions per section, the number-check result, the fixes proposed and accepted, and whether the gate passed.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start paper-writing piece=<piece>`). Items: file (`outline.md`), decision (a new `decisions.tsv` row).
+
+- file docs/rstack/writing/{piece}/scaffold/outline.md
+- decision

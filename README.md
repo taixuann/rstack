@@ -2,7 +2,7 @@
 
 The research counterpart to [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack helps you write less, higher quality code. rstack helps you run research projects the same way: state the question, pick a playbook, delegate deliberately, and verify every number against a file.
 
-rstack has 18 playbooks, 24 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
+rstack has 20 playbooks, 27 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
 
 ## The four parts
 
@@ -22,7 +22,7 @@ flowchart LR
 | **3. Project admin** | You need the project to stay organised and in sync | `project-admin` (tasks, docs, exit review, phase briefs; the only writer of `tasks.md`, mirrored to Todoist), plus `init` and `setup-research` |
 | **4. Support** | The task matches no playbook, or the method itself needs fixing | `playbook-control` (`figure-it-out`, `correct`, `reflect`, `skill-creator`) |
 
-Before and after those four, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), the write phase (`paper-preparation`, `paper-writing`, `paper-critique`, `presentation`, `peer-review`, `reviewer-response`; the user writes every paragraph), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
+Before and after those four, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), the write phase (`paper-preparation`, `paper-writing`, `paper-critique`, `paper-reconcile`, `paper-package`, `presentation`, `peer-review`, `reviewer-response`; the user writes every paragraph), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
 
 ## Principles
 
@@ -104,6 +104,6 @@ Edit `rstack/` in the `research-space` repo, then `scripts/check_plugin.py` and 
 
 ## Credits
 
-- **Principles.** The 24 principles are written by the maintainer, taixuann.
+- **Principles.** The 27 principles are written by the maintainer, taixuann.
 - **Domain skills.** Most of the bundled domain skills are adapted from K-Dense's [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) and [claude-scientific-writer](https://github.com/K-Dense-AI/claude-scientific-writer) (MIT). Each adapted skill records its `upstream` and license in its own front matter; `LICENSE` lists the rest (zotero-mcp, Anthropic's `skill-creator`, Pele).
 - **Workflow and modes.** Adapted from pstack (cursor/plugins, MIT License, (c) 2026 Lauren Tan).

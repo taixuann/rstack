@@ -74,7 +74,10 @@ You get the draft, `docs/reports/<topic>/ (the folder named by `report` in targe
 
 Skills: `peer-review`, `scientific-critical-thinking` (paths in the brief, if installed; if not, say so under Not checked). You get the draft and `docs/reports/<topic>/ (the folder named by `report` in target.md)`.
 
-Review as a careful referee for the venue in `target.md`. Read the whole draft before judging. Check the methods against the claims, the statistics against the design (n, replicate structure, multiple comparisons), the figures against the numbers, and the conclusions against the limits. Grade each chosen claim strong, moderate, weak or unsupported with one line of reason. List the first three objections a referee would raise, each with the observation or analysis that would answer it. Give a calibrated recommendation that follows from the findings that block.
+Review as a careful referee for the venue in `target.md`, running three explicit lenses:
+1. **Journal-Fit & Scope:** Does the central contribution, novelty bar, and evidence format fit the target venue and article type in `target.md`?
+2. **Evidence & Method Rigor:** Read the whole draft before judging. Check methods against claims, statistics against design (n, replicate structure, multiple comparisons), figures against numbers, and conclusions against limits. Grade each chosen claim strong, moderate, weak, or unsupported with one line of reason.
+3. **Hostile / Devil's Advocate Red-Team:** Attack narrative gaps, missing baselines/controls, post-hoc reframing, fluffy or ungrounded paragraphs, and ask explicitly: *"What did this paper update in my beliefs?"* List the first three objections a tough referee would raise, each with the observation or analysis that would answer it. Give a calibrated recommendation that follows from the findings that block.
 
 ## Mode: prose
 

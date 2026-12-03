@@ -9,7 +9,7 @@ description: "Check a manuscript or slides against the report in docs/reports/<t
 
 ```bash
 python scripts/number_check.py report <project> <piece>          # is docs/reports/<topic>/ complete, and is each value in its source file?
-python scripts/number_check.py draft <project> <piece>           # main.tex and sections/ of docs/writing/<piece>/ against the report
+python scripts/number_check.py draft <project> <piece>           # manuscript.qmd, si.qmd, sections/, slides/ (or main.tex) of docs/writing/<piece>/ against the report
 python scripts/number_check.py draft <project> <piece> <path>    # one file or folder, for example docs/reports/<question>/presentation/<piece>/
 python scripts/number_check.py --selftest                        # runs on tests/fixture
 ```

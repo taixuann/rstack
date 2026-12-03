@@ -1,11 +1,10 @@
-# Shared build settings. Look lives in style/. Text lives in publication/si/si.qmd, publication/manuscript/manuscript.qmd and slides/<YYYY-MM-DD>/slides.qmd (rename the placeholder folder to the deck's date).
+# Shared build settings. Look lives in style/. Text lives in publication/si/si.qmd and publication/manuscript/manuscript.qmd.
 # Per-document style (reference-doc, csl, numbering) is set in the _metadata.yml next to each .qmd.
 project:
   output-dir: _output
   render:
     - publication/si/si.qmd
     - publication/manuscript/manuscript.qmd
-    - slides/*/slides.qmd
   pre-render: python3 style/compose_panels.py
   post-render: python3 style/postprocess.py
 bibliography: references.bib

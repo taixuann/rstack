@@ -6,6 +6,8 @@ Prepares and guides the paper; the user writes every paragraph. Active in: write
 
 - paper-preparation
 - paper-writing
+- paper-reconcile
+- paper-package
 - reviewer-response
 
 ## May write

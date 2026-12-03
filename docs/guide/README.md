@@ -26,9 +26,9 @@ Run scripts inside `skills/research-mode/scripts/` from your project or workspac
 | Setup & memory | `qmd collection add`, `qmd update && qmd embed` | Index `<project>` (excluding `**/data/**`) and `wiki/` for `Inquiry` |
 | Project init & layout | `init_project.py`, `check_layout.py <project>`, `sync_readme_tasks.py <project>` | Scaffold project, verify standard folders, sync `README.md` tasks |
 | Explore & Zotero | `zotero_snapshot.py`, `inquiry_extract.py <project>`, `check_references.py <refs.yaml>` | Snapshot Zotero highlights, extract questions, verify links & front matter |
-| Design & Freeze | `verify_playbook.py start <playbook> --project <dir>` | Track `Done when` gates for `experimental-design` and `report-init` |
-| Analysis | `raw_intake.py`, `rstack_run.py` (`new`, `run`, `tick`, `replay`, `package`) | Standardize raw filenames, run provenance-tracked analyses ([details](./analysis-runner.md)) |
-| Write | `writing.py gate` | Advance `paper-preparation` / `paper-writing` / `paper-critique` gates |
+| Design & Freeze | `verify_playbook.py start <playbook> --project <dir>` | Track `Done when` gates across playbooks (`report-init`, `experimental-design`, `analysis-*`, `package-results`, `paper-*`, `presentation`, etc.) |
+| Analysis | `raw_intake.py`, `rstack_run.py` (`new`, `run`, `tick`, `replay`, `package`), `build_rocrate.py` | Standardize raw filenames, run provenance-tracked analyses, build RO-Crate 1.1 bundles ([details](./analysis-runner.md)) |
+| Write | `writing.py gate`, `number_check.py`, `check_output.py`, `build_rocrate.py`, `quarto render slides.qmd` | Advance `paper-preparation`/`paper-writing`/`paper-critique` gates, run `paper-reconcile` & `paper-package`, verify `.pdf`/`.docx`/`.pptx` outputs |
 | Plugin maintenance | `python3 rstack/scripts/check_plugin.py`, `claude plugin validate rstack` | Verify rstack consistency after any `/playbook-control` edit |
 
 Stuck? Type `/rstack:using-rstack` (interactive routing) or `/rstack:research-help` (Q&A).

@@ -211,13 +211,14 @@ def check_draft(project, piece, path=None):
             out.append(f"FAIL {report / f}: changed since the report was approved; go back to preparation")
     units = {norm(e[2]) for e in entries if e[2]}
     is_unit = lambda t: t == "%" or any(conv(t, u) is not None for u in units)
-    texts = lambda d: sorted(p for p in d.rglob("*") if p.suffix in (".md", ".tex"))
+    texts = lambda d: sorted(p for p in d.rglob("*") if p.suffix in (".qmd", ".md", ".tex")) if d.is_dir() else []
     if path:
         files = texts(Path(path)) if Path(path).is_dir() else [Path(path)]
     else:
-        files = [f for f in [writing / "main.tex"] if f.is_file()] + texts(writing / "sections")
+        defaults = [writing / "main.tex", writing / "publication/manuscript/manuscript.qmd", writing / "publication/si/si.qmd"]
+        files = [f for f in defaults if f.is_file()] + texts(writing / "sections") + texts(writing / "slides")
     if not files:
-        out.append(f"FAIL {path or writing}: no .tex or .md file to check")
+        out.append(f"FAIL {path or writing}: no .qmd, .tex, or .md file to check")
     for path in files:
         code = False
         lines = path.read_text().splitlines()
@@ -317,6 +318,11 @@ def selftest():
         assert any("C1.n1: value 3.25 is not written in analysis/cv/summary.csv" in l for l in check_report(p, "demo-paper"))
         c.write_text(c.read_text().replace("uncertainty: '0.05'", "uncertainty: 'TODO: unknown'"))
         assert any("C1.n1: `uncertainty` is missing or TODO" in l for l in check_report(p, "demo-paper"))
+        ms_qmd = p / "docs/writing/demo-paper/publication/manuscript/manuscript.qmd"
+        ms_qmd.parent.mkdir(parents=True, exist_ok=True)
+        ms_qmd.write_text("---\ntitle: Demo\n---\nPeak at 3.24 ± 0.05 V and bogus 9.99 V.\n")
+        qmd_fails = fails(check_draft(p, "demo-paper"))
+        assert any("manuscript.qmd:4:" in l and "9.99 V is not in the report" in l for l in qmd_fails), qmd_fails
     print("selftest ok")
 
 

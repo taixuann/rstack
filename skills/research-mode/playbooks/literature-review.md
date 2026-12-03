@@ -15,3 +15,11 @@ Specific principles: `principle-sources-not-memory`, `principle-guard-the-contex
 7. **Align, log, and verify.** The user reads chosen papers in Zotero and highlights by colour (`zotero-cli`, `scripts/zotero_snapshot.py`), then **Inquiry** aligns the reading and updates questions/claims. Run **Project admin** (Keeping records) to record the inquiry/search decision and chosen papers in `docs/rstack/decisions.tsv` (and update `docs/rstack/tasks.md` if follow-up tasks changed). Run `scripts/check_references.py docs/literature-review/references.yaml` and fix what it reports before moving to **Report init**.
 
 **Reply:** the brief path, the run (tag, tier), the filed report path, candidate papers waiting for your decision, and what is still open.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start literature-review`). Items: filed report, `references.yaml` check, and a new `decisions.tsv` row.
+
+- file docs/literature-review/references.yaml
+- cmd python3 {scripts}/check_references.py docs/literature-review/references.yaml
+- decision

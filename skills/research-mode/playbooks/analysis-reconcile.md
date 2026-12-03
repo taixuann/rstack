@@ -2,7 +2,7 @@
 
 Phase: analysis (after **Analysis review**, before **Package results** or **Paper preparation**). Reconciles all accepted runs inside `analysis/<name>/` into one consolidated `analysis/<name>/docs/results.md` (covering **Check**, **Main**, and **Verify** numbers and cross-checks) and promotes them to the parent question's report (`docs/reports/<question>/results/README.md` and `docs/reports/<question>/README.md`).
 
-Skills: `analysis-report`, `scientific-critical-thinking`, `interrogate`, `show-me-your-work`. Specific principles: `principle-explain-the-number`, `principle-sources-not-memory`, `principle-exploratory-vs-confirmatory`, `principle-prove-it-works`.
+Skills: `analysis-report`, `acceptance-checks`, `scientific-critical-thinking`, `interrogate`, `show-me-your-work`. Specific principles: `principle-explain-the-number`, `principle-sources-not-memory`, `principle-exploratory-vs-confirmatory`, `principle-prove-it-works`.
 
 1. **Check consistency across runs.** Read `analysis/<name>/README.md`, `docs/method.md` (Deviations, Exclusions), `docs/review.md`, and every `docs/results/<figure>.md`. Verify `claim_for` matches the accepted `run_id` and no `Check`/`Main`/`Verify` findings contradict each other.
 2. **Finalize per-figure result pages (`analysis/<name>/docs/results/<figure>.md`).** Ensure each accepted figure's claim states exact numbers, units, `n`, spread, and limits (no `TODO`), and set `cited: true` for results that will feed a manuscript or report.

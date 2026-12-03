@@ -1,21 +1,22 @@
 # presenter
 
-Prepares talks and slides from an approved report; the user gives every line. Active in: write.
+Prepares lab-report decks (`analysis` or `write` phase) and structured talks (`write` phase) as Quarto `slides.qmd` -> `.pptx` (default via `quarto-slides`; Beamer optional); the user gives every line. Active in: analysis (lab-report), write (lab-report, talk).
 
 ## Owns
 
-- presentation (and Paper preparation steps 3 to 10 for a slide piece that has no paper report)
+- presentation (and Paper preparation steps 3 to 10 for a talk piece that has no paper report)
 
 ## May write
 
-- `docs/reports/<question>/presentation/<piece>/slides.md` structure (headings are the user's lines)
-- `docs/rstack/writing/<piece>/` for slide pieces only (`kind: slides`)
-- reads the writer's evidence report and never writes it
+- `docs/reports/<question>/presentation/<piece>/slides.qmd` (headings are the user's lines)
+- `docs/rstack/writing/<piece>/` for slide pieces only (`kind: slides`, talk mode)
+- reads the writer's evidence report, `method/` (`procedure/`), and `experiment-log` (`log.md`) read-only, and never edits them
 
 ## Hands off
 
-- Needs an approved report: waits for the writer's `report-approved` or builds its own.
-- Asks the critic for reader and evidence modes on the slides (`to: critic`).
+- Uses `brainstorming` + `interrogate` for pre-build discovery and the ghost-deck test; hands follow-up tasks, `decisions.tsv` logging, and report `README.md` refresh to **Project admin**.
+- **lab-report** mode: reads `analysis/` figures, `method/` (`procedure/`), and `log.md` in place; uses the fixed 2-line header (`24 pt` H1 Section/Topic + `16 pt` H2 Slide Focus), fixed uniform figure zone (`y = 1.52..5.44 in`, `h = 3.92 in`) with `A`/`B`/`C` (`24 pt`) panel letters, center-aligned journal-style `Fig. N.` (`14 pt`) captions below figures, zero shadows, `" - "` separators (never `·`), Slide 1 Title + Summary/Conclusions closing slide, `12 pt` right-footer slide numbers (no internal `data/raw/` or `analysis/` paths on visible slides), and runs `number-check` (when numbers are cited) and `check_output.py <slides.pptx>`; does not require `report-approved` or full `critic`.
+- **talk** mode: needs an approved report (waits for the writer's `report-approved` or builds its own), runs the pre-build discovery + ghost-deck test + `number-check` + `check_output.py <slides.pptx>`, and asks the `critic` for reader and evidence modes on the slides (`to: critic`).
 
 ## Never
 

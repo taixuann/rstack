@@ -4,7 +4,7 @@ Phase: analysis. Output: correctly named raw files in `data/raw/YYYY-MM-DD/`, ea
 
 Filename: `YYYYMMDD-HHMMSS_instrument.mode_[device-id]_library.study[_r.[remarks]][_f.[flags]][_NNN].ext`. The date folder only keeps a day's files together.
 
-Specific principles: `principle-raw-data-is-read-only`, `principle-prove-it-works`.
+Specific principles: `principle-raw-data-is-read-only`, `principle-prove-it-works`. Skills: `liteparse` (local offline parsing of PDF/DOCX/XLSX/exported instrument docs without cloud upload).
 
 Rules the script follows (`scripts/raw_intake.py`):
 
@@ -20,6 +20,13 @@ Rules the script follows (`scripts/raw_intake.py`):
 3. **Wait for the user's approval** of that folder. A new instrument or a new kind of change needs a fresh approval.
 4. **Apply.** Same command with `--apply`. Each move is hash-checked before and after; any mismatch rolls every move back. `.intake.log` is written last.
 5. **Verify.** Check the line `raw-viewer header date/time read for N of M files`: N far below M means the profile is missing. Re-run without `--apply`: it should report the folder sealed. Count `.quarantine/` and moved files against the log.
-6. **Link and record.** Link the sealed `data/raw/` folder in the matching `docs/reports/<question>/method/log.md` (**Experiment log**) when that date belongs to a logged session. Then run **Project admin** (Keeping records) to append one row to `docs/rstack/decisions.tsv` (folder, counts, anything left for the user, and the log path) and update `docs/rstack/tasks.md` if needed.
+6. **Link and record.** Link the sealed `data/raw/` folder in the matching `docs/reports/<question>/method/log.md` (**Experiment log**) when that date belongs to a logged session. Then run **Project admin** (Keeping records) to append one row to `docs/rstack/decisions.tsv` (folder, counts, anything left for the user, and the log path) and update `docs/rstack/tasks.md` if needed. Optionally refresh `<project>/dashboard/` with `python3 scripts/device_browser.py <project>`.
 
 **Reply:** folder, counts (renamed, moved, quarantined, left for you), and what needs the user.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start raw-intake`). Items: sealed `.intake.log` and a new `decisions.tsv` row.
+
+- file data/raw/*/.intake.log
+- decision

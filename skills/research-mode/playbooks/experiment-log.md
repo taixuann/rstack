@@ -13,3 +13,10 @@ The log records what was done, as run, against the frozen design or procedure. N
 Skills: `interrogate`, `brainstorming`, `show-me-your-work`. Specific principles: `principle-raw-data-is-read-only`, `principle-sources-not-memory`.
 
 **Reply:** the report log(s) updated, deviations recorded, data files waiting for approval or **Raw intake**, and unknowns still open.
+
+## Done when
+
+Checked by `scripts/verify_playbook.py` (start it with `start experiment-log question=<slug>`). Items: updated bench log and a new `decisions.tsv` row.
+
+- file docs/reports/{question}/method/log.md
+- decision
