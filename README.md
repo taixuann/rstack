@@ -7,18 +7,28 @@ rstack has 20 playbooks, 27 principles and one agent (`critic`, six modes), plus
 ## The six parts
 
 ```mermaid
-flowchart LR
-  D["2. Design<br/>question, hypothesis, power, protocol"] --> A["1. Analysis<br/>plan, run, review, package"]
-  A --> W["5. Writing<br/>report, draft, critique, package"]
-  W --> P["6. Presentation<br/>lab report, talk"]
-  M["3. Admin<br/>tasks, docs, state gates"] -.keeps in step.-> D
-  M -.keeps in step.-> A
-  M -.keeps in step.-> W
-  M -.keeps in step.-> P
-  S["4. Support<br/>figure it out, correct, reflect"] -.improves.-> D
-  S -.improves.-> A
-  S -.improves.-> W
-  S -.improves.-> P
+flowchart TB
+  classDef design fill:#dbe7f6,stroke:#4a78b5,color:#14223a,stroke-width:1.5px
+  classDef analysis fill:#d9efe0,stroke:#3f9462,color:#12301f,stroke-width:1.5px
+  classDef writing fill:#fbeccb,stroke:#b8851f,color:#3a2a08,stroke-width:1.5px
+  classDef present fill:#f6dcdc,stroke:#bf5a5a,color:#3a1414,stroke-width:1.5px
+  classDef side fill:#ececec,stroke:#8a8a8a,color:#222,stroke-width:1.5px,stroke-dasharray:4 3
+
+  subgraph flow["Every project moves through four parts"]
+    direction LR
+    D("<b>Design</b><br/>question, hypothesis,<br/>power, protocol"):::design
+    A("<b>Analysis</b><br/>plan, run,<br/>review, package"):::analysis
+    W("<b>Writing</b><br/>report, draft,<br/>critique, package"):::writing
+    P("<b>Presentation</b><br/>lab report, talk"):::present
+    D ==> A ==> W ==> P
+  end
+
+  M("<b>Admin</b><br/>keeps every part in step<br/>tasks, docs,<br/>state gates"):::side
+  S("<b>Support</b><br/>improves every part<br/>figure it out,<br/>correct, reflect"):::side
+  flow ~~~ M
+  flow ~~~ S
+
+  style flow fill:none,stroke:#8a8a8a,stroke-width:1px
 ```
 
 | Part | Use it when | Playbooks |

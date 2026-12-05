@@ -267,18 +267,49 @@ def _read_custom_views(project: Path, out_file: Path, out_dir: Path) -> list[dic
     return views
 
 
-def _read_devices(project: Path) -> tuple[list, list]:
-    """Devices and per-file junction records, reusing device_browser's filename parser. Read only."""
+JSTATUS = ("untested", "ok", "short", "open", "noisy", "forming-only")
+
+
+def _read_devices(project: Path) -> tuple[list, list, dict]:
+    """Devices, per-file junction records and per-junction metadata (data/metadata/<device>.yaml). Read only."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import device_browser
-        d = device_browser.scan_project(project, preview=False)
+        d = device_browser.scan_project(project, preview=True)
     except Exception:
-        return [], []
-    keys = ("id", "name", "film", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "stages")
+        return [], [], {}
+    keys = ("id", "name", "film", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages")
     devs = [{k: x.get(k) for k in keys} for x in d.get("devices", [])]
-    recs = [[r["path"], r["device_key"], r["scope"], r.get("row"), r.get("col"), r["study"], r["date"]] for r in d.get("records", [])]
-    return devs, recs
+    recs = []
+    for r in d.get("records", []):
+        p = r.get("preview") or {}
+        recs.append([r["path"], r["device_key"], r["scope"], r.get("row"), r.get("col"), r["study"], r["date"],
+                     r.get("remarks", ""), r.get("flags", ""), r.get("idx", ""), r["timestamp"][11:],
+                     p.get("vRange", ""), p.get("step", ""), p.get("compliance", "")])
+    meta = {k: (v.get("junctions") or {}) for k, v in (d.get("metadata") or {}).items()}
+    return devs, recs, meta
+
+
+def _save_metadata(project: Path, device: str, junctions) -> str:
+    """Write data/metadata/<device>.yaml from the dashboard. Returns an error text, or '' on success."""
+    import re as _re
+    if not isinstance(junctions, dict) or not device or len(device) > 80:
+        return "bad payload"
+    clean = {}
+    for k, v in junctions.items():
+        if not _re.fullmatch(r"r\d{1,2}-c\d{1,2}", str(k)) or not isinstance(v, dict):
+            return f"bad junction {k!r}"
+        st = v.get("status", "untested")
+        fl = v.get("flags", [])
+        if st not in JSTATUS or not isinstance(fl, list) or not all(isinstance(x, str) and len(x) < 60 for x in fl):
+            return f"bad value for {k}"
+        note = str(v.get("note", ""))[:2000]
+        if st != "untested" or fl or note:
+            clean[k] = {"status": st, "flags": fl, "note": note}
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import device_browser
+    device_browser.save_device_metadata(project, device, clean)
+    return ""
 
 
 def _read_reports(project: Path, out_dir: Path) -> tuple[list, dict]:
@@ -451,7 +482,7 @@ def collect(project: Path, out_file: Path) -> dict:
     reports_dir = project / "docs/reports"
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
-    devices, dev_records = _read_devices(project)
+    devices, dev_records, dev_meta = _read_devices(project)
     reports, report_docs = _read_reports(project, out_dir)
     return {
         "project": project.name,
@@ -470,6 +501,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "reports": reports,
         "report_docs": report_docs,
         "dev_records": dev_records,
+        "dev_meta": dev_meta,
         "custom_views": [v for v in _read_custom_views(project, out_file, out_dir) if not (devices and v["rel"] == "dashboard/index.html")],
         "analyses": _read_analyses(project, out_dir),
         "raw": _read_raw(project),
@@ -520,7 +552,7 @@ def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool
             super().do_GET()
 
         def do_POST(self):
-            if self.path not in ("/api/flags", "/api/reveal", "/api/task"):
+            if self.path not in ("/api/flags", "/api/reveal", "/api/task", "/api/metadata"):
                 self.send_error(404)
                 return
             length = int(self.headers.get("Content-Length", "0"))
@@ -529,6 +561,13 @@ def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool
                 payload = json.loads(raw.decode("utf-8"))
                 if self.path == "/api/task":
                     err = _set_task(project, str(payload.get("kind", "")), str(payload.get("phase", "")), str(payload.get("goal", "")), str(payload.get("text", "")), bool(payload.get("done")))
+                    self.send_response(400 if err else 200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": not err, "error": err}).encode())
+                    return
+                if self.path == "/api/metadata":
+                    err = _save_metadata(project, str(payload.get("device", "")), payload.get("junctions"))
                     self.send_response(400 if err else 200)
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
@@ -603,6 +642,9 @@ def selftest():
         assert preview_file(proj, "../etc/passwd")["error"]
         assert "No preview" in preview_file(proj, "README.md")["error"]
         assert _reveal(proj, "../outside.txt") == "path not allowed" and _reveal(proj, "missing.png") == "path not allowed"
+        assert _save_metadata(proj, "s1", {"r1-c2": {"status": "ok", "flags": ["volatile"], "note": "n"}, "r1-c3": {}}) == ""
+        assert "volatile" in (proj / "data/metadata/s1.yaml").read_text() and "r1-c3" not in (proj / "data/metadata/s1.yaml").read_text()
+        assert _save_metadata(proj, "s1", {"../x": {}}) and _save_metadata(proj, "s1", {"r1-c1": {"status": "bad"}}) and _save_metadata(proj, "s1", [])
         out = write_dashboard(proj, proj / "dashboard/rstack.html")
         text = out.read_text()
         for expected in ("Demo Project", "nyquist.png", "approved", "Custom View", "custom-view.html", "Use EIS"):

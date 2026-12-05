@@ -94,7 +94,7 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .dot.t-green::before{background:var(--ok)}.dot.t-yellow::before{background:var(--warn)}.dot.t-red::before{background:var(--bad)}
 .btn{border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:0 10px;height:30px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
 .btn:hover{background:var(--hover)} .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip{border:1px solid var(--line2);border-radius:99px;padding:0 12px;height:27px;font-size:13px;background:var(--bg)} .chip:hover{background:var(--hover)} .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{border:1px solid var(--line);border-radius:6px;padding:0 10px;height:26px;font-size:13px;background:var(--bg);display:inline-flex;align-items:center} .chip:hover{background:var(--hover)} .chip.on{background:var(--sel);color:var(--ink);border-color:var(--line2);font-weight:650}
 .opt{cursor:pointer;border:0;font:inherit;font-size:13px;font-weight:500} .opt.on{box-shadow:0 0 0 2px var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
@@ -106,7 +106,7 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .cb .i{width:12px;height:12px;stroke-width:3}
 .cb.on{background:var(--ink);color:var(--bg)}
 .todo.clk{cursor:pointer;border-radius:4px;padding:3px 6px;margin:0 -6px} .todo.clk:hover,.todo.sel{background:var(--hover)}
-.xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:#000;stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:#000;stroke-width:2.8}
+.fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:270px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink)} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto 26px;align-items:center;gap:8px;min-height:32px;padding:0 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{border-color:transparent;background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{border-color:var(--line2);background:var(--bg);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} .jcard{margin:14px 0 8px;padding:8px 12px} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:16px 0 10px;padding:14px;border-radius:8px;background:#fafaf8} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:#000} .fld{width:100%;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;background:#fff;color:#000} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:#000} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:#fafaf8;cursor:pointer} .dcard:hover{background:#f1f1ee} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:#000;stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0} .dtxt b{color:#000;font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:#000;stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:#000;stroke-width:2.8}
 .xbar{display:grid;gap:5px;margin:12px 0;max-width:520px} .cell{height:40px;border-radius:4px;border:0;background:var(--hover);font-size:12px;color:var(--ink)} .cell:hover{border-color:var(--ink)} .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
 .scrolled>.phead{box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .plot{margin-top:6px} .plot svg{width:100%;height:auto;display:block;background:#fff;border-radius:4px;font-family:Arial,Helvetica,sans-serif}
@@ -196,7 +196,7 @@ const store = { get(k,d){try{return JSON.parse(localStorage.getItem("rstack:"+D.
 
 /* Monochrome line icons, drawn in currentColor so they follow the ink. */
 const ICONS = {
-  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
   folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', chart:'<path d="M5 20v-7M12 20V5M19 20v-10"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -245,7 +245,7 @@ const provOf = a => (D.analyses.find(x => x.id===a) || {}).prov;
 /* ---- router ---- */
 let route = { kind:"home", id:"" }, query = "", fview = store.get("fview","gallery"), rview = "latest"; const openG = new Set(store.get("open", [groups[0]]));
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
-function parseHash(){ selTask = null; const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; render(); }
+function parseHash(){ selTask = null; const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
 addEventListener("hashchange", parseHash);
 document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if(!t) return; e.preventDefault(); const [k,...r]=t.dataset.go.split(":"); go(k, r.join(":")); });
 
@@ -259,7 +259,8 @@ function renderLeft(){
    ${item("home:","home","Overview",null,0,cur("home",""))}${item("figs:","image","All figures",FIGS.length,0,cur("figs",""))}${item("runs:","branch","Provenance runs",D.runs.length,0,cur("runs",""))}${item("decisions:","list","Decisions",D.decisions.length,0,cur("decisions",""))}`;
   if(D.devices.length || D.custom_views.length){ h += `<div class="sec"><span>Custom views</span><span>${(D.devices.length?1:0)+D.custom_views.length}</span></div>`;
     if(D.devices.length){ h += item("devices:","chip","Devices",D.devices.length,0,cur("devices",""));
-      if(route.kind==="devices"||route.kind==="device") h += D.devices.map(d => item("device:"+d.id,"chip",d.id,d.file_count,1,cur("device",d.id))).join(""); }
+      if(route.kind==="devices"||route.kind==="device") for(const [k, v] of serList()){ const vs = v.filter(d => !q || d.id.toLowerCase().includes(q)); if(!vs.length) continue; const open = q || !closedS.has(k);
+        h += `<button class="item" style="--d:1" data-ser="${esc(k)}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span><span class="lbl">${esc(k)} series</span><span class="n">${vs.length}</span></button>` + (open ? vs.map(d => item("device:"+d.id,"chip",d.id,d.file_count,2,cur("device",d.id))).join("") : ""); } }
     h += D.custom_views.map(v => item("view:"+v.href,"puzzle",v.name,null,0,cur("view",v.href))).join(""); }
   if(D.reports.length){ h += `<button class="sec" data-go="reports:"><span>Reports</span><span>${D.reports.length}</span></button>` + D.reports.map(r => item("report:"+r.name,"book",r.name,r.docs.length,0,cur("report",r.name))).join(""); }
   h += `<button class="sec" data-go="analyses:"><span>Analyses</span><span>${D.analyses.length}</span></button>`;
@@ -289,7 +290,7 @@ function renderLeft(){
   if(keep){ const i = $("#q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 $("#left").addEventListener("click", e => { const m = e.target.closest("[data-m]"); if(m){ const k = m.dataset.m; openM.has(k) ? openM.delete(k) : openM.add(k); store.set("openM",[...openM]); renderLeft(); return; } const g = e.target.closest("[data-g]"); if(!g) return; const k=g.dataset.g; if(openG.has(k) && route.kind==="group" && route.id===k) openG.delete(k); else openG.add(k); store.set("open",[...openG]); renderLeft(); });
-$("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["decisions","date","figs","runs","analyses","group","rawlist","devices","reports"].includes(route.kind)) renderCenter(); });
+$("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["decisions","date","figs","runs","analyses","group","rawlist","devices","device","reports"].includes(route.kind)) renderCenter(); });
 
 /* ---- panel 2: building blocks ---- */
 const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Toggle explorer">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""]; return (i?`<span class="sep">/</span>`:"")+(to?`<button class="crumb" data-go="${esc(to)}">${esc(label)}</button>`:`<span class="crumb cur">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Toggle details">${ic("right")}</button></div>`;
@@ -330,45 +331,121 @@ function vHome(){
 }
 /* ---- devices (native custom view) ---- */
 const devOf = id => D.devices.find(d => d.id===id);
-function vDevices(){ const q = query.toLowerCase(), rows = D.devices.filter(d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")).toLowerCase().includes(q));
-  return bar(["Overview","home:"],"Devices") + `<div class="page">${head("chip","Devices",prop("hash","Devices",`${D.devices.length} devices, ${D.dev_records.length} files`)+prop("info","Source","Parsed from raw file names and docs/reports/samples.yaml. Read only."))}
-   <h2>All devices <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Device</th><th>Film</th><th>Grid</th><th>Files</th><th>Junctions with data</th><th>Latest date</th></tr></thead>${rows.map(d=>`<tr class="click" data-go="device:${esc(d.id)}"><td class="title">${esc(d.id)}</td><td class="muted">${esc(d.film||d.name||"")}</td><td class="num">${d.rows}×${d.cols}</td><td class="num">${d.file_count}</td><td class="num">${Object.keys(d.cells||{}).length}</td><td class="mono">${esc((d.dates||[]).slice(-1)[0]||"")}</td></tr>`).join("")}</table></div></div>`; }
+const serOf = d => ((d.id.match(/^[a-z]+/i)||["?"])[0]).toUpperCase(), numOf = d => +((d.id.match(/\d+/)||[0])[0]);
+const serList = () => { const m = {}; D.devices.forEach(d => (m[serOf(d)] = m[serOf(d)]||[]).push(d)); return Object.entries(m).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>[k, v.sort((a,b)=>numOf(a)-numOf(b)||a.id.localeCompare(b.id))]); };
+function miniXB(d){ const R = d.rows||6, C = d.cols||6, cells = d.cells||{}, max = Math.max(1,...Object.values(cells)), s = 11, g = 2;
+  let o = `<svg class="mini" viewBox="0 0 ${C*(s+g)-g} ${R*(s+g)-g}" aria-label="Crossbar ${R} by ${C}">`;
+  for(let r=1;r<=R;r++) for(let c=1;c<=C;c++){ const k = `r${r}-c${c}`, n = cells[k]||0; o += `<rect data-gocell="${esc(d.id)}|${k}" x="${(c-1)*(s+g)}" y="${(r-1)*(s+g)}" width="${s}" height="${s}" rx="2" stroke="${n?"#8a8a85":"#d6d6d2"}" stroke-width=".8" style="fill:${n?(JCOL[jm(d.id,k).status]||`color-mix(in srgb,var(--ok) ${Math.round(18+62*n/max)}%,#fff)`):"#ececea"}"><title>${esc(d.id)} ${k}: ${n} files</title></rect>`; }
+  return o + `</svg>`; }
+function vDevices(){ const q = query.toLowerCase(), all = serList(), cur = route.series||"";
+  const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")).toLowerCase().includes(q);
+  const groups = all.filter(([k]) => !cur || k===cur).map(([k,v]) => [k, v.filter(match)]).filter(([,v]) => v.length);
+  const n = groups.reduce((a,[,v]) => a+v.length, 0);
+  return bar(["Overview","home:"],"Devices") + `<div class="page">${head("chip","Devices",prop("hash","Devices",`${D.devices.length} devices in ${all.length} series, ${D.dev_records.length} files`)+prop("info","Source","Parsed from raw file names and docs/reports/samples.yaml. Read only. Each pad is a junction, darker means more files; click a pad to open that junction."))}
+   <div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
+   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || `<p class="meta">No device matches.</p>`}</div>`; }
 function devRecs(d){ return D.dev_records.filter(r => r[1]===d.id && (!route.cell || ("r"+r[3]+"-c"+r[4])===route.cell) && (!route.study || r[5]===route.study) && (!route.scope || r[2]===route.scope)); }
 const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p => recs.some(r => r[0]===p)); return have.length ? have : recs.slice(0,1).map(r => r[0]); };
-function crossbarSVG(d, sel, ring){ const rows = d.rows||6, cols = d.cols||6, padL = 30, padT = 24, st = 38, w = padL+cols*st+12, h = padT+rows*st+12, cells = d.cells||{}, max = Math.max(1, ...Object.values(cells));
+/* junction metadata: status, flags, note. Live: data/metadata/<device>.yaml through /api/metadata. Static: this browser. */
+const JST = ["untested","ok","short","open","noisy","forming-only"], JCOL = { ok:"#bfe3cf", short:"#f4bdb3", open:"#dededa", noisy:"#f7dca4", "forming-only":"#dccbf3" };
+const DM = JSON.parse(JSON.stringify(D.dev_meta || {})); { const l = store.get("dmeta", {}); for(const dv in l) DM[dv] = Object.assign(DM[dv] || {}, l[dv]); }
+const closedS = new Set(store.get("closedS", [])); const DEVST = { group:"scope>vRange>step_icc", map:"status", closed:new Set() }, RIDX = new Map(D.dev_records.map((r,i) => [r[0], i]));
+const jm = (dv, k) => (DM[dv] || {})[k] || { status:"untested", flags:[], note:"" };
+async function saveJ(dv, k, patch){
+  (DM[dv] ||= {})[k] = Object.assign({}, jm(dv,k), patch); let msg = "Saved in this browser";
+  if(LIVE){ try{ const r = await fetch("/api/metadata",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:dv,junctions:DM[dv]})}); const j = await r.json(); msg = j.ok ? `Saved to data/metadata/${dv}.yaml` : "Save failed: "+j.error; }catch(e){ msg = "Save failed: "+e; } }
+  else store.set("dmeta", Object.assign({}, store.get("dmeta", {}), { [dv]: DM[dv] }));
+  toast(msg); }
+const jYaml = dv => `device: ${dv}\njunctions:\n` + Object.entries(DM[dv]||{}).filter(([,v]) => v.status!=="untested" || (v.flags||[]).length || v.note).map(([k,v]) => `  ${k}:\n    status: ${v.status}\n    flags: ${JSON.stringify(v.flags||[])}\n    note: ${JSON.stringify(v.note||"")}\n`).join("");
+const stSw = st => `<i class="sw" style="background:${JCOL[st]||"#f3f3f1"};${JCOL[st]?"":"box-shadow:inset 0 0 0 1px #c9c9c4"}"></i>`;
+function padFill(d, k, mode, max){ const n = (d.cells||{})[k]||0, st = jm(d.id,k).status;
+  if(!n) return "#f3f3f1"; if(mode==="status" && JCOL[st]) return JCOL[st];
+  return `color-mix(in srgb,var(--ok) ${Math.round(16+44*n/max)}%,#fff)`; }
+function statusSummary(d){ const c = {}; Object.keys(d.cells||{}).forEach(k => { const st = jm(d.id,k).status; c[st] = (c[st]||0)+1; }); return JST.filter(x => c[x]).map(x => `${stSw(x)}${c[x]} ${x}`).join("&emsp;") || "none"; }
+function crossbarSVG(d, sel, ring){ const rows = d.rows||6, cols = d.cols||6, padL = 30, padT = 24, st = 38, w = padL+cols*st+12, h = padT+rows*st+12, cells = d.cells||{}, max = Math.max(1, ...Object.values(cells)), mode = DEVST.map, ord = d.cell_order||{};
   let o = `<svg class="xb" viewBox="0 0 ${w} ${h}" role="group" aria-label="Crossbar ${rows} by ${cols}">`;
-  for(let c=1;c<=cols;c++){ const x = padL+(c-1)*st+st/2; o += `<rect x="${x-3}" y="${padT-6}" width="6" height="${rows*st+12}" rx="2" fill="#dcdcd8"/><text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" fill="#000" font-family="var(--mono)">C${c}</text>`; }
-  for(let r=1;r<=rows;r++){ const y = padT+(r-1)*st+st/2; o += `<rect x="${padL-6}" y="${y-2.5}" width="${cols*st+12}" height="5" rx="2" fill="#c4c4bf"/><text x="${padL-10}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#000" font-family="var(--mono)">R${r}</text>`; }
-  for(let r=1;r<=rows;r++) for(let c=1;c<=cols;c++){ const k = `r${r}-c${c}`, n = cells[k]||0, x = padL+(c-1)*st+st/2, y = padT+(r-1)*st+st/2;
-    const on = sel===k, stroke = on ? "#000" : ring.has(k) ? "#000" : n ? "#fff" : "#cfcfca";
-    o += `<g class="xcell" data-cell="${k}" role="button" tabindex="0" aria-label="Row ${r}, column ${c}, ${n} files"><title>${d.id} ${k}: ${n} files</title><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="5" stroke="${stroke}" stroke-width="${on?2.8:ring.has(k)?1.6:1}" style="fill:${n?`color-mix(in srgb,var(--ok) ${Math.round(14+46*n/max)}%,#fff)`:"#f3f3f1"}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="${n?"#000":"#9a9a95"}">${n||""}</text></g>`; }
+  for(let c=1;c<=cols;c++){ const x = padL+(c-1)*st+st/2; o += `<rect x="${x-3}" y="${padT-6}" width="6" height="${rows*st+12}" rx="2" fill="#cfcfca"/><text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" fill="#000" font-family="var(--mono)">C${c}</text>`; }
+  for(let r=1;r<=rows;r++){ const y = padT+(r-1)*st+st/2; o += `<rect x="${padL-6}" y="${y-2.5}" width="${cols*st+12}" height="5" rx="2" fill="#b9b9b4"/><text x="${padL-10}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#000" font-family="var(--mono)">R${r}</text>`; }
+  for(let r=1;r<=rows;r++) for(let c=1;c<=cols;c++){ const k = `r${r}-c${c}`, n = cells[k]||0, x = padL+(c-1)*st+st/2, y = padT+(r-1)*st+st/2, m = jm(d.id,k), mark = m.flags.length || m.note;
+    const on = sel===k, stroke = on || ring.has(k) ? "#000" : n ? "#8a8a85" : "#cfcfca", txt = mode==="order" ? (ord[k]||"") : (n||"");
+    o += `<g class="xcell" data-cell="${k}" role="button" tabindex="0" aria-label="Row ${r}, column ${c}, ${n} files, ${m.status}"><title>${d.id} ${k}: ${n} files, ${m.status}${m.flags.length?", "+m.flags.join(", "):""}</title><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="5" stroke="${stroke}" stroke-width="${on?2.8:ring.has(k)?1.8:1.2}" style="fill:${padFill(d,k,mode,max)}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="${n?"#000":"#9a9a95"}">${txt}</text>${mark?`<circle cx="${x+11}" cy="${y-11}" r="3" fill="#000"/>`:""}</g>`; }
   return o + `</svg>`; }
-function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const sel = route.cell||"", cells = d.cells||{};
-  const recs = devRecs(d), shown = recs.slice(0,300), picked = devSel(d), on = new Set(picked);
-  const ring = new Set(D.dev_records.filter(r => on.has(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
-  const sc = (v, label, n) => `<button class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`;
-  return bar(["Overview","home:"],["Devices","devices:"],d.id) + `<div class="page">
-   <div class="xtop"><div>${crossbarSVG(d, sel, ring)}</div><div>
-     <h3 style="margin-top:4px">Crossbar ${d.rows}×${d.cols}</h3>
-     <p class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data. ${d.junction_count ? "Click a pad to list its files. The plot is in the right panel." : "This device has no junction files, only device-wide ones."}</p>
-     <div class="row">${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
-     ${sel?`<div class="stack"><button class="btn" data-cell="${esc(sel)}">Show all junctions</button></div>`:""}</div></div>
+/* grouping and overlay */
+const GROUPS = [["scope>vRange>step_icc","Junction, voltage, Icc and step"],["vRange>step_icc>scope","Voltage, Icc and step, junction"],["scope>remark","Junction, remark"],["study>date","Study, date"],["date>scope","Date, junction"],["none","No grouping"]];
+function dimV(r, dim){ const dev = r[2]==="device";
+  if(dim==="scope") return dev ? "Fabrication (CV and CA)" : `Junction r${r[3]}-c${r[4]}`;
+  if(dim==="vRange") return dev ? r[5] : (r[11] || r[5]);
+  if(dim==="step_icc"){ if(dev) return r[7] || r[6]; const p = [r[13] ? "Icc "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean); return p.length ? p.join(", ") : "(default)"; }
+  if(dim==="study") return r[5]; if(dim==="remark") return r[7] || "(no remark)"; if(dim==="date") return r[6]; return "All"; }
+const cond = r => r[2]==="device" ? r[5] : [r[11], r[13] ? "Icc "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean).join(", ") || r[5];
+function rowHTML(r, on){ const k = on.indexOf(r[0]), fl = r[8] ? tag(r[8], "green") : "";
+  return `<div class="frow ${k>=0?"on":""}" data-sel="${esc(r[0])}"><span class="fck"><span class="cb ${k>=0?"on":""}" role="checkbox" aria-checked="${k>=0}" tabindex="0" data-ov="${esc(r[0])}" title="Overlay this file">${k>=0?ic("check"):""}</span>${k>=0?`<i class="sw" style="background:${NAT[k%NAT.length]}"></i>`:""}</span><span class="mono fw">${esc(r[6].slice(5))} ${esc(r[10])}</span><span class="mono fj">${r[3]!=null?`r${r[3]}-c${r[4]}`:"device"}</span><span class="fc">${esc(cond(r))}${r[9]?` <span class="meta mono">#${esc(r[9])}</span>`:""}</span><span class="fr">${r[7]?tag(r[7],"purple"):""}${fl}</span><button class="ghost fo" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></div>`; }
+function groupHTML(d, recs, dims, on, path, pre = []){
+  const head = (label, rs) => `<summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${esc(label)}</span><span class="gn">${rs.length}</span><button class="ovb quiet" data-gov="${rs.slice(0,12).map(r=>RIDX.get(r[0])).join(",")}" title="Plot ${Math.min(12,rs.length)} of these files together in the right panel">${ic("layers")}Overlay${rs.length>1?" "+Math.min(12,rs.length):""}</button></summary>`;
+  if(!dims.length){ const rows = recs.map(r => rowHTML(r, on)).join(""); if(!pre.length) return `<div class="frows">${rows}</div>`;
+    const key = d.id+"|"+path+"|"+pre.join("|"); return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}>${head(pre.join("  ›  "), recs)}<div class="frows">${rows}</div></details>`; }
+  const b = new Map(); recs.forEach(r => { const k = dimV(r, dims[0]); (b.get(k) || b.set(k, []).get(k)).push(r); });
+  if(b.size===1) return groupHTML(d, recs, dims.slice(1), on, path, [...pre, [...b.keys()][0]]);
+  return [...b].map(([k, rs]) => { const lab = [...pre, k], key = d.id+"|"+path+"|"+lab.join("|");
+    return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}>${head(lab.join("  ›  "), rs)}<div class="kids">${groupHTML(d, rs, dims.slice(1), on, path+"|"+lab.join("|"))}</div></details>`; }).join(""); }
+function jCard(d, sel){ const m = jm(d.id, sel);
+  return `<details class="jcard" data-dk="j" ${DEVST.j?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Junction ${esc(sel.toUpperCase())}</span>${stSw(m.status)}<span>${m.status}</span>${m.flags.map(f=>tag(f,"green")).join("")}</summary>
+   <div class="row" style="margin-top:8px">${JST.map(st => `<button class="chip ${m.status===st?"on":""}" data-jst="${st}">${stSw(st)}${st}</button>`).join("")}</div>
+   <label class="fl">Flags <span class="meta">comma separated</span></label><input class="fld" id="jFlags" value="${esc(m.flags.join(", "))}" placeholder="volatile, skim-pass">
+   <label class="fl">Note</label><textarea id="jNote" aria-label="Junction note" placeholder="What you saw on this junction">${esc(m.note)}</textarea>
+   <p class="meta">${LIVE ? `Saved to data/metadata/${esc(d.id)}.yaml` : `Saved in this browser. <a data-yaml="${esc(d.id)}">Download ${esc(d.id)}.yaml</a> and place it in data/metadata/.`}</p></details>`; }
+function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const sel = route.cell||"", cells = d.cells||{}, q = query.toLowerCase();
+  let recs = devRecs(d); if(q) recs = recs.filter(r => (r[0].split("/").pop()+" "+r[7]+" "+r[8]+" "+cond(r)).toLowerCase().includes(q));
+  const picked = devSel(d), on = picked, CAP = 400, shown = recs.slice(0, CAP);
+  const ring = new Set(D.dev_records.filter(r => on.includes(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
+  const sc = (v, label, n) => `<button class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`, mp = (v, label) => `<button class="chip ${DEVST.map===v?"on":""}" data-map="${v}">${label}</button>`;
+  const sib = serList().find(([k]) => k===serOf(d))[1], dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !(sel && x==="scope"));
+  return bar(["Overview","home:"],["Devices","devices:"],d.id) + `<div class="page"><div class="row sib">${sib.map(x=>`<button class="chip ${x.id===d.id?"on":""}" data-go="device:${esc(x.id)}" title="${esc(x.film||x.name||"")}">${esc(x.id)}${Object.keys(x.cells||{}).length?"":" ·"}</button>`).join("")}</div>
    ${head("chip", d.id,
     prop("info","Name",esc(d.name||"")) + prop("flask","Film",esc(d.film||"none recorded")) +
     prop("hash","Files",`${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)`) +
+    prop("check","Junction status",statusSummary(d)) +
     prop("calendar","Dates",(d.dates||[]).map(x=>`<a data-go="date:${esc(x)}">${esc(x)}</a>`).join(", ")))}
+   <details class="xsec" data-dk="xb" ${DEVST.xb===false?"":"open"}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Crossbar ${d.rows}×${d.cols}</span><span class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data</span></summary><div class="xtop"><div>${crossbarSVG(d, sel, ring)}</div><div>
+     <p class="meta">${d.junction_count ? "Click a pad to filter the files to that junction. Click it again to show all." : "This device has no junction files, only device-wide ones."}</p>
+     <div class="row"><span class="meta">Pad shows</span>${mp("status","Status")}${mp("count","Count")}${mp("order","Probe order")}</div>
+     <div class="row" style="margin-top:8px"><span class="meta">Scope</span>${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
+     ${DEVST.map==="status"?`<div class="row legend2">${JST.map(st=>`<span>${stSw(st)}${st}</span>`).join("")}</div>`:""}
+     ${sel?jCard(d, sel):`<p class="meta" style="margin-top:14px">Select a junction to set its status, flags and note.</p>`}</div></div></details>
    <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
-   <div class="row" style="margin-bottom:10px"><button class="chip ${route.study?"":"on"}" data-study="">All studies</button>${(d.studies||[]).map(t=>`<button class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-   <div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Junction</th><th>Study</th><th>File</th><th></th></tr></thead>${shown.map(r=>`<tr class="click ${on.has(r[0])?"selrow":""}" data-sel="${esc(r[0])}"><td class="mono">${esc(r[6])}</td><td>${esc(r[2])}</td><td class="mono">${r[3]!=null?`r${r[3]}-c${r[4]}`:""}</td><td>${tag(r[5],techColor(r[5]))}</td><td class="title">${esc(r[0].split("/").pop())}</td><td><button class="ghost" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></td></tr>`).join("")}</table></div>
-   <p class="meta">Click a row to plot it. Hold Shift or Cmd to overlay several files.</p>
+   <div class="row fbar"><span class="meta fk">Study</span><button class="chip ${route.study?"":"on"}" data-study="">All</button>${(d.studies||[]).map(t=>`<button class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+   <div class="row fbar"><div class="dd"><button class="fbtn" data-dd="group" aria-haspopup="menu" aria-expanded="${DEVST.dd==="group"}"><span class="meta">Group by</span><b>${esc(GROUPS.find(g=>g[0]===DEVST.group)[1])}</b>${ic("chev").replace('class="i"','class="i dn"')}</button>${DEVST.dd==="group"?`<div class="ddm" role="menu">${GROUPS.map(([v,l])=>`<button class="ddi ${DEVST.group===v?"on":""}" role="menuitemradio" aria-checked="${DEVST.group===v}" data-gsel="${v}"><span class="ck">${DEVST.group===v?ic("check"):""}</span>${l}</button>`).join("")}</div>`:""}</div>
+     <span class="grow"></span><span class="ovstate">${picked.map((p,i)=>`<i class="sw" style="background:${NAT[i%NAT.length]}"></i>`).join("")}<span class="meta">${picked.length} in the plot</span></span><button class="ovb" data-ovall title="Plot the first 12 files in this view together">${ic("layers")}Overlay view</button><button class="ovb" data-ovclear>Clear</button></div>
+   ${shown.length ? groupHTML(d, shown, dims, on, "") : `<p class="meta">No file matches the current filters.</p>`}
+   <p class="meta">Tick the box to overlay a file, or click a row to plot only that file. Search in the top left also filters these files.</p>
    ${(d.stages||[]).length?`<h2>Stages <small>${d.stages.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Study</th><th>Files</th></tr></thead>${d.stages.map(s=>`<tr class="click" data-go="date:${esc(s.date)}"><td class="mono">${esc(s.date)}</td><td>${esc(s.scope)}</td><td>${tag(s.study,techColor(s.study))}</td><td class="num">${s.count}</td></tr>`).join("")}</table></div>`:""}</div>`; }
 document.addEventListener("click", e => { const c = e.target.closest("[data-scope]"); if(!c || route.kind!=="device") return; route.scope = c.dataset.scope; route.cell = ""; route.sel = null; renderCenter(); renderRight(); });
 document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("xcell")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
-document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); if(!r || route.kind!=="device" || e.target.closest("[data-go]")) return; const d = devOf(route.id), p = r.dataset.sel;
+document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); if(!r || route.kind!=="device" || e.target.closest("[data-go],[data-ov]")) return; const d = devOf(route.id), p = r.dataset.sel;
   route.sel = (e.shiftKey||e.metaKey||e.ctrlKey) ? (devSel(d).includes(p) ? devSel(d).filter(x=>x!==p) : [...devSel(d), p].slice(-8)) : [p]; renderCenter(); renderRight(); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-study]"); if(!c || route.kind!=="device") return; route.study = c.dataset.study; route.sel = null; renderCenter(); renderRight(); });
 document.addEventListener("click", async e => { const b = e.target.closest("[data-cp]"); if(b) toast(await copyText(b.dataset.cp) ? "Copied "+b.dataset.cp : "Copy failed"); });
 document.addEventListener("click", e => { const c = e.target.closest("[data-cell]"); if(!c || route.kind!=="device") return; route.cell = route.cell===c.dataset.cell ? "" : c.dataset.cell; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-series]"); if(!c || route.kind!=="devices") return; route.series = c.dataset.series; renderCenter(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-gocell]"); if(!c) return; e.stopPropagation(); const [id,k] = c.dataset.gocell.split("|"); window.__cell = (devOf(id).cells||{})[k] ? k : ""; go("device", id); }, true);
+const devSet = list => { route.sel = list.slice(-12); renderCenter(); renderRight(); };
+document.addEventListener("click", e => { const c = e.target.closest("[data-ov]"); if(!c || route.kind!=="device") return; const p = c.dataset.ov, cur = devSel(devOf(route.id)); devSet(cur.includes(p) ? cur.filter(x => x!==p) : [...cur, p]); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-gov]"); if(!c || route.kind!=="device") return; e.preventDefault(); devSet(c.dataset.gov.split(",").map(i => D.dev_records[+i][0])); });
+document.addEventListener("click", e => { if(route.kind!=="device") return; if(e.target.closest("[data-ovall]")){ const d = devOf(route.id); devSet(devRecs(d).slice(0,12).map(r => r[0])); } else if(e.target.closest("[data-ovclear]")){ route.sel = null; renderCenter(); renderRight(); } });
+document.addEventListener("click", e => { const c = e.target.closest("[data-map]"); if(!c) return; DEVST.map = c.dataset.map; renderCenter(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-jst]"); if(!c || route.kind!=="device" || !route.cell) return; saveJ(route.id, route.cell, { status:c.dataset.jst }).then(() => renderCenter()); renderCenter(); });
+document.addEventListener("change", e => { if(e.target.id==="gsel"){ DEVST.group = e.target.value; renderCenter(); } if(e.target.id==="jFlags" && route.cell){ saveJ(route.id, route.cell, { flags:e.target.value.split(",").map(x => x.trim()).filter(Boolean) }).then(() => renderCenter()); } });
+document.addEventListener("input", e => { if(e.target.id==="jNote" && route.cell){ const dv = route.id, k = route.cell, v = e.target.value; clearTimeout(window._jn); window._jn = setTimeout(() => saveJ(dv, k, { note:v }), 600); } });
+document.addEventListener("toggle", e => { const t = e.target, k = t.dataset && t.dataset.gk, dk = t.dataset && t.dataset.dk; if(k) t.open ? DEVST.closed.delete(k) : DEVST.closed.add(k); if(dk) DEVST[dk] = t.open; }, true);
+document.addEventListener("click", e => { const c = e.target.closest("[data-yaml]"); if(!c) return; const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([jYaml(c.dataset.yaml)],{type:"text/yaml"})); a.download = c.dataset.yaml+".yaml"; a.click(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-ser]"); if(!c) return; const k = c.dataset.ser; closedS.has(k) ? closedS.delete(k) : closedS.add(k); store.set("closedS",[...closedS]); renderLeft(); });
+document.addEventListener("mouseover", e => { if(route.kind!=="device") return; const r = e.target.closest("[data-sel]"), p = r ? r.dataset.sel : null; if(p!==DEVST.hover){ DEVST.hover = p; renderRight(); } });
+document.addEventListener("mouseout", e => { if(route.kind!=="device" || !DEVST.hover) return; if(!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("[data-sel]"))){ DEVST.hover = null; renderRight(); } });
+document.addEventListener("click", e => { const t = e.target.closest("[data-dd]"), g = e.target.closest("[data-gsel]");
+  if(g){ DEVST.group = g.dataset.gsel; DEVST.dd = ""; renderCenter(); return; }
+  if(t){ DEVST.dd = DEVST.dd===t.dataset.dd ? "" : t.dataset.dd; renderCenter(); return; }
+  if(DEVST.dd && !e.target.closest(".ddm")){ DEVST.dd = ""; renderCenter(); } });
+addEventListener("keydown", e => { if(e.key==="Escape" && DEVST.dd){ DEVST.dd = ""; renderCenter(); } });
 /* ---- reports: render docs/reports markdown ---- */
 const mdRel = (base, href) => { const parts = base.split("/").slice(0,-1); for(const p of href.split("#")[0].split("/")){ if(p==="."||p==="") continue; if(p==="..") parts.pop(); else parts.push(p); } return parts.join("/"); };
 const mdInline = (t, base) => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,h) => { if(/^https?:/.test(h)) return `<a href="${h}" target="_blank" rel="noopener">${a}</a>`; const t = mdRel(base, h.replace(/&amp;/g,"&")); return D.report_docs[t] ? `<a data-go="doc:${esc(t)}">${a}</a>` : a; });
@@ -505,17 +582,21 @@ function natureSVG(ser, o){ const W=300, H=252, L=58, T=8, PW=223, PH=189;
   const sx = v => L + (v-x0)/(x1-x0)*PW, sy = v => T + PH - (v-y0)/(y1-y0)*PH;
   const xt = niceTicks(x0,x1,5).filter(v => v>=x0&&v<=x1), yt = o.log ? (() => { const a=Math.ceil(y0), b=Math.floor(y1), st=Math.max(1,Math.ceil((b-a)/4)), r=[]; for(let k=a;k<=b;k+=st) r.push(k); return r.length?r:[Math.round((y0+y1)/2)]; })() : niceTicks(y0,y1,5).filter(v => v>=y0&&v<=y1);
   const yl = v => o.log ? `10<tspan dy="-4" font-size="7">${v}</tspan>` : natNum(v);
-  const lines = P.map(r => `<polyline fill="none" stroke="${r.color}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" points="${r.pts.map(p=>sx(p[0]).toFixed(1)+","+sy(p[1]).toFixed(1)).join(" ")}"/>` + (o.pts ? r.pts.map(p=>`<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="2" fill="${r.color}"/>`).join("") : "")).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.y)} against ${esc(o.x)}"><g fill="none" stroke="#000" stroke-width="1.06"><rect x="${L}" y="${T}" width="${PW}" height="${PH}"/>
+  const lines = P.map(r => `<polyline fill="none" stroke="${r.color}" ${r.dash?`stroke-dasharray="${r.dash}" `:""}opacity="${r.op??1}" stroke-width="${r.w||1.3}" stroke-linejoin="round" stroke-linecap="round" points="${r.pts.map(p=>sx(p[0]).toFixed(1)+","+sy(p[1]).toFixed(1)).join(" ")}"/>` + (o.pts ? r.pts.map(p=>`<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="2" fill="${r.color}"/>`).join("") : "")).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.yl||o.y)} against ${esc(o.xl||o.x)}"><g fill="none" stroke="#000" stroke-width="1.06"><rect x="${L}" y="${T}" width="${PW}" height="${PH}"/>
    ${xt.map(v=>`<path d="M${sx(v).toFixed(1)} ${T+PH}v5.7"/>`).join("")}${yt.map(v=>`<path d="M${L} ${sy(v).toFixed(1)}h-5.7"/>`).join("")}</g>
    <g font-size="10" fill="#000">${xt.map(v=>`<text x="${sx(v).toFixed(1)}" y="${T+PH+18}" text-anchor="middle">${natNum(v)}</text>`).join("")}${yt.map(v=>`<text x="${L-9}" y="${(sy(v)+3.5).toFixed(1)}" text-anchor="end">${yl(v)}</text>`).join("")}</g>
-   <g font-size="10.7" fill="#000"><text x="${L+PW/2}" y="${H-8}" text-anchor="middle">${esc(o.x)}</text><text transform="translate(12 ${T+PH/2}) rotate(-90)" text-anchor="middle">${o.log?"log ":""}${esc(o.y)}</text></g>${lines}</svg>`; }
-const pickXY = cols => { const x = cols.find(c => /potential|voltage|\(V\)|^V$/i.test(c)) || cols[0], y = cols.find(c => c!==x && /current|\(A\)|^I$/i.test(c)) || cols.find(c => c!==x);
-  return [x, y]; };
+   <g font-size="10.7" fill="#000"><text x="${L+PW/2}" y="${H-8}" text-anchor="middle">${esc(o.xl||o.x)}</text><text transform="translate(12 ${T+PH/2}) rotate(-90)" text-anchor="middle">${esc(o.log ? (o.yl||o.y).replace("Current","|Current|") : (o.yl||o.y))}</text></g>${lines}</svg>`; }
+const clean = c => c.replace(/^WE\(\d\)\./,"").replace(/ applied/,"");
+function pickXY(cols, name = ""){ let x, y, xl, yl;
+  if(/_iv\./i.test(name)){ [x, y] = cols; xl = "Voltage (V)"; yl = "Current (A)"; }
+  else if(/_ca\./i.test(name)){ x = cols.find(c => /^time/i.test(c)) || cols[0]; y = cols.find(c => /current/i.test(c)) || cols[1]; xl = "Time (s)"; yl = "Current (A)"; }
+  else { x = cols.find(c => /potential|voltage|\(V\)|^V$/i.test(c)) || cols[0]; y = cols.find(c => c!==x && /current|\(A\)|^I$/i.test(c)) || cols.find(c => c!==x); }
+  return [x, y, xl || clean(x), yl || clean(y)]; }
 function plotHTML(items, o = {}){ const first = items.find(i => i.pv && i.pv.series && Object.keys(i.pv.series).length >= 2); if(!first) return `<p class="meta">Needs two numeric columns to plot.</p>`;
-  const [x, y] = pickXY(Object.keys(first.pv.series));
-  const ser = items.filter(i => i.pv && i.pv.series && i.pv.series[x] && i.pv.series[y]).map((i,k) => ({label:i.label, x:i.pv.series[x], y:i.pv.series[y], color:NAT[k%NAT.length]}));
-  return `<div class="plot">${natureSVG(ser, {x, y, log:!!o.log, pts:false})}${ser.length>1?`<div class="legend">${ser.map(r=>`<div><i style="background:${r.color}"></i>${esc(r.label)}</div>`).join("")}</div>`:""}</div>`; }
+  const [x, y, xl, yl] = pickXY(Object.keys(first.pv.series), first.path||first.label);
+  const ser = items.filter(i => i.pv && i.pv.series && i.pv.series[x] && i.pv.series[y]).map((i,k) => ({label:i.label, x:i.pv.series[x], y:i.pv.series[y], color:NAT[k%NAT.length], dash:k>=NAT.length?"5 3":"", op:o.hi && i.path!==o.hi ? .16 : 1, w:o.hi && i.path===o.hi ? 2.1 : 1.3}));
+  return `<div class="plot">${natureSVG(ser, {x, y, xl, yl, log:!!o.log, pts:false})}${ser.length>1?`<div class="legend">${ser.map(r=>`<div><i style="background:${r.color}"></i>${esc(r.label)}</div>`).join("")}</div>`:""}</div>`; }
 const bundles = {}, loaded = new Set();
 const loadBundle = key => bundles[key] ||= new Promise(res => { const el = document.createElement("script"); el.src = "rstack-assets/preview/" + encodeURIComponent(key) + ".js?v=" + encodeURIComponent(D.generated_at); el.onload = el.onerror = () => { loaded.add(key); res(); }; document.head.appendChild(el); });
 async function vRaw(){ const rel = route.id, name = rel.split("/").pop(), rf = rel.startsWith("data/raw/") ? rawFile(rel) : null; PV = null;
@@ -599,19 +680,19 @@ function renderRight(){
   else if(route.kind==="run"){ const r = RUNS[route.id]; if(r){ title = "Run summary"; const f = figOfRun(r);
     h = `${f?figActions(f):""}<h3>Lineage</h3>${lineage(r, f||{name:r.figure})}${f?`<div class="stack"><button class="btn" data-go="fig:${esc(f.key)}">${ic("image")}Open figure page</button></div>`:""}`; } }
   else if(route.kind==="raw"){ title = "File details"; const rel = route.id, rf = rel.startsWith("data/raw/") ? rawFile(rel) : null, by = usedBy[rel] ? [...usedBy[rel]] : [];
-    h = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), pv:PV}], {log:/_iv\./i.test(rel)})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
+    h = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:/_iv\./i.test(rel)})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
       ${PV&&PV.range?`<h3>Column ranges</h3><dl>${Object.entries(PV.range).map(([k,v])=>kv(esc(k),`<span class="mono">${fmt(v[0])} to ${fmt(v[1])}</span>`)).join("")}</dl>`:""}
       <h3>Used by ${by.length}</h3>${by.length?`<div class="stack">${by.slice(0,20).map(k=>{const [a,fg]=k.split("|"); const f=FIGS.find(x=>x.analysis===a&&x.fig===fg); return `<button class="lk" data-go="${f?"fig:"+esc(f.key):"analysis:"+esc(a)}">${esc(a.split("/").pop())} / ${esc(fg)}</button>`}).join("")}</div>`:`<p class="meta">No recorded run reads this file.</p>`}`; }
   else if(route.kind==="report" || route.kind==="doc"){ const r = route.kind==="report" ? D.reports.find(x => x.name===route.id) : reportOf(route.id); if(r){ title = "Report";
     h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}</dl><h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`; } }
   else if(route.kind==="analysis"){ const a = D.analyses.find(x => x.id===route.id); if(a){ title = "Analysis"; h = `<h3>Decisions</h3>${decList(decisionsFor(a))}`; } }
-  else if(route.kind==="device"){ const d = devOf(route.id); if(d){ title = "Plot"; const paths = devSel(d), dates = [...new Set(paths.map(p => p.split("/")[2]))], need = dates.filter(x => !loaded.has(x)), cur = route.id;
+  else if(route.kind==="device"){ const d = devOf(route.id); if(d){ const hv = DEVST.hover, base = devSel(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base; title = hv && !base.includes(hv) ? "Preview" : "Plot";
+    const dates = [...new Set(paths.map(p => p.split("/")[2]))], need = dates.filter(x => !loaded.has(x)), cur = route.id;
     if(need.length) Promise.all(need.map(loadBundle)).then(() => { if(route.id===cur) renderRight(); });
-    const items = paths.map(p => ({ label: p.split("/").pop().replace(/^\d{8}-\d{6}_/,""), pv: (window.__RSTACK_PREVIEW||{})[p] }));
-    h = (need.length ? `<p class="meta">Loading preview…</p>` : paths.length ? plotHTML(items, {log:/_iv\./i.test(paths[0])}) : `<p class="meta">No file selected.</p>`) +
-      `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Selected",`${paths.length} file${paths.length===1?"":"s"}`)}</dl>` +
-      (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : "") +
-      ""; } }
+    const items = paths.map(p => ({ path:p, label: p.split("/").pop().replace(/^\d{8}-\d{6}_/,"").replace(/^[^_]*_\[/,"[") , pv: (window.__RSTACK_PREVIEW||{})[p] }));
+    h = (need.length ? `<p class="meta">Loading preview…</p>` : paths.length ? plotHTML(items, {log:/_iv\./i.test(paths[0]), hi: hv && base.includes(hv) && base.length>1 ? hv : ""}) : `<p class="meta">No file selected.</p>`) +
+      `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}`)}</dl>` +
+      (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : ""); } }
   else h = selTask ? taskHTML(taskOf(selTask)) : gateHTML();
   $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
 }
