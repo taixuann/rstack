@@ -30,7 +30,7 @@ Move any Accepted item that a script, template, or check would enforce more reli
 
 Present the full Accepted / Rejected / Backlog output and wait for explicit approval before editing. The user picks the subset and may redirect routings.
 
-Edit only the canonical copy at `research-space/rstack/`. Never edit the installed copy under `~/.claude/plugins/cache/`. Never push.
+Edit only the canonical copy, the `rstack` GitHub repo clone (`~/academic-space/rstack-github`). Never edit the installed copy under `~/.claude/plugins/cache/`. Never push.
 
 Follow each approved row's routing:
 - **Trivial edit** (a bullet, a tightened sentence, a stale fact): do it directly.

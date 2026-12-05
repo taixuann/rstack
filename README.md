@@ -161,7 +161,7 @@ How an analysis runs: [analysis-runner](docs/guide/analysis-runner.md). The dash
 
 ## Maintainers
 
-Edit `rstack/` in the `research-space` repo, then `scripts/check_plugin.py` and `scripts/publish.sh [--push]`. Never use `git subtree push`: that repo's history contains skills that cannot be redistributed.
+This repo is the canonical copy. Edit it here, run `scripts/check_plugin.py`, then commit and push. To update an installed copy, run `claude plugin marketplace update rstack` and `claude plugin update rstack@rstack` (add `--scope project` inside a project).
 
 ## Credits
 

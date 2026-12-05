@@ -13,7 +13,7 @@ Meta-layer governance for `rstack`, separate from running scientific phases in `
 |---|---|---|
 | Task matches no existing playbook, or needs a bespoke auditable workflow | `figure-it-out` | A framed, hypothesis-driven workflow with `show-me-your-work` trail and verification predicate |
 | Agents keep repeating the same mistake | `correct` | Structural fix (folder/schema/check script/test) + rule table entry; proved against a past mistake |
-| Upgrade, simplify, or retire playbooks/skills from how a session went | `reflect` | 3-reviewer + synthesizer audit routed to edits in `research-space/rstack/` |
+| Upgrade, simplify, or retire playbooks/skills from how a session went | `reflect` | 3-reviewer + synthesizer audit routed to edits in the canonical `rstack` repo |
 | Verify phase transitions, gates, or a stateful workflow against deadlocks/invariants | `statechart` | TLA+ / TLC model check (`docs/references/statechart/`) + shortest bug path or Mermaid statechart |
 | Create or edit a skill or playbook | `references/authoring-a-skill.md` + `skill-creator` | Reuse-first sourcing ladder (bundled → installed → upstream → write), then verification gate |
 
