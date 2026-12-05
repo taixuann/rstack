@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: rstack",
+  "extensions": {
+    "colorMeta": {
+      "link": { "role": "primary", "displayName": "Link Blue", "canonical": "#2a4fd6", "tonalRamp": ["#10205f", "#1c3aa8", "#2a4fd6", "#5f7de8", "#93abff", "#aebcff", "#dfe5fb", "#f1f4fe"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1b1c1f", "tonalRamp": ["#0b0c0d", "#1b1c1f", "#2d2e33", "#5b5e66", "#a1a4ad", "#e4e4e7", "#ececee", "#f6f6f7"] },
+      "mute": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#5b5e66", "tonalRamp": ["#1b1c1f", "#2d2e33", "#43454b", "#5b5e66", "#7c7f88", "#a1a4ad", "#e4e4e7", "#f4f4f5"] },
+      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#e4e4e7", "tonalRamp": ["#2d2e33", "#5b5e66", "#a1a4ad", "#c9c9ce", "#e4e4e7", "#ececee", "#f4f4f5", "#ffffff"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#16171a", "#2d2e33", "#5b5e66", "#a1a4ad", "#e4e4e7", "#f4f4f5", "#fafafa", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Landing h1 only." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles." },
+      "body": { "displayName": "Body", "purpose": "Paragraphs and rows." },
+      "lead": { "displayName": "Lead", "purpose": "One line of context under the h1." },
+      "code": { "displayName": "Code", "purpose": "Install and slash commands." },
+      "label": { "displayName": "Label", "purpose": "Gates, provenance tags, copy status." }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      { "name": "narrow", "value": "30rem" },
+      { "name": "docs-rail", "value": "72rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Copy Button",
+      "kind": "button",
+      "refersTo": "button-copy",
+      "description": "The only button: copies the install command.",
+      "html": "<button class=\"ds-copy\" type=\"button\">Copy</button>",
+      "css": ".ds-copy { font: inherit; font-size: 0.875rem; color: #2a4fd6; background: none; border: 1px solid #e4e4e7; border-radius: 4px; padding: 0.3rem 0.7rem; min-height: 2.75rem; cursor: pointer; } .ds-copy:hover { border-color: #2a4fd6; } .ds-copy:focus-visible { outline: 2px solid #2a4fd6; outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Command Strip",
+      "kind": "custom",
+      "refersTo": "install-row",
+      "description": "Install command between two hairlines with the copy button.",
+      "html": "<div class=\"ds-first\"><code>/plugin install rstack</code><button class=\"ds-copy2\" type=\"button\">Copy</button></div>",
+      "css": ".ds-first { display: flex; gap: 0.75rem; justify-content: space-between; align-items: flex-start; padding: 0.875rem 0; border-top: 1px solid #e4e4e7; border-bottom: 1px solid #e4e4e7; color: #1b1c1f; } .ds-first code { font: 0.875rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: break-word; min-width: 0; } .ds-copy2 { font: inherit; font-size: 0.875rem; color: #2a4fd6; background: none; border: 1px solid #e4e4e7; border-radius: 4px; padding: 0.3rem 0.7rem; min-height: 2.75rem; } .ds-copy2:hover { border-color: #2a4fd6; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Plain text header links, brand at left.",
+      "html": "<nav class=\"ds-nav\"><strong>rstack</strong><a href=\"#\">Playbooks</a><a href=\"#\">Skills</a><a href=\"#\">Guide</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 0 1.25rem; align-items: center; font-family: inherit; } .ds-nav strong { margin-right: auto; font-weight: 650; padding: 0.65rem 0; color: #1b1c1f; } .ds-nav a { color: #5b5e66; text-decoration: none; padding: 0.65rem 0; } .ds-nav a:hover { color: #1b1c1f; } .ds-nav a:focus-visible { outline: 2px solid #2a4fd6; outline-offset: 3px; }"
+    },
+    {
+      "name": "State Sheet",
+      "kind": "custom",
+      "refersTo": "state-row",
+      "description": "Numbered, ruled rows: state, playbooks, gates.",
+      "html": "<ol class=\"ds-states\"><li><span class=\"n\">1</span><span class=\"s\">explore</span><span class=\"pb\"><a href=\"#\">brainstorming</a><a href=\"#\">sources</a></span><span class=\"gate\">gates: question</span></li><li><span class=\"n\">2</span><span class=\"s\">design</span><span class=\"pb\"><a href=\"#\">hypotheses</a></span></li></ol>",
+      "css": ".ds-states { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e4e4e7; color: #1b1c1f; } .ds-states li { display: grid; grid-template-columns: 1.75rem 5.5rem 1fr; gap: 0.25rem 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid #e4e4e7; } .ds-states .n { color: #5b5e66; font: 0.875rem/1.7 ui-monospace, Menlo, monospace; } .ds-states .s { font-weight: 650; } .ds-states .pb { display: flex; flex-wrap: wrap; gap: 0.125rem 0.9rem; } .ds-states a { color: #2a4fd6; } .ds-states .gate { grid-column: 3; color: #5b5e66; font: 0.8125rem/1.5 ui-monospace, Menlo, monospace; }"
+    },
+    {
+      "name": "Install Row",
+      "kind": "custom",
+      "refersTo": "install-row",
+      "description": "Host name and its command, ruled.",
+      "html": "<dl class=\"ds-install\"><div><dt>Codex</dt><dd><code>codex plugin add rstack</code></dd></div></dl>",
+      "css": ".ds-install { margin: 0; border-top: 1px solid #e4e4e7; } .ds-install > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e4e4e7; } .ds-install dt { color: #5b5e66; } .ds-install dd { margin: 0; } .ds-install code { font: 0.875rem/1.5 ui-monospace, Menlo, monospace; color: #1b1c1f; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Protocol Sheet",
+    "overview": "The site reads like a lab protocol: numbered steps on a white page, separated by hairlines, with the commands set apart in monospace. The landing page is the research state machine read top to bottom. The docs section carries the same ink, blue, and hairlines into a documentation layout. One accent, one prose typeface family, no cards, no filled pills, no shadows, no animation.",
+    "keyCharacteristics": [
+      "White ground, near-black ink, one blue for links and focus.",
+      "Hairline rules instead of boxes, borders only as 1px dividers.",
+      "Monospace only for commands, gates, numbers, and provenance labels.",
+      "Single column at a 44rem measure on the landing page; Starlight's own layout in the docs with a 40rem content width.",
+      "Light and dark are both first-class and follow the system, with a stored override."
+    ],
+    "rules": [
+      { "name": "The One Blue Rule", "body": "Blue marks only what can be clicked or focused. It is never decoration and never a background fill on the landing page.", "section": "colors" },
+      { "name": "The Paired Palette Rule", "body": "Every light value has a dark value defined in the same place. A new color is added to both.", "section": "colors" },
+      { "name": "The Typed-Things Rule", "body": "Monospace is for text a person types, a gate, a number, or an evidence label. Prose and navigation stay in Hanken Grotesk.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "A boundary is a 1px rule-colored line on one or two sides of a row. Never a box, never a filled panel.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do separate content with 1px rule hairlines and spacing, not containers.",
+      "Do keep blue for interactive things and focus rings only.",
+      "Do define every new color for both light and dark.",
+      "Do set commands, gates and evidence labels in monospace and wrap long ones.",
+      "Do keep touch targets at least 2.75rem tall and keep 390px free of sideways scroll.",
+      "Do point claims at their source file with a provenance label."
+    ],
+    "donts": [
+      "Don't wrap rows in cards or use equal-width feature grids; the landing is a sheet, not a card row.",
+      "Don't add shadows, gradients, blur, or animation; the system has none.",
+      "Don't add a second accent color or a cream-and-terracotta palette.",
+      "Don't use emoji or icon glyphs as decoration.",
+      "Don't hardcode counts; they come from the plugin data at build time.",
+      "Don't describe or name another product to explain a look; use plain words."
+    ]
+  }
+}

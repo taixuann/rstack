@@ -1,3 +1,14 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# site build output and generated content
+site/node_modules/
+site/dist/
+site/.astro/
+site/src/content/docs/
+site/src/generated/
+.hallmark/
+
+site/.impeccable/
+site/.hallmark/

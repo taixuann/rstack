@@ -1,0 +1,44 @@
+@import './fonts.css';
+:root {
+  --sl-font: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sl-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-color-accent-low: #1d2a5c;
+  --sl-color-accent: #5f7de8;
+  --sl-color-accent-high: #aebcff;
+  --sl-content-width: 40rem;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dfe5fb;
+  --sl-color-accent: #2a4fd6;
+  --sl-color-accent-high: #1c3aa8;
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #ffffff;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-hairline-light: #e4e4e7;
+  --sl-color-text: #1b1c1f;
+}
+.sl-markdown-content :not(pre) > code { background: transparent; border: 0; padding: 0; }
+.sl-markdown-content :is(p, li) { text-wrap: pretty; }
+.sidebar-content a, .sidebar-content a span, nav a span { line-height: 1.4; }
+
+/* hairlines and ink, no pills or boxes */
+.site-title { color: var(--sl-color-white); font-weight: 650; }
+.sidebar-content a[aria-current='page'], .sidebar-content a[aria-current='page']:hover, .sidebar-content a[aria-current='page']:focus {
+  background: transparent; color: var(--sl-color-accent-high); font-weight: 650;
+}
+site-search button[data-open-modal] { background: transparent; border: 0; border-bottom: 1px solid var(--sl-color-hairline); border-radius: 0; box-shadow: none; }
+button.sl-menu-button { background: transparent; color: var(--sl-color-text); border: 0; box-shadow: none; }
+mobile-starlight-toc .toggle { background: transparent; border: 0; border-radius: 0; padding-inline-start: 0; }
+
+/* provenance margin */
+.margin { margin-top: 1.5rem; padding: 1rem 1rem 0; border-top: 1px solid var(--sl-color-hairline); font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+.margin p { margin: 0 0 0.75rem; }
+.margin .lab { font-family: var(--sl-font-mono); }
+.margin .lab-ok { color: var(--sl-color-green-high, #17714a); }
+.margin a, .margin code { font-size: inherit; white-space: normal; overflow-wrap: anywhere; }
+.margin-foot { margin-top: 2rem; padding-inline: 0; }
+.margin-side { display: none; max-width: calc(var(--sl-sidebar-width) - 1px); }
+@media (min-width: 72rem) {
+  .margin-side { display: block; }
+  .margin-foot { display: none; }
+}

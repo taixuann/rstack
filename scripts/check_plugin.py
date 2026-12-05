@@ -43,6 +43,14 @@ RETIRED = {
     r"docs/presentation": "docs/reports/<question>/presentation/<piece>/",
     r"03_literature-map|04_questions-and-hypotheses|05_methods-and-feasibility": "retired; questions, hypotheses, and methods live in docs/reports/<question>/",
 }
+BUILD_DIRS = {"vendor", ".git", "node_modules", "dist", ".astro", ".hallmark", ".impeccable"}
+GENERATED = ("site/src/content", "site/src/generated")  # the site build writes these from the repo itself
+
+
+def scanned(f):
+    return not BUILD_DIRS & set(f.parts) and not str(f.relative_to(ROOT)).startswith(GENERATED)
+
+
 RETIRED_SKIP = {"check_plugin.py", "check_layout.py"}  # define the names / test the flag on purpose
 NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
@@ -145,7 +153,7 @@ def readme_problems():
 def retired_names():
     errs = []
     files = [p for p in ROOT.rglob("*") if p.is_file() and p.suffix in (".md", ".py", ".yaml", ".json", ".html", ".sh", ".mjs")
-             and not {"vendor", ".git"} & set(p.parts) and p.name not in RETIRED_SKIP]
+             and scanned(p) and p.name not in RETIRED_SKIP]
     outer = ROOT.parent / "AGENTS.md"  # the research-space instructions, when rstack sits inside it
     if outer.exists():
         files.append(outer)
@@ -165,7 +173,7 @@ def dead_paths():
     """A backticked path into the plugin must resolve from the plugin, research-mode, the file's folder or its skill."""
     errs = []
     for f in ROOT.rglob("*"):
-        if not f.is_file() or f.suffix not in (".md", ".py") or {"vendor", ".git"} & set(f.parts) or any(s in str(f) for s in DEAD_SKIP):
+        if not f.is_file() or f.suffix not in (".md", ".py") or not scanned(f) or any(s in str(f) for s in DEAD_SKIP):
             continue
         skill = SKILLS / f.relative_to(SKILLS).parts[0] if SKILLS in f.parents else ROOT
         for n, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):

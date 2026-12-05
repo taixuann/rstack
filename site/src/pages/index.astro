@@ -1,0 +1,96 @@
+---
+import '../styles/landing.css';
+import model from '../generated/model.json';
+
+const base = import.meta.env.BASE_URL;
+const to = (path: string) => `${base.replace(/\/$/, '')}/${path}`;
+const { counts, install, phases, anyPhase, commit, dirty } = model;
+const tokens = (command: string) => command.split(' ');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>rstack: research playbooks for your AI assistant</title>
+    <meta name="description" content="rstack reads your research project's state, picks one playbook, and ties every number to a file you can open." />
+    <link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      try { var t = localStorage.getItem('starlight-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrap" aria-label="Main">
+        <strong>rstack</strong>
+        <a href={to('playbooks/')}>Playbooks</a>
+        <a href={to('skills/')}>Skills</a>
+        <a href={to('guide/')}>Guide</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/taixuann/rstack">GitHub</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
+      <h1>State the question. Pick a playbook. Check every number against a file.</h1>
+      <p class="lead">A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.</p>
+      <p class="counts">
+        <a href={to('playbooks/')}>{counts.playbooks} playbooks</a>,{' '}
+        <a href={to('principles/')}>{counts.principles} principles</a> and{' '}
+        <a href={to('agents/critic/')}>one agent</a>, plus{' '}
+        <a href={to('skills/')}>{counts.domainSkills} bundled domain skills</a>.
+      </p>
+      <div class="first">
+        <div class="row">
+          <code id="first-command">{install[0].command}</code>
+          <button class="copy" type="button" data-copy="first-command" aria-describedby="copy-status">Copy</button>
+        </div>
+        <span id="copy-status" class="lab" role="status" aria-live="polite"></span>
+        <a class="primary" href="#install">Other hosts ({install.slice(1).map(i => i.host).join(', ')})</a>
+      </div>
+
+      <h2 id="states">A project moves through five states</h2>
+      <p>The state is written in the project's README. A state changes only at a gate you approve.</p>
+      <ol class="states">
+        {phases.map((phase, i) => (
+          <li>
+            <span class="n" aria-hidden="true">{i + 1}</span>
+            <span class="s">{phase.name}</span>
+            <span class="pb">{phase.playbooks.map(name => <a href={to(`playbooks/${name}/`)}>{name}</a>)}</span>
+            {phase.gates.length > 0 && <span class="gate">gates: {phase.gates.join(', ')}</span>}
+          </li>
+        ))}
+      </ol>
+      <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
+      <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>
+      <p class="src lab">[generated] <a href="https://github.com/taixuann/rstack/blob/main/docs/references/playbooks.md">docs/references/playbooks.md</a></p>
+
+      <h2 id="install">Other hosts</h2>
+      <p>One command per host. Then run <code>/rstack:setup-research</code> and start a project with <code>/rstack:init</code>.</p>
+      <dl class="install">
+        {install.slice(1).map(({ host, command }) => (
+          <div><dt>{host}</dt><dd><code>{tokens(command).map((tok, i) => <>{i > 0 && ' '}{tok.startsWith('-') ? <span class="nb">{tok}</span> : tok}</>)}</code></dd></div>
+        ))}
+      </dl>
+      <p style="margin-top:1rem">Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
+    </main>
+    <footer>
+      <div class="wrap">
+        <span>MIT licence</span>
+        <a href="https://github.com/taixuann/rstack">taixuann/rstack</a>
+        <span>built from commit <code>{commit}</code>{dirty ? ' plus uncommitted changes' : ''}</span>
+      </div>
+    </footer>
+    <script is:inline>
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = document.getElementById(btn.dataset.copy).textContent;
+          var status = document.getElementById('copy-status');
+          var done = function (msg) { status.textContent = msg; setTimeout(function () { status.textContent = ''; }, 2500); };
+          if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select the command and copy it'); });
+          else done('Select the command and copy it');
+        });
+      });
+    </script>
+  </body>
+</html>

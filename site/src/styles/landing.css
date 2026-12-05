@@ -1,0 +1,65 @@
+@import './fonts.css';
+:root {
+  --ink: #1b1c1f;
+  --mute: #5b5e66;
+  --rule: #e4e4e7;
+  --bg: #ffffff;
+  --link: #2a4fd6;
+  --font: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --measure: 44rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --ink: #ececee; --mute: #a1a4ad; --rule: #2d2e33; --bg: #16171a; --link: #93abff; }
+}
+:root[data-theme='dark'] { --ink: #ececee; --mute: #a1a4ad; --rule: #2d2e33; --bg: #16171a; --link: #93abff; color-scheme: dark; }
+:root[data-theme='light'] { color-scheme: light; }
+* { box-sizing: border-box; }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--font); }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+code { font: 0.875rem/1.5 var(--mono); }
+.nb { white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--bg); padding: 0.5rem 0.75rem; border: 1px solid var(--rule); z-index: 2; }
+.skip:focus { top: 1rem; }
+.wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1rem; }
+header .wrap { display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; padding-top: 0.5rem; }
+header strong { margin-right: auto; font-weight: 650; padding: 0.65rem 0; }
+header a { color: var(--mute); text-decoration: none; padding: 0.65rem 0; }
+header a:hover { color: var(--ink); }
+@media (max-width: 30rem) { header strong { flex-basis: 100%; padding-bottom: 0; } }
+main.wrap { padding-top: clamp(2.5rem, 9vh, 5.5rem); padding-bottom: 4rem; }
+h1 { font-size: clamp(2rem, 5.4vw, 3rem); line-height: 1.08; letter-spacing: -0.02em; font-weight: 650; margin: 0 0 1.25rem; text-wrap: balance; }
+h2 { font-size: 1.4rem; line-height: 1.25; font-weight: 650; margin: 3.5rem 0 0.75rem; letter-spacing: -0.01em; }
+p { margin: 0 0 1rem; max-width: 38rem; text-wrap: pretty; }
+.lead { font-size: 1.125rem; }
+.counts { color: var(--mute); }
+.first { margin: 1.5rem 0 0; padding: 0.875rem 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.first .row { display: flex; gap: 0.75rem; align-items: flex-start; justify-content: space-between; }
+.first code, dl.install code { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.copy { flex: none; font: inherit; font-size: 0.875rem; color: var(--link); background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 0.3rem 0.7rem; min-height: 2.75rem; cursor: pointer; }
+.copy:hover { border-color: var(--link); }
+.first .primary { display: inline-block; margin-top: 0.25rem; font-size: 0.9375rem; padding: 0.4rem 0; }
+dl.install { margin: 0; border-top: 1px solid var(--rule); }
+dl.install > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+dl.install dt { color: var(--mute); }
+dl.install dd { margin: 0; min-width: 0; }
+ol.states { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+ol.states li { display: grid; grid-template-columns: 1.75rem 5.5rem 1fr; gap: 0.25rem 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+ol.states .n { color: var(--mute); font: 0.875rem/1.7 var(--mono); }
+ol.states .s { font-weight: 650; }
+ol.states .pb { display: flex; flex-wrap: wrap; gap: 0.125rem 0.9rem; min-width: 0; }
+ol.states .gate { grid-column: 3; color: var(--mute); font: 0.8125rem/1.5 var(--mono); }
+.lab { color: var(--mute); font: 0.8125rem/1.5 var(--mono); }
+.any { margin-top: 0.75rem; color: var(--mute); }
+.src { margin: 0.5rem 0 0; }
+footer { border-top: 1px solid var(--rule); padding: 1.5rem 0 3rem; color: var(--mute); font-size: 0.875rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+@media (max-width: 30rem) {
+  dl.install > div { grid-template-columns: 1fr; }
+  ol.states li { grid-template-columns: 1.5rem 1fr; }
+  ol.states .pb, ol.states .gate { grid-column: 2; }
+}

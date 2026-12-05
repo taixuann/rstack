@@ -1,0 +1,16 @@
+{
+  "name": "rstack-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "dev": "npm run collect && astro dev",
+    "build": "npm run collect && astro build",
+    "check": "npm run build && python3 ../scripts/check_site.py"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
+    "yaml": "^2.6.0"
+  }
+}
