@@ -1,0 +1,31 @@
+# Python and OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+*/.pytest_cache/
+*/*/.pytest_cache/
+
+# Virtual environments
+.venv/
+*/.venv/
+*/*/.venv/
+env/
+venv/
+
+# Environment and secrets
+.env
+*.env
+!.env.example
+
+# Build and distribution artifacts
+*.egg-info/
+dist/
+build/
+.build/
+*/.build/
+*/*/.build/
+
+# Raw empirical data and Node dependencies stay untracked
+**/data/raw/
+node_modules/

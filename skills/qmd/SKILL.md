@@ -15,7 +15,7 @@ allowed-tools: Bash(qmd:*), mcp__qmd__*
 ## Research-space scoping and data protection
 
 - **External binary:** `rstack` bundles only this skill; install and update `qmd` externally (`npm install -g @tobilu/qmd`, `npm update -g @tobilu/qmd`).
-- **One collection per project + `wiki`:** Register each project root (`projects/res_<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/wiki` as `wiki`. Never index `**/data/**` (especially `data/raw/`).
+- **One collection per project + `wiki`:** Register each project root (`projects/<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/wiki` as `wiki`. Never index `**/data/**` (especially `data/raw/`).
 - **Always scope queries:** Pass `-c <project>` (and `-c wiki` when consulting lab experience) so results never leak across projects.
 
 ## How search works
@@ -36,7 +36,7 @@ or nuance. Snippets are only leads.
 Typical loop:
 
 ```bash
-qmd search "four-probe sheet resistance" -c res_wearable-ecg-devices -n 5
+qmd search "four-probe sheet resistance" -c wearable-ecg-devices -n 5
 # leads: #abc123 reports/hall-effects-thin-film-measurement/README.md
 qmd multi-get "#abc123" --format md
 ```
@@ -54,7 +54,7 @@ Use **BM25 lexical search** when you know exact words, titles, names, code
 symbols, or rare phrases:
 
 ```bash
-qmd search "van der Pauw" -c res_wearable-ecg-devices -n 10
+qmd search "van der Pauw" -c wearable-ecg-devices -n 10
 qmd search "evaporated carbon" -c wiki -n 5
 ```
 
@@ -62,7 +62,7 @@ Use **`qmd query` with structured fields** when the user describes an idea
 indirectly, uses different wording than the source, or needs conceptual recall:
 
 ```bash
-qmd query -c res_wearable-ecg-devices -c wiki $'intent: Find prior fabrication notes for evaporated carbon films.\nlex: evaporated carbon sheet resistance four-probe\nvec: thin film deposition contact resistance measurement\nhyde: Lab note describing how evaporated carbon thin films are prepared and measured with a four-probe setup.'
+qmd query -c wearable-ecg-devices -c wiki $'intent: Find prior fabrication notes for evaporated carbon films.\nlex: evaporated carbon sheet resistance four-probe\nvec: thin film deposition contact resistance measurement\nhyde: Lab note describing how evaporated carbon thin films are prepared and measured with a four-probe setup.'
 ```
 
 Structured query fields:
@@ -81,7 +81,7 @@ Search results include docids like `#abc123` and `qmd://...` paths. Fetch them:
 
 ```bash
 qmd get "#abc123"
-qmd get qmd://res_wearable-ecg-devices/README.md
+qmd get qmd://wearable-ecg-devices/README.md
 qmd multi-get "#abc123,#def432" --format md
 ```
 
@@ -94,7 +94,7 @@ an on-disk path.
 
 ```bash
 qmd collection list
-qmd ls res_wearable-ecg-devices
+qmd ls wearable-ecg-devices
 qmd status
 ```
 
@@ -105,7 +105,7 @@ Only mutate indexes when the user asks for setup or maintenance:
 ```bash
 npm install -g @tobilu/qmd
 qmd collection add /path/to/research-space/wiki --name wiki
-qmd collection add /path/to/research-space/projects/res_<name> --name res_<name>
+qmd collection add /path/to/research-space/projects/<name> --name <name>
 # Then add `ignore: ["**/data/**"]` under that collection in ~/.config/qmd/index.yml
 qmd update
 qmd embed

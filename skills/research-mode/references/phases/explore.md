@@ -30,4 +30,4 @@ A finding survives only if it names the file and the missing or weak item.
 
 **Done when.** The proposal chain holds (`interrogate`), `scripts/check_references.py` passes, each question has candidate hypotheses and an opened `docs/reports/<question>/README.md`.
 
-**Skills.** Bundled (in rstack): `liteparse`, `zotero-cli`, `brainstorming`, `hypotheses`, `scientific-critical-thinking`, `sources`, `interrogate`, `obsidian-notes`. External (install separately; use only if installed, and `setup-research` lists what is missing): `/hyperresearch` (CLI and skills, installed in `~/academic-space`), `scholar-evaluation`.
+**Skills.** Bundled (in rstack): `liteparse`, `zotero-cli`, `brainstorming`, `hypotheses`, `scientific-critical-thinking`, `sources`, `interrogate`, `obsidian-notes`. External (install separately; use only if installed, and `setup-research` lists what is missing): `/hyperresearch` (CLI and skills, installed in `~/academic-space`).

@@ -1,0 +1,19 @@
+# The tool catalog: one row per tool rstack calls or may call. Everything else reads this file:
+# the README table, tools/README.md, `setup-research` and `init_workspace.py --check`.
+# kind: service = global CLI | workspace = lives in tools/ | desktop = GUI app
+# group: search, read, plot, analyze, write, present (a list when a tool serves more than one)
+# status: active = a playbook or script calls it | candidate = analysis tools kept for a future project
+# check: a command on PATH, or a path relative to the workspace root when it contains "/"
+# url and license are from the project's own metadata or page; "unknown" means not yet read.
+tools:
+  - {name: hyperresearch, kind: service, group: search, status: active, url: "https://github.com/jordan-gibbs/hyperresearch", license: MIT, check: hyperresearch, install: "pip install hyperresearch && hyperresearch install", used_for: "Literature search and deep research (Literature review, Inquiry)"}
+  - {name: qmd, kind: service, group: search, status: active, url: "https://github.com/tobi/qmd", license: MIT, check: qmd, install: "npm install -g @tobilu/qmd", used_for: "Local search over each project (not data/) and wiki/ (Inquiry)"}
+  - {name: zotero-cli, kind: service, group: read, status: active, url: "https://github.com/54yyyu/zotero-mcp", license: unknown, check: zotero-cli, install: "uv tool install zotero-mcp-server", used_for: "Read and write the Zotero library (papers, annotations)"}
+  - {name: raw-viewer, kind: service, group: read, status: active, url: "https://github.com/taixuann/raw-viewer", license: unknown, check: raw-viewer, install: "see the raw-viewer README", used_for: "Inventory and look at data/raw/ (Raw intake)"}
+  - {name: figrecipe, kind: workspace, group: plot, status: active, url: "https://github.com/scitex-ai/figrecipe", license: AGPL-3.0-only, check: tools/figrecipe/.venv/bin/python, install: "uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python", used_for: "Figures at journal size with a saved recipe (Analysis plan, Analysis run); the one Python environment for rstack"}
+  - {name: RamanAnalyzer, kind: workspace, group: analyze, status: candidate, url: "https://github.com/mkizilov/RamanAnalyzer", license: MIT, check: tools/RamanAnalyzer, install: "git clone https://github.com/mkizilov/RamanAnalyzer tools/RamanAnalyzer", used_for: "Raman spectra analysis"}
+  - {name: xps-fitting-workbench, kind: workspace, group: analyze, status: candidate, url: "https://github.com/angzeli/xps-fitting-workbench", license: MIT, check: tools/xps-fitting-workbench, install: "git clone https://github.com/angzeli/xps-fitting-workbench tools/xps-fitting-workbench", used_for: "XPS peak fitting"}
+  - {name: gwyddion, kind: desktop, group: analyze, status: candidate, url: "https://gwyddion.net/", license: GPL-2.0-or-later, check: gwyddion, install: "brew install gwyddion", used_for: "AFM and other SPM images. GUI only: log each operation and its settings in the analysis folder"}
+  - {name: quarto, kind: service, group: [write, present], status: active, url: "https://quarto.org/", license: unknown, check: quarto, install: "brew install --cask quarto", used_for: "Manuscript and slide templates (quarto-paper, quarto-slides)"}
+  - {name: pandoc, kind: service, group: write, status: active, url: "https://pandoc.org/", license: GPL-2.0-or-later, check: pandoc, install: "brew install pandoc", used_for: "Quarto's converter: citations, and reference-doc for journal Word styles"}
+  - {name: xelatex, kind: service, group: write, status: active, url: "https://www.tug.org/mactex/", license: unknown, check: xelatex, install: "brew install --cask mactex-no-gui", used_for: "PDF output from Quarto (quarto-paper uses xelatex)"}

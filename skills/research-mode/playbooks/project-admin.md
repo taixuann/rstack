@@ -29,7 +29,7 @@ Pick the job, then read the one reference it names:
 6. Add the new phase's line to the README Contents and sync (`scripts/sync_readme_tasks.py`).
 7. Run `scripts/check_layout.py <project>` and tell the user about any unknown folder. Never move one.
 
-**Keeping records.** Besides the tasks, project-admin keeps the records in step with the work: `docs/rstack/` documents and `reviews/`, `decisions.tsv` rows, the README state, task block and Contents, and each question's `docs/reports/<question>/README.md` (its status and its table of analyses, papers and talks). It records only what the user decided or what a file shows; its own judgment is shown first.
+**Keeping records.** Besides the tasks, project-admin keeps the records in step with the work: `docs/rstack/` documents and `reviews/`, `decisions.tsv` rows, the README state, task block and Contents, and each question's `docs/reports/<question>/README.md` (its status and its table of analyses, papers and talks). It records only what the user decided or what a file shows; its own judgment is shown first. A decision or interpretation the user states in chat also goes to `docs/inputs/` as `<date>_result-thought_<slug>.md` (`voice: user`, `source: chat`), and its `decisions.tsv` row cites that file in its evidence column.
 
 Other skills: `interrogate` (exit review adversaries), `setup-research` (reports missing external skills and tools, with install steps).
 

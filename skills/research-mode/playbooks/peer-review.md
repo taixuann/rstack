@@ -1,6 +1,6 @@
 ### Peer review
 
-Review someone else's manuscript, proposal, or analysis. Specific principles: `principle-academic-ai-integrity`, `principle-sources-not-memory`. Skills: `peer-review`, `scholar-evaluation` (evidence-traceable developmental review rubric), `audit` (optional cross-vendor second opinion, only when confidentiality permits).
+Review someone else's manuscript, proposal, or analysis. Specific principles: `principle-academic-ai-integrity`, `principle-sources-not-memory`. Skills: `peer-review`, `audit` (optional cross-vendor second opinion, only when confidentiality permits).
 
 1. **Confidentiality gate.** Per COPE, Elsevier, and Nature policies, NEVER upload confidential manuscripts, supplementary files, or unpublished data under peer review into public generative AI tools without explicit authorization. The human reviewer bears full accountability for every sentence of the review and must disclose any permitted language polishing if required by the journal.
 2. Read the whole artifact before judging. Note the claims and the evidence offered for each.

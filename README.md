@@ -4,25 +4,33 @@ The research counterpart to [pstack](https://github.com/cursor/plugins/tree/main
 
 rstack has 20 playbooks, 27 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
 
-## The four parts
+## The six parts
 
 ```mermaid
 flowchart LR
   D["2. Design<br/>question, hypothesis, power, protocol"] --> A["1. Analysis<br/>plan, run, review, package"]
+  A --> W["5. Writing<br/>report, draft, critique, package"]
+  W --> P["6. Presentation<br/>lab report, talk"]
   M["3. Admin<br/>tasks, docs, state gates"] -.keeps in step.-> D
   M -.keeps in step.-> A
+  M -.keeps in step.-> W
+  M -.keeps in step.-> P
   S["4. Support<br/>figure it out, correct, reflect"] -.improves.-> D
   S -.improves.-> A
+  S -.improves.-> W
+  S -.improves.-> P
 ```
 
 | Part | Use it when | Playbooks |
 |---|---|---|
-| **1. Analysis** | You have data and need figures and claims you can defend | `analysis-plan`, `analysis-run`, `analysis-review`, `package-results`, and the `critic` agent. Every figure gets its own provenance folder |
+| **1. Analysis** | You have data and need figures and claims you can defend | `analysis-plan`, `analysis-run`, `analysis-review`, `analysis-reconcile`, `package-results`, and the `critic` agent. Every figure gets its own provenance folder |
 | **2. Experimental design** | You are choosing what to measure, how many, and how to test it | `experimental-design`, with `statistical-power`, `hypotheses` and `what-if-oracle` |
 | **3. Project admin** | You need the project to stay organised and in sync | `project-admin` (tasks, docs, exit review, phase briefs; the only writer of `tasks.md`, mirrored to Todoist), plus `init` and `setup-research` |
 | **4. Support** | The task matches no playbook, or the method itself needs fixing | `playbook-control` (`figure-it-out`, `correct`, `reflect`, `skill-creator`) |
+| **5. Writing** | You have accepted results and are writing a paper, or answering reviewers. You write every paragraph; rstack prepares the report, asks questions and critiques | `paper-preparation`, `paper-writing`, `paper-critique`, `paper-reconcile`, `paper-package`, `reviewer-response`, `peer-review`, and the `critic` agent (reader, evidence, referee, prose). Tools: `quarto`, `pandoc`, `xelatex` |
+| **6. Presentation** | You need slides from the same report: a lab update or a conference, seminar or defense talk. You give every title and line of text | `presentation` (modes `lab-report` and `talk`), with `scientific-slides` and `venue-templates` (`quarto-slides`). Tool: `quarto` (`format: pptx`) |
 
-Before and after those four, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), the write phase (`paper-preparation`, `paper-writing`, `paper-critique`, `paper-reconcile`, `paper-package`, `presentation`, `peer-review`, `reviewer-response`; the user writes every paragraph), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
+Before the six, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
 
 ## Principles
 
@@ -32,18 +40,27 @@ Every part follows a small set of principles, stored in `skills/research-mode/pr
 
 rstack coaches papers and slides but never writes their prose; it does not view raw files or search the web itself. It calls these tools, which install outside rstack. Without one, only the step that uses it is skipped. `/rstack:setup-research` lists which are missing.
 
-| Tool | Used for | Where it installs | How |
-|---|---|---|---|
-| [`/hyperresearch`](https://github.com/jordan-gibbs/hyperresearch) | Literature search and deep research (**Literature review**, **Inquiry**) | Python CLI + vault in `~/academic-space` (or `research-space` root so projects share one vault) | `pip install hyperresearch`, then `hyperresearch install` in that folder |
-| [raw-viewer](https://github.com/taixuann/raw-viewer) | Inventory and look at `data/raw/` (**Raw intake**) | Global CLI on `PATH` (`~/.local/bin/raw-viewer`) + macOS app | Follow that repository's README; `setup-rawviewer` configures each project |
-| `zotero-cli` | Read and write the Zotero library (papers, annotations) | Global CLI on `PATH` (`~/.local/bin/zotero-cli`), installed as a `uv` tool from [zotero-mcp](https://github.com/54yyyu/zotero-mcp). rstack bundles only the `zotero-cli` skill | `uv tool install zotero-mcp-server`, then see `zotero-cli` skill for first-run check |
-| [`qmd`](https://github.com/tobi/qmd) | Local hybrid search over each project (excluding `**/data/**`) and `wiki/` (**Inquiry**) | Global Node/Bun CLI on `PATH` (`@tobilu/qmd`). rstack bundles only the `qmd` skill | `npm install -g @tobilu/qmd` (update: `npm update -g @tobilu/qmd`), then `qmd collection add` and `qmd embed` |
-| `figrecipe` | Publication-quality figures, presets, and `figrules` checks (**Analysis plan**, **Analysis run**) | Workspace `tools/figrecipe/` (with `.venv/bin/python` and `presets/` used by `rstack_run.py`) | Clone/install into `research-space/tools/figrecipe` and create `.venv` (`uv sync` / `pip install -e .`) |
-| `doc-coauthoring` | Co-authoring `docs/understanding/`, `fundamental/`, and lab `wiki/` (**learn-mode**, **wiki-mode**, **Report init**) | Global (`~/.claude/skills/doc-coauthoring/`) or project (`.claude/skills/doc-coauthoring/`) | Copy `doc-coauthoring` from [anthropics/skills](https://github.com/anthropics/skills) into global or project skills |
-| [`claude-scientific-writer`](https://github.com/K-Dense-AI/claude-scientific-writer) | Posters, grants, thesis chapters (planned, not built) | A Claude Code plugin | `claude plugin marketplace add K-Dense-AI/claude-scientific-writer` |
-| Todoist (MCP) | Mirror of `tasks.md` | Your host's MCP connector list | Add the Todoist connector in your host |
+<!-- tools:start -->
+| Tool | Group | Status | Used for | Install | Licence |
+|---|---|---|---|---|---|
+| [`hyperresearch`](https://github.com/jordan-gibbs/hyperresearch) | search | active | Literature search and deep research (Literature review, Inquiry) | `pip install hyperresearch && hyperresearch install` | MIT |
+| [`qmd`](https://github.com/tobi/qmd) | search | active | Local search over each project (not data/) and wiki/ (Inquiry) | `npm install -g @tobilu/qmd` | MIT |
+| [`raw-viewer`](https://github.com/taixuann/raw-viewer) | read | active | Inventory and look at data/raw/ (Raw intake) | `see the raw-viewer README` | unknown |
+| [`zotero-cli`](https://github.com/54yyyu/zotero-mcp) | read | active | Read and write the Zotero library (papers, annotations) | `uv tool install zotero-mcp-server` | unknown |
+| [`figrecipe`](https://github.com/scitex-ai/figrecipe) | plot | active | Figures at journal size with a saved recipe (Analysis plan, Analysis run); the one Python environment for rstack | `uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python` | AGPL-3.0-only |
+| [`RamanAnalyzer`](https://github.com/mkizilov/RamanAnalyzer) | analyze | candidate | Raman spectra analysis | `git clone https://github.com/mkizilov/RamanAnalyzer tools/RamanAnalyzer` | MIT |
+| [`gwyddion`](https://gwyddion.net/) | analyze | candidate | AFM and other SPM images. GUI only: log each operation and its settings in the analysis folder | `brew install gwyddion` | GPL-2.0-or-later |
+| [`xps-fitting-workbench`](https://github.com/angzeli/xps-fitting-workbench) | analyze | candidate | XPS peak fitting | `git clone https://github.com/angzeli/xps-fitting-workbench tools/xps-fitting-workbench` | MIT |
+| [`pandoc`](https://pandoc.org/) | write | active | Quarto's converter: citations, and reference-doc for journal Word styles | `brew install pandoc` | GPL-2.0-or-later |
+| [`quarto`](https://quarto.org/) | write, present | active | Manuscript and slide templates (quarto-paper, quarto-slides) | `brew install --cask quarto` | unknown |
+| [`xelatex`](https://www.tug.org/mactex/) | write | active | PDF output from Quarto (quarto-paper uses xelatex) | `brew install --cask mactex-no-gui` | unknown |
+<!-- tools:end -->
 
-The optional domain skills (`neurokit2`, `lab-hardware-cad`, `analytical-method-validation`, `iso-standards-readiness`, `scholar-evaluation`) are listed with their sources in `skills/research-mode/references/skills-manifest.yaml`.
+Status `active` means a playbook or script calls the tool; `candidate` means an analysis tool kept for a future project. The catalog is `skills/research-mode/references/tools.yaml`; `python3 skills/research-mode/scripts/tools_catalog.py table` regenerates this table and `check <workspace>` lists what is installed. `doc-coauthoring` is a skill (from [anthropics/skills](https://github.com/anthropics/skills)), listed in `skills-manifest.yaml`. Todoist (MCP) mirrors `tasks.md`: add the connector in your host.
+
+`figrecipe` is AGPL-3.0-only (scitex-ai). It is installed from PyPI; rstack contains none of its code. The 16 presets in `skills/figures/presets/` are YAML files added by the maintainer.
+
+The optional domain skills (`neurokit2`, `lab-hardware-cad`, `analytical-method-validation`, `iso-standards-readiness`) are listed with their sources in `skills/research-mode/references/skills-manifest.yaml`.
 
 ## Install
 
@@ -73,24 +90,52 @@ Claude Code leaves auto-update off for third-party marketplaces. Turn it on in `
 
 ## Get started
 
-1. Run `/rstack:setup-research` to write your research profile.
-2. Start a project with `/rstack:init projects/res_<name>`.
+1. Run `/rstack:setup-research` to bootstrap your `research-space/` workspace (if needed) and write your research profile.
+2. Start a project with `/rstack:init projects/<name>`.
 3. Use `/rstack:research-mode` whenever you do research that needs rigor. Commands take the `rstack:` prefix.
 
 New here? The [guide](docs/guide/README.md) walks through a first task. Stuck? Ask `/rstack:research-help`.
 
 ## A project at a glance
 
-A project's `README.md` carries a research state: explore → design → analysis → write → closed. Work must fit the state, and a state changes only at a gate you approve.
+A project's `README.md` carries a research state: explore → design → analysis → write → closed. Work must fit the state, and a state changes only at a gate you approve. Every folder, who writes it and whether it is read-only is in [`layout.md`](skills/research-mode/references/layout.md); `check_plugin.py` fails if this tree and `layout.md` disagree.
 
-| Folder | Holds |
-|---|---|
-| `data/raw/` | Raw data. Immutable |
-| `docs/inputs/` | What came in: proposals, supervisor notes. Never edited |
-| `docs/literature-review/` | One folder per paper, cross-paper notes, search reports |
-| `docs/rstack/` | The tasks, the project's documents (`phase:` in front matter), `reviews/`, and decisions |
-| `analysis/` | Derived work, each number traced to a script. [How it runs](docs/guide/analysis-runner.md) |
-| `.rstack/provenance/` | One folder per figure run: inputs with hashes, scripts, environment, log, checks, review |
+<!-- tree:start -->
+```text
+my-project/
+├── README.md                    state: line and the task block
+├── AGENTS.md                    operating contract
+├── CLAUDE.md                    import stub
+├── data/
+│   ├── raw/                     measurements as received; sealed and immutable
+│   └── metadata/                per-device status flags and lab notes
+├── docs/
+│   ├── inputs/                  your own words, dated; never edited
+│   ├── understanding/           your notes: an index and one note per topic
+│   ├── figures/                 figures for project documents
+│   ├── literature-review/
+│   │   ├── papers/<cite>/       one folder per paper: annotations, alignment
+│   │   ├── hyperresearch-reports/   deep-research reports: leads, not read papers
+│   │   ├── claims.md            one line per claim, with source and page
+│   │   └── references.yaml      which Zotero papers matter
+│   ├── reports/<question>/      one folder per question
+│   │   └── presentation/<piece>/    slides: Quarto to .pptx
+│   ├── writing/<piece>/         manuscript and SI: Quarto to .docx and .pdf
+│   └── rstack/
+│       ├── tasks.md             the task list, mirrored to Todoist
+│       ├── decisions.tsv        decision trail
+│       ├── reviews/             one exit review per phase
+│       ├── d-inquiry/           deep-research briefs
+│       └── writing/<piece>/     control files for one piece
+├── analysis/
+│   ├── lib/                     shared load.py, style.py, figrules.py
+│   └── <name>/                  scripts, figures, tables, package/, export/
+├── dashboard/                   rstack.html: read-only project dashboard, generated
+└── .rstack/                     provenance: one folder per figure run
+```
+<!-- tree:end -->
+
+How an analysis runs: [analysis-runner](docs/guide/analysis-runner.md). The dashboard shows the logs, tasks, provenance links and a figure viewer with flags. Build it with `python3 skills/research-mode/scripts/rstack_dashboard.py <project>` (writes `dashboard/rstack.html`; add `--serve --open` to view it and save flags to `docs/rstack/flags.yaml`).
 
 ## Docs
 
@@ -106,4 +151,5 @@ Edit `rstack/` in the `research-space` repo, then `scripts/check_plugin.py` and 
 
 - **Principles.** The 27 principles are written by the maintainer, taixuann.
 - **Domain skills.** Most of the bundled domain skills are adapted from K-Dense's [scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) and [claude-scientific-writer](https://github.com/K-Dense-AI/claude-scientific-writer) (MIT). Each adapted skill records its `upstream` and license in its own front matter; `LICENSE` lists the rest (zotero-mcp, Anthropic's `skill-creator`, Pele).
+- **Other adapted skills.** `academic-humanizer` is from [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) (MIT), which builds on [blader/humanizer](https://github.com/blader/humanizer) (MIT). `scientific-slides` also draws on [Gabberflast/academic-pptx-skill](https://github.com/Gabberflast/academic-pptx-skill) and [rkdud007/academic-slides](https://github.com/rkdud007/academic-slides). `figures` adapts orx-figures from alphaXiv OpenResearch (MIT). `what-if-oracle` has upstream [ashrafkahoush-ux/claude-consciousness-skills](https://github.com/ashrafkahoush-ux/claude-consciousness-skills); its front matter declares CC BY-NC-SA 4.0.
 - **Workflow and modes.** Adapted from pstack (cursor/plugins, MIT License, (c) 2026 Lauren Tan).

@@ -29,6 +29,7 @@ Run scripts inside `skills/research-mode/scripts/` from your project or workspac
 | Design & Freeze | `verify_playbook.py start <playbook> --project <dir>` | Track `Done when` gates across playbooks (`report-init`, `experimental-design`, `analysis-*`, `package-results`, `paper-*`, `presentation`, etc.) |
 | Analysis | `raw_intake.py`, `rstack_run.py` (`new`, `run`, `tick`, `replay`, `package`), `build_rocrate.py` | Standardize raw filenames, run provenance-tracked analyses, build RO-Crate 1.1 bundles ([details](./analysis-runner.md)) |
 | Write | `writing.py gate`, `number_check.py`, `check_output.py`, `build_rocrate.py`, `quarto render slides.qmd` | Advance `paper-preparation`/`paper-writing`/`paper-critique` gates, run `paper-reconcile` & `paper-package`, verify `.pdf`/`.docx`/`.pptx` outputs |
+| Dashboard | `rstack_dashboard.py <project> [--serve --open]` | Build `dashboard/rstack.html`: logs, tasks, provenance links, figure viewer and flags (`docs/rstack/flags.yaml`) |
 | Plugin maintenance | `python3 rstack/scripts/check_plugin.py`, `claude plugin validate rstack` | Verify rstack consistency after any `/playbook-control` edit |
 
 Stuck? Type `/rstack:using-rstack` (interactive routing) or `/rstack:research-help` (Q&A).

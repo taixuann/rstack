@@ -1,7 +1,6 @@
 # Skills that playbooks name but rstack does not bundle. Bundled skills are the folders in skills/.
 # status: external = install separately, optional; the playbook step is skipped without it.
 externals:
-  - {name: scholar-evaluation, source: claude-scientific-writer, license: MIT, status: external, used_by: [project-admin, peer-review]}
   - {name: audit, source: external cross-vendor audit skill, license: unknown, status: external, used_by: [paper-critique, peer-review]}
   - {name: doc-coauthoring, source: Anthropic skills, license: unknown, status: external, used_by: [experimental-design, protocol-wiki]}
   - {name: hyperresearch, source: hyperresearch CLI and skills, license: unknown, status: external, used_by: [literature-review, inquiry]}

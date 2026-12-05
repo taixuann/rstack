@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>rstack Dashboard</title>
+<style>
+/* Black ink on white, one weight scale for text roles, monochrome line icons, three ruled panels. */
+:root{
+  --bg:#fff; --side:#f6f6f4; --ink:#000; --ink2:rgba(0,0,0,.64); --ink3:rgba(0,0,0,.42);
+  --line:rgba(0,0,0,.1); --line2:rgba(0,0,0,.22); --hover:rgba(0,0,0,.055); --sel:rgba(0,0,0,.09); --row:rgba(0,0,0,.03);
+  --callout:#f3f3f1; --ring:0 0 0 1px rgba(0,0,0,.14);
+  --gray:#e6e6e3; --green:#d9ecdc; --yellow:#fbecc4; --red:#fadbd5; --blue:#d6e6f2; --purple:#e8e0f0; --orange:#f9dfc8; --pink:#f6e0ea; --brown:#eadfd9;
+  --ok:#0b7a52; --warn:#a86a00; --bad:#c0392b;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141414; --side:#1b1b1b; --ink:#fff; --ink2:rgba(255,255,255,.68); --ink3:rgba(255,255,255,.42);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.24); --hover:rgba(255,255,255,.07); --sel:rgba(255,255,255,.11); --row:rgba(255,255,255,.035);
+  --callout:#222; --ring:0 0 0 1px rgba(255,255,255,.16);
+  --gray:#3a3a3a; --green:#24493a; --yellow:#5a4a1c; --red:#5e2b27; --blue:#26405a; --purple:#3f3158; --orange:#5e3e1e; --pink:#58304a; --brown:#4a3a32;
+  --ok:#4fd1a5; --warn:#e6a23c; --bad:#ff7b6b;
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer} a:hover{text-decoration-color:var(--ink);background:var(--hover)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+code{font:13px var(--mono);background:var(--hover);color:var(--ink);border-radius:3px;padding:1px 5px}
+.mono{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
+.i{width:16px;height:16px;flex:none;vertical-align:-3px}
+
+/* Shell: three ruled panels */
+.app{height:100vh;display:grid;grid-template-columns:var(--lw,252px) 1px minmax(0,1fr) 1px var(--rw,340px)}
+.rz{background:var(--line2);position:relative;cursor:col-resize}
+.rz::after{content:"";position:absolute;inset:0 -3px}
+.rz:hover,.rz.drag{background:var(--ink)}
+.left{grid-column:1}.rz[data-rz=L]{grid-column:2}.center{grid-column:3}.rz[data-rz=R]{grid-column:4}.right{grid-column:5}
+body.no-left{--lw:0px} body.no-left .left,body.no-left .rz[data-rz=L]{display:none}
+body.no-right{--rw:0px} body.no-right .right,body.no-right .rz[data-rz=R]{display:none}
+.phead{position:sticky;top:0;z-index:3;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px;background:inherit;font-size:14px;font-weight:600;white-space:nowrap}
+
+/* Panel 1: explorer */
+.left{background:var(--side);overflow:auto;min-width:0;font-size:14px;color:var(--ink2);padding-bottom:40px}
+.left .phead{background:var(--side);color:var(--ink)}
+.left .phead span{overflow:hidden;text-overflow:ellipsis}
+button.phead{width:100%;border:0;text-align:left;font:inherit;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer} button.phead:hover{background:var(--hover)}
+.nav{padding:6px}
+.item{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;border:0;background:none;text-align:left;color:var(--ink);border-radius:4px;padding:3px 8px 3px calc(8px + var(--d,0)*18px);white-space:nowrap}
+.item:hover{background:var(--hover)}
+.item[aria-current=true]{background:var(--sel);font-weight:600}
+.item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis}
+.item .n{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.item .tw{width:16px;color:var(--ink2);border-radius:3px;display:inline-flex}
+.srch{display:flex;align-items:center;gap:8px;padding:3px 8px;min-height:32px;border-radius:4px;box-shadow:var(--ring);background:var(--bg);margin:2px 0 8px;color:var(--ink2)}
+.srch input{flex:1;min-width:0;border:0;background:none;outline:none;padding:0;color:var(--ink)} .srch input::placeholder{color:var(--ink2)}
+.sec{border:0;background:none;width:100%;text-align:left;cursor:default;border-radius:4px;padding:16px 8px 4px;font-size:12px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between}
+button.sec{cursor:pointer} button.sec:hover{background:var(--hover)}
+.sec span:last-child{font-weight:400;color:var(--ink2)}
+
+/* Panel 2: document */
+.center{overflow:auto;min-width:0;background:var(--bg)}
+.center .phead{background:var(--bg);font-weight:400;color:var(--ink2)}
+.crumb{padding:2px 6px;border-radius:4px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;max-width:26ch;font-weight:500;border:0;background:none;font:inherit;font-weight:500;white-space:nowrap}
+button.crumb{cursor:pointer} button.crumb:hover{background:var(--hover);text-decoration:underline;text-underline-offset:3px}
+.crumb.cur{font-weight:700;max-width:48ch;cursor:default}
+.clk{cursor:pointer}
+.sep{color:var(--ink3)} .grow{flex:1}
+.ghost{border:0;background:none;border-radius:4px;padding:4px 6px;color:var(--ink);display:inline-flex} .ghost:hover{background:var(--hover)}
+.page{max-width:960px;margin:0 auto;padding:30px 48px 140px}
+.pageicon{width:52px;height:52px;margin:0 0 14px;border:1.5px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pageicon .i{width:28px;height:28px}
+h1{margin:0 0 14px;font-size:38px;line-height:1.15;font-weight:800;letter-spacing:-.022em;word-break:break-word}
+h1.small{font-size:24px;letter-spacing:-.01em}
+h2{margin:40px 0 12px;font-size:21px;line-height:1.3;font-weight:750;letter-spacing:-.01em;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:13px;font-weight:400;color:var(--ink2);letter-spacing:0}
+h3{margin:20px 0 6px;font-size:15px;font-weight:700}
+.lead{font-size:16px;color:var(--ink);margin:0 0 6px;max-width:68ch}
+.meta{font-size:13px;color:var(--ink2)}
+.props{margin:6px 0 0}
+.prop{display:flex;gap:10px;min-height:34px;align-items:center;padding:3px 0}
+.pl{width:156px;flex:none;color:var(--ink2);font-size:13.5px;display:flex;gap:8px;align-items:center}
+.pv{flex:1;min-width:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14.5px;font-weight:500}
+
+/* Tags, buttons */
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:4px;padding:0 7px;font-size:13px;line-height:21px;white-space:nowrap;background:var(--gray);color:var(--ink);font-weight:500}
+.tag.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink3)}
+.t-gray{background:var(--gray)}.t-green{background:var(--green)}.t-yellow{background:var(--yellow)}.t-red{background:var(--red)}.t-blue{background:var(--blue)}.t-purple{background:var(--purple)}.t-orange{background:var(--orange)}.t-pink{background:var(--pink)}.t-brown{background:var(--brown)}
+.dot.t-green::before{background:var(--ok)}.dot.t-yellow::before{background:var(--warn)}.dot.t-red::before{background:var(--bad)}
+.btn{border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:0 10px;height:30px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{background:var(--hover)} .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip{border:1px solid var(--line2);border-radius:99px;padding:0 12px;height:27px;font-size:13px;background:var(--bg)} .chip:hover{background:var(--hover)} .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt{cursor:pointer;border:0;font:inherit;font-size:13px;font-weight:500} .opt.on{box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Blocks */
+.callout{display:flex;gap:12px;padding:14px 16px;background:var(--callout);border-radius:6px;margin:14px 0}
+.callout ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.todo{display:flex;gap:10px;align-items:flex-start;padding:3px 0}
+.cb{flex:none;width:17px;height:17px;margin-top:3px;border:1.6px solid var(--ink);border-radius:4px;display:inline-flex;align-items:center;justify-content:center}
+.cb .i{width:12px;height:12px;stroke-width:3}
+.cb.on{background:var(--ink);color:var(--bg)}
+.todo.clk{cursor:pointer;border-radius:4px;padding:3px 6px;margin:0 -6px} .todo.clk:hover,.todo.sel{background:var(--hover)}
+.xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:#000;stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:#000;stroke-width:2.8}
+.xbar{display:grid;gap:5px;margin:12px 0;max-width:520px} .cell{height:40px;border-radius:4px;border:0;background:var(--hover);font-size:12px;color:var(--ink)} .cell:hover{border-color:var(--ink)} .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.scrolled>.phead{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.plot{margin-top:6px} .plot svg{width:100%;height:auto;display:block;background:#fff;border-radius:4px;font-family:Arial,Helvetica,sans-serif}
+.axsel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--ink2)} .axsel label{display:flex;align-items:center;gap:6px} .axsel select{max-width:130px}
+.legend{display:grid;gap:3px;margin-top:8px;font-size:12px;color:var(--ink2)} .legend i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle}
+tr.selrow td{background:var(--sel)}
+.doc{max-width:78ch} .doc h2{font-size:20px;margin:30px 0 8px} .doc h3{font-size:17px;margin:24px 0 6px} .doc h4{font-size:14.5px;margin:18px 0 4px}
+.doc p{margin:8px 0;line-height:1.6} .doc .li{margin:3px 0;line-height:1.55} .doc .bul{display:inline-block;width:18px;margin-left:-18px;color:var(--ink2)} .doc blockquote{margin:10px 0;padding:2px 14px;background:var(--callout);border-radius:6px}
+.doc .tbl{max-height:none;margin:10px 0} .doc code{font-family:var(--mono);font-size:.9em;background:var(--hover);border-radius:3px;padding:0 4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:80vw} #toast.on{opacity:1}
+.todo.done span:last-child{color:var(--ink2);text-decoration:line-through}
+details{margin:2px 0} summary{cursor:pointer;padding:5px 4px;border-radius:4px;list-style:none;font-weight:650;display:flex;align-items:center;gap:6px} summary::-webkit-details-marker{display:none}
+summary .i{transition:none} details[open]>summary .chev{transform:rotate(90deg)}
+summary:hover{background:var(--hover)} details>.kids{padding:2px 0 10px 26px}
+.bar2{height:4px;background:var(--hover);border-radius:99px;overflow:hidden;margin:6px 0 10px;max-width:260px} .bar2 i{display:block;height:100%;background:var(--ink)}
+pre.code{margin:0;padding:12px 14px;background:var(--callout);border-radius:6px;overflow:auto;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+
+/* Database views */
+.dbhead{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line);margin:0 0 12px}
+.vtab{border:0;background:none;padding:7px 10px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:500;display:inline-flex;gap:7px;align-items:center} .vtab.on{color:var(--ink);border-color:var(--ink);font-weight:650} .vtab:hover{background:var(--hover)}
+.tbl{overflow:auto;max-height:64vh;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--side);text-align:left;font-size:13px;font-weight:700;color:var(--ink);padding:7px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--row)}
+td.num{font-family:var(--mono);font-size:12.5px;text-align:right}
+td.title{font-weight:600}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{display:block;width:100%;text-align:left;padding:0;border:0;background:var(--bg);border-radius:6px;box-shadow:var(--ring);overflow:hidden;color:inherit}
+.card:hover{background:var(--row);box-shadow:0 0 0 2px var(--ink)}
+.card .cv{height:140px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px}
+.card .cv img{max-width:100%;max-height:100%;object-fit:contain}
+.card .cb2{padding:9px 11px;display:grid;gap:5px;font-size:14px;font-weight:650}
+.card .cb2 .meta{font-weight:400}
+.fv{border-radius:6px;box-shadow:var(--ring);background:#fff;padding:12px;text-align:center;overflow:auto;max-height:78vh;margin-top:12px}
+.fv img{max-width:100%;cursor:zoom-in} .fv.zoom img{max-width:none;cursor:zoom-out}
+iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:#fff;display:block}
+.chart{border-radius:6px;box-shadow:var(--ring);padding:10px 12px;background:var(--bg);margin-top:10px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink2);font:11px var(--sans)} .chart .ax{stroke:var(--line)} .chart .ln{stroke:var(--ink);fill:none;stroke-width:1.5}
+.chart select{border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:1px 4px;max-width:44%}
+
+/* Panel 3: details */
+.right{overflow:auto;min-width:0;background:var(--bg)}
+.right .phead{background:var(--bg)}
+.rbody{padding:4px 16px 60px;font-size:14px}
+.rbody h3{margin:22px 0 8px;font-size:13px;font-weight:700}
+.lineage{list-style:none;margin:6px 0 0 6px;padding:0 0 0 16px;border-left:2px solid var(--ink)}
+.lineage li{position:relative;padding:0 0 16px 4px}
+.lineage li::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.lineage li.ok::before{background:var(--ink)}
+.lineage .k{font-size:12.5px;color:var(--ink2);font-weight:600}
+.lk{border:0;background:none;padding:0;text-align:left;overflow-wrap:anywhere;font-size:13px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.lk:hover{background:var(--hover);text-decoration-color:var(--ink)}
+.stack{display:grid;gap:6px;margin-top:8px}
+details.hashes{margin-top:20px} details.hashes summary{cursor:pointer;font-weight:600;padding:4px 0}
+textarea{width:100%;min-height:76px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);padding:8px;resize:vertical}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:var(--ink2)} dd{margin:0;word-break:break-all;font-weight:500}
+
+@media (max-width:1000px){
+  body{overflow:auto} .app{height:auto;grid-template-columns:1fr} .app>*{grid-column:1!important} .rz{display:none}
+  .left{max-height:40vh} .page{padding:22px 18px 80px} h1{font-size:30px} iframe.view{height:70vh}
+  .right{border-top:1px solid var(--line2)} .pl{width:120px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="left" id="left" aria-label="Explorer"></nav>
+  <div class="rz" data-rz="L" role="separator" aria-orientation="vertical"></div>
+  <main class="center" id="center"></main>
+  <div class="rz" data-rz="R" role="separator" aria-orientation="vertical"></div>
+  <aside class="right" id="right" aria-label="Details"></aside>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const D = __DATA__;
+let LIVE = false;
+D.decisions.forEach((d,i) => d.i = i);
+let toastT; const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200); };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const store = { get(k,d){try{return JSON.parse(localStorage.getItem("rstack:"+D.project+":"+k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem("rstack:"+D.project+":"+k,JSON.stringify(v))}catch(e){}} };
+
+/* Monochrome line icons, drawn in currentColor so they follow the ink. */
+const ICONS = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>', chart:'<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-9 9"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', unlock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>',
+  file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>', search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  branch:'<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 4-12 6"/>',
+  check:'<path d="M5 12l5 5 9-10"/>', flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/>',
+  left:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>', right:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  chev:'<path d="M9 6l6 6-6 6"/>', alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>', info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
+  hash:'<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>', state:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', link:'<path d="M10 14L20 4M14 4h6v6M18 14v6H4V6h6"/>',
+  term:'<path d="M4 6l6 6-6 6M12 19h8"/>', grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>', book:'<path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', slides:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/>', log:'<path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/>', chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', back:'<path d="M15 6l-6 6 6 6"/>', rows:'<path d="M4 6h16M4 12h16M4 18h16"/>', path:'<path d="M9 3L7 21M17 3l-2 18"/>', puzzle:'<path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-3a2 2 0 1 1 0-4z"/>',
+};
+const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
+
+const PHASES = ["explore","design","analysis","write","closed"];
+const PHASE_COLOR = { explore:"blue", design:"purple", analysis:"orange", write:"green", closed:"gray" };
+const TECH_COLORS = ["blue","green","orange","purple","pink","yellow","brown"];
+const techColor = t => TECH_COLORS[[...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0) % TECH_COLORS.length];
+const fmtT = t => (t||"").replace("T"," ").slice(0,16);
+const kb = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : n > 1e3 ? (n/1e3).toFixed(0)+" kB" : n+" B";
+function fmt(v){ if(v===0) return "0"; const a=Math.abs(v); return (a>=1e-3&&a<1e5) ? String(+v.toPrecision(4)) : v.toExponential(2); }
+function statColor(s){ s=(s||"").toLowerCase();
+  if(["verified","approved","done","ok"].includes(s)) return "green";
+  if(["failed","reject","rejected","error"].includes(s)) return "red";
+  if(["check-failed","needs-fix","warn","unknown"].includes(s)) return "yellow";
+  return "gray"; }
+const tag = (text, color) => `<span class="tag t-${color}">${esc(text)}</span>`;
+const status = s => `<span class="tag dot t-${statColor(s)}">${esc(s || "no run")}</span>`;
+
+/* ---- derived indexes ---- */
+const FIGS = D.figures.slice().sort((a,b)=>a.key.localeCompare(b.key));
+const runKey = r => r.analysis_rel+"|"+r.figure+"|"+r.run_id;
+const RUNS = Object.fromEntries(D.runs.map(r => [runKey(r), r]));
+const latestRun = {}; D.runs.forEach(r => { const k=r.analysis_rel+"|"+r.figure; if(!latestRun[k]) latestRun[k]=r; });
+const runOf = f => latestRun[f.analysis+"|"+f.fig];
+const usedBy = {}; D.runs.forEach(r => r.inputs.forEach(i => (usedBy[i.path] ||= new Set()).add(r.analysis_rel+"|"+r.figure)));
+const figsOf = id => FIGS.filter(f => f.analysis === id);
+const figOfRun = r => FIGS.find(f => f.analysis===r.analysis_rel && f.fig===r.figure);
+const FLAGS = Object.assign({}, D.flags || {}, store.get("flags", {}));
+const groups = [...new Set(D.analyses.map(a => a.group))];
+const rawFile = rel => { const [,, date, name] = rel.split("/"); const d = D.raw.find(x => x.date===date); return d && d.files.find(f => f.n===name); };
+const provOf = a => (D.analyses.find(x => x.id===a) || {}).prov;
+
+/* ---- router ---- */
+let route = { kind:"home", id:"" }, query = "", fview = store.get("fview","gallery"), rview = "latest"; const openG = new Set(store.get("open", [groups[0]]));
+function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
+function parseHash(){ selTask = null; const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; render(); }
+addEventListener("hashchange", parseHash);
+document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if(!t) return; e.preventDefault(); const [k,...r]=t.dataset.go.split(":"); go(k, r.join(":")); });
+
+/* ---- panel 1: explorer ---- */
+const openM = new Set(store.get("openM", []));
+function renderLeft(){
+  const q = query.toLowerCase(), cur = (k,i)=> route.kind===k && route.id===i ? ' aria-current="true"' : '';
+  const item = (go_, icon, label, n, d, curAttr) => `<button class="item" style="--d:${d||0}" data-go="${esc(go_)}"${curAttr||""}>${ic(icon)}<span class="lbl">${esc(label)}</span>${n!=null?`<span class="n">${n}</span>`:""}</button>`;
+  let h = `<button class="phead" data-go="home:" title="Overview">${ic("flask")}<span>${esc(D.title)}</span></button><div class="nav">
+   <label class="srch">${ic("search")}<input id="q" type="search" placeholder="Search  ( / )" aria-label="Search" value="${esc(query)}"></label>
+   ${item("home:","home","Overview",null,0,cur("home",""))}${item("figs:","image","All figures",FIGS.length,0,cur("figs",""))}${item("runs:","branch","Provenance runs",D.runs.length,0,cur("runs",""))}${item("decisions:","list","Decisions",D.decisions.length,0,cur("decisions",""))}`;
+  if(D.devices.length || D.custom_views.length){ h += `<div class="sec"><span>Custom views</span><span>${(D.devices.length?1:0)+D.custom_views.length}</span></div>`;
+    if(D.devices.length){ h += item("devices:","chip","Devices",D.devices.length,0,cur("devices",""));
+      if(route.kind==="devices"||route.kind==="device") h += D.devices.map(d => item("device:"+d.id,"chip",d.id,d.file_count,1,cur("device",d.id))).join(""); }
+    h += D.custom_views.map(v => item("view:"+v.href,"puzzle",v.name,null,0,cur("view",v.href))).join(""); }
+  if(D.reports.length){ h += `<button class="sec" data-go="reports:"><span>Reports</span><span>${D.reports.length}</span></button>` + D.reports.map(r => item("report:"+r.name,"book",r.name,r.docs.length,0,cur("report",r.name))).join(""); }
+  h += `<button class="sec" data-go="analyses:"><span>Analyses</span><span>${D.analyses.length}</span></button>`;
+  for(const g of groups){
+    const as = D.analyses.filter(a => a.group===g && (!q || (a.id+" "+figsOf(a.id).map(f=>f.name).join(" ")).toLowerCase().includes(q)));
+    if(!as.length) continue;
+    const open = q || openG.has(g) || (route.kind==="analysis" && route.id.startsWith(g+"/")) || (route.kind==="fig" && route.id.startsWith("analysis/"+g+"/"));
+    h += `<button class="item" data-g="${esc(g)}" data-go="group:${esc(g)}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span>${ic("folder")}<span class="lbl">${esc(g)}</span><span class="n">${as.length}</span></button>`;
+    if(open) for(const a of as){
+      const fs = figsOf(a.id), showFigs = q || (route.kind==="analysis" && route.id===a.id) || (route.kind==="fig" && fs.some(f=>f.key===route.id));
+      h += item("analysis:"+a.id, "chart", a.name, fs.length, 1, cur("analysis",a.id));
+      if(showFigs) for(const f of fs.filter(f=>!q||f.name.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)))
+        h += item("fig:"+f.key, "image", f.name, null, 2, cur("fig",f.key));
+    }
+  }
+  h += `<button class="sec" data-go="rawlist:"><span>Raw data</span><span>${D.raw.reduce((n,d)=>n+d.files.length,0)}</span></button>`;
+  const byM = {}; for(const d of D.raw) (byM[d.date.slice(0,7)] ||= []).push(d);
+  for(const [m, ds] of Object.entries(byM)){
+    const vis = ds.filter(d => !q || d.files.some(f => f.n.toLowerCase().includes(q))); if(!vis.length) continue;
+    const open = q || openM.has(m), total = vis.reduce((n,d) => n + (q ? d.files.filter(f=>f.n.toLowerCase().includes(q)).length : d.files.length), 0);
+    h += `<button class="item" data-m="${m}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span>${ic("calendar")}<span class="lbl">${m}</span><span class="n">${total}</span></button>`;
+    if(open) for(const d of vis) h += item("date:"+d.date, d.sealed?"log":"unlock", d.date, q ? d.files.filter(f=>f.n.toLowerCase().includes(q)).length : d.files.length, 1, cur("date",d.date));
+  }
+  h += `</div>`;
+  const keep = document.activeElement && document.activeElement.id === "q", top = $("#left").scrollTop;
+  $("#left").innerHTML = h; $("#left").scrollTop = top;
+  if(keep){ const i = $("#q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+$("#left").addEventListener("click", e => { const m = e.target.closest("[data-m]"); if(m){ const k = m.dataset.m; openM.has(k) ? openM.delete(k) : openM.add(k); store.set("openM",[...openM]); renderLeft(); return; } const g = e.target.closest("[data-g]"); if(!g) return; const k=g.dataset.g; if(openG.has(k) && route.kind==="group" && route.id===k) openG.delete(k); else openG.add(k); store.set("open",[...openG]); renderLeft(); });
+$("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["decisions","date","figs","runs","analyses","group","rawlist","devices","reports"].includes(route.kind)) renderCenter(); });
+
+/* ---- panel 2: building blocks ---- */
+const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Toggle explorer">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""]; return (i?`<span class="sep">/</span>`:"")+(to?`<button class="crumb" data-go="${esc(to)}">${esc(label)}</button>`:`<span class="crumb cur">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Toggle details">${ic("right")}</button></div>`;
+const prop = (icon, label, val) => `<div class="prop"><div class="pl">${ic(icon)}${label}</div><div class="pv">${val}</div></div>`;
+const head = (icon, title, props, small) => `<div class="pageicon">${ic(icon)}</div><h1${small?' class="small"':""}>${esc(title)}</h1><div class="props">${props}</div>`;
+const link = (label, href, view) => href ? (view ? `<a data-go="view:${esc(href)}">${esc(label)}</a>` : `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`) : "";
+const notFound = () => bar(["Overview","home:"],"Not found") + `<div class="page">${head("info","Page not found",prop("path","Looked for",`<code>${esc(route.id)}</code>`))}<p class="lead">It may have moved since this dashboard was generated. <a data-go="home:">Back to Overview</a></p></div>`;
+const callout = (icon, body) => `<div class="callout">${ic(icon)}<div>${body}</div></div>`;
+
+const figCard = (f, withMeta) => { const r = runOf(f), fl = FLAGS[f.key]?.status;
+  return `<button class="card" data-go="fig:${esc(f.key)}"><div class="cv"><img loading="lazy" src="${esc(f.href)}" alt=""></div><div class="cb2"><span>${esc(f.name)}</span>${withMeta?`<span class="meta">${esc(f.analysis)}</span>`:""}<span>${status(fl || r?.status)}</span></div></button>`; };
+const evLink = e => { const t = (e||"").split(/[\s;,]+/)[0]; let m;
+  if(m = t.match(/^data\/raw\/(\d{4}-\d\d-\d\d)/)) return "date:"+m[1];
+  if(t.startsWith("analysis/")){ const a = D.analyses.find(x => t.startsWith("analysis/"+x.id)); if(a) return "analysis:"+a.id; }
+  if(m = t.match(/^docs\/reports\/([^/]+)/)) return D.report_docs[t] ? "doc:"+t : D.reports.find(r => r.name===m[1]) ? "report:"+m[1] : "";
+  return ""; };
+const decisionsFor = (a, f) => { const key = a.id.toLowerCase(), nm = a.name.toLowerCase(), fg = f ? (f.fig||f.name).toLowerCase() : "";
+  return D.decisions.filter(d => { const hay = (d.decision+" "+d.why+" "+d.evidence).toLowerCase(); return hay.includes("analysis/"+key) || (nm.length>=5 && hay.includes(nm)) || (fg.length>=4 && hay.includes(fg)); }); };
+const decList = ds => ds.length ? `<div class="stack">${ds.slice(0,6).map(d=>`<div><button class="lk" data-go="decisions:${d.i}">${esc(d.decision)}</button><div class="muted mono">${esc((d.ts||"").slice(0,10))}</div></div>`).join("")}</div>${ds.length>6?`<p class="meta">and ${ds.length-6} more</p>`:""}` : `<p class="meta">No decision mentions this yet.</p>`;
+const decTable = rows => `<div class="tbl"><table><thead><tr><th>When</th><th>Phase</th><th>Decision</th><th>Why</th><th>Evidence</th><th>Result</th></tr></thead>${rows.map(d=>`<tr><td class="mono">${esc((d.ts||"").slice(0,16).replace("T"," "))}</td><td>${tag(d.phase,PHASE_COLOR[d.phase]||"gray")}</td><td class="title">${esc(d.decision)}</td><td class="muted">${esc(d.why)}</td><td class="mono" style="max-width:220px;word-break:break-all">${evLink(d.evidence)?`<a data-go="${esc(evLink(d.evidence))}">${esc(d.evidence)}</a>`:esc(d.evidence)}</td><td>${esc(d.result)}</td></tr>`).join("")}</table></div>`;
+const runRows = rows => `<div class="tbl"><table><thead><tr><th>Run</th><th>Analysis</th><th>Figure</th><th>Stage</th><th>Status</th><th>Approved</th></tr></thead>${rows.map(r=>`<tr class="click" data-go="run:${esc(runKey(r))}"><td class="mono">${esc(r.run_id)}</td><td>${esc(r.analysis_rel)}</td><td class="title">${esc(r.figure)}</td><td>${tag(r.stage,"gray")}</td><td>${status(r.status)}</td><td>${r.approved?"Yes":"No"}</td></tr>`).join("")}</table></div>`;
+
+/* ---- panel 2: views ---- */
+function vHome(){
+  const LR = Object.values(latestRun), ver = LR.filter(r=>r.status==="verified").length, sealed = D.raw.filter(d=>d.sealed).length;
+  const attn = [...LR.filter(r=>r.status!=="verified"||r.n_problems).slice(0,8).map(r=>({t:`${r.analysis_rel} / ${r.figure}`, s:r.status, go:"run:"+runKey(r)})),
+                ...FIGS.filter(f=>["needs-fix","reject"].includes(FLAGS[f.key]?.status)).map(f=>({t:f.name, s:FLAGS[f.key].status, go:"fig:"+f.key}))];
+  const tasks = D.tasks.filter(g => g.phase===D.state || !D.tasks.some(x=>x.phase===D.state));
+  const phases = PHASES.map(p => `<span class="tag ${p===D.state?"t-"+PHASE_COLOR[p]:"t-gray"}" style="${p===D.state?"":"opacity:.6"}">${p}</span>`).join(`<span class="muted">→</span>`);
+  return bar("Overview") + `<div class="page">${head("flask", D.title,
+    prop("state","State",phases) + prop("clock","Generated",esc(D.generated_at)) + prop("chart","Analyses",`${D.analyses.length} analyses`) +
+    prop("image","Figures",`<a data-go="figs:">${FIGS.length} figures</a>`) + prop("branch","Latest runs",`<a data-go="runs:">${ver} of ${LR.length} verified</a>`) + prop("lock","Raw folders",`${sealed} of ${D.raw.length} sealed`))}
+   ${attn.length ? callout("alert",`<b>${attn.length} item${attn.length>1?"s":""} need attention</b><ul>${attn.map(a=>`<li><a data-go="${esc(a.go)}">${esc(a.t)}</a> ${status(a.s)}</li>`).join("")}</ul>`)
+     : callout("check",`<b>Nothing needs attention.</b> Every latest run is verified and no figure is flagged.`)}
+   <h2>Tasks in ${esc(D.state)}</h2>
+   ${tasks.map(g=>{const d=g.items.filter(i=>tdone(tkey("t",g.phase,g.goal,i.text),i.done)).length; return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii)=>`<div class="todo clk ${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?"done":""} ${selTask&&selTask.k==="t"&&selTask.a===D.tasks.indexOf(g)&&selTask.b===ii?"sel":""}" role="button" tabindex="0" data-task="t:${D.tasks.indexOf(g)}:${ii}"><span class="cb ${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?"on":""}" role="checkbox" tabindex="0" aria-checked="${tdone(tkey("t",g.phase,g.goal,i.text),i.done)}" data-cb="t:${D.tasks.indexOf(g)}:${ii}">${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?ic("check"):""}</span><span>${md(i.text)}</span></div>`).join("")}</div></details>`}).join("") || `<p class="meta">No tasks in docs/rstack/tasks.md.</p>`}
+   <h2>Recent decisions <small><a data-go="decisions:">Open all ${D.decisions.length}</a></small></h2>${decTable(D.decisions.slice(0,5))}</div>`;
+}
+/* ---- devices (native custom view) ---- */
+const devOf = id => D.devices.find(d => d.id===id);
+function vDevices(){ const q = query.toLowerCase(), rows = D.devices.filter(d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")).toLowerCase().includes(q));
+  return bar(["Overview","home:"],"Devices") + `<div class="page">${head("chip","Devices",prop("hash","Devices",`${D.devices.length} devices, ${D.dev_records.length} files`)+prop("info","Source","Parsed from raw file names and docs/reports/samples.yaml. Read only."))}
+   <h2>All devices <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Device</th><th>Film</th><th>Grid</th><th>Files</th><th>Junctions with data</th><th>Latest date</th></tr></thead>${rows.map(d=>`<tr class="click" data-go="device:${esc(d.id)}"><td class="title">${esc(d.id)}</td><td class="muted">${esc(d.film||d.name||"")}</td><td class="num">${d.rows}×${d.cols}</td><td class="num">${d.file_count}</td><td class="num">${Object.keys(d.cells||{}).length}</td><td class="mono">${esc((d.dates||[]).slice(-1)[0]||"")}</td></tr>`).join("")}</table></div></div>`; }
+function devRecs(d){ return D.dev_records.filter(r => r[1]===d.id && (!route.cell || ("r"+r[3]+"-c"+r[4])===route.cell) && (!route.study || r[5]===route.study) && (!route.scope || r[2]===route.scope)); }
+const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p => recs.some(r => r[0]===p)); return have.length ? have : recs.slice(0,1).map(r => r[0]); };
+function crossbarSVG(d, sel, ring){ const rows = d.rows||6, cols = d.cols||6, padL = 30, padT = 24, st = 38, w = padL+cols*st+12, h = padT+rows*st+12, cells = d.cells||{}, max = Math.max(1, ...Object.values(cells));
+  let o = `<svg class="xb" viewBox="0 0 ${w} ${h}" role="group" aria-label="Crossbar ${rows} by ${cols}">`;
+  for(let c=1;c<=cols;c++){ const x = padL+(c-1)*st+st/2; o += `<rect x="${x-3}" y="${padT-6}" width="6" height="${rows*st+12}" rx="2" fill="#dcdcd8"/><text x="${x}" y="${padT-10}" text-anchor="middle" font-size="10" fill="#000" font-family="var(--mono)">C${c}</text>`; }
+  for(let r=1;r<=rows;r++){ const y = padT+(r-1)*st+st/2; o += `<rect x="${padL-6}" y="${y-2.5}" width="${cols*st+12}" height="5" rx="2" fill="#c4c4bf"/><text x="${padL-10}" y="${y+3.5}" text-anchor="end" font-size="10" fill="#000" font-family="var(--mono)">R${r}</text>`; }
+  for(let r=1;r<=rows;r++) for(let c=1;c<=cols;c++){ const k = `r${r}-c${c}`, n = cells[k]||0, x = padL+(c-1)*st+st/2, y = padT+(r-1)*st+st/2;
+    const on = sel===k, stroke = on ? "#000" : ring.has(k) ? "#000" : n ? "#fff" : "#cfcfca";
+    o += `<g class="xcell" data-cell="${k}" role="button" tabindex="0" aria-label="Row ${r}, column ${c}, ${n} files"><title>${d.id} ${k}: ${n} files</title><rect x="${x-14}" y="${y-14}" width="28" height="28" rx="5" stroke="${stroke}" stroke-width="${on?2.8:ring.has(k)?1.6:1}" style="fill:${n?`color-mix(in srgb,var(--ok) ${Math.round(14+46*n/max)}%,#fff)`:"#f3f3f1"}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="${n?"#000":"#9a9a95"}">${n||""}</text></g>`; }
+  return o + `</svg>`; }
+function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const sel = route.cell||"", cells = d.cells||{};
+  const recs = devRecs(d), shown = recs.slice(0,300), picked = devSel(d), on = new Set(picked);
+  const ring = new Set(D.dev_records.filter(r => on.has(r[0]) && r[3]!=null).map(r => `r${r[3]}-c${r[4]}`));
+  const sc = (v, label, n) => `<button class="chip ${(route.scope||"")===v?"on":""}" data-scope="${v}">${label} ${n}</button>`;
+  return bar(["Overview","home:"],["Devices","devices:"],d.id) + `<div class="page">
+   <div class="xtop"><div>${crossbarSVG(d, sel, ring)}</div><div>
+     <h3 style="margin-top:4px">Crossbar ${d.rows}×${d.cols}</h3>
+     <p class="meta">${Object.keys(cells).length} of ${d.rows*d.cols} junctions have data. ${d.junction_count ? "Click a pad to list its files. The plot is in the right panel." : "This device has no junction files, only device-wide ones."}</p>
+     <div class="row">${sc("","All",d.file_count)}${sc("device","Fabrication",d.device_wide_count)}${sc("junction","Crossbar DC",d.junction_count)}</div>
+     ${sel?`<div class="stack"><button class="btn" data-cell="${esc(sel)}">Show all junctions</button></div>`:""}</div></div>
+   ${head("chip", d.id,
+    prop("info","Name",esc(d.name||"")) + prop("flask","Film",esc(d.film||"none recorded")) +
+    prop("hash","Files",`${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)`) +
+    prop("calendar","Dates",(d.dates||[]).map(x=>`<a data-go="date:${esc(x)}">${esc(x)}</a>`).join(", ")))}
+   <h2>Files <small>${recs.length}${recs.length>shown.length?`, first ${shown.length}`:""}${sel?`, junction ${esc(sel)}`:""}</small></h2>
+   <div class="row" style="margin-bottom:10px"><button class="chip ${route.study?"":"on"}" data-study="">All studies</button>${(d.studies||[]).map(t=>`<button class="chip ${route.study===t?"on":""}" data-study="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+   <div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Junction</th><th>Study</th><th>File</th><th></th></tr></thead>${shown.map(r=>`<tr class="click ${on.has(r[0])?"selrow":""}" data-sel="${esc(r[0])}"><td class="mono">${esc(r[6])}</td><td>${esc(r[2])}</td><td class="mono">${r[3]!=null?`r${r[3]}-c${r[4]}`:""}</td><td>${tag(r[5],techColor(r[5]))}</td><td class="title">${esc(r[0].split("/").pop())}</td><td><button class="ghost" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></td></tr>`).join("")}</table></div>
+   <p class="meta">Click a row to plot it. Hold Shift or Cmd to overlay several files.</p>
+   ${(d.stages||[]).length?`<h2>Stages <small>${d.stages.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Scope</th><th>Study</th><th>Files</th></tr></thead>${d.stages.map(s=>`<tr class="click" data-go="date:${esc(s.date)}"><td class="mono">${esc(s.date)}</td><td>${esc(s.scope)}</td><td>${tag(s.study,techColor(s.study))}</td><td class="num">${s.count}</td></tr>`).join("")}</table></div>`:""}</div>`; }
+document.addEventListener("click", e => { const c = e.target.closest("[data-scope]"); if(!c || route.kind!=="device") return; route.scope = c.dataset.scope; route.cell = ""; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.classList && e.target.classList.contains("xcell")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
+document.addEventListener("click", e => { const r = e.target.closest("[data-sel]"); if(!r || route.kind!=="device" || e.target.closest("[data-go]")) return; const d = devOf(route.id), p = r.dataset.sel;
+  route.sel = (e.shiftKey||e.metaKey||e.ctrlKey) ? (devSel(d).includes(p) ? devSel(d).filter(x=>x!==p) : [...devSel(d), p].slice(-8)) : [p]; renderCenter(); renderRight(); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-study]"); if(!c || route.kind!=="device") return; route.study = c.dataset.study; route.sel = null; renderCenter(); renderRight(); });
+document.addEventListener("click", async e => { const b = e.target.closest("[data-cp]"); if(b) toast(await copyText(b.dataset.cp) ? "Copied "+b.dataset.cp : "Copy failed"); });
+document.addEventListener("click", e => { const c = e.target.closest("[data-cell]"); if(!c || route.kind!=="device") return; route.cell = route.cell===c.dataset.cell ? "" : c.dataset.cell; route.sel = null; renderCenter(); renderRight(); });
+/* ---- reports: render docs/reports markdown ---- */
+const mdRel = (base, href) => { const parts = base.split("/").slice(0,-1); for(const p of href.split("#")[0].split("/")){ if(p==="."||p==="") continue; if(p==="..") parts.pop(); else parts.push(p); } return parts.join("/"); };
+const mdInline = (t, base) => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,h) => { if(/^https?:/.test(h)) return `<a href="${h}" target="_blank" rel="noopener">${a}</a>`; const t = mdRel(base, h.replace(/&amp;/g,"&")); return D.report_docs[t] ? `<a data-go="doc:${esc(t)}">${a}</a>` : a; });
+function mdDoc(text, base){ const L = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,"").split(/\r?\n/), I = t => mdInline(t, base); let o = "", i = 0;
+  while(i < L.length){ const ln = L[i]; let m;
+    if(/^\s*```/.test(ln)){ const b = []; i++; while(i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++]); i++; o += `<pre class="code">${esc(b.join("\n"))}</pre>`; continue; }
+    if(m = ln.match(/^(#{1,4})\s+(.*)$/)){ const n = Math.min(m[1].length+1,4); o += `<h${n}>${I(m[2])}</h${n}>`; i++; continue; }
+    if(ln.trim().startsWith("|") && /^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1]||"")){ const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => c.trim()); const head = cells(ln); i += 2; const rows = [];
+      while(i < L.length && L[i].trim().startsWith("|")) rows.push(cells(L[i++]));
+      o += `<div class="tbl"><table><thead><tr>${head.map(c=>`<th>${I(c)}</th>`).join("")}</tr></thead>${rows.map(r=>`<tr>${r.map(c=>`<td>${I(c)}</td>`).join("")}</tr>`).join("")}</table></div>`; continue; }
+    if(m = ln.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/)){ o += `<div class="li" style="padding-left:${18 + Math.floor(m[1].length/2)*14}px"><span class="bul">${/\d/.test(m[2]) ? m[2] : "•"}</span>${I(m[3])}</div>`; i++; continue; }
+    if(/^>/.test(ln)){ const b = []; while(i < L.length && /^>/.test(L[i])) b.push(L[i++].replace(/^>\s?/,"")); o += `<blockquote>${I(b.join(" "))}</blockquote>`; continue; }
+    if(!ln.trim() || /^---+$/.test(ln.trim())){ i++; continue; }
+    const b = []; while(i < L.length && L[i].trim() && !/^(#{1,4}\s|\s*```|\s*([-*]|\d+\.)\s|>|\s*\|)/.test(L[i])) b.push(L[i++]); if(!b.length){ b.push(L[i++]); } o += `<p>${I(b.join(" "))}</p>`; }
+  return `<div class="doc">${o}</div>`; }
+const secsOf = text => { const o = {}; text.split(/^## /m).slice(1).forEach(b => { const nl = b.indexOf("\n"); o[b.slice(0,nl).trim()] = b.slice(nl+1); }); return o; };
+const reportOf = rel => D.reports.find(r => rel.startsWith("docs/reports/"+r.name+"/"));
+const kbs = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : Math.max(1,Math.round(n/1e3))+" kB";
+function vReports(){ return bar(["Overview","home:"],"Reports") + `<div class="page">${head("book","Reports",prop("hash","Reports",String(D.reports.length))+prop("info","Source","docs/reports. Read only."))}
+   <h2>All reports <small>${D.reports.length}</small></h2><div class="tbl"><table><thead><tr><th>Report</th><th>State</th><th>Documents</th><th>Presentations</th><th>Figures</th><th>Updated</th></tr></thead>${D.reports.map(r=>`<tr class="click" data-go="report:${esc(r.name)}"><td class="title">${esc(r.name)}<div class="muted" style="font-weight:400">${esc(r.title)}</div></td><td>${r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):""}</td><td class="num">${r.docs.length}</td><td class="num">${r.presentations.length}</td><td class="num">${r.figures.length}</td><td class="mono">${esc(r.updated)}</td></tr>`).join("")}</table></div></div>`; }
+function vReport(){ const r = D.reports.find(x => x.name===route.id); if(!r) return notFound(); const rd = "docs/reports/"+r.name+"/README.md", secs = secsOf(D.report_docs[rd]||""), base = rd;
+  const order = ["index","fundamental","procedure","results"], groups = [...new Set([...order, ...r.docs.map(d=>d.group)])].filter(g => r.docs.some(d => d.group===g));
+  const figs = r.figures.map(f => ({...f, fg: FIGS.find(x => x.key===f.key)}));
+  return bar(["Overview","home:"],["Reports","reports:"],r.name) + `<div class="page">${head("book", r.title,
+    prop("state","State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"") + prop("clock","Updated",esc(r.updated)) + prop("hash","Contents",`${r.docs.length} documents, ${r.presentations.length} presentations, ${r.figures.length} figures`) + prop("path","Path",`<span class="mono">docs/reports/${esc(r.name)}</span>`), true)}
+   ${secs.Objective?`<h2>Objective</h2>${mdDoc(secs.Objective, base)}`:""}
+   ${secs.Hypotheses?`<h2>Hypotheses</h2>${mdDoc(secs.Hypotheses, base)}`:""}
+   ${secs.Intention?`<details><summary>${ic("chev").replace('class="i"','class="i chev"')}Intention</summary><div class="kids">${mdDoc(secs.Intention, base)}</div></details>`:""}
+   ${secs.Plan?`<details><summary>${ic("chev").replace('class="i"','class="i chev"')}Plan</summary><div class="kids">${mdDoc(secs.Plan, base)}</div></details>`:""}
+   <h2>Documents <small>${r.docs.length}</small></h2>${groups.map(g=>`<h3>${esc(g==="index"?"Index":g[0].toUpperCase()+g.slice(1))}</h3><div class="tbl"><table><tbody>${r.docs.filter(d=>d.group===g).map(d=>`<tr class="click" data-go="doc:${esc(d.rel)}"><td class="title">${ic("file")} ${esc(d.title)}</td><td class="mono muted">${esc(d.rel.split("/").slice(3).join("/"))}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+   ${r.presentations.length?`<h2>Presentation <small>${r.presentations.length}</small></h2><div class="tbl"><table><thead><tr><th>File</th><th>Size</th><th>Open</th></tr></thead>${r.presentations.map((x,k)=>`<tr><td class="title">${ic("slides")} ${esc(x.name)}<div class="muted mono" style="font-weight:400">${esc(x.rel.split("/").slice(3).join("/"))}</div></td><td class="num">${kbs(x.size)}</td><td><div class="row">${x.href?`<a class="btn" href="${esc(x.href)}" target="_blank" rel="noopener">${ic("ext")}Open</a>`:""}<button class="btn" data-pa="reveal" data-i="${k}">${ic("folder")}Reveal</button><button class="btn" data-pa="abs" data-i="${k}">${ic("copy")}Path</button></div></td></tr>`).join("")}</table></div>`:""}
+   ${figs.length?`<h2>Results figures <small>${figs.length}</small></h2><div class="gal">${figs.map(f=>f.fg?figCard(f.fg):`<a class="card" href="${esc(f.href)}" target="_blank" rel="noopener"><div class="cv"><img src="${esc(f.href)}" alt="${esc(f.name)}"></div><div class="cb2">${esc(f.name)}</div></a>`).join("")}</div>`:""}</div>`; }
+function vDoc(){ const t = D.report_docs[route.id]; if(t==null) return notFound(); const r = reportOf(route.id), d = r && r.docs.find(x => x.rel===route.id);
+  return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${mdDoc(t, route.id)}</div>`; }
+document.addEventListener("click", async e => { const b = e.target.closest("[data-pa]"); if(!b || route.kind!=="report") return; const r = D.reports.find(x => x.name===route.id), x = r && r.presentations[+b.dataset.i]; if(!x) return;
+  if(b.dataset.pa==="abs") toast(await copyText(x.abs) ? "Copied "+x.abs : "Copy failed"); else revealFile({rel:x.rel, abs:x.abs}); });
+function vDecisions(){ const q=query.toLowerCase(), one = route.id!=="" ? D.decisions[+route.id] : null; const rows = one ? [one] : D.decisions.filter(d=>!q||Object.values(d).join(" ").toLowerCase().includes(q));
+  return bar(["Overview","home:"],"Decisions") + `<div class="page">${head("list","Decisions",prop("file","Source","docs/rstack/decisions.tsv, newest first")+prop("hash","Showing",`${rows.length} of ${D.decisions.length}`)+(one?prop("list","Filter",`<button class="chip" data-go="decisions:">Show all decisions</button>`):""))}${decTable(rows)}</div>`; }
+
+const anaStatus = a => { const l = figsOf(a.id).map(runOf).filter(Boolean); return l.length ? (l.every(r=>r.status==="verified") ? "verified" : "check-failed") : ""; };
+function vAnalyses(g){ const q = query.toLowerCase(), rows = D.analyses.filter(a => (!g||a.group===g) && (!q||a.id.toLowerCase().includes(q)));
+  const crumbs = g ? [["Overview","home:"],["Analyses","analyses:"],g] : [["Overview","home:"],"Analyses"];
+  return bar(...crumbs) + `<div class="page">${head("folder", g||"Analyses", prop("hash","Showing",`${rows.length} analyses`) + prop("info","What this is","Each row is one analysis folder with its figures, tables and runs. Click a row to open it."))}
+   <h2>Analyses <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Analysis</th><th>Group</th><th>Figures</th><th>Runs</th><th>Status</th></tr></thead>${rows.map(a=>`<tr class="click" data-go="analysis:${esc(a.id)}"><td class="title">${esc(a.name)}</td><td>${tag(a.group,techColor(a.group))}</td><td class="num">${figsOf(a.id).length}</td><td class="num">${D.runs.filter(r=>r.analysis_rel===a.id).length}</td><td>${status(anaStatus(a))}</td></tr>`).join("")}</table></div></div>`; }
+function vRawList(){ const q = query.toLowerCase(), rows = D.raw.filter(d => !q || d.files.some(f=>f.n.toLowerCase().includes(q)));
+  return bar(["Overview","home:"],"Raw data") + `<div class="page">${head("calendar","Raw data",prop("hash","Folders",`${rows.length} dated folders, ${D.raw.reduce((n,d)=>n+d.files.length,0)} files`)+prop("lock","Read only","Raw files are never edited here."))}
+   <h2>Folders <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Files</th><th>Sealed</th><th>Techniques</th></tr></thead>${rows.map(d=>{const t={}; d.files.forEach(f=>t[f.t||"other"]=(t[f.t||"other"]||0)+1); return `<tr class="click" data-go="date:${esc(d.date)}"><td class="title mono">${esc(d.date)}</td><td class="num">${d.files.length}</td><td>${d.sealed?tag("Sealed","green"):tag("Not sealed","yellow")}</td><td>${Object.entries(t).map(([k,n])=>tag(`${k} ${n}`,techColor(k))).join(" ")}</td></tr>`}).join("")}</table></div></div>`; }
+function vFigs(){ const q = query.toLowerCase(), fs = FIGS.filter(f => !q || (f.name+" "+f.analysis).toLowerCase().includes(q));
+  return bar(["Overview","home:"],"All figures") + `<div class="page">${head("image","All figures",prop("hash","Showing",`${fs.length} of ${FIGS.length}`)+prop("search","Filter","Type in the sidebar search"))}<h2>Gallery <small>${fs.length}</small></h2><div class="gal">${fs.map(f=>figCard(f,true)).join("")}</div></div>`; }
+function vRuns(){ const q = query.toLowerCase(); let rows = rview==="latest" ? Object.values(latestRun) : D.runs;
+  rows = rows.filter(r => !q || (r.analysis_rel+" "+r.figure+" "+r.run_id).toLowerCase().includes(q));
+  return bar(["Overview","home:"],"Provenance runs") + `<div class="page">${head("branch","Provenance runs",prop("hash","Showing",`${rows.length} runs`)+prop("info","What a run is","One recorded execution of an analysis figure, with its inputs, command, checks and output hashes."))}
+   <div class="row" style="margin:14px 0 10px"><button class="chip ${rview==="latest"?"on":""}" data-rv="latest">Latest per figure</button><button class="chip ${rview==="all"?"on":""}" data-rv="all">All history</button></div>${runRows(rows)}</div>`; }
+document.addEventListener("click", e => { const t = e.target.closest("[data-rv]"); if(t){ rview = t.dataset.rv; renderCenter(); } });
+
+function vAnalysis(){ const a = D.analyses.find(x=>x.id===route.id); if(!a) return notFound();
+  const fs = figsOf(a.id), runs = D.runs.filter(r=>r.analysis_rel===a.id), latest = fs.map(runOf).filter(Boolean);
+  const links = [link("Provenance page",a.prov,1), link("README",a.readme), link("Method",a.method)].filter(Boolean).join("");
+  const figs = fview==="gallery" ? `<div class="gal">${fs.map(f=>figCard(f)).join("")}</div>`
+    : `<div class="tbl"><table><thead><tr><th>Name</th><th>Status</th><th>Latest run</th><th>Approved</th></tr></thead>${fs.map(f=>{const r=runOf(f); return `<tr class="click" data-go="fig:${esc(f.key)}"><td class="title">${esc(f.name)}</td><td>${status(FLAGS[f.key]?.status||r?.status)}</td><td class="mono">${esc(r?.run_id||"")}</td><td>${r?(r.approved?"Yes":"No"):""}</td></tr>`}).join("")}</table></div>`;
+  return bar(["Overview","home:"],["Analyses","analyses:"],[a.group,"group:"+a.group],a.name) + `<div class="page">${head("chart", a.name,
+    prop("state","Status", latest.length ? (latest.every(r=>r.status==="verified") ? status("verified") : status("check-failed")) : status("")) + prop("folder","Group",`<span class="clk" data-go="group:${esc(a.group)}">${tag(a.group,techColor(a.group))}</span>`) +
+    prop("path","Path",`<span class="mono">analysis/${esc(a.id)}</span>`) + prop("hash","Contents",`${fs.length} figures, ${a.tables.length} tables, ${runs.length} runs`) + (links?prop("link","Open",links):""))}
+   <h2>Figures <small>${fs.length}</small></h2>
+   ${fs.length ? `<div class="dbhead"><button class="vtab ${fview==="gallery"?"on":""}" data-fv="gallery">${ic("grid")}Gallery</button><button class="vtab ${fview==="table"?"on":""}" data-fv="table">${ic("rows")}Table</button></div>${figs}` : `<p class="meta">No figures yet. Run the analysis to produce them.</p>`}
+   ${a.tables.length?`<h2>Tables <small>${a.tables.length}</small></h2><div class="tbl"><table><thead><tr><th>Name</th></tr></thead>${a.tables.map(t=>`<tr class="click" data-go="raw:${esc(t.rel)}"><td class="title">${ic("file")} ${esc(t.name)}</td></tr>`).join("")}</table></div>`:""}
+   <h2>Decisions <small>${decisionsFor(a).length}</small></h2>${decisionsFor(a).length?decTable(decisionsFor(a)):`<p class="meta">No decision in docs/rstack/decisions.tsv mentions this analysis.</p>`}
+   <h2>Runs <small>${runs.length}</small></h2>${runs.length?runRows(runs):`<p class="meta">No recorded runs.</p>`}</div>`;
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-fv]"); if(t){ fview = t.dataset.fv; store.set("fview",fview); renderCenter(); } });
+
+function vFig(){ const f = FIGS.find(x=>x.key===route.id); if(!f) return notFound(); const r = runOf(f), prov = provOf(f.analysis);
+  const fmts = [["PNG",f.href],["SVG",f.svg_href],["PDF",f.pdf_href]].filter(x=>x[1]).map(([l,h])=>link(l,h)).join("");
+  const [fg,fn] = f.analysis.split("/");
+  return bar(["Overview","home:"],["Analyses","analyses:"],[fg,"group:"+fg],[fn,"analysis:"+f.analysis],f.name) + `<div class="page">${head("image", f.name,
+    prop("chart","Analysis",`<a data-go="analysis:${esc(f.analysis)}">${esc(f.analysis)}</a>`) + prop("state","Review",status(FLAGS[f.key]?.status||"not reviewed")) +
+    prop("branch","Latest run", r ? `${status(r.status)} <a data-go="run:${esc(runKey(r))}" class="mono">${esc(r.run_id)}</a>` : status("")) +
+    (prov?prop("term","Provenance",`<a data-go="view:${esc(prov)}">Open provenance page</a>`):"") + prop("link","Files",fmts))}
+   <div class="row" style="margin-top:14px"><button class="btn" id="zoomBtn">${ic("search")}Zoom</button></div><div class="fv" id="fv"><img src="${esc(figShow(f))}" alt="${esc(f.name)}"></div>${(a=>a?`<h2>Decisions <small>${decisionsFor(a,f).length}</small></h2>${decisionsFor(a,f).length?decTable(decisionsFor(a,f)):`<p class="meta">No decision mentions this figure or its analysis.</p>`}`:"")(D.analyses.find(x=>x.id===f.analysis))}</div>`; }
+
+function runFig(r, f){ const src = f ? figShow(f) : (r.outputs.find(o => /\.(svg|png)$/.test(o[0]) && o[2]) || [])[2]; if(!src) return "";
+  return `<h2>Figure</h2><div class="fv"><img ${f?`class="clk" data-go="fig:${esc(f.key)}" title="Open figure page"`:""} src="${esc(src)}" alt="${esc(r.figure)}"></div>`; }
+function vRun(){ const r = RUNS[route.id]; if(!r) return notFound(); const f = figOfRun(r), prov = provOf(r.analysis_rel);
+  const files = r.files.map(n => link(n, r.dir+"/"+n)).join("");
+  return bar(["Overview","home:"],["Provenance runs","runs:"],[r.analysis_rel,"analysis:"+r.analysis_rel],r.run_id) + `<div class="page">${head("branch", `${r.figure} run`,
+    prop("state","Status",status(r.status)) + prop("hash","Run id",`<span class="mono">${esc(r.run_id)}</span>`) + prop("clock","Started",esc(fmtT(r.started)) + (r.ended?` to ${esc(fmtT(r.ended))}`:"")) +
+    prop("check","Approved",r.approved?"Yes, by you":"Not yet") + prop("chart","Analysis",`<a data-go="analysis:${esc(r.analysis_rel)}">${esc(r.analysis_rel)}</a>`) +
+    (f?prop("image","Figure",`<a data-go="fig:${esc(f.key)}">${esc(f.name)}</a>`):"") + (prov?prop("term","Provenance",`<a data-go="view:${esc(prov)}">Open provenance page</a>`):"") + prop("file","Run files",files))}
+   ${runFig(r,f)}
+   ${r.command?`<h2>Command</h2><pre class="code">${esc(r.command)}</pre>`:""}
+   ${r.checks?`<h2>Checks</h2><pre class="code">${esc(r.checks)}</pre>`:""}
+   <h2>Inputs <small>${r.inputs.length}</small></h2>${r.inputs.length?`<div class="tbl"><table><thead><tr><th>Raw file</th><th>Use</th><th>sha256</th></tr></thead>${r.inputs.map(i=>`<tr class="click" data-go="raw:${esc(i.path)}"><td class="title">${esc(i.path.split("/").pop())}</td><td class="muted">${esc(i.use)}</td><td class="mono">${esc(i.sha)}</td></tr>`).join("")}</table></div>`:`<p class="meta">No inputs listed.</p>`}
+   ${r.outputs.length?`<details class="hashes"><summary>Output hashes (${r.outputs.length})</summary><div class="tbl"><table><thead><tr><th>File</th><th>sha256</th></tr></thead>${r.outputs.map(([p,s,h])=>`<tr><td class="mono">${h?`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(p)}</a>`:esc(p)}</td><td class="mono">${esc(s)}</td></tr>`).join("")}</table></div></details>`:""}</div>`; }
+
+function vDate(){ const d = D.raw.find(x=>x.date===route.id); if(!d) return notFound(); const q = query.toLowerCase();
+  const techs = {}; d.files.forEach(f => techs[f.t||"other"] = (techs[f.t||"other"]||0)+1);
+  const tf = route.tech || "", rows = d.files.filter(f=>(!tf||(f.t||"other")===tf) && (!q||f.n.toLowerCase().includes(q)));
+  return bar(["Overview","home:"],["Raw data","rawlist:"],d.date) + `<div class="page">${head(d.sealed?"log":"unlock", d.date,
+    prop("hash","Files",String(d.files.length)) + prop("lock","Sealed", d.sealed?tag("Sealed by raw intake","green"):tag("No .intake.log","yellow")) +
+    prop("state","Techniques",Object.entries(techs).map(([t,n])=>tag(`${t} ${n}`,techColor(t))).join("")))}
+   <h2>Files <small>${rows.length}</small></h2>
+   <div class="row" style="margin-bottom:10px"><button class="chip ${tf?"":"on"}" data-tech="">All</button>${Object.entries(techs).map(([t,n])=>`<button class="chip ${tf===t?"on":""}" data-tech="${esc(t)}">${esc(t)} ${n}</button>`).join("")}</div>
+   <div class="tbl"><table><thead><tr><th>Time</th><th>Technique</th><th>Sample</th><th>Study</th><th>Condition</th><th>Size</th><th>Used by</th></tr></thead>${rows.slice(0,1500).map(f=>{const rel=`data/raw/${d.date}/${f.n}`; return `<tr class="click" data-go="raw:${esc(rel)}"><td class="mono">${esc(f.ts||"")}</td><td>${f.t?tag(f.t,techColor(f.t)):""}</td><td class="title">${esc(f.sm||f.n)}</td><td>${esc(f.st||"")}</td><td>${esc(f.c||"")}</td><td class="num">${kb(f.s)}</td><td>${usedBy[rel]?tag(usedBy[rel].size+" figure"+(usedBy[rel].size>1?"s":""),"green"):""}</td></tr>`}).join("")}</table></div></div>`;
+}
+document.addEventListener("click", e => { const t = e.target.closest("[data-tech]"); if(t){ route.tech = t.dataset.tech; renderCenter(); } });
+
+function chartHTML(pv){
+  const cols = Object.keys(pv.series); if(cols.length < 2) return `<p class="meta">Needs two numeric columns to plot.</p>`;
+  const sel = (id,v) => `<select id="${id}" aria-label="${id==="cx"?"X column":"Y column"}">${cols.map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("")}</select>`;
+  return `<div class="chart"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px" class="muted">y ${sel("cy",cols[1])} against x ${sel("cx",cols[0])}</div><div id="plot"></div></div>`; }
+function drawPlot(pv){
+  const x = $("#cx").value, y = $("#cy").value, xs = pv.series[x], ys = pv.series[y]; const W=720,H=320,L=64,R=14,T=12,B=34;
+  const pts = xs.map((v,i)=>[v,ys[i]]).filter(p=>p[0]!=null&&p[1]!=null); if(!pts.length) return $("#plot").innerHTML="";
+  const ext = a => { let lo=Math.min(...a), hi=Math.max(...a); if(lo===hi){lo-=1;hi+=1} return [lo,hi]; };
+  const [x0,x1]=ext(pts.map(p=>p[0])), [y0,y1]=ext(pts.map(p=>p[1]));
+  const sx=v=>L+(v-x0)/(x1-x0)*(W-L-R), sy=v=>H-B-(v-y0)/(y1-y0)*(H-B-T), tk=(a,b)=>Array.from({length:5},(_,i)=>a+(b-a)*i/4);
+  $("#plot").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(y)} against ${esc(x)}">
+   ${tk(x0,x1).map(v=>`<line class="ax" x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H-B}"/><text x="${sx(v)}" y="${H-B+14}" text-anchor="middle">${fmt(v)}</text>`).join("")}
+   ${tk(y0,y1).map(v=>`<line class="ax" y1="${sy(v)}" y2="${sy(v)}" x1="${L}" x2="${W-R}"/><text x="${L-6}" y="${sy(v)+4}" text-anchor="end">${fmt(v)}</text>`).join("")}
+   <polyline class="ln" points="${pts.map(p=>sx(p[0]).toFixed(1)+","+sy(p[1]).toFixed(1)).join(" ")}"/><text x="${(L+W-R)/2}" y="${H-2}" text-anchor="middle">${esc(x)}</text></svg>`;
+}
+let PV = null;
+/* Plot style follows the figures skill preset nature-single: Arial, 8 pt labels, 7.5 pt ticks, 0.28 mm box spines, outward ticks, no grid. */
+const NAT = ["#0040FF","#E12600","#009E73","#E69F00","#7B2CBF","#666666","#000000"];
+const natNum = v => { const a = Math.abs(v); return v===0 ? "0" : (a>=1e-2 && a<1e4) ? String(+v.toPrecision(3)) : v.toExponential(1).replace("e+","e"); };
+function niceTicks(lo, hi, n=5){ const span = hi-lo || 1, raw = span/(n-1), mag = 10**Math.floor(Math.log10(raw)), f = raw/mag, step = (f<1.5?1:f<3?2:f<7?5:10)*mag, t = [];
+  for(let v = Math.ceil(lo/step-1e-9)*step; v <= hi+step*1e-9; v += step) t.push(+v.toPrecision(12)); return t; }
+function natureSVG(ser, o){ const W=300, H=252, L=58, T=8, PW=223, PH=189;
+  const P = ser.map(r => ({...r, pts: r.x.map((x,i) => [x, o.log ? (r.y[i]>0||r.y[i]<0 ? Math.log10(Math.abs(r.y[i])) : null) : r.y[i]]).filter(p => p[0]!=null && p[1]!=null && isFinite(p[0]) && isFinite(p[1]))})).filter(r => r.pts.length);
+  if(!P.length) return `<p class="meta">Nothing to plot for these columns.</p>`;
+  const all = P.flatMap(r => r.pts); let x0=Math.min(...all.map(p=>p[0])), x1=Math.max(...all.map(p=>p[0])), y0=Math.min(...all.map(p=>p[1])), y1=Math.max(...all.map(p=>p[1]));
+  if(x0===x1){x0-=1;x1+=1} if(y0===y1){y0-=1;y1+=1}
+  const px=(x1-x0)*.03, py=(y1-y0)*.05; x0-=px; x1+=px; y0-=py; y1+=py;
+  const sx = v => L + (v-x0)/(x1-x0)*PW, sy = v => T + PH - (v-y0)/(y1-y0)*PH;
+  const xt = niceTicks(x0,x1,5).filter(v => v>=x0&&v<=x1), yt = o.log ? (() => { const a=Math.ceil(y0), b=Math.floor(y1), st=Math.max(1,Math.ceil((b-a)/4)), r=[]; for(let k=a;k<=b;k+=st) r.push(k); return r.length?r:[Math.round((y0+y1)/2)]; })() : niceTicks(y0,y1,5).filter(v => v>=y0&&v<=y1);
+  const yl = v => o.log ? `10<tspan dy="-4" font-size="7">${v}</tspan>` : natNum(v);
+  const lines = P.map(r => `<polyline fill="none" stroke="${r.color}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" points="${r.pts.map(p=>sx(p[0]).toFixed(1)+","+sy(p[1]).toFixed(1)).join(" ")}"/>` + (o.pts ? r.pts.map(p=>`<circle cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="2" fill="${r.color}"/>`).join("") : "")).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.y)} against ${esc(o.x)}"><g fill="none" stroke="#000" stroke-width="1.06"><rect x="${L}" y="${T}" width="${PW}" height="${PH}"/>
+   ${xt.map(v=>`<path d="M${sx(v).toFixed(1)} ${T+PH}v5.7"/>`).join("")}${yt.map(v=>`<path d="M${L} ${sy(v).toFixed(1)}h-5.7"/>`).join("")}</g>
+   <g font-size="10" fill="#000">${xt.map(v=>`<text x="${sx(v).toFixed(1)}" y="${T+PH+18}" text-anchor="middle">${natNum(v)}</text>`).join("")}${yt.map(v=>`<text x="${L-9}" y="${(sy(v)+3.5).toFixed(1)}" text-anchor="end">${yl(v)}</text>`).join("")}</g>
+   <g font-size="10.7" fill="#000"><text x="${L+PW/2}" y="${H-8}" text-anchor="middle">${esc(o.x)}</text><text transform="translate(12 ${T+PH/2}) rotate(-90)" text-anchor="middle">${o.log?"log ":""}${esc(o.y)}</text></g>${lines}</svg>`; }
+const pickXY = cols => { const x = cols.find(c => /potential|voltage|\(V\)|^V$/i.test(c)) || cols[0], y = cols.find(c => c!==x && /current|\(A\)|^I$/i.test(c)) || cols.find(c => c!==x);
+  return [x, y]; };
+function plotHTML(items, o = {}){ const first = items.find(i => i.pv && i.pv.series && Object.keys(i.pv.series).length >= 2); if(!first) return `<p class="meta">Needs two numeric columns to plot.</p>`;
+  const [x, y] = pickXY(Object.keys(first.pv.series));
+  const ser = items.filter(i => i.pv && i.pv.series && i.pv.series[x] && i.pv.series[y]).map((i,k) => ({label:i.label, x:i.pv.series[x], y:i.pv.series[y], color:NAT[k%NAT.length]}));
+  return `<div class="plot">${natureSVG(ser, {x, y, log:!!o.log, pts:false})}${ser.length>1?`<div class="legend">${ser.map(r=>`<div><i style="background:${r.color}"></i>${esc(r.label)}</div>`).join("")}</div>`:""}</div>`; }
+const bundles = {}, loaded = new Set();
+const loadBundle = key => bundles[key] ||= new Promise(res => { const el = document.createElement("script"); el.src = "rstack-assets/preview/" + encodeURIComponent(key) + ".js?v=" + encodeURIComponent(D.generated_at); el.onload = el.onerror = () => { loaded.add(key); res(); }; document.head.appendChild(el); });
+async function vRaw(){ const rel = route.id, name = rel.split("/").pop(), rf = rel.startsWith("data/raw/") ? rawFile(rel) : null; PV = null;
+  const date = rel.split("/")[2], aid = rel.split("/").slice(1,3).join("/");
+  const crumbs = rf ? [["Overview","home:"],["Raw data","rawlist:"],[date,"date:"+date],name] : [["Overview","home:"],["Analyses","analyses:"],[aid,"analysis:"+aid],name];
+  $("#center").innerHTML = bar(...crumbs) + `<div class="page">${head("file", name, prop("path","Path",`<span class="mono" style="word-break:break-all">${esc(rel)}</span>`) + (rf?prop("calendar","Folder",`<a data-go="date:${esc(date)}">${esc(date)}</a>`):prop("chart","Analysis",`<a data-go="analysis:${esc(aid)}">${esc(aid)}</a>`)) + (rf&&rf.t?prop("state","Technique",tag(rf.t,techColor(rf.t)))+prop("hash","Sample and study",`${esc(rf.sm)}, ${esc(rf.st)}`)+prop("hash","Condition",esc(rf.c)):""), true)}<div id="pvbody"><p class="meta">Loading preview…</p></div></div>`;
+  renderRight();
+  await loadBundle(rf ? date : "tables"); if(route.id !== rel) return;
+  PV = (window.__RSTACK_PREVIEW || {})[rel] || { error:"No preview was generated for this file. Re-run rstack_dashboard.py." };
+  renderRight();
+  if(PV.error) return $("#pvbody").innerHTML = callout("alert",esc(PV.error));
+  if(PV.text) return $("#pvbody").innerHTML = `<pre class="code">${esc(PV.text.join("\n"))}</pre>`;
+  $("#pvbody").innerHTML = `<h2>First rows <small>of ${PV.n_rows.toLocaleString()}</small></h2><div class="tbl"><table><thead><tr>${PV.header.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead>${PV.head.map(r=>`<tr>${r.map(c=>`<td class="mono">${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+}
+function vView(){ return bar(["Overview","home:"],"View") + `<iframe class="view" src="${esc(route.id)}" title="Embedded view"></iframe>`; }
+
+/* ---- figure files: open, copy path, reveal ---- */
+let selTask = null, TSTATE = store.get("tasks", {});
+const tkey = (kind, phase, goal, text) => kind==="g" ? "g|"+text : `t|${phase}|${goal}|${text}`;
+const tdone = (key, d) => key in TSTATE ? TSTATE[key] : d;
+const FMTS = ["svg","png","pdf"];
+const figFmts = f => FMTS.filter(x => f.files && f.files[x]);
+let ffmt = store.get("ffmt","svg");
+const curFmt = f => figFmts(f).includes(ffmt) ? ffmt : figFmts(f)[0];
+const figShow = f => (f.files&&f.files.svg ? f.files.svg.href : f.href);
+async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); const ok=document.execCommand("copy"); a.remove(); return ok; } }
+async function revealFile(x){ let msg;
+  if(LIVE){ try{ const r = await fetch("/api/reveal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x.rel})}); const j = await r.json(); msg = j.ok ? "Shown in Finder" : j.error; }catch(err){ msg = "Reveal failed: "+err; } }
+  else msg = await copyText(`open -R "${x.abs}"`) ? "Copied. Paste it in a terminal to show the file in Finder." : "Copy failed";
+  toast(msg); return msg; }
+function figActions(f){ const fm = figFmts(f); if(!fm.length) return ""; const cur = curFmt(f), U = cur.toUpperCase();
+  return `<h3>Figure files</h3><div class="row">${fm.map(x=>`<button class="chip ${x===cur?"on":""}" data-ffmt="${x}">${x.toUpperCase()}</button>`).join("")}</div>
+   <div class="stack"><button class="btn" data-fa="open">${ic("ext")}Open ${U}</button><button class="btn" data-fa="reveal">${ic("folder")}Reveal in Finder</button><button class="btn" data-fa="copyabs">${ic("copy")}Copy full path</button><button class="btn" data-fa="copyrel">${ic("copy")}Copy project path</button></div>
+   <p class="meta" id="faMsg">${LIVE?"Reveal opens Finder.":"Reveal copies a Finder command. Run rstack_dashboard.py --serve for a direct button."}</p>`; }
+const figForRoute = () => route.kind==="fig" ? FIGS.find(x=>x.key===route.id) : route.kind==="run" && RUNS[route.id] ? figOfRun(RUNS[route.id]) : null;
+document.addEventListener("click", async e => {
+  const c = e.target.closest("[data-ffmt]"); if(c){ ffmt = c.dataset.ffmt; store.set("ffmt",ffmt); renderRight(); return; }
+  const b = e.target.closest("[data-fa]"); if(!b) return; const f = figForRoute(); if(!f) return; const x = f.files[curFmt(f)], m = $("#faMsg"), say = t => { if(m) m.textContent = t; };
+  if(b.dataset.fa==="open") window.open(x.href, "_blank", "noopener");
+  else if(b.dataset.fa==="copyabs") say(await copyText(x.abs) ? "Copied "+x.abs : "Copy failed");
+  else if(b.dataset.fa==="copyrel") say(await copyText(x.rel) ? "Copied "+x.rel : "Copy failed");
+  else if(b.dataset.fa==="reveal") say(await revealFile(x));
+});
+
+/* ---- panel 3: details ---- */
+const kv = (k,v) => `<dt>${k}</dt><dd>${v}</dd>`;
+function lineage(r, f){
+  if(!r) return `<p class="meta">No recorded run for this figure.</p>`;
+  return `<ol class="lineage">
+   <li class="ok"><div class="k">Raw inputs (${r.inputs.length})</div>${r.inputs.slice(0,8).map(i=>`<div><button class="lk" data-go="raw:${esc(i.path)}">${esc(i.path.split("/").pop())}</button> <span class="mono muted">${esc(i.sha)}</span></div>`).join("") || `<span class="muted">none listed</span>`}${r.inputs.length>8?`<div><button class="lk" data-go="run:${esc(runKey(r))}">and ${r.inputs.length-8} more in the run</button></div>`:""}</li>
+   <li class="${statColor(r.status)==="green"?"ok":""}"><div class="k">Run</div><button class="lk mono" data-go="run:${esc(runKey(r))}">${esc(r.run_id)}</button> ${status(r.status)}<div class="muted">${esc(r.stage)}, ${fmtT(r.started)}${r.approved?", approved by you":", not yet approved"}</div></li>
+   <li class="ok"><div class="k">Figure</div>${f.key?`<button class="lk" data-go="fig:${esc(f.key)}">${esc(f.name)}</button>`:esc(f.name)}<div class="muted">${r.n_out} output files hashed</div></li></ol>`; }
+const taskRaw = t => t.k==="t" ? (g => ({...g.items[t.b], goal:g.goal, phase:g.phase}))(D.tasks[t.a]) : {...D.exit_gate[t.a], goal:"Exit gate", phase:D.state};
+const taskOf = t => { const x = taskRaw(t); return {...x, done: tdone(tkey(t.k, t.k==="g"?"":x.phase, t.k==="g"?"":x.goal, x.text), x.done)}; };
+async function toggleTask(t){ const x = taskRaw(t), key = tkey(t.k, t.k==="g"?"":x.phase, t.k==="g"?"":x.goal, x.text), nv = !tdone(key, x.done); TSTATE[key] = nv; store.set("tasks", TSTATE);
+  let msg = "Saved in this browser only. Start rstack_dashboard.py --serve to write the task files.";
+  if(LIVE){ try{ const r = await fetch("/api/task",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:t.k,phase:x.phase,goal:x.goal,text:x.text,done:nv})}); const j = await r.json();
+    if(j.ok){ (t.k==="t" ? D.tasks[t.a].items[t.b] : D.exit_gate[t.a]).done = nv; delete TSTATE[key]; store.set("tasks", TSTATE); msg = t.k==="t" ? "Saved to docs/rstack/tasks.md" : "Saved to docs/rstack/README.md"; } else msg = "Save failed: "+j.error; }catch(err){ msg = "Save failed: "+err; } }
+  toast(msg); renderCenter(); renderRight(); }
+document.addEventListener("click", e => { const c = e.target.closest("[data-cb]"); if(!c) return; e.stopPropagation(); const [k,a,b] = c.dataset.cb.split(":"); toggleTask({k, a:+a, b:+b}); }, true);
+const taskHTML = t => { const toks = [...t.text.matchAll(/`([^`]+)`/g)].map(m=>m[1]);
+  const links = toks.map(tk => { const f = FIGS.find(x => x.fig===tk || x.name===tk); if(f) return `<button class="lk" data-go="fig:${esc(f.key)}">Figure ${esc(tk)}</button>`;
+    const a = D.analyses.find(x => x.id===tk || x.name===tk); return a ? `<button class="lk" data-go="analysis:${esc(a.id)}">Analysis ${esc(a.name)}</button>` : ""; }).filter(Boolean);
+  return `<h3>Task</h3><p>${md(t.text)}</p><dl>${kv("Status", t.done?tag("Done","green"):tag("Open","yellow"))}${kv("Group",esc(t.goal))}${kv("Phase",esc(t.phase))}</dl>
+   ${links.length?`<h3>Related</h3><div class="stack">${links.join("")}</div>`:""}<div class="stack"><button class="btn" id="taskBack">${ic("back")}Back to exit gate</button></div>
+   <p class="meta">The dashboard is read only. Change a task in docs/rstack/tasks.md.</p>`; };
+document.addEventListener("click", e => { const b = e.target.closest("[data-task],#taskBack"); if(!b || e.target.closest("[data-cb]")) return;
+  if(b.id==="taskBack") selTask = null; else { const [k,a,bb] = b.dataset.task.split(":"); selTask = {k, a:+a, b:+bb}; }
+  document.querySelectorAll(".todo.sel").forEach(x => x.classList.remove("sel")); if(selTask) b.classList.add("sel"); renderRight(); });
+document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches("[data-task],[data-cb]")){ e.preventDefault(); e.target.click(); } });
+const gateHTML = () => { const dn = D.exit_gate.filter(g=>tdone(tkey("g","","",g.text),g.done)).length;
+  return `<h3>Exit gate for ${esc(D.state)}</h3>${D.exit_gate.length?`<div class="mono muted">${dn} of ${D.exit_gate.length}</div><div class="bar2"><i style="width:${100*dn/D.exit_gate.length}%"></i></div>${D.exit_gate.map((g,gi)=>`<div class="todo clk ${tdone(tkey("g","","",g.text),g.done)?"done":""} ${selTask&&selTask.k==="g"&&selTask.a===gi?"sel":""}" role="button" tabindex="0" data-task="g:${gi}"><span class="cb ${tdone(tkey("g","","",g.text),g.done)?"on":""}" role="checkbox" tabindex="0" aria-checked="${tdone(tkey("g","","",g.text),g.done)}" data-cb="g:${gi}:0">${tdone(tkey("g","","",g.text),g.done)?ic("check"):""}</span><span>${md(g.text)}</span></div>`).join("")}`:`<p class="meta">No gate checklist in docs/rstack/README.md.</p>`}
+  <h3>Project</h3><dl>${kv("Reports",D.artifacts.reports.map(esc).join(", ")||"none")}${kv("Papers",D.artifacts.papers)}${kv("Inputs",D.artifacts.inputs)}</dl>`; };
+function renderRight(){
+  let title = "Details", h = "";
+  if(route.kind==="fig"){ const f = FIGS.find(x=>x.key===route.id); if(f){ const r = runOf(f), fl = FLAGS[f.key] || {}, prov = provOf(f.analysis); title = "Lineage and review";
+    h = `${figActions(f)}<h3>Decisions</h3>${(a=>a?decList(decisionsFor(a,f)):"")(D.analyses.find(x=>x.id===f.analysis))}<h3>Lineage</h3>${lineage(r, f)}<div class="stack">${prov?`<button class="btn" data-go="view:${esc(prov)}">${ic("term")}Open provenance page</button>`:""}${r?`<button class="btn" data-go="run:${esc(runKey(r))}">${ic("branch")}Open run record</button>`:""}</div>
+     <h3>Review</h3><div class="row">${[["approved","green"],["needs-fix","yellow"],["reject","red"]].map(([s,c])=>`<button class="tag dot opt t-${c} ${fl.status===s?"on":""}" data-flag="${s}">${s}</button>`).join("")}<button class="btn" style="height:23px;font-size:13px" data-flag="">Clear</button></div>
+     <h3>Note</h3><textarea id="note" aria-label="Review note" placeholder="What should change, or why it is accepted">${esc(fl.note||"")}</textarea>
+     ${LIVE?"":`<div class="stack"><button class="btn" id="exportFlags">${ic("file")}Download flags.yaml</button></div>`}<p class="meta" id="saveMsg">${LIVE?"Saves to docs/rstack/flags.yaml":"Saved in this browser. Download flags.yaml and place it in docs/rstack/ to keep it."}</p>`; } }
+  else if(route.kind==="run"){ const r = RUNS[route.id]; if(r){ title = "Run summary"; const f = figOfRun(r);
+    h = `${f?figActions(f):""}<h3>Lineage</h3>${lineage(r, f||{name:r.figure})}${f?`<div class="stack"><button class="btn" data-go="fig:${esc(f.key)}">${ic("image")}Open figure page</button></div>`:""}`; } }
+  else if(route.kind==="raw"){ title = "File details"; const rel = route.id, rf = rel.startsWith("data/raw/") ? rawFile(rel) : null, by = usedBy[rel] ? [...usedBy[rel]] : [];
+    h = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), pv:PV}], {log:/_iv\./i.test(rel)})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
+      ${PV&&PV.range?`<h3>Column ranges</h3><dl>${Object.entries(PV.range).map(([k,v])=>kv(esc(k),`<span class="mono">${fmt(v[0])} to ${fmt(v[1])}</span>`)).join("")}</dl>`:""}
+      <h3>Used by ${by.length}</h3>${by.length?`<div class="stack">${by.slice(0,20).map(k=>{const [a,fg]=k.split("|"); const f=FIGS.find(x=>x.analysis===a&&x.fig===fg); return `<button class="lk" data-go="${f?"fig:"+esc(f.key):"analysis:"+esc(a)}">${esc(a.split("/").pop())} / ${esc(fg)}</button>`}).join("")}</div>`:`<p class="meta">No recorded run reads this file.</p>`}`; }
+  else if(route.kind==="report" || route.kind==="doc"){ const r = route.kind==="report" ? D.reports.find(x => x.name===route.id) : reportOf(route.id); if(r){ title = "Report";
+    h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}</dl><h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`; } }
+  else if(route.kind==="analysis"){ const a = D.analyses.find(x => x.id===route.id); if(a){ title = "Analysis"; h = `<h3>Decisions</h3>${decList(decisionsFor(a))}`; } }
+  else if(route.kind==="device"){ const d = devOf(route.id); if(d){ title = "Plot"; const paths = devSel(d), dates = [...new Set(paths.map(p => p.split("/")[2]))], need = dates.filter(x => !loaded.has(x)), cur = route.id;
+    if(need.length) Promise.all(need.map(loadBundle)).then(() => { if(route.id===cur) renderRight(); });
+    const items = paths.map(p => ({ label: p.split("/").pop().replace(/^\d{8}-\d{6}_/,""), pv: (window.__RSTACK_PREVIEW||{})[p] }));
+    h = (need.length ? `<p class="meta">Loading preview…</p>` : paths.length ? plotHTML(items, {log:/_iv\./i.test(paths[0])}) : `<p class="meta">No file selected.</p>`) +
+      `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Selected",`${paths.length} file${paths.length===1?"":"s"}`)}</dl>` +
+      (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : "") +
+      ""; } }
+  else h = selTask ? taskHTML(taskOf(selTask)) : gateHTML();
+  $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-flag]"); if(!b || route.kind!=="fig") return; setFlag(route.id, { status:b.dataset.flag }); });
+document.addEventListener("input", e => { if(e.target.id==="note") { clearTimeout(window._nt); window._nt = setTimeout(()=>setFlag(route.id,{note:e.target.value}), 500); } });
+document.addEventListener("click", e => { if(!e.target.closest("#exportFlags")) return;
+  const y = "figures:\n" + Object.keys(FLAGS).sort().map(k => `  ${JSON.stringify(k)}:\n` + ["status","tag","note","updated"].filter(f=>FLAGS[k][f]).map(f=>`    ${f}: ${JSON.stringify(FLAGS[k][f])}\n`).join("")).join("");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([y],{type:"text/yaml"})); a.download = "flags.yaml"; a.click(); });
+async function setFlag(key, patch){
+  const cur = Object.assign({}, FLAGS[key]||{}, patch, { updated:new Date().toISOString().slice(0,16) });
+  if(!cur.status && !cur.note) delete FLAGS[key]; else FLAGS[key] = cur;
+  store.set("flags", FLAGS); let msg = "Saved in this browser";
+  if(LIVE){ try{ const r = await fetch("/api/flags",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(FLAGS)}); msg = r.ok ? "Saved to docs/rstack/flags.yaml" : "Save failed: "+r.status; }catch(e){ msg = "Save failed: "+e; } }
+  const note = $("#note")?.value; if(patch.status!==undefined){ renderRight(); if(note) $("#note").value = note; } renderCenter(); const m=$("#saveMsg"); if(m) m.textContent = msg;
+}
+
+/* ---- shell ---- */
+function renderCenter(){
+  const c = $("#center"), top = c.scrollTop;
+  if(route.kind==="raw"){ vRaw(); return; }
+  const v = { home:vHome, decisions:vDecisions, figs:vFigs, runs:vRuns, run:vRun, analyses:()=>vAnalyses(""), group:()=>vAnalyses(route.id), rawlist:vRawList, analysis:vAnalysis, fig:vFig, date:vDate, devices:vDevices, device:vDevice, reports:vReports, report:vReport, doc:vDoc, view:vView }[route.kind] || vHome;
+  c.innerHTML = v(); c.scrollTop = top;
+  const fv = $("#fv"); if(fv && $("#zoomBtn")) $("#zoomBtn").onclick = () => fv.classList.toggle("zoom");
+}
+function render(){ const mo = route.kind==="date" ? route.id.slice(0,7) : route.kind==="raw" && route.id.startsWith("data/raw/") ? route.id.split("/")[2].slice(0,7) : ""; if(mo && !openM.has(mo)){ openM.add(mo); store.set("openM",[...openM]); }
+  renderLeft(); renderCenter(); if(route.kind!=="raw") renderRight(); $("#center").scrollTop = 0; }
+document.addEventListener("click", e => {
+  if(e.target.closest("#tgL")){ document.body.classList.toggle("no-left"); store.set("noL", document.body.classList.contains("no-left")); }
+  if(e.target.closest("#back")) history.back();
+  if(e.target.closest("#tgR, #tgR2")){ document.body.classList.toggle("no-right"); store.set("noR", document.body.classList.contains("no-right")); }
+});
+addEventListener("keydown", e => { if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $("#q").focus(); } });
+if(store.get("noL")) document.body.classList.add("no-left"); if(store.get("noR")) document.body.classList.add("no-right");
+for(const id of ["left","center","right"]){ const el = document.getElementById(id); el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 4)); }
+const app = document.querySelector(".app");
+for(const k of ["lw","rw"]){ const v = store.get(k); if(v) app.style.setProperty("--"+k, v+"px"); }
+document.querySelectorAll(".rz").forEach(z => z.addEventListener("pointerdown", e => {
+  const left = z.dataset.rz==="L"; z.classList.add("drag"); z.setPointerCapture(e.pointerId);
+  const mv = ev => { const w = left ? ev.clientX : innerWidth - ev.clientX; const v = Math.max(200, Math.min(560, w)); app.style.setProperty(left?"--lw":"--rw", v+"px"); store.set(left?"lw":"rw", v); };
+  const up = () => { z.classList.remove("drag"); z.removeEventListener("pointermove", mv); z.removeEventListener("pointerup", up); };
+  z.addEventListener("pointermove", mv); z.addEventListener("pointerup", up);
+}));
+(async () => { if(location.protocol.startsWith("http")){ try{ const r = await fetch("/api/flags",{cache:"no-store"}); LIVE = r.ok && (await r.json()).ok === true; }catch(e){} } parseHash(); })();
+</script>
+</body>
+</html>

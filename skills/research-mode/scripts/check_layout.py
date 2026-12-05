@@ -4,6 +4,7 @@
 Usage: check_layout.py PROJECT_DIR      Exit 1 when an unknown folder is found.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -18,6 +19,25 @@ ROOT_OK = {"data", "docs", "analysis", "dashboard", ".raw-viewer", ".rstack", ".
 def known_docs():
     """Second-level folders under docs/ named in the layout table."""
     return set(re.findall(r"`docs/([a-z-]+)/", LAYOUT.read_text())) | set(re.findall(r"`docs/([a-z-]+)\.", LAYOUT.read_text()))
+
+
+def state_lag(p):
+    """README state must not be behind the work: later-phase decisions or figure runs mean the gate was skipped."""
+    rd = p / "README.md"
+    m = re.search(r"^state:\s*(\w+)", rd.read_text(), re.M) if rd.is_file() else None
+    if not m or m.group(1) not in PHASES:
+        return []
+    cur, seen, why = PHASES.index(m.group(1)), 0, ""
+    dec = p / "docs/rstack/decisions.tsv"
+    for line in (dec.read_text().splitlines()[1:] if dec.is_file() else []):
+        f = line.split("\t")
+        if len(f) > 1 and f[1] in PHASES:  # the latest row counts: moving backwards is allowed
+            seen, why = PHASES.index(f[1]), f"the latest decisions.tsv row is {f[1]}"
+    if seen < 2 and any((p / ".rstack/provenance").glob("*/*")):
+        seen, why = 2, ".rstack/provenance has figure runs"
+    if seen > cur:
+        return [f"STATE README.md says {PHASES[cur]} but {why}: advance the state at a gate (exit review, State history row), or log why not"]
+    return []
 
 
 def check(project):
@@ -60,7 +80,7 @@ def check(project):
                 for f in sorted(fig_dir.iterdir()):
                     if f.is_symlink() and not f.exists():
                         out.append(f"BROKEN SYMLINK {f.relative_to(p)}: target missing (re-run analysis or fix symlink)")
-    return out
+    return out + state_lag(p)
 
 
 def selftest():
@@ -102,6 +122,19 @@ def selftest():
         rfig.mkdir(parents=True)
         (rfig / "broken.png").symlink_to("../../../analysis/missing.png")
         assert any(l.startswith("BROKEN SYMLINK") and "broken.png" in l for l in check(p)), "broken symlink not caught"
+        (p / "README.md").write_text("---\nstate: explore\n---\n")
+        (p / "docs/rstack/decisions.tsv").write_text("ts\tphase\tdecision\n2026-01-01\tanalysis\tx\n")
+        assert any(l.startswith("STATE") and "latest decisions.tsv row is analysis" in l for l in check(p)), "state behind decisions not flagged"
+        (p / "README.md").write_text("---\nstate: analysis\n---\n")
+        assert not any(l.startswith("STATE") for l in check(p)), "matching state flagged"
+        (p / "docs/rstack/decisions.tsv").write_text("ts\tphase\tdecision\n2026-01-01\twrite\tx\n2026-01-02\tanalysis\ty\n")
+        assert not any(l.startswith("STATE") for l in check(p)), "an older later-phase row flagged"
+        (p / "docs/rstack/decisions.tsv").unlink()
+        (p / "README.md").write_text("---\nstate: explore\n---\n")
+        (p / ".rstack/provenance/a/run1").mkdir(parents=True)
+        assert any(l.startswith("STATE") and "figure runs" in l for l in check(p)), "state behind runs not flagged"
+        (p / "README.md").unlink()
+        shutil.rmtree(p / ".rstack")
     print("selftest ok")
 
 

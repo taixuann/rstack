@@ -15,6 +15,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
+sys.path.insert(0, str(SKILLS / "research-mode/scripts"))
+import tools_catalog  # noqa: E402
 MODE = SKILLS / "research-mode"
 PRINCIPLES = MODE / "principles"
 WORKFLOW = {"research-mode", "setup-research", "research-help", "using-rstack", "learn-mode", "wiki-mode",
@@ -50,7 +52,10 @@ def skill_tokens(text):
 
 
 def problems():
-    errs = []
+    errs = list(tools_catalog.problems())
+    m = re.search(r"<!-- tools:start -->\n(.*?)\n<!-- tools:end -->", (ROOT / "README.md").read_text(), re.S)
+    if not m or m.group(1).strip() != tools_catalog.table().strip():
+        errs.append("README.md tools table differs from tools.yaml: run tools_catalog.py table")
     bundled = {p.name for p in SKILLS.iterdir() if p.is_dir()}
     principles = sorted(p.stem for p in PRINCIPLES.glob("*.md"))
     principle_tokens = {f"principle-{p}" for p in principles}
@@ -93,7 +98,47 @@ def problems():
             m = re.search(rf"(\d+) {label}", text)
             if m and int(m.group(1)) != n:
                 errs.append(f"{name} says {m.group(1)} {label}, folders have {n}")
-    errs += retired_names() + template_allowed(mode_text) + dead_paths()
+    errs += retired_names() + template_allowed(mode_text) + dead_paths() + readme_problems()
+    return errs
+
+
+def readme_problems():
+    """README.md must agree with the folders it describes: playbooks, project tree, tools."""
+    errs = []
+    readme = (ROOT / "README.md").read_text()
+    for pb in sorted((MODE / "playbooks").glob("*.md")):
+        if f"`{pb.stem}`" not in readme:
+            errs.append(f"README.md never names the playbook `{pb.stem}`")
+    m = re.search(r"<!-- tree:start -->\n```text\n(.*?)\n```\n<!-- tree:end -->", readme, re.S)
+    if not m:
+        return errs + ["README.md has no project tree between <!-- tree:start --> and <!-- tree:end -->"]
+    layout = (MODE / "references/layout.md").read_text()
+    stack, paths = [], []
+    for line in m.group(1).split("\n")[1:]:
+        k = max(line.find("\u251c\u2500\u2500 "), line.find("\u2514\u2500\u2500 "))
+        if k < 0:
+            continue
+        name = re.split(r"\s{2,}", line[k + 4:].strip())[0].rstrip("/")
+        stack[k // 4:] = [name]
+        paths.append("/".join(stack))
+    rows = [l.split("|")[1] for l in layout.split("\n") if l.startswith("| `")]
+    known = {t.rstrip("/") for r in rows for t in re.findall(r"`([^`]+)`", r)}
+    for p in paths:
+        if not any(q == p or q.startswith(p + "/") for q in known):
+            errs.append(f"README.md tree lists `{p}`, which layout.md's path column does not")
+    lic = (ROOT / "LICENSE").read_text()
+    for f in sorted(SKILLS.glob("*/SKILL.md")):
+        fm = re.match(r"---\n(.*?)\n---", f.read_text(), re.S)
+        for v in re.findall(r"^\s*(?:upstream|adapted-from|upstream-url):\s*(.+)$", fm.group(1) if fm else "", re.M):
+            for owner, repo in re.findall(r"([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", v.replace("https://github.com/", "")):
+                if owner not in readme and owner not in lic:
+                    errs.append(f"{f.parent.name}: upstream {owner}/{repo} is credited in neither README.md nor LICENSE")
+    import init_project
+    import check_layout
+    need = set(init_project.FOLDERS) | {d for d in check_layout.ROOT_OK if f"`{d}/" in layout}
+    for d in sorted(need):
+        if not any(p == d or p.startswith(d + "/") for p in paths) and d not in paths:
+            errs.append(f"README.md tree is missing `{d}` (init_project.py or check_layout.py has it)")
     return errs
 
 

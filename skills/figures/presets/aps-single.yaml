@@ -1,0 +1,115 @@
+# APS Single-Column Box Frame Preset for FigRecipe (Closed 4-Spine)
+# =================================================================
+# Target: 86.0 mm (3.39 in) single-column publication (American Physical Society)
+# Suitable for: Physical Review Letters (PRL), PRB, PRX, PR Applied
+# Physical plotting area: 58.0 mm x 48.0 mm
+# Closed Cartesian 4-spine enclosure, physical review typography, outward ticks
+
+axes:
+  width_mm: 56.1
+  height_mm: 48.0
+  thickness_mm: 0.28    # 0.8 pt clean spines
+
+margins:
+  left_mm: 1.5
+  bottom_mm: 1.5
+  right_mm: 1.5
+  top_mm: 1.5
+
+spacing:
+  horizontal_mm: 8.0
+  vertical_mm: 8.0
+  suptitle_mm: 4.0
+
+fonts:
+  family: "Arial"
+  axis_label_pt: 8.0
+  tick_label_pt: 7.0
+  title_pt: 8.5
+  suptitle_pt: 9.0
+  supxlabel_pt: 8.0
+  supylabel_pt: 8.0
+  legend_pt: 7.0
+  panel_label_pt: 8.5
+  panel_label_weight: "bold"
+  annotation_pt: 7.0
+
+padding:
+  label_pt: 3.0
+  tick_pt: 2.2
+  title_pt: 3.2
+
+lines:
+  signal_linewidth_mm: 0.15
+  linewidth_mm: 0.35      # 1.0 pt
+  trace_mm: 0.12
+  errorbar_mm: 0.25
+  errorbar_cap_mm: 0.8
+  grid_mm: 0.12
+
+ticks:
+  length_mm: 1.4          # 4.0 pt
+  thickness_mm: 0.28      # 0.8 pt
+  direction: "out"        # Strict outward direction
+  n_ticks_min: 3
+  n_ticks_max: 5
+
+markers:
+  size_mm: 1.4            # 4.0 pt
+  scatter_mm: 1.4
+  flier_mm: 1.0
+  edge_width_mm: null
+
+legend:
+  frameon: false
+  fancybox: false
+  bg: null
+  edgecolor: "black"
+  edge_mm: 0.2
+  alpha: 1.0
+  loc: "best"
+
+output:
+  dpi: 600
+  display_dpi: 150
+  transparent: false
+  format: "png"
+
+behavior:
+  auto_scale_axes: true
+  hide_top_spine: false     # Full box frame: PRL physics standard
+  hide_right_spine: false   # Full box frame: PRL physics standard
+  grid: false               # Zero background gridlines
+  constrained_layout: false # Preserve exact physical mm layout
+  panel_labels: false
+  clip_on: false
+
+theme:
+  mode: "light"
+  light:
+    figure_bg: "white"
+    axes_bg: "white"
+    legend_bg: "white"
+    text: "black"
+    spine: "black"
+    tick: "black"
+    grid: "#D0D0D0"
+
+colors:
+  palette:
+    - [0, 51, 153]      # APS Deep Blue (#003399)
+    - [204, 0, 0]       # Carmine Red (#CC0000)
+    - [0, 128, 0]       # Dark Green (#008000)
+    - [0, 128, 128]     # Cyan/Teal (#008080)
+    - [102, 0, 153]     # Royal Violet (#660099)
+    - [80, 80, 80]      # Dark Gray (#505050)
+    - [0, 0, 0]         # Black (#000000)
+  rgb:
+    - primary: [0, 51, 153]
+    - secondary: [204, 0, 0]
+    - green: [0, 128, 0]
+    - teal: [0, 128, 128]
+    - purple: [102, 0, 153]
+    - gray: [80, 80, 80]
+    - black: [0, 0, 0]
+    - white: [255, 255, 255]

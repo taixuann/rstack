@@ -28,7 +28,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 | `analysis/<name>/docs/results.md` | Consolidated Check/Main/Verify results and cross-checks for one analysis | analysis-reconcile | no |
 | `analysis/<name>/docs/results/<figure>.md` | One page per accepted figure, beside the run that made it | analysis-run (`rstack_run.py tick`) | no |
 | `analysis/<name>/` | Scripts, figures, tables, `package/`, `export/` | analysis-plan, analysis-run, package-results | outputs of an accepted run: yes |
-| `dashboard/` | Interactive device & crossbar HTML/CSS/JS dashboard (`index.html`, `styles.css`, `app.js`, `data.js`) | device_browser.py (raw-intake / experiment-log) | generated |
+| `dashboard/` | `rstack.html` (read-only project dashboard: logs, tasks, provenance links, figure viewer & `docs/rstack/flags.yaml` flagging), `views/` (custom domain HTML views — recommended via `pstack` / `/poteto-mode`), and optional `index.html` (device/crossbar browser) | `rstack_dashboard.py`, custom views (`pstack`), `device_browser.py` | generated |
 | `.rstack/` | Provenance, `active-playbook.json` | rstack_run.py, verify_playbook.py | yes |
 
 ## Workspace level (outside projects)

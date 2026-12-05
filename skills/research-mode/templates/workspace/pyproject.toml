@@ -1,0 +1,24 @@
+# Python packages for every rstack script. One environment: tools/figrecipe/.venv.
+# Install from the workspace root:
+#   uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python
+[project]
+name = "research-workspace"
+version = "0.0.0"
+requires-python = ">=3.10"
+dependencies = [
+    "figrecipe",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "scipy",
+    "statsmodels",
+    "pyDOE3",
+    "pint",
+    "uncertainties",
+    "pyyaml",
+    "pillow",
+    "requests",
+    "pymupdf",
+    "python-pptx",
+    "python-docx",
+]

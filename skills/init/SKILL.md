@@ -11,7 +11,7 @@ State after init: `explore`. Init is a trigger, not a state.
 
 ## 1. Orient
 
-Confirm the project folder (default: a new folder under `research-space/projects/`, named `res_<name>`) and whether it is new or existing. For an existing folder, list what is already there. Never rename, move, or overwrite. Map legacy folders instead of moving them (`manuscripts/` to `docs/writing/<piece>/`, `presentation/` to `docs/reports/<question>/presentation/<piece>/`, `docs/experiments` to `docs/reports/<question>/`; `scripts/check_layout.py` lists what does not fit) and ask before moving anything.
+Confirm the project folder (default: a new folder under `research-space/projects/`, named `<name>`) and whether it is new or existing. For an existing folder, list what is already there. Never rename, move, or overwrite. Map legacy folders instead of moving them (`manuscripts/` to `docs/writing/<piece>/`, `presentation/` to `docs/reports/<question>/presentation/<piece>/`, `docs/experiments` to `docs/reports/<question>/`; `scripts/check_layout.py` lists what does not fit) and ask before moving anything.
 
 ## 2. Create the structure
 

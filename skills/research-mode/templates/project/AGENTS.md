@@ -8,6 +8,7 @@ Operating rules for agents in `<project>`. This file holds the project's rules. 
 - Work must fit the state. Allowed in any state: Inquiry, Project admin. explore → Literature review, Report init. design → Experimental design, Experiment log. analysis → Experiment log, Raw intake, Analysis plan, Analysis run, Analysis review, Analysis reconcile, Package results. write → Paper preparation, Paper writing, Paper critique, Paper reconcile, Paper package, Presentation, Peer review (the user writes every paragraph). closed → Reviewer response. If the request does not fit, say so and propose the state change.
 - Run the exit review (Project admin) before any state change. Advance the state only at an approved gate (below), and add a row to the README State history. Moving backwards is allowed. Log the reason.
 - `docs/rstack/tasks.md` (Phase > Goal > Task) is the source of truth for tasks. Edit it through the Project admin playbook (Tasks job), then run `scripts/sync_readme_tasks.py <project>` (in the `research-mode` skill folder) so the README task block matches.
+- Log every decision as a `docs/rstack/decisions.tsv` row. When the user states a decision or interpretation in chat, also write it to `docs/inputs/` as `<date>_result-thought_<slug>.md` and cite that file in the row's `evidence`.
 - Write the project's documents flat in `docs/rstack/`, each with `phase:` in its front matter. A phase exit review goes in `docs/rstack/reviews/<phase>.md`.
 
 ## Layout and write permissions

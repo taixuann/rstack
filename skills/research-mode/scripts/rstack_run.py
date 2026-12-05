@@ -116,11 +116,14 @@ def select(analysis, ids):
     return chosen
 
 
+BUNDLED_PRESETS = Path(__file__).resolve().parents[2] / "figures/presets"
+
+
 def presets_dir(root):
     for d in [root, *root.parents]:
         if (d / "tools/figrecipe/presets").is_dir():
             return d / "tools/figrecipe/presets"
-    return None
+    return BUNDLED_PRESETS if BUNDLED_PRESETS.is_dir() else None
 
 
 def rstack_ignored(root):
@@ -170,7 +173,8 @@ def preflight(py):
         r = subprocess.CompletedProcess([], 1, "", str(e))
     if r.returncode:
         sys.exit(f"refused: {py} cannot import figrecipe, matplotlib and pandas ({(r.stderr.strip().splitlines() or ['?'])[-1]}). "
-                 "Pass --python tools/figrecipe/.venv/bin/python; never run the `figrecipe` command, its shebang is stale, use `python -m figrecipe`.")
+                 "Install from PyPI (`uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python`) "
+                 "and pass --python tools/figrecipe/.venv/bin/python; never run the `figrecipe` command, its shebang is stale, use `python -m figrecipe`.")
 
 
 def install_lib(project):
@@ -304,6 +308,8 @@ def execute(analysis, figure, stage, ids, scripts, py, note, command, expect=Non
     presets = presets if presets is not None else presets_dir(root)
     if presets:
         env["RSTACK_PRESETS"] = str(presets)
+    if BUNDLED_PRESETS.is_dir():
+        env["RSTACK_BUNDLED_PRESETS"] = str(BUNDLED_PRESETS)
     r = subprocess.run([py, str(script)], cwd=analysis, env=env, capture_output=True, text=True)
     ended = datetime.now()
     (run / "log.txt").write_text(f"start: {started.isoformat()}\nend: {ended.isoformat()}\nexit: {r.returncode}\n"
@@ -1215,6 +1221,36 @@ def selftest():
         assert not (a5 / "docs").exists(), "tick created docs/ on a docs/-free analysis"
         assert "- [x] `nd1` check" in (a5 / "README.md").read_text() and r_nd.name in (a5 / "README.md").read_text()
         assert check(a5) == 0
+        # bundled presets fallback when workspace has no tools/figrecipe/presets/, and workspace override + bundled fallback
+        proj3 = Path(d) / "p3"
+        a6 = proj3 / "analysis/presets_test"
+        (a6 / "scripts").mkdir(parents=True)
+        (a6 / "inputs.yaml").write_text(yaml.safe_dump({"inputs": [{"id": "d", "path": "analysis/presets_test/d.csv", "label": "D", "legend": "d"}]}))
+        (a6 / "d.csv").write_text("a\n1\n")
+        (a6 / "README.md").write_text("# P\n\n## Question\n\nQ?\n\n## Tasks\n\n### Check\n- [ ] `p1` presets\n")
+        (a6 / "scripts/p1.py").write_text(
+            "import os, pathlib\n"
+            "assert pathlib.Path(os.environ['RSTACK_PRESETS']) == pathlib.Path(os.environ['RSTACK_BUNDLED_PRESETS'])\n"
+            "assert (pathlib.Path(os.environ['RSTACK_PRESETS']) / 'nature-single.yaml').is_file()\n"
+            "f = pathlib.Path('figures/p1'); (f/'p1_data').mkdir(parents=True, exist_ok=True)\n"
+            "(f/'p1.png').write_text('p'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
+        (a6 / "scripts/p1.checks.py").write_text("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/p1/p1_data/d.csv').exists()\n")
+        assert presets_dir(proj3) == BUNDLED_PRESETS
+        _, st_p1 = execute(a6, "p1", "check", ["d"], a6 / "scripts", sys.executable, "", "selftest")
+        assert st_p1 == "verified"
+        (proj3 / "tools/figrecipe/presets").mkdir(parents=True)
+        (proj3 / "tools/figrecipe/presets/custom-only.yaml").write_text("axes: {width_mm: 77}\n")
+        assert presets_dir(proj3) == proj3 / "tools/figrecipe/presets"
+        (a6 / "scripts/p1.py").write_text(
+            "import os, pathlib\n"
+            "ws = pathlib.Path(os.environ['RSTACK_PRESETS'])\n"
+            "bd = pathlib.Path(os.environ['RSTACK_BUNDLED_PRESETS'])\n"
+            "assert ws != bd and (ws / 'custom-only.yaml').is_file()\n"
+            "assert not (ws / 'nature-single.yaml').is_file() and (bd / 'nature-single.yaml').is_file()\n"
+            "f = pathlib.Path('figures/p1'); (f/'p1_data').mkdir(parents=True, exist_ok=True)\n"
+            "(f/'p1.png').write_text('p'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
+        _, st_p2 = execute(a6, "p1", "check", ["d"], a6 / "scripts", sys.executable, "", "selftest")
+        assert st_p2 == "verified"
     print("selftest ok")
 
 

@@ -5,7 +5,7 @@
     ...draw...
     save_figure(fig, "iv-sweep")        # in a script named scripts/iv-sweep.py
 
-new_figure takes the preset by name from tools/figrecipe/presets (RSTACK_PRESETS): nature-single is a closed box,
+new_figure takes the preset by name from workspace tools/figrecipe/presets (RSTACK_PRESETS) or the bundled presets (RSTACK_BUNDLED_PRESETS): nature-single is a closed box,
 nature-open an open L-frame (principle-frame-follows-the-data). It copies the preset into the run's config/ folder
 and loads that copy. save_figure sets about 4 major ticks on linear axes, checks the figure rules (figrules.check
 raises ValueError naming each violation), saves with figrecipe into figures/<figure>/ (<figure>.svg and <figure>.pdf are the sources of record; <figure>.png at 600 dpi is a preview; <figure>.yaml,
@@ -50,6 +50,10 @@ def color_for(condition):
 
 def new_figure(preset, **subplots_kwargs):
     src = Path(os.environ["RSTACK_PRESETS"]) / f"{preset}.yaml"
+    if not src.is_file() and os.environ.get("RSTACK_BUNDLED_PRESETS"):
+        cand = Path(os.environ["RSTACK_BUNDLED_PRESETS"]) / f"{preset}.yaml"
+        if cand.is_file():
+            src = cand
     if not src.is_file():
         raise FileNotFoundError(f"preset {preset!r} not found in {src.parent}")
     dst = Path(os.environ["RSTACK_RUN_DIR"]) / "config" / f"{preset}.yaml"

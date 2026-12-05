@@ -84,14 +84,14 @@ def init(project, title=None):
 
 def selftest():
     with tempfile.TemporaryDirectory() as d:
-        proj = Path(d) / "res_demo-device"
+        proj = Path(d) / "demo-device"
         made, skipped = init(proj)
         assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md"} <= set(made), made
         r = (proj / "README.md").read_text()
         rr = (proj / "docs/rstack/README.md").read_text()
         assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r and "<Work package name>" not in r
         assert "Tasks (explore): 0/10 done" in rr, rr
-        assert "res_demo-device" in (proj / "AGENTS.md").read_text()
+        assert "demo-device" in (proj / "AGENTS.md").read_text()
         for dead in ("00_interview.md", "references.yaml"):
             assert dead not in r, dead
         for f in ("data/raw", "docs/reports", "docs/understanding", "docs/literature-review/hyperresearch-reports", "docs/rstack"):

@@ -13,7 +13,7 @@ Start from **intention**, not command names. Run `interrogate` (interview mode) 
 
 Ask only what is missing:
 1. **Goal:** What outcome do you want right now?
-2. **Scope:** Is it for a specific project (`projects/res_<name>/`), for the shared lab `wiki/`, or for `rstack` workflows themselves?
+2. **Scope:** Is it for a specific project (`projects/<name>/`), for the shared lab `wiki/`, or for `rstack` workflows themselves?
 3. **Project state (when targeting a project):** Read `state` in `<project>/README.md` (`explore`, `design`, `analysis`, `write`, `closed`).
 
 ## 2. Route to the right mode

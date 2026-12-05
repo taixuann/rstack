@@ -111,7 +111,7 @@ Statements in `docs/literature-review/` carry a label and move up only through r
 
 **Just do it.** Reversible work and read-only lookups proceed without asking.
 
-**Verify the run.** For `experimental-design`, `analysis-run`, `analysis-review` and `package-results`, start the check when you pick the playbook: `scripts/verify_playbook.py start <playbook> --project <dir> [analysis=analysis/<name>]`. Its `## Done when` list is checked when you try to stop (a Stop hook on Claude Code) or by `verify_playbook.py check`; fix what it lists before you report done.
+**Verify the run.** For every playbook, start the check when you pick it: `scripts/verify_playbook.py start <playbook> --project <dir> [analysis=analysis/<name>]`. Its `## Done when` list is checked when you try to stop (a Stop hook on Claude Code) or by `verify_playbook.py check`; fix what it lists before you report done.
 
 **Always pause** before irreversible steps: deleting or overwriting anything in `data/raw/`, overwriting a submitted manuscript, sending messages, spending money on compute or APIs, publishing.
 

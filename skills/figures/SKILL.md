@@ -47,6 +47,12 @@ save_figure(fig, "iv")                          # sets about 4 ticks, checks the
 
 Run figrecipe with `tools/figrecipe/.venv/bin/python`. The venv's console scripts (`figrecipe ...`) have a stale shebang and fail; use `python -m figrecipe`. Give `ax.plot(..., id="name")` an id so the data file has a stable name. Pass `constrained_layout=False` to `fr.subplots` when sizing in mm (`new_figure` does).
 
+The 16 journal presets (`acs-*`, `aps-*`, `ieee-*`, `nature-*`, `rsc-*`, `science-*`, `wiley-*`) are bundled in `skills/figures/presets/` and can be overridden per-preset by placing a YAML file in workspace `tools/figrecipe/presets/`. Install `figrecipe` and its dependencies from PyPI:
+
+```bash
+uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python
+```
+
 ## Before you hand it over
 
 - `check(fig)` passes; open the pdf at printed size and read it.

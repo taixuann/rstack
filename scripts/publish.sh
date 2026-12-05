@@ -2,7 +2,7 @@
 # Publish rstack: check, mirror into a clone of the GitHub repo, commit.
 # Usage: scripts/publish.sh [-m "message"] [--push]
 # Env: RSTACK_MIRROR (default ~/academic-space/rstack-github)
-# Without --push nothing leaves the machine. With --push it also pushes and updates the installed plugin.
+# Without --push nothing leaves the machine. With --push it also pushes and updates the installed plugin (user and project scope).
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 MIRROR="${RSTACK_MIRROR:-$HOME/academic-space/rstack-github}"
@@ -29,6 +29,8 @@ if [ "$PUSH" = 1 ]; then
   git push origin main
   claude plugin marketplace update rstack | tail -1
   claude plugin update rstack@rstack | tail -1
+  # An install is per scope: the user-scope update leaves a project-scope install on its old version.
+  (cd "$SRC/.." && claude plugin update rstack@rstack --scope project 2>&1 | tail -1) || echo "no project-scope install to update"
 else
   echo "not pushed. Re-run with --push to push and update the installed plugin."
 fi
