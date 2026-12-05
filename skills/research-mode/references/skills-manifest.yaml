@@ -8,3 +8,6 @@ externals:
   - {name: lab-hardware-cad, source: K-Dense scientific-agent-skills, license: MIT, status: external, used_by: [project-admin]}
   - {name: analytical-method-validation, source: K-Dense scientific-agent-skills, license: MIT, status: external, used_by: [project-admin]}
   - {name: iso-standards-readiness, source: K-Dense scientific-agent-skills, license: MIT, status: external, used_by: [project-admin]}
+  - {name: poteto-mode, source: pstack plugin (cursor/plugins, /pstack:poteto-mode), license: MIT, status: external, used_by: [custom-view]}
+  - {name: frontend-design, source: Anthropic claude-plugins-official, license: unknown, status: external, used_by: [custom-view]}
+  - {name: impeccable, source: pbakaus/impeccable, license: unknown, status: external, used_by: [custom-view]}

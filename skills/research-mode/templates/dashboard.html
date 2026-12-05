@@ -380,14 +380,13 @@ function dimV(r, dim){ const dev = r[2]==="device";
 const cond = r => r[2]==="device" ? r[5] : [r[11], r[13] ? "Icc "+r[13] : "", r[12] ? "step "+r[12] : ""].filter(Boolean).join(", ") || r[5];
 function rowHTML(r, on){ const k = on.indexOf(r[0]), fl = r[8] ? tag(r[8], "green") : "";
   return `<div class="frow ${k>=0?"on":""}" data-sel="${esc(r[0])}"><span class="fck"><span class="cb ${k>=0?"on":""}" role="checkbox" aria-checked="${k>=0}" tabindex="0" data-ov="${esc(r[0])}" title="Overlay this file">${k>=0?ic("check"):""}</span>${k>=0?`<i class="sw" style="background:${NAT[k%NAT.length]}"></i>`:""}</span><span class="mono fw">${esc(r[6].slice(5))} ${esc(r[10])}</span><span class="mono fj">${r[3]!=null?`r${r[3]}-c${r[4]}`:"device"}</span><span class="fc">${esc(cond(r))}${r[9]?` <span class="meta mono">#${esc(r[9])}</span>`:""}</span><span class="fr">${r[7]?tag(r[7],"purple"):""}${fl}</span><button class="ghost fo" data-go="raw:${esc(r[0])}" title="Open file page" aria-label="Open file page">${ic("ext")}</button></div>`; }
-function groupHTML(d, recs, dims, on, path, pre = []){
-  const head = (label, rs) => `<summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${esc(label)}</span><span class="gn">${rs.length}</span><button class="ovb quiet" data-gov="${rs.slice(0,12).map(r=>RIDX.get(r[0])).join(",")}" title="Plot ${Math.min(12,rs.length)} of these files together in the right panel">${ic("layers")}Overlay${rs.length>1?" "+Math.min(12,rs.length):""}</button></summary>`;
-  if(!dims.length){ const rows = recs.map(r => rowHTML(r, on)).join(""); if(!pre.length) return `<div class="frows">${rows}</div>`;
-    const key = d.id+"|"+path+"|"+pre.join("|"); return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}>${head(pre.join("  ›  "), recs)}<div class="frows">${rows}</div></details>`; }
+function groupHTML(d, recs, dims, on, path){
+  if(!dims.length) return `<div class="frows">${recs.map(r => rowHTML(r, on)).join("")}</div>`;
   const b = new Map(); recs.forEach(r => { const k = dimV(r, dims[0]); (b.get(k) || b.set(k, []).get(k)).push(r); });
-  if(b.size===1) return groupHTML(d, recs, dims.slice(1), on, path, [...pre, [...b.keys()][0]]);
-  return [...b].map(([k, rs]) => { const lab = [...pre, k], key = d.id+"|"+path+"|"+lab.join("|");
-    return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}>${head(lab.join("  ›  "), rs)}<div class="kids">${groupHTML(d, rs, dims.slice(1), on, path+"|"+lab.join("|"))}</div></details>`; }).join(""); }
+  return [...b].map(([k, rs]) => { const lab = [k]; let rest = dims.slice(1);
+    while(rest.length && new Set(rs.map(r => dimV(r, rest[0]))).size===1){ lab.push(dimV(rs[0], rest[0])); rest = rest.slice(1); } /* a level with one value only adds a breadcrumb, not a box */
+    const key = d.id+"|"+path+"|"+lab.join("|");
+    return `<details class="grp" data-gk="${esc(key)}" ${DEVST.closed.has(key)?"":"open"}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">${esc(lab.join("  ›  "))}</span><span class="gn">${rs.length}</span><button class="ovb quiet" data-gov="${rs.slice(0,12).map(r=>RIDX.get(r[0])).join(",")}" title="Plot ${Math.min(12,rs.length)} of these files together in the right panel">${ic("layers")}Overlay${rs.length>1?" "+Math.min(12,rs.length):""}</button></summary>${rest.length ? `<div class="kids">${groupHTML(d, rs, rest, on, key)}</div>` : groupHTML(d, rs, [], on, key)}</details>`; }).join(""); }
 function jCard(d, sel){ const m = jm(d.id, sel);
   return `<details class="jcard" data-dk="j" ${DEVST.j?"open":""}><summary>${ic("chev").replace('class="i"','class="i chev"')}<span class="gt">Junction ${esc(sel.toUpperCase())}</span>${stSw(m.status)}<span>${m.status}</span>${m.flags.map(f=>tag(f,"green")).join("")}</summary>
    <div class="row" style="margin-top:8px">${JST.map(st => `<button class="chip ${m.status===st?"on":""}" data-jst="${st}">${stSw(st)}${st}</button>`).join("")}</div>

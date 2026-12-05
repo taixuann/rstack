@@ -3,7 +3,8 @@
 
 Usage: init_project.py PROJECT_DIR [--title TITLE]   |   init_project.py --selftest
 Creates the standard folders (with .gitkeep), then README.md, AGENTS.md, CLAUDE.md from
-../references/*.template.*, then docs/rstack/tasks.md, then syncs the README task block.
+../references/*.template.*, then docs/rstack/tasks.md, syncs the README task block, and builds dashboard/rstack.html (the project dashboard;
+dashboard/views/ is for custom views).
 Anything that already exists is skipped and reported, so it also adds rstack to an existing project.
 """
 import argparse, re, subprocess, sys, tempfile
@@ -14,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 TPL = HERE.parent / "templates/project"
 FOLDERS = ["data/raw", "docs/rstack", "docs/reports", "docs/literature-review/papers",
            "docs/literature-review/hyperresearch-reports", "docs/writing", "docs/figures",
-           "docs/inputs", "docs/understanding", "analysis"]
+           "docs/inputs", "docs/understanding", "analysis", "dashboard/views"]
 EXPLORE_TASKS = """# Tasks
 
 Phase > Goal > Task. Only the Project admin playbook edits this file.
@@ -79,6 +80,9 @@ def init(project, title=None):
     r = subprocess.run([sys.executable, str(HERE / "sync_readme_tasks.py"), str(p)], capture_output=True, text=True)
     if r.returncode:
         skipped.append("README task block not synced: " + (r.stderr or r.stdout).strip().splitlines()[-1])
+    if not (p / "dashboard/rstack.html").exists():  # generated; rebuild any time with rstack_dashboard.py
+        r = subprocess.run([sys.executable, str(HERE / "rstack_dashboard.py"), str(p)], capture_output=True, text=True)
+        (made if r.returncode == 0 else skipped).append("dashboard/rstack.html" if r.returncode == 0 else "dashboard not built: " + (r.stderr or r.stdout).strip().splitlines()[-1])
     return made, skipped
 
 
@@ -86,7 +90,7 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         proj = Path(d) / "demo-device"
         made, skipped = init(proj)
-        assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md"} <= set(made), made
+        assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md", "dashboard/rstack.html"} <= set(made), made
         r = (proj / "README.md").read_text()
         rr = (proj / "docs/rstack/README.md").read_text()
         assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r and "<Work package name>" not in r
@@ -94,7 +98,7 @@ def selftest():
         assert "demo-device" in (proj / "AGENTS.md").read_text()
         for dead in ("00_interview.md", "references.yaml"):
             assert dead not in r, dead
-        for f in ("data/raw", "docs/reports", "docs/understanding", "docs/literature-review/hyperresearch-reports", "docs/rstack"):
+        for f in ("data/raw", "docs/reports", "docs/understanding", "docs/literature-review/hyperresearch-reports", "docs/rstack", "dashboard/views"):
             assert (proj / f).is_dir()
         (proj / "README.md").write_text("mine")
         made2, skipped2 = init(proj)

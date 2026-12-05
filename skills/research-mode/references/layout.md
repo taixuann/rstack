@@ -6,7 +6,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 |---|---|---|---|
 | `README.md`, `AGENTS.md`, `CLAUDE.md` | Front page and state, operating contract, import stub | project-admin | no |
 | `data/raw/` | Measurements as received, one dated folder per intake | raw-intake | yes, after the intake log seals it |
-| `data/metadata/` | Per-device junction status flags and lab notes (`<device>.yaml`) | device_browser.py (`--serve` or export) | no |
+| `data/metadata/` | Per-device junction status flags and lab notes (`<device>.yaml`) | `rstack_dashboard.py --serve` (or the downloaded `<device>.yaml`) | no |
 | `docs/inputs/` | The user's own words, dated: `<date>_<kind>_<slug>.md`, kind one of understanding, learning, supervisor, result-thought, interview, inquiry, brainstorm (the last two are assistant-written working notes: `voice: assistant`, `source: assistant`, `confirmed: no`). Front matter: `created`, `kind`, `voice`, `source`, `topic`, `report`, `confirmed` | the user, or inquiry on their behalf | the body yes; the front matter may grow |
 | `docs/figures/` | Figures that illustrate project documents (understanding notes, the docs index), as `.svg` with a `.png` export. A figure for one report goes in that report's `figures/` | the user, with the assistant | no |
 | `docs/understanding/` | The user's understanding notes, kept beside the work: `README.md` is the index, one note per topic, labelled `[user]` or `[assistant]`. Basic, Core and Advanced levels of the Deepen understanding tasks | the user, with `doc-coauthoring` | no |
@@ -28,7 +28,8 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 | `analysis/<name>/docs/results.md` | Consolidated Check/Main/Verify results and cross-checks for one analysis | analysis-reconcile | no |
 | `analysis/<name>/docs/results/<figure>.md` | One page per accepted figure, beside the run that made it | analysis-run (`rstack_run.py tick`) | no |
 | `analysis/<name>/` | Scripts, figures, tables, `package/`, `export/` | analysis-plan, analysis-run, package-results | outputs of an accepted run: yes |
-| `dashboard/` | `rstack.html` (read-only project dashboard: logs, tasks, provenance links, figure viewer & `docs/rstack/flags.yaml` flagging), `views/` (custom domain HTML views — recommended via `pstack` / `/poteto-mode`), and optional `index.html` (device/crossbar browser) | `rstack_dashboard.py`, custom views (`pstack`), `device_browser.py` | generated |
+| `dashboard/` | `rstack.html` and `rstack-assets/`: the project dashboard (logs, tasks, decisions, provenance, figure viewer with `docs/rstack/flags.yaml`, raw data, reports, and the built-in Devices view with the crossbar map; junction status and flags go to `data/metadata/<device>.yaml`) | `rstack_dashboard.py` (built by init) | generated |
+| `dashboard/views/` | Custom views: `<view>.html`, an optional builder `<view>.py` and assets. The only code kept in a project | `custom-view` | no |
 | `.rstack/` | Provenance, `active-playbook.json` | rstack_run.py, verify_playbook.py | yes |
 
 ## Workspace level (outside projects)

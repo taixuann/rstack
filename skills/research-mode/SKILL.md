@@ -179,6 +179,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 **Any phase**
 
 - **Inquiry.** Cross-phase internal query (`qmd` on `-c <project>` and `-c wiki`), design-time experiment inquiry, and Zotero paper alignment/interrogation.
+- **Custom view.** A self-contained page in `dashboard/views/` for a view of the data that the built-in dashboard lacks. Interview, design with `frontend-design`, build with `poteto-mode`, `check_view.py`, log the decision.
 - **Project admin.** Tasks (the only writer of `docs/rstack/tasks.md`, mirrored to Todoist), docs (README, AGENTS, CLAUDE), exit review, the phase brief, and the phase change.
 
 For project understanding notes use **learn-mode**; for cross-project lab wiki protocols use **wiki-mode**; for meta-workflow governance (`figure-it-out`, `correct`, `reflect`, `skill-creator`) use **playbook-control**. Notes the user reads and comments on in Obsidian use the **obsidian-notes** skill.

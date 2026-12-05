@@ -5,6 +5,7 @@ Usage: tools_catalog.py table | check WORKSPACE [--all] | --selftest
 check lists tools with status active; --all adds candidates.
 """
 import argparse
+import glob
 import shutil
 import sys
 from pathlib import Path
@@ -12,8 +13,8 @@ from pathlib import Path
 import yaml
 
 YAML = Path(__file__).resolve().parent.parent / "references/tools.yaml"
-GROUPS = ["search", "read", "plot", "analyze", "write", "present"]
-KINDS = {"service", "workspace", "desktop"}
+GROUPS = ["search", "read", "plot", "analyze", "write", "present", "build"]
+KINDS = {"service", "workspace", "desktop", "plugin"}
 STATUS = {"active", "candidate"}
 FIELDS = ["name", "kind", "group", "status", "url", "license", "check", "install", "used_for"]
 
@@ -55,7 +56,12 @@ def check(workspace, all_tools=False):
         if t["status"] != "active" and not all_tools:
             continue
         c = t["check"]
-        found = str(ws / c) if "/" in c and (ws / c).exists() else (shutil.which(c) if "/" not in c else None)
+        if t["kind"] == "plugin":  # a Claude Code plugin or skill folder, not a command
+            home = Path.home()
+            hits = glob.glob(str(home / ".claude/plugins/cache/*" / c)) + glob.glob(str(home / ".claude/plugins/synced/*/*/skills" / c)) + glob.glob(str(home / ".claude/skills" / c)) + glob.glob(str(home / ".gemini/config/plugins" / c))
+            found = hits[0] if hits else None
+        else:
+            found = str(ws / c) if "/" in c and (ws / c).exists() else (shutil.which(c) if "/" not in c else None)
         out.append((t["name"], bool(found), found or f"missing, install: {t['install']}"))
     return out
 

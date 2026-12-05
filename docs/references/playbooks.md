@@ -1,11 +1,12 @@
 # Playbooks
 
-rstack has 20 playbooks in `skills/research-mode/playbooks/`. `research-mode` picks one from the project phase (explore, design, analysis, write, closed) and the task.
+rstack has 21 playbooks in `skills/research-mode/playbooks/`. `research-mode` picks one from the project phase (explore, design, analysis, write, closed) and the task.
 
 | playbook | phase | for |
 |---|---|---|
 | literature-review | explore | the Zotero loop: ingest papers, run the inquiry, find more, map the gap |
 | inquiry | any | consult the wiki, interview and brainstorm before a search or a design; in explore also align the user's reading with the assistant's, extend, search, claim |
+| custom-view | any | a self-contained page in `dashboard/views/` for what the built-in dashboard does not show; style in `references/dashboard-style.md`, built with `poteto-mode` and `frontend-design`, checked by `check_view.py` |
 | report-init | explore, design | interview and scope a report (`fundamental/`, `method/`, `analysis/`, `results/` or `N/A`), run `Inquiry`, open `docs/reports/<question>/`, hand tasks to `project-admin` |
 | experimental-design | design | one self-contained note per experiment (materials, equipment, procedure, preparation order, characterization tiers), built after an Inquiry on the experiment; no wiki links; units in `method/samples.csv` |
 | experiment-log | design | what was done as run, against the frozen design; deviations in one line each |

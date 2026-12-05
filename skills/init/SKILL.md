@@ -15,7 +15,7 @@ Confirm the project folder (default: a new folder under `research-space/projects
 
 ## 2. Create the structure
 
-Run `../research-mode/scripts/init_project.py <project> [--title "<title>"]`. It creates the folders below with `.gitkeep`, then `README.md` (state `explore`), `AGENTS.md`, `CLAUDE.md` (a stub that imports `AGENTS.md`), `docs/rstack/README.md`, and `docs/rstack/tasks.md` (Phase > Goal > Task), and syncs the task block. It skips anything that exists and says so. If it reports the task block was not synced (an old `docs/rstack/README.md` without the markers), add the markers per `../research-mode/templates/project/rstack-README.md` and run `sync_readme_tasks.py`.
+Run `../research-mode/scripts/init_project.py <project> [--title "<title>"]`. It creates the folders below with `.gitkeep`, then `README.md` (state `explore`), `AGENTS.md`, `CLAUDE.md` (a stub that imports `AGENTS.md`), `docs/rstack/README.md`, and `docs/rstack/tasks.md` (Phase > Goal > Task), syncs the task block, and builds the project dashboard `dashboard/rstack.html` (logs, tasks, decisions, figures, raw data, Devices, reports). It skips anything that exists and says so. If it reports the task block was not synced (an old `docs/rstack/README.md` without the markers), add the markers per `../research-mode/templates/project/rstack-README.md` and run `sync_readme_tasks.py`.
 
 ```
 data/raw/                              immutable source measurements; never edit, never regenerate
@@ -29,6 +29,7 @@ docs/figures/                          shared diagrams and figures
 docs/inputs/                           the user's own words, dated, never edited
 docs/understanding/                    project learning notes (`learn-mode`)
 analysis/                              scripts, figures, tables
+dashboard/views/                       custom views only (the `custom-view` playbook); `dashboard/rstack.html` is generated
 ```
 
 `data/raw` holds measurements and `docs/literature-review` holds literature. Keep them separate. Derived data goes in `analysis/`, never back into `data/raw`.

@@ -1,7 +1,7 @@
 # The tool catalog: one row per tool rstack calls or may call. Everything else reads this file:
 # the README table, tools/README.md, `setup-research` and `init_workspace.py --check`.
-# kind: service = global CLI | workspace = lives in tools/ | desktop = GUI app
-# group: search, read, plot, analyze, write, present (a list when a tool serves more than one)
+# kind: service = global CLI | workspace = lives in tools/ | desktop = GUI app | plugin = Claude Code plugin or skill (check is its folder name)
+# group: search, read, plot, analyze, write, present, build (a list when a tool serves more than one)
 # status: active = a playbook or script calls it | candidate = analysis tools kept for a future project
 # check: a command on PATH, or a path relative to the workspace root when it contains "/"
 # url and license are from the project's own metadata or page; "unknown" means not yet read.
@@ -17,3 +17,6 @@ tools:
   - {name: quarto, kind: service, group: [write, present], status: active, url: "https://quarto.org/", license: unknown, check: quarto, install: "brew install --cask quarto", used_for: "Manuscript and slide templates (quarto-paper, quarto-slides)"}
   - {name: pandoc, kind: service, group: write, status: active, url: "https://pandoc.org/", license: GPL-2.0-or-later, check: pandoc, install: "brew install pandoc", used_for: "Quarto's converter: citations, and reference-doc for journal Word styles"}
   - {name: xelatex, kind: service, group: write, status: active, url: "https://www.tug.org/mactex/", license: unknown, check: xelatex, install: "brew install --cask mactex-no-gui", used_for: "PDF output from Quarto (quarto-paper uses xelatex)"}
+  - {name: pstack, kind: plugin, group: build, status: active, url: "https://github.com/cursor/plugins/tree/main/pstack", license: MIT, check: pstack, install: "see the pstack README", used_for: "Writing and checking code: custom dashboard views and rstack scripts (Custom view, via /pstack:poteto-mode)"}
+  - {name: frontend-design, kind: plugin, group: build, status: active, url: "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design", license: unknown, check: frontend-design, install: "/plugin install frontend-design@claude-plugins-official", used_for: "Layout, type and spacing decisions for a custom view (Custom view)"}
+  - {name: impeccable, kind: plugin, group: build, status: candidate, url: "https://github.com/pbakaus/impeccable", license: unknown, check: impeccable, install: "npx impeccable install", used_for: "Optional design critique and polish of a custom view (Custom view). Read its licence before use"}

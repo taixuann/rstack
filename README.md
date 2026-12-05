@@ -2,7 +2,7 @@
 
 The research counterpart to [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack helps you write less, higher quality code. rstack helps you run research projects the same way: state the question, pick a playbook, delegate deliberately, and verify every number against a file.
 
-rstack has 20 playbooks, 27 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
+rstack has 21 playbooks, 27 principles and one agent (`critic`, six modes), plus 26 bundled domain skills. You never pick among them by hand: `/rstack:research-mode` reads the project's state and the task, then picks the playbook. For project learning notes use `/rstack:learn-mode`; for cross-project lab wiki protocols use `/rstack:wiki-mode`; for meta workflow governance use `/rstack:playbook-control`.
 
 ## The six parts
 
@@ -40,7 +40,7 @@ flowchart TB
 | **5. Writing** | You have accepted results and are writing a paper, or answering reviewers. You write every paragraph; rstack prepares the report, asks questions and critiques | `paper-preparation`, `paper-writing`, `paper-critique`, `paper-reconcile`, `paper-package`, `reviewer-response`, `peer-review`, and the `critic` agent (reader, evidence, referee, prose). Tools: `quarto`, `pandoc`, `xelatex` |
 | **6. Presentation** | You need slides from the same report: a lab update or a conference, seminar or defense talk. You give every title and line of text | `presentation` (modes `lab-report` and `talk`), with `scientific-slides` and `venue-templates` (`quarto-slides`). Tool: `quarto` (`format: pptx`) |
 
-Before the six, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
+Before the six, rstack also covers the literature loop (`literature-review`, `inquiry`, `report-init`) and raw-data intake (`raw-intake`), project-specific dashboard pages (`custom-view`), plus `experiment-log`, `using-rstack` (intent router), `learn-mode` (project understanding) and `wiki-mode` (cross-project lab wiki). The full list is in [docs/references/playbooks.md](docs/references/playbooks.md).
 
 ## Principles
 
@@ -64,7 +64,12 @@ rstack coaches papers and slides but never writes their prose; it does not view 
 | [`pandoc`](https://pandoc.org/) | write | active | Quarto's converter: citations, and reference-doc for journal Word styles | `brew install pandoc` | GPL-2.0-or-later |
 | [`quarto`](https://quarto.org/) | write, present | active | Manuscript and slide templates (quarto-paper, quarto-slides) | `brew install --cask quarto` | unknown |
 | [`xelatex`](https://www.tug.org/mactex/) | write | active | PDF output from Quarto (quarto-paper uses xelatex) | `brew install --cask mactex-no-gui` | unknown |
+| [`frontend-design`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design) | build | active | Layout, type and spacing decisions for a custom view (Custom view) | `/plugin install frontend-design@claude-plugins-official` | unknown |
+| [`impeccable`](https://github.com/pbakaus/impeccable) | build | candidate | Optional design critique and polish of a custom view (Custom view). Read its licence before use | `npx impeccable install` | unknown |
+| [`pstack`](https://github.com/cursor/plugins/tree/main/pstack) | build | active | Writing and checking code: custom dashboard views and rstack scripts (Custom view, via /pstack:poteto-mode) | `see the pstack README` | MIT |
 <!-- tools:end -->
+
+Group `build` is for the `custom-view` playbook (project dashboard pages): `pstack` writes and checks the code, `frontend-design` and `impeccable` guide layout and polish. Install them to build custom views; the dashboard itself needs none of them.
 
 Status `active` means a playbook or script calls the tool; `candidate` means an analysis tool kept for a future project. The catalog is `skills/research-mode/references/tools.yaml`; `python3 skills/research-mode/scripts/tools_catalog.py table` regenerates this table and `check <workspace>` lists what is installed. `doc-coauthoring` is a skill (from [anthropics/skills](https://github.com/anthropics/skills)), listed in `skills-manifest.yaml`. Todoist (MCP) mirrors `tasks.md`: add the connector in your host.
 
@@ -140,7 +145,8 @@ my-project/
 ├── analysis/
 │   ├── lib/                     shared load.py, style.py, figrules.py
 │   └── <name>/                  scripts, figures, tables, package/, export/
-├── dashboard/                   rstack.html: read-only project dashboard, generated
+├── dashboard/                   rstack.html: project dashboard (built by init)
+│   └── views/                   custom views, the only code kept in the project
 └── .rstack/                     provenance: one folder per figure run
 ```
 <!-- tree:end -->
