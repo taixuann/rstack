@@ -42,3 +42,9 @@ mobile-starlight-toc .toggle { background: transparent; border: 0; border-radius
   .margin-side { display: block; }
   .margin-foot { display: none; }
 }
+
+/* phase strip: where in a project this playbook runs */
+.strip { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.75rem 0 0; font: var(--sl-text-xs) var(--sl-font-mono); }
+.strip span { padding: 0.15rem 0.65rem; border-radius: 99px; color: var(--sl-color-gray-3); border: 1px solid var(--sl-color-hairline); }
+.strip span.on { background: var(--tint); color: var(--tint-ink); border-color: transparent; font-weight: 650; }
+.strip .any { border: 0; }

@@ -141,8 +141,15 @@ const install = [...installBlock.matchAll(/```(?:bash)?\n(.+?)(?:\s+#\s*(.+))?\n
   .map(m => ({ command: m[1].trim(), host: (m[2] ?? '').replace(/\s*\(.*$/, '').trim() })).filter(i => i.host);
 if (install.length < 4) throw new Error('README Install section no longer lists four hosts with a "# Host" comment');
 
+// the files a run keeps, read from the analysis-run playbook so the figure cannot drift from it
+const runText = read('skills/research-mode/playbooks/analysis-run.md');
+const runStep = runText.split('**Run.**')[1]?.split('4. **What the runner rejects')[0] ?? '';
+const runFiles = [...new Set([...runStep.matchAll(/`([\w.]+\/?)`/g)].map(m => m[1]).filter(n => /\/$|\.(yaml|txt|json)$/.test(n)))];
+const runFolder = runText.match(/`(\.rstack\/provenance\/[^`]+)`/)?.[1];
+if (!runFolder || runFiles.length < 8) throw new Error('analysis-run.md no longer lists the provenance folder and its files');
+
 const model = {
-  commit, dirty, counts, install,
+  commit, dirty, counts, install, run: { folder: runFolder, files: runFiles },
   phases: PHASES.map(name => ({
     name,
     playbooks: playbookTable.filter(r => r.phases.includes(name)).map(r => r.name),

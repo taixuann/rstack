@@ -1,0 +1,65 @@
+---
+import model from '../generated/model.json';
+const { folder, files } = model.run;
+// error bars and points are hand-placed example data, drawn to the plugin's own figure rules
+const groups = [
+  { x: 90, mean: 150, lo: 128, hi: 172, pts: [136, 148, 158, 164, 143] },
+  { x: 190, mean: 108, lo: 88, hi: 128, pts: [96, 104, 112, 120, 100] },
+  { x: 290, mean: 70, lo: 54, hi: 86, pts: [60, 66, 72, 80, 68] },
+];
+---
+<figure class="stage">
+  <div class="win">
+    <div class="chrome" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="tab">analysis-run</span>
+      <span class="ex">Example run</span>
+    </div>
+    <p class="pathbar"><code>{folder}</code></p>
+    <div class="body">
+      <ul class="tree" aria-label="Files kept for one run">
+        {files.map(name => <li class={name === 'run.yaml' ? 'sel' : ''}><code>{name}</code></li>)}
+      </ul>
+      <div class="fig">
+        <svg viewBox="0 0 380 250" role="img" aria-label="Example figure: three conditions, each with five measurements, a mean and an error bar, on labelled axes">
+          <g class="axes" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M52 20V204H360" />
+            {[0, 1, 2, 3].map(i => <path d={`M48 ${204 - i * 55}H52`} />)}
+          </g>
+          <g class="ticks" font-size="11" fill="currentColor">
+            {['0.0', '0.5', '1.0', '1.5'].map((t, i) => <text x="44" y={208 - i * 55} text-anchor="end">{t}</text>)}
+          </g>
+          {groups.map(g => (
+            <g>
+              <path d={`M${g.x} ${g.lo}V${g.hi}M${g.x - 8} ${g.lo}H${g.x + 8}M${g.x - 8} ${g.hi}H${g.x + 8}`} stroke="currentColor" stroke-width="1.5" fill="none" />
+              {g.pts.map((y, i) => <circle cx={g.x - 14 + i * 7} cy={y} r="3.4" class="pt" />)}
+              <path d={`M${g.x - 20} ${g.mean}H${g.x + 20}`} stroke="currentColor" stroke-width="2.5" />
+            </g>
+          ))}
+          <g font-size="11" fill="currentColor" text-anchor="middle">
+            <text x="90" y="222">condition A</text><text x="190" y="222">condition B</text><text x="290" y="222">condition C</text>
+            <text x="206" y="244">quantity (unit)</text>
+            <text transform="translate(12 112) rotate(-90)">quantity (unit)</text>
+          </g>
+        </svg>
+        <ul class="chips">
+          <li class="ok">checks passed</li>
+          <li class="ok">replay reproduces</li>
+          <li class="wait">waiting for your OK</li>
+        </ul>
+      </div>
+      <div class="yaml">
+        <p class="lab">run.yaml</p>
+<pre><code><span class="k">stage:</span> main
+<span class="k">status:</span> <b class="vok">verified</b>
+<span class="k">ids:</span> [a, b, c]
+<span class="k">outputs:</span>
+  <span class="k">sha256:</span> 4f1a…c9e2
+<span class="k">problems:</span> []
+<span class="k">warnings:</span> []
+<span class="k">note:</span> one line, yours</code></pre>
+      </div>
+    </div>
+  </div>
+  <figcaption class="lab">Example. The folder and file names come from the analysis-run playbook; the figure and values are made up.</figcaption>
+</figure>

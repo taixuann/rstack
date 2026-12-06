@@ -21,3 +21,5 @@ STORY: the visitor learns that rstack checks every number against a file, sees t
 FIRST VIEWPORT: a three-line headline, a two-line lead, the counts as links, then the Claude Code install command between two rules with a link to the other hosts, all inside 844px at 390 wide. The state sheet starts directly below.
 FORM: protocol sheet (state sheet), position 3 of the grounded list, assigned by the roll, seed: seed:5effab65e80a9c3b. Raise from teletext: every page reachable by name from the section indexes in two clicks.
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+AMENDMENT (2026-12-06): the user found the first build too plain. Figures are exempt from the no-boxes rule: tinted stage, window frame, wider than the text measure, one tint per state. The headline is centred and larger. The state sheet became the state track. Text sections keep the hairline look.

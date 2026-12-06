@@ -1,0 +1,14 @@
+---
+import PageTitle from '@astrojs/starlight/components/PageTitle.astro';
+import model from '../generated/model.json';
+const { phase } = Astro.locals.starlightRoute.entry.data;
+const names = model.phases.map(p => p.name);
+const on = phase === 'any' ? names : (phase ?? '').split(',').map((p: string) => p.trim()).filter((p: string) => names.includes(p));
+---
+<PageTitle><slot /></PageTitle>
+{phase && (
+  <p class="strip" aria-label={phase === 'any' ? 'Runs in any state' : `Runs in: ${on.join(', ')}`}>
+    {names.map(name => <span data-phase={name} class={on.includes(name) ? 'on' : ''}>{name}</span>)}
+    {phase === 'any' && <span class="any">any state</span>}
+  </p>
+)}

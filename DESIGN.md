@@ -172,6 +172,9 @@ An ordered list of five rows. Each row: a muted mono number, the state name in 6
 ### Signature: Install Row
 A definition list with the host name in muted text and the command in monospace, wrapped, with option flags kept unbroken. Hairlines between rows.
 
+### Signature: Figures
+The one place the page uses tint, frames and shadow. Text stays on plain white with hairlines; a figure may sit on a tinted stage, break out of the text measure (up to 74rem) and use a window frame. Three figures: the run window (the folder one run keeps, its figure and its `run.yaml`), the evidence trail (raw files, the run, what you cite) and the state track (five tinted states joined by gate diamonds). Each state has one tint with a light and a dark pair (`phases.css`); colour there means the state and nothing else, and the same tints mark a playbook's states on its docs page. Every figure is HTML and CSS, with SVG only for the plot and connectors, and carries an "Example" label when its values are made up. File names come from the playbooks through `collect.mjs`, so a figure cannot drift from the repo.
+
 ### Signature: Provenance Margin
 In the docs, a block with a top hairline in the right rail, at the small text size, showing where the page comes from. Evidence labels use mono; a verified label takes a green.
 

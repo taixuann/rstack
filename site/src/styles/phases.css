@@ -1,0 +1,35 @@
+/* One tint per project state. Colour here means the state and nothing else. */
+:root {
+  --p-explore: #e6edfc; --p-explore-ink: #2c47ab;
+  --p-design: #ece7fa; --p-design-ink: #5a3bb8;
+  --p-analysis: #e0f1e8; --p-analysis-ink: #1c6e43;
+  --p-write: #dcf0f2; --p-write-ink: #146a74;
+  --p-closed: #ececef; --p-closed-ink: #5f626b;
+  --s-blue: #cbd9ff; --s-violet: #dcd0ff; --s-green: #c3ead4; --s-teal: #bfe6ec; --s-base: #f4f6fb;
+  --sel: #eef2ff; --shadow: rgb(0 0 0 / 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --p-explore: #1e2749; --p-explore-ink: #9db1ff;
+    --p-design: #2a2249; --p-design-ink: #bba9ff;
+    --p-analysis: #173529; --p-analysis-ink: #7fd8a8;
+    --p-write: #14343a; --p-write-ink: #74d2dd;
+    --p-closed: #25262b; --p-closed-ink: #a1a4ad;
+    --s-blue: #202c5a; --s-violet: #30255c; --s-green: #1a4634; --s-teal: #17414a; --s-base: #1b1c22;
+    --sel: #1f2742;
+  }
+}
+:root[data-theme='dark'] {
+  --p-explore: #1e2749; --p-explore-ink: #9db1ff;
+  --p-design: #2a2249; --p-design-ink: #bba9ff;
+  --p-analysis: #173529; --p-analysis-ink: #7fd8a8;
+  --p-write: #14343a; --p-write-ink: #74d2dd;
+  --p-closed: #25262b; --p-closed-ink: #a1a4ad;
+  --s-blue: #202c5a; --s-violet: #30255c; --s-green: #1a4634; --s-teal: #17414a; --s-base: #1b1c22;
+  --sel: #1f2742;
+}
+[data-phase='explore'] { --tint: var(--p-explore); --tint-ink: var(--p-explore-ink); }
+[data-phase='design'] { --tint: var(--p-design); --tint-ink: var(--p-design-ink); }
+[data-phase='analysis'] { --tint: var(--p-analysis); --tint-ink: var(--p-analysis-ink); }
+[data-phase='write'] { --tint: var(--p-write); --tint-ink: var(--p-write-ink); }
+[data-phase='closed'] { --tint: var(--p-closed); --tint-ink: var(--p-closed-ink); }

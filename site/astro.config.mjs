@@ -8,8 +8,8 @@ export default defineConfig({
     starlight({
       title: 'rstack',
       description: 'Research playbooks for your AI assistant. Every number checked against a file.',
-      components: { PageSidebar: './src/components/Margin.astro', Footer: './src/components/Foot.astro' },
-      customCss: ['./src/styles/docs.css'],
+      components: { PageSidebar: './src/components/Margin.astro', Footer: './src/components/Foot.astro', PageTitle: './src/components/PhaseStrip.astro' },
+      customCss: ['./src/styles/phases.css', './src/styles/docs.css'],
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/taixuann/rstack' }],
       sidebar: [
         { label: 'Guide', items: [{ autogenerate: { directory: 'guide' } }] },

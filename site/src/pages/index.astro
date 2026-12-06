@@ -1,5 +1,8 @@
 ---
 import '../styles/landing.css';
+import RunWindow from '../components/RunWindow.astro';
+import Trail from '../components/Trail.astro';
+import Track from '../components/Track.astro';
 import model from '../generated/model.json';
 
 const base = import.meta.env.BASE_URL;
@@ -31,48 +34,67 @@ const tokens = (command: string) => command.split(' ');
         <a href="https://github.com/taixuann/rstack">GitHub</a>
       </nav>
     </header>
-    <main id="main" class="wrap">
-      <h1>State the question. Pick a playbook. Check every number against a file.</h1>
-      <p class="lead">A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.</p>
-      <p class="counts">
-        <a href={to('playbooks/')}>{counts.playbooks} playbooks</a>,{' '}
-        <a href={to('principles/')}>{counts.principles} principles</a> and{' '}
-        <a href={to('agents/critic/')}>one agent</a>, plus{' '}
-        <a href={to('skills/')}>{counts.domainSkills} bundled domain skills</a>.
-      </p>
-      <div class="first">
-        <div class="row">
-          <code id="first-command">{install[0].command}</code>
-          <button class="copy" type="button" data-copy="first-command" aria-describedby="copy-status">Copy</button>
+    <main id="main">
+      <section class="hero wrap">
+        <h1>State the question. Pick a playbook. Check every number against a file.</h1>
+        <p class="lead">A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.</p>
+        <p class="counts">
+          <a href={to('playbooks/')}>{counts.playbooks} playbooks</a>,{' '}
+          <a href={to('principles/')}>{counts.principles} principles</a> and{' '}
+          <a href={to('agents/critic/')}>one agent</a>, plus{' '}
+          <a href={to('skills/')}>{counts.domainSkills} bundled domain skills</a>.
+        </p>
+        <div class="first">
+          <div class="row">
+            <code id="first-command">{install[0].command}</code>
+            <button class="copy" type="button" data-copy="first-command" aria-describedby="copy-status">Copy</button>
+          </div>
+          <span id="copy-status" class="lab" role="status" aria-live="polite"></span>
+          <a class="primary" href="#install">Other hosts ({install.slice(1).map(i => i.host).join(', ')})</a>
         </div>
-        <span id="copy-status" class="lab" role="status" aria-live="polite"></span>
-        <a class="primary" href="#install">Other hosts ({install.slice(1).map(i => i.host).join(', ')})</a>
-      </div>
+      </section>
 
-      <h2 id="states">A project moves through five states</h2>
-      <p>The state is written in the project's README. A state changes only at a gate you approve.</p>
-      <ol class="states">
-        {phases.map((phase, i) => (
+      <div class="wide"><RunWindow /></div>
+
+      <section class="wide three">
+        <div><h3>Every run keeps its folder</h3><p>A re-run never overwrites an old one. The folder holds the input hashes, the scripts, the log and the environment.</p></div>
+        <div><h3>Checks come first</h3><p>The runner refuses a figure with no checks, and refuses runs out of order. A bad run leaves nothing behind.</p></div>
+        <div><h3>You sign off</h3><p>Nothing is ticked until you have seen the figure and said OK. You write every paragraph.</p></div>
+      </section>
+
+      <section class="wrap" aria-labelledby="trail">
+        <h2 id="trail">Every number points back to a file</h2>
+        <p>Raw data is hashed and never copied or changed. A run records what went in and what came out. Before a draft goes out, a script looks each number up in the report.</p>
+      </section>
+      <div class="wide"><Trail /></div>
+
+      <section class="wrap" aria-labelledby="states">
+        <h2 id="states">A project moves through five states</h2>
+        <p>The state is written in the project's README. A state changes only at a gate you approve.</p>
+      </section>
+      <div class="wide"><Track /></div>
+      <section class="wrap">
+        <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
+        <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>
+        <p class="src lab">[generated] <a href="https://github.com/taixuann/rstack/blob/main/docs/references/playbooks.md">docs/references/playbooks.md</a></p>
+      </section>
+
+      <section class="wrap" aria-labelledby="install">
+        <h2 id="install">Other hosts</h2>
+        <p>One command per host. Then run <code>/rstack:setup-research</code> and start a project with <code>/rstack:init</code>.</p>
+      </section>
+      <ul class="hosts wide">
+        {install.slice(1).map(({ host, command }, i) => (
           <li>
-            <span class="n" aria-hidden="true">{i + 1}</span>
-            <span class="s">{phase.name}</span>
-            <span class="pb">{phase.playbooks.map(name => <a href={to(`playbooks/${name}/`)}>{name}</a>)}</span>
-            {phase.gates.length > 0 && <span class="gate">gates: {phase.gates.join(', ')}</span>}
+            <span class="h">{host}</span>
+            <code id={`host-${i}`}>{tokens(command).map((tok, j) => <>{j > 0 && ' '}{tok.startsWith('-') ? <span class="nb">{tok}</span> : tok}</>)}</code>
+            <button class="copy" type="button" data-copy={`host-${i}`} aria-describedby="copy-status">Copy</button>
           </li>
         ))}
-      </ol>
-      <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
-      <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>
-      <p class="src lab">[generated] <a href="https://github.com/taixuann/rstack/blob/main/docs/references/playbooks.md">docs/references/playbooks.md</a></p>
-
-      <h2 id="install">Other hosts</h2>
-      <p>One command per host. Then run <code>/rstack:setup-research</code> and start a project with <code>/rstack:init</code>.</p>
-      <dl class="install">
-        {install.slice(1).map(({ host, command }) => (
-          <div><dt>{host}</dt><dd><code>{tokens(command).map((tok, i) => <>{i > 0 && ' '}{tok.startsWith('-') ? <span class="nb">{tok}</span> : tok}</>)}</code></dd></div>
-        ))}
-      </dl>
-      <p style="margin-top:1rem">Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
+      </ul>
+      <section class="wrap">
+        <p>Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
+      </section>
     </main>
     <footer>
       <div class="wrap">
