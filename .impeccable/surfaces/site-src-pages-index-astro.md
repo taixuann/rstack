@@ -23,3 +23,5 @@ FORM: protocol sheet (state sheet), position 3 of the grounded list, assigned by
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 AMENDMENT (2026-12-06): the user found the first build too plain. Figures are exempt from the no-boxes rule: tinted stage, window frame, wider than the text measure, one tint per state. The headline is centred and larger. The state sheet became the state track. Text sections keep the hairline look.
+
+AMENDMENT 2 (2026-12-06): the state track was replaced by a state rail drawn from how states really change (exit review and the user's approval between each, moving back allowed; the named gates are checkpoints inside the write state). The counts sentence became a ledger of four numerals, the host list became tabs on the install bar, and the three claims got line diagrams. The separate Other hosts section is gone.

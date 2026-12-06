@@ -1,0 +1,45 @@
+---
+import model from '../generated/model.json';
+const base = import.meta.env.BASE_URL;
+const to = (path: string) => `${base.replace(/\/$/, '')}/${path}`;
+const { phases } = model;
+const start = 'analysis';
+const css = phases.map(p => `@supports selector(:has(*)){
+.rail-fig .fm{display:inline-block}.rail-fig .panel{display:none}
+.rail-fig:has(#s-${p.name}:checked) #p-${p.name}{display:block}
+.rail-fig:has(#s-${p.name}:checked) .fm .v{background:var(--p-${p.name});color:var(--p-${p.name}-ink)}
+.rail-fig .fm .v{display:none}.rail-fig:has(#s-${p.name}:checked) .fm .v-${p.name}{display:inline}}`).join('\n');
+---
+<div class="rail-fig">
+  <style is:inline set:html={css}></style>
+  <p class="fm" aria-hidden="true"><span class="k">README.md front matter</span><br /><span class="k">state:</span> {phases.map(p => <span class={`v v-${p.name}`}>{p.name}</span>)}</p>
+  <fieldset class="railwrap">
+    <legend class="sr">Project state</legend>
+    <div class="rail">
+      {phases.map((p, i) => (
+        <label class="st" data-phase={p.name}>
+          <input class="sr" type="radio" name="state" id={`s-${p.name}`} checked={p.name === start} />
+          <span class="dot" aria-hidden="true">{i + 1}</span>
+          <span class="n">{p.name}</span>
+          <span class="c">{p.playbooks.length} {p.playbooks.length === 1 ? 'playbook' : 'playbooks'}</span>
+        </label>
+      ))}
+    </div>
+    {[1, 2, 3, 4].map(g => <span class={`gate g${g}`} aria-hidden="true"></span>)}
+    <svg class="back" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M900 2C900 50 100 50 100 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke" />
+      <path d="M95 16L100 6L106 16" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+    </svg>
+  </fieldset>
+  <p class="legend"><span><i class="gd" aria-hidden="true"></i>exit review, then your OK</span><span>dashed arrow: moving back is allowed, the reason is logged</span></p>
+  {phases.map(p => (
+    <section class="panel" id={`p-${p.name}`} data-phase={p.name} aria-label={`${p.name}: what runs in this state`}>
+      <h3>{p.name}</h3>
+      <p>{p.focus.charAt(0).toUpperCase() + p.focus.slice(1)}.</p>
+      <ul class="chips">{p.playbooks.map(name => <li><a href={to(`playbooks/${name}/`)}>{name}</a></li>)}</ul>
+      {p.gates.length > 0 && (
+        <p class="sub"><b>Checkpoints inside this state</b>{p.gates.map((g, j) => <>{j > 0 && <i aria-hidden="true">→</i>}<span>{g}</span></>)}</p>
+      )}
+    </section>
+  ))}
+</div>

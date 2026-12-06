@@ -2,13 +2,14 @@
 import '../styles/landing.css';
 import RunWindow from '../components/RunWindow.astro';
 import Trail from '../components/Trail.astro';
-import Track from '../components/Track.astro';
+import Rail from '../components/Rail.astro';
+import Claims from '../components/Claims.astro';
+import Install from '../components/Install.astro';
 import model from '../generated/model.json';
 
 const base = import.meta.env.BASE_URL;
 const to = (path: string) => `${base.replace(/\/$/, '')}/${path}`;
-const { counts, install, phases, anyPhase, commit, dirty } = model;
-const tokens = (command: string) => command.split(' ');
+const { anyPhase, commit, dirty } = model;
 ---
 <!doctype html>
 <html lang="en">
@@ -38,29 +39,12 @@ const tokens = (command: string) => command.split(' ');
       <section class="hero wrap">
         <h1>State the question. Pick a playbook. Check every number against a file.</h1>
         <p class="lead">A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.</p>
-        <p class="counts">
-          <a href={to('playbooks/')}>{counts.playbooks} playbooks</a>,{' '}
-          <a href={to('principles/')}>{counts.principles} principles</a> and{' '}
-          <a href={to('agents/critic/')}>one agent</a>, plus{' '}
-          <a href={to('skills/')}>{counts.domainSkills} bundled domain skills</a>.
-        </p>
-        <div class="first">
-          <div class="row">
-            <code id="first-command">{install[0].command}</code>
-            <button class="copy" type="button" data-copy="first-command" aria-describedby="copy-status">Copy</button>
-          </div>
-          <span id="copy-status" class="lab" role="status" aria-live="polite"></span>
-          <a class="primary" href="#install">Other hosts ({install.slice(1).map(i => i.host).join(', ')})</a>
-        </div>
+        <Install />
       </section>
 
       <div class="wide"><RunWindow /></div>
 
-      <section class="wide three">
-        <div><h3>Every run keeps its folder</h3><p>A re-run never overwrites an old one. The folder holds the input hashes, the scripts, the log and the environment.</p></div>
-        <div><h3>Checks come first</h3><p>The runner refuses a figure with no checks, and refuses runs out of order. A bad run leaves nothing behind.</p></div>
-        <div><h3>You sign off</h3><p>Nothing is ticked until you have seen the figure and said OK. You write every paragraph.</p></div>
-      </section>
+      <Claims />
 
       <section class="wrap" aria-labelledby="trail">
         <h2 id="trail">Every number points back to a file</h2>
@@ -70,30 +54,18 @@ const tokens = (command: string) => command.split(' ');
 
       <section class="wrap" aria-labelledby="states">
         <h2 id="states">A project moves through five states</h2>
-        <p>The state is written in the project's README. A state changes only at a gate you approve.</p>
+        <p>The state is written in the project's README. A state changes only after an exit review and your approval. Pick one to see what runs in it.</p>
       </section>
-      <div class="wide"><Track /></div>
+      <div class="wide"><Rail /></div>
       <section class="wrap">
         <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
         <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>
         <p class="src lab">[generated] <a href="https://github.com/taixuann/rstack/blob/main/docs/references/playbooks.md">docs/references/playbooks.md</a></p>
       </section>
 
-      <section class="wrap" aria-labelledby="install">
-        <h2 id="install">Other hosts</h2>
-        <p>One command per host. Then run <code>/rstack:setup-research</code> and start a project with <code>/rstack:init</code>.</p>
-      </section>
-      <ul class="hosts wide">
-        {install.slice(1).map(({ host, command }, i) => (
-          <li>
-            <span class="h">{host}</span>
-            <code id={`host-${i}`}>{tokens(command).map((tok, j) => <>{j > 0 && ' '}{tok.startsWith('-') ? <span class="nb">{tok}</span> : tok}</>)}</code>
-            <button class="copy" type="button" data-copy={`host-${i}`} aria-describedby="copy-status">Copy</button>
-          </li>
-        ))}
-      </ul>
-      <section class="wrap">
-        <p>Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
+      <section class="wrap" aria-labelledby="next">
+        <h2 id="next">After you install</h2>
+        <p>Run <code>/rstack:setup-research</code>, then start a project with <code>/rstack:init</code>. Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
       </section>
     </main>
     <footer>
@@ -104,14 +76,14 @@ const tokens = (command: string) => command.split(' ');
       </div>
     </footer>
     <script is:inline>
-      document.querySelectorAll('[data-copy]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var text = document.getElementById(btn.dataset.copy).textContent;
-          var status = document.getElementById('copy-status');
-          var done = function (msg) { status.textContent = msg; setTimeout(function () { status.textContent = ''; }, 2500); };
-          if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select the command and copy it'); });
-          else done('Select the command and copy it');
-        });
+      var btn = document.querySelector('.hostpick .copy');
+      btn.addEventListener('click', function () {
+        var picked = document.querySelector('.hostpick input:checked');
+        var text = document.getElementById(picked.id.replace('host-', 'cmd-')).textContent;
+        var status = document.getElementById('copy-status');
+        var done = function (msg) { status.textContent = msg; setTimeout(function () { status.textContent = ''; }, 2500); };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select the command and copy it'); });
+        else done('Select the command and copy it');
       });
     </script>
   </body>

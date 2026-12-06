@@ -155,9 +155,9 @@ Square by default. The only rounded element is the copy button (4px); the keyboa
 ## Components
 
 ### Buttons
-- **Shape:** 4px radius, 1px hairline border, transparent fill, minimum height 2.75rem for touch.
-- **Copy (the only button):** blue text, 0.875rem, padding 0.3rem 0.7rem, sits right of the command.
-- **Hover:** the border turns blue. **Focus:** 2px blue outline with 3px offset.
+- **Shape:** 8px radius, solid ink fill with paper text, minimum height 2.75rem for touch.
+- **Copy (the only button):** 0.875rem at weight 650 with a copy glyph, sits right of the command inside the install bar.
+- **Hover:** a slight fade. **Focus:** 2px blue outline with 3px offset.
 - **Status:** a polite live region under the command announces "Copied" for 2.5s in the label style.
 
 ### Links
@@ -166,14 +166,11 @@ Blue, underline at 1px with 0.18em offset, 2px on hover. Header links are muted,
 ### Navigation
 A wrapping row of text links in a header: brand in 650 weight at left, links muted in a 1.25rem gap, 0.65rem vertical padding for tap size. No background, no border. In the docs, the current sidebar page is blue-deep at weight 650 with no pill.
 
-### Signature: State Sheet
-An ordered list of five rows. Each row: a muted mono number, the state name in 650 weight, the playbooks as inline links, and an optional muted mono gate line. Rules above the list and under every row. This is the reusable shape for any ordered, evidenced list on the site.
-
-### Signature: Install Row
-A definition list with the host name in muted text and the command in monospace, wrapped, with option flags kept unbroken. Hairlines between rows.
+### Signature: Install Bar
+A segmented control of the four hosts (native radio inputs, so arrow keys work and no script switches them), above one bordered bar holding a `$` prompt, the selected host's command in monospace and the Copy button. Below it, a ledger of four large tabular numerals (playbooks, principles, critic agent, domain skills), each a link, split by hairlines.
 
 ### Signature: Figures
-The one place the page uses tint, frames and shadow. Text stays on plain white with hairlines; a figure may sit on a tinted stage, break out of the text measure (up to 74rem) and use a window frame. Three figures: the run window (the folder one run keeps, its figure and its `run.yaml`), the evidence trail (raw files, the run, what you cite) and the state track (five tinted states joined by gate diamonds). Each state has one tint with a light and a dark pair (`phases.css`); colour there means the state and nothing else, and the same tints mark a playbook's states on its docs page. Every figure is HTML and CSS, with SVG only for the plot and connectors, and carries an "Example" label when its values are made up. File names come from the playbooks through `collect.mjs`, so a figure cannot drift from the repo.
+The one place the page uses tint, frames and shadow. Text stays on plain white with hairlines; a figure may sit on a tinted stage, break out of the text measure (up to 74rem) and use a window frame. Four figures. The run window shows the folder one run keeps, its figure and its `run.yaml`. The small claims are three line diagrams (a new run gets a new folder, Check then Main then Verify, a tick that needs approval). The evidence trail shows raw files, the run and what you cite. The state rail shows five states on a line with an exit-review gate between each, a dashed arrow for moving back, and a panel for the selected state; a `state:` front-matter line above it follows the selection. The rail and the host tabs are native radio inputs styled with `:has()`, so they work without script. Each state has one tint with a light and a dark pair (`phases.css`); colour there means the state and nothing else, and the same tints mark a playbook's states on its docs page. Figures are HTML and CSS, with SVG only for the plots, diagrams and connectors, and an "Example" label wherever the values are made up. File names, state names, focus lines and checkpoint names come from the repo through `collect.mjs`, so a figure cannot drift from it.
 
 ### Signature: Provenance Margin
 In the docs, a block with a top hairline in the right rail, at the small text size, showing where the page comes from. Evidence labels use mono; a verified label takes a green.

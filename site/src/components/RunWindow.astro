@@ -26,7 +26,7 @@ const groups = [
             <path d="M52 20V204H360" />
             {[0, 1, 2, 3].map(i => <path d={`M48 ${204 - i * 55}H52`} />)}
           </g>
-          <g class="ticks" font-size="11" fill="currentColor">
+          <g class="ticks" font-size="13" fill="currentColor">
             {['0.0', '0.5', '1.0', '1.5'].map((t, i) => <text x="44" y={208 - i * 55} text-anchor="end">{t}</text>)}
           </g>
           {groups.map(g => (
@@ -36,13 +36,13 @@ const groups = [
               <path d={`M${g.x - 20} ${g.mean}H${g.x + 20}`} stroke="currentColor" stroke-width="2.5" />
             </g>
           ))}
-          <g font-size="11" fill="currentColor" text-anchor="middle">
+          <g font-size="13" fill="currentColor" text-anchor="middle">
             <text x="90" y="222">condition A</text><text x="190" y="222">condition B</text><text x="290" y="222">condition C</text>
             <text x="206" y="244">quantity (unit)</text>
             <text transform="translate(12 112) rotate(-90)">quantity (unit)</text>
           </g>
         </svg>
-        <ul class="chips">
+        <ul class="runchips">
           <li class="ok">checks passed</li>
           <li class="ok">replay reproduces</li>
           <li class="wait">waiting for your OK</li>
