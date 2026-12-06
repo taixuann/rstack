@@ -1,7 +1,7 @@
 ---
 import '../styles/landing.css';
-import RunWindow from '../components/RunWindow.astro';
-import Trail from '../components/Trail.astro';
+import Cabinet from '../components/Cabinet.astro';
+import Trace from '../components/Trace.astro';
 import Rail from '../components/Rail.astro';
 import Claims from '../components/Claims.astro';
 import Install from '../components/Install.astro';
@@ -42,7 +42,7 @@ const { anyPhase, commit, dirty } = model;
         <Install />
       </section>
 
-      <div class="wide"><RunWindow /></div>
+      <div class="wide"><Cabinet /></div>
 
       <Claims />
 
@@ -50,7 +50,7 @@ const { anyPhase, commit, dirty } = model;
         <h2 id="trail">Every number points back to a file</h2>
         <p>Raw data is hashed and never copied or changed. A run records what went in and what came out. Before a draft goes out, a script looks each number up in the report.</p>
       </section>
-      <div class="wide"><Trail /></div>
+      <div class="wide"><Trace /></div>
 
       <section class="wrap" aria-labelledby="states">
         <h2 id="states">A project moves through five states</h2>

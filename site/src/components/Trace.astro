@@ -1,0 +1,27 @@
+---
+// A number in a draft, followed back to the raw files. Example names and values; the chain is the one the playbooks enforce.
+const numbers = [
+  { label: '38 %', report: 'the effect row of the results table', run: 'figure effect, run 3, verified', raw: 'run-a.csv, run-b.csv' },
+  { label: 'n = 5', report: 'the n column of the results table', run: 'inputs.yaml of run 3 lists the five selected files', raw: 'five raw files, each with its sha256' },
+  { label: 'p = 0.01', report: 'the statistics table', run: 'table written by run 3 and hashed in run.yaml', raw: 'run-a.csv, run-b.csv' },
+];
+---
+<figure class="trace">
+  <fieldset>
+    <legend class="sr">Pick a number in the sentence</legend>
+    <p class="claimline">In condition B the signal is
+      {numbers.map((n, i) => (
+        <label class="pick"><input type="radio" name="num" id={`n-${i}`} class="sr" checked={i === 0} /><span>{n.label}</span></label>
+      ))}
+      <span class="plain">compared with condition A.</span>
+    </p>
+  </fieldset>
+  <p class="hint lab">Pick a number to follow it back.</p>
+  <ol class="path">
+    <li><span class="st-name">In the draft</span>{numbers.map((n, i) => <span class={`det d${i}`}>“{n.label}”, written by you</span>)}</li>
+    <li><span class="st-name">In the report</span>{numbers.map((n, i) => <span class={`det d${i}`}>found in {n.report}</span>)}</li>
+    <li><span class="st-name">In a run</span>{numbers.map((n, i) => <span class={`det d${i}`}>{n.run}</span>)}</li>
+    <li><span class="st-name">In the raw data, read only</span>{numbers.map((n, i) => <span class={`det d${i}`}><code>{n.raw}</code></span>)}</li>
+  </ol>
+  <figcaption class="lab">Example. The numbers and file names are made up. Before a draft goes out, a script looks each number up in the report.</figcaption>
+</figure>

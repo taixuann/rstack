@@ -1,44 +1,17 @@
 ---
-// Three small claims, each drawn from the analysis-run playbook.
+// Three claims, each taken from the analysis-run playbook.
 ---
 <section class="wide claims" aria-labelledby="claims">
   <h2 id="claims" class="sr">How a run is kept</h2>
   <div class="claim">
-    <svg viewBox="0 0 300 150" role="img" aria-label="Three run folders stacked, the newest on top; older runs stay">
-      <g stroke="currentColor" opacity=".35" fill="none" stroke-width="1.5"><rect x="66" y="18" width="200" height="60" rx="8" /><rect x="48" y="34" width="200" height="60" rx="8" /></g>
-      <text x="78" y="33">run 1</text><text x="60" y="49">run 2</text>
-      <rect x="30" y="50" width="200" height="60" rx="8" class="hot" stroke-width="2" />
-      <text x="44" y="74" class="b">run 3</text><text x="44" y="92">inputs, log, env, outputs</text>
-      <text x="30" y="132">old runs stay. new run, new folder.</text>
-    </svg>
     <h3>Every run keeps its folder</h3>
     <p>A re-run never overwrites an old one. The folder holds the input hashes, the scripts, the log and the environment.</p>
   </div>
   <div class="claim">
-    <svg viewBox="0 0 300 150" role="img" aria-label="Three stages in order: check, main, verify. Out of order runs are refused">
-      <path d="M96 75h22M190 75h22" stroke="currentColor" opacity=".5" stroke-width="1.5" fill="none" />
-      <rect x="20" y="48" width="76" height="54" rx="8" class="ok" stroke-width="2" />
-      <text x="58" y="72" text-anchor="middle" class="b">Check</text><text x="58" y="90" text-anchor="middle">task 1</text>
-      <rect x="118" y="48" width="72" height="54" rx="8" class="off" stroke-width="1.5" />
-      <text x="154" y="72" text-anchor="middle" class="b">Main</text><text x="154" y="90" text-anchor="middle">refused</text>
-      <rect x="212" y="48" width="68" height="54" rx="8" class="off" stroke-width="1.5" />
-      <text x="246" y="72" text-anchor="middle" class="b">Verify</text><text x="246" y="90" text-anchor="middle">refused</text>
-      <text x="20" y="130">out of order: the runner says no</text>
-    </svg>
     <h3>Checks come first</h3>
     <p>The runner refuses a figure with no checks, and refuses runs out of order. A bad run leaves nothing behind.</p>
   </div>
   <div class="claim">
-    <svg viewBox="0 0 300 150" role="img" aria-label="A figure with a tick button that needs approved by user">
-      <rect x="24" y="22" width="120" height="106" rx="8" class="card" stroke-width="1.5" />
-      <path d="M40 106V50M40 106H128" stroke="var(--link)" fill="none" stroke-width="2" />
-      <g fill="var(--link)" opacity=".7"><circle cx="62" cy="86" r="4" /><circle cx="86" cy="72" r="4" /><circle cx="110" cy="58" r="4" /></g>
-      <rect x="164" y="42" width="116" height="30" rx="8" class="btn" />
-      <text x="222" y="61" text-anchor="middle" class="onbtn">tick</text>
-      <text x="160" y="94" class="small">--approved-by-user</text>
-      <path d="M164 114l8 8l16-18" class="tick" stroke-width="3" fill="none" />
-      <text x="194" y="118">you saw it</text>
-    </svg>
     <h3>You sign off</h3>
     <p>Nothing is ticked until you have seen the figure and said OK. You write every paragraph.</p>
   </div>

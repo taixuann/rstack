@@ -152,11 +152,17 @@ const agents = ls('agents', '.md').length;
 const runText = read('skills/research-mode/playbooks/analysis-run.md');
 const runStep = runText.split('**Run.**')[1]?.split('4. **What the runner rejects')[0] ?? '';
 const runFiles = [...new Set([...runStep.matchAll(/`([\w.]+\/?)`/g)].map(m => m[1]).filter(n => /\/$|\.(yaml|txt|json)$/.test(n)))];
+const runNotes = {};
+for (const name of runFiles) {
+  const esc = name.replace(/[.\/]/g, '\\$&');
+  const m = runStep.match(new RegExp('`' + esc + '` \\(([^)]+)\\)')) ?? runStep.match(new RegExp('`' + esc + '`: ([^\\n]+)'));
+  if (m) runNotes[name] = m[1].replace(/`/g, '').trim();
+}
 const runFolder = runText.match(/`(\.rstack\/provenance\/[^`]+)`/)?.[1];
 if (!runFolder || runFiles.length < 8) throw new Error('analysis-run.md no longer lists the provenance folder and its files');
 
 const model = {
-  commit, dirty, counts: { ...counts, agents }, install, run: { folder: runFolder, files: runFiles },
+  commit, dirty, counts: { ...counts, agents }, install, run: { folder: runFolder, files: runFiles, notes: runNotes },
   phases: PHASES.map(name => ({
     name,
     focus: focus[name],
