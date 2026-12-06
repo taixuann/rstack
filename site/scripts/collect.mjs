@@ -169,6 +169,7 @@ const model = {
     playbooks: playbookTable.filter(r => r.phases.includes(name)).map(r => r.name),
     gates: [...new Set(playbookTable.filter(r => r.phases.includes(name)).flatMap(r => r.gates))],
   })),
+  uses: Object.fromEntries(playbookTable.map(r => [r.name, sentence(r.use)])),
   anyPhase: playbookTable.filter(r => r.phases.includes('any')).map(r => r.name),
 };
 mkdirSync(join(SITE, 'src/generated'), { recursive: true });

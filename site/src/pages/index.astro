@@ -2,7 +2,7 @@
 import '../styles/landing.css';
 import Cabinet from '../components/Cabinet.astro';
 import Trace from '../components/Trace.astro';
-import Rail from '../components/Rail.astro';
+import Track from '../components/Track.astro';
 import Claims from '../components/Claims.astro';
 import Install from '../components/Install.astro';
 import model from '../generated/model.json';
@@ -54,9 +54,9 @@ const { anyPhase, commit, dirty } = model;
 
       <section class="wrap" aria-labelledby="states">
         <h2 id="states">A project moves through five states</h2>
-        <p>The state is written in the project's README. A state changes only after an exit review and your approval. Pick one to see what runs in it.</p>
+        <p>The state is written in the project's README. A state changes only after an exit review and your approval. Pick a state to see what runs in it, or move the project yourself.</p>
       </section>
-      <div class="wide"><Rail /></div>
+      <div class="wide"><Track /></div>
       <section class="wrap">
         <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
         <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>

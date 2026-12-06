@@ -7,7 +7,7 @@ import { cabinet, ISO_RULES, TRAVEL } from '../lib/cabinet.mjs';
 const { folder, files, notes } = model.run as { folder: string; files: string[]; notes: Record<string, string> };
 const { svg, vector } = cabinet(files);
 ---
-<figure class="cab" data-vector={JSON.stringify(vector)} data-travel={TRAVEL}>
+<figure class="cab isoscope" data-vector={JSON.stringify(vector)} data-travel={TRAVEL}>
   <style set:html={ISO_RULES}></style>
   <div class="cabview" set:html={svg} />
   <div class="cabside">
