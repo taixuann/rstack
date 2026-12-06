@@ -1,0 +1,114 @@
+{
+  "title": "rstack",
+  "description": "Research playbooks for your AI assistant. Every number checked against a file.",
+  "social": {
+    "icon": "github",
+    "label": "GitHub"
+  },
+  "tableOfContents": {
+    "minHeadingLevel": 2,
+    "maxHeadingLevel": 3
+  },
+  "sidebar": [
+    {
+      "label": "Guide",
+      "directory": "guide"
+    },
+    {
+      "label": "Playbooks",
+      "directory": "playbooks",
+      "collapsed": true,
+      "grouped": true
+    },
+    {
+      "label": "Principles",
+      "directory": "principles",
+      "collapsed": true,
+      "grouped": true
+    },
+    {
+      "label": "Skills",
+      "directory": "skills",
+      "collapsed": true,
+      "grouped": true
+    },
+    {
+      "label": "Agents",
+      "directory": "agents"
+    },
+    {
+      "label": "Tools",
+      "slug": "tools"
+    }
+  ],
+  "provenance": {
+    "label": "Where this page comes from",
+    "source": "[generated]",
+    "commit": "[last changed]",
+    "phase": "[phase]",
+    "gates": "[gate]"
+  },
+  "phaseStrip": {
+    "any": "any state",
+    "anyLabel": "Runs in any state",
+    "label": "Runs in: {states}"
+  },
+  "indexes": {
+    "playbooks": {
+      "title": "Playbooks",
+      "lead": "{n} playbooks. Open one by name, or start with research-mode and let it choose from the project state.",
+      "steps": "{n} steps",
+      "gate": "gate {name}"
+    },
+    "principles": {
+      "title": "Principles",
+      "lead": "{n} principles. Name one to steer the work.",
+      "rest": "Write phase",
+      "general": "always active",
+      "uses": "in {n} playbooks",
+      "usesOne": "in 1 playbook"
+    },
+    "skills": {
+      "title": "Skills",
+      "lead": "Every bundled skill, workflow and domain.",
+      "workflow": "Workflow skills",
+      "domain": "Domain skills",
+      "uses": "in {n} playbooks",
+      "usesOne": "in 1 playbook"
+    },
+    "agents": {
+      "title": "Agents",
+      "lead": "The critic agent, in six modes."
+    }
+  },
+  "stateLine": {
+    "label": "Playbooks by project state",
+    "count": "{n}"
+  },
+  "steps": {
+    "label": "Steps of this playbook",
+    "checkpoint": "waits for you",
+    "legend": "Square: the step waits for you or a gate."
+  },
+  "usedBy": {
+    "label": "Playbooks that name this page, by project state",
+    "general": "Active in every playbook. These playbooks also name it, by project state",
+    "none": "No playbook names this page. Open it by name."
+  },
+  "related": {
+    "heading": "Related",
+    "names": "Names",
+    "namedBy": "Named by"
+  },
+  "tools": {
+    "title": "Tools",
+    "description": "External tools rstack calls. They install outside rstack.",
+    "intro": "Without one of these, only the step that uses it is skipped. `/rstack:setup-research` lists which are missing.",
+    "columns": [
+      "Tool",
+      "Used for",
+      "Install",
+      "Licence"
+    ]
+  }
+}

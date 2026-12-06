@@ -8,6 +8,7 @@ site/dist/
 site/.astro/
 site/src/content/docs/
 site/src/generated/
+site/src/styles/generated/
 .hallmark/
 
 site/.impeccable/

@@ -1,0 +1,33 @@
+---
+// One group of a section index: a row per page with its name, its one-line use, and what the model knows about it.
+import docs from '../../../../config/docs.json';
+import model from '../../../generated/model.json';
+import { to } from '../../../lib/url.mjs';
+import { fill } from '../../../lib/text.mjs';
+import './Rows.css';
+type Row = { href: string; name: string; use: string; phases?: string[]; steps?: number; gates?: string[]; uses?: number; general?: boolean };
+const { section, group } = Astro.props as { section: keyof typeof model.index; group: string };
+const g = (model.index[section] as { id: string; lead?: string; rows: Row[] }[]).find(x => x.id === group)!;
+const text = docs.indexes[section] as Record<string, string>;
+const { phaseStrip } = docs;
+// a chip per state the page runs in, tinted unless it is "any"
+const chips = (r: Row) => (r.phases ?? []).map(p => (p === 'any' ? { label: phaseStrip.any } : { label: p, phase: p }));
+---
+<div class="rows not-content">
+  {g.lead && <p class="rows-lead">{g.lead}</p>}
+  <ul>
+    {g.rows.map(r => (
+      <li>
+        <a class="name" href={to(r.href)}>{r.name}</a>
+        <span class="meta">
+          {chips(r).map(c => <span class="chip" data-phase={c.phase}>{c.label}</span>)}
+          {r.steps ? <span class="fact">{fill(text.steps, { n: r.steps })}</span> : null}
+          {r.gates?.map(name => <span class="fact">{fill(text.gate, { name })}</span>)}
+          {r.general && <span class="fact">{text.general}</span>}
+          {r.uses ? <span class="fact">{r.uses === 1 ? text.usesOne : fill(text.uses, { n: r.uses })}</span> : null}
+        </span>
+        <span class="use">{r.use}</span>
+      </li>
+    ))}
+  </ul>
+</div>

@@ -1,0 +1,11 @@
+---
+// A text section that introduces the figure under it: a heading and one paragraph from copy.json's sections.
+import copy from '../../../config/copy.json';
+import { inline } from '../../lib/text.mjs';
+const { id } = Astro.props as { id: keyof typeof copy.sections };
+const { heading, text } = copy.sections[id];
+---
+<section class="wrap" aria-labelledby={id}>
+  <h2 id={id}>{heading}</h2>
+  <p set:html={inline(text)} />
+</section>

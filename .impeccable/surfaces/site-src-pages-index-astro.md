@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface brief: landing page
 
-Scope: site/src/pages/index.astro and site/src/styles/landing.css. Visitor mode: Persuade (the docs under it are Read).
+Scope: site/src/pages/index.astro, its components under site/src/components/landing/ and figures/, and site/config/copy.json. Visitor mode: Persuade (the docs under it are Read).
 Audience: researchers who use an AI coding assistant and are deciding whether to adopt rstack. Job: understand it, install it, find the right playbook. Action: copy the install command.
 Proof: counts computed from plugin.json, the state sheet generated from docs/references/playbooks.md. No testimonials or invented figures.
 Constraints: white quiet page, no cream plus terracotta, no emoji, no network calls, light and dark, 390px without sideways scroll.

@@ -1,0 +1,15 @@
+---
+import copy from '../../../config/copy.json';
+import { href } from '../../lib/text.mjs';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+import './Header.css';
+const { site, nav } = copy;
+---
+<header>
+  <nav class="wrap" aria-label={nav.label}>
+    <strong>{site.name}</strong>
+    {nav.links.map(link => <a href={href(link.href)}>{link.text}</a>)}
+    <a href={site.repo}>{nav.repo}</a>
+    <ThemeToggle />
+  </nav>
+</header>

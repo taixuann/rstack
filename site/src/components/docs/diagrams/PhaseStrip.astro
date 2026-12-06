@@ -1,0 +1,15 @@
+---
+// The strip of project states, with the ones a playbook runs in filled.
+import docs from '../../../../config/docs.json';
+import model from '../../../generated/model.json';
+import { fill } from '../../../lib/text.mjs';
+import './PhaseStrip.css';
+const { phaseStrip: text } = docs;
+const { phase } = Astro.props;
+const names = model.phases.map(p => p.name);
+const on = phase === 'any' ? names : phase.split(',').map((p: string) => p.trim()).filter((p: string) => names.includes(p));
+---
+<p class="strip" aria-label={phase === 'any' ? text.anyLabel : fill(text.label, { states: on.join(', ') })}>
+  {names.map(name => <span data-phase={name} class={on.includes(name) ? 'on' : ''}>{name}</span>)}
+  {phase === 'any' && <span class="any">{text.any}</span>}
+</p>

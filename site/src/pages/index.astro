@@ -1,90 +1,21 @@
 ---
-import '../styles/landing.css';
-import Cabinet from '../components/Cabinet.astro';
-import Trace from '../components/Trace.astro';
-import Track from '../components/Track.astro';
-import Claims from '../components/Claims.astro';
-import Install from '../components/Install.astro';
-import model from '../generated/model.json';
-
-const base = import.meta.env.BASE_URL;
-const to = (path: string) => `${base.replace(/\/$/, '')}/${path}`;
-const { anyPhase, commit, dirty } = model;
+import Landing from '../layouts/Landing.astro';
+import Hero from '../components/landing/Hero.astro';
+import Claims from '../components/landing/Claims.astro';
+import SectionIntro from '../components/landing/SectionIntro.astro';
+import StateNotes from '../components/landing/StateNotes.astro';
+import Cabinet from '../components/figures/Cabinet.astro';
+import Trace from '../components/figures/Trace.astro';
+import Track from '../components/figures/Track.astro';
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>rstack: research playbooks for your AI assistant</title>
-    <meta name="description" content="rstack reads your research project's state, picks one playbook, and ties every number to a file you can open." />
-    <link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
-    <script is:inline>
-      try { var t = localStorage.getItem('starlight-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
-    </script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header>
-      <nav class="wrap" aria-label="Main">
-        <strong>rstack</strong>
-        <a href={to('playbooks/')}>Playbooks</a>
-        <a href={to('skills/')}>Skills</a>
-        <a href={to('guide/')}>Guide</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/taixuann/rstack">GitHub</a>
-      </nav>
-    </header>
-    <main id="main">
-      <section class="hero wrap">
-        <h1>State the question. Pick a playbook. Check every number against a file.</h1>
-        <p class="lead">A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.</p>
-        <Install />
-      </section>
-
-      <div class="wide"><Cabinet /></div>
-
-      <Claims />
-
-      <section class="wrap" aria-labelledby="trail">
-        <h2 id="trail">Every number points back to a file</h2>
-        <p>Raw data is hashed and never copied or changed. A run records what went in and what came out. Before a draft goes out, a script looks each number up in the report.</p>
-      </section>
-      <div class="wide"><Trace /></div>
-
-      <section class="wrap" aria-labelledby="states">
-        <h2 id="states">A project moves through five states</h2>
-        <p>The state is written in the project's README. A state changes only after an exit review and your approval. Pick a state to see what runs in it, or move the project yourself.</p>
-      </section>
-      <div class="wide"><Track /></div>
-      <section class="wrap">
-        <p class="any">In any state: {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
-        <p><a href={to('skills/research-mode/')}>research-mode</a> reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.</p>
-        <p class="src lab">[generated] <a href="https://github.com/taixuann/rstack/blob/main/docs/references/playbooks.md">docs/references/playbooks.md</a></p>
-      </section>
-
-      <section class="wrap" aria-labelledby="next">
-        <h2 id="next">After you install</h2>
-        <p>Run <code>/rstack:setup-research</code>, then start a project with <code>/rstack:init</code>. Some steps call tools that install separately, such as <code>qmd</code> and <code>zotero-cli</code>. See the <a href={to('tools/')}>tool list</a>. New here? Read <a href={to('guide/')}>the guide</a>.</p>
-      </section>
-    </main>
-    <footer>
-      <div class="wrap">
-        <span>MIT licence</span>
-        <a href="https://github.com/taixuann/rstack">taixuann/rstack</a>
-        <span>built from commit <code>{commit}</code>{dirty ? ' plus uncommitted changes' : ''}</span>
-      </div>
-    </footer>
-    <script is:inline>
-      var btn = document.querySelector('.hostpick .copy');
-      btn.addEventListener('click', function () {
-        var picked = document.querySelector('.hostpick input:checked');
-        var text = document.getElementById(picked.id.replace('host-', 'cmd-')).textContent;
-        var status = document.getElementById('copy-status');
-        var done = function (msg) { status.textContent = msg; setTimeout(function () { status.textContent = ''; }, 2500); };
-        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { done('Select the command and copy it'); });
-        else done('Select the command and copy it');
-      });
-    </script>
-  </body>
-</html>
+<Landing>
+  <Hero />
+  <div class="wide"><Cabinet /></div>
+  <Claims />
+  <SectionIntro id="trail" />
+  <div class="wide"><Trace /></div>
+  <SectionIntro id="states" />
+  <div class="wide"><Track /></div>
+  <StateNotes />
+  <SectionIntro id="next" />
+</Landing>

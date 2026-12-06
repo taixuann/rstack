@@ -1,0 +1,14 @@
+.hostpick { max-width: 40rem; margin: 1.75rem auto 0; }
+.tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.25rem; margin: 0 0 0.6rem; border: 0; background: var(--s-base); border-radius: 10px; min-width: 0; }
+.tabs label { cursor: pointer; }
+.tabs label span { display: block; font-size: 0.875rem; color: var(--mute); padding: 0.4rem 0.85rem; border-radius: 7px; }
+.tabs label:has(input:checked) span { background: var(--bg); color: var(--ink); font-weight: 650; box-shadow: 0 1px 2px var(--shadow); }
+.tabs label:has(input:focus-visible) span { outline: 2px solid var(--link); outline-offset: 2px; }
+.bar { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--rule); border-radius: 12px; padding: 0.55rem 0.6rem 0.55rem 1rem; text-align: left; background: var(--bg); }
+.bar .d { color: var(--mute); font: 0.875rem var(--mono); flex: none; }
+.bar .cmd { display: none; flex: 1; min-width: 0; font: 0.84rem/1.5 var(--mono); overflow-wrap: anywhere; }
+@supports not selector(:has(*)) { .bar .cmd { display: block; } }
+.copy { flex: none; display: inline-flex; gap: 0.4rem; align-items: center; font: inherit; font-size: 0.875rem; font-weight: 650; border: 0; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 0 0.9rem; min-height: 2.75rem; cursor: pointer; }
+.copy:hover { opacity: 0.88; }
+#copy-status { display: block; min-height: 1.5rem; margin-top: 0.25rem; }
+@media (max-width: 30rem) { .tabs label span { padding: 0.4rem 0.55rem; font-size: 0.8125rem; } }

@@ -1,0 +1,27 @@
+---
+// A number in a draft, followed back to the raw files. Example names and values; the chain is the one the playbooks enforce.
+import copy from '../../../config/copy.json';
+import { fill } from '../../lib/text.mjs';
+import './Trace.css';
+const { trace } = copy;
+const { numbers, steps } = trace;
+---
+<figure class="trace">
+  <fieldset>
+    <legend class="sr">{trace.legend}</legend>
+    <p class="claimline">{trace.before}
+      {numbers.map((n, i) => (
+        <label class="pick"><input type="radio" name="num" id={`n-${i}`} class="sr" checked={i === 0} /><span>{n.label}</span></label>
+      ))}
+      <span class="plain">{trace.after}</span>
+    </p>
+  </fieldset>
+  <p class="hint lab">{trace.hint}</p>
+  <ol class="path">
+    <li><span class="st-name">{steps.draft}</span>{numbers.map((n, i) => <span class={`det d${i}`}>{fill(trace.draft, n)}</span>)}</li>
+    <li><span class="st-name">{steps.report}</span>{numbers.map((n, i) => <span class={`det d${i}`}>{fill(trace.report, n)}</span>)}</li>
+    <li><span class="st-name">{steps.run}</span>{numbers.map((n, i) => <span class={`det d${i}`}>{n.run}</span>)}</li>
+    <li><span class="st-name">{steps.raw}</span>{numbers.map((n, i) => <span class={`det d${i}`}><code>{n.raw}</code></span>)}</li>
+  </ol>
+  <figcaption class="lab">{trace.caption}</figcaption>
+</figure>

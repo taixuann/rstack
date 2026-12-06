@@ -1,0 +1,43 @@
+/* state line */
+.tint { stroke: none; } .ink-fill { stroke: none; opacity: 0.55; }
+.track { margin: 0; border: 1px solid var(--rule); border-radius: 20px; background: var(--s-base); padding: clamp(0.5rem, 2vw, 1.25rem) clamp(0.75rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 1.75rem); text-align: left; }
+.trackview .iso-svg { margin: 0 auto; }
+.stn, .gb { outline: none; } .stn { cursor: pointer; }
+.stn:hover .bb .iso-edge, .stn:hover .pf .iso-edge { stroke: var(--anatomy-hi); }
+.track .iso-face-text { font-family: var(--mono); }
+.track .stops { display: flex; flex-wrap: wrap; gap: 0.25rem; border: 0; margin: 0.25rem 0 1rem; padding: 0.25rem; background: var(--bg); border-radius: 12px; width: fit-content; max-width: 100%; min-width: 0; }
+.stops label { cursor: pointer; display: block; }
+.stops label span { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem; border-radius: 9px; color: var(--mute); font-size: 0.9375rem; }
+.stops label span i { font: 650 0.75rem var(--mono); font-style: normal; width: 1.35rem; height: 1.35rem; border-radius: 50%; display: grid; place-items: center; background: var(--tint); color: var(--tint-ink); }
+.stops label:has(input:checked) span { background: var(--tint); color: var(--ink); font-weight: 650; }
+.stops label:has(input:focus-visible) span { outline: 2px solid var(--link); outline-offset: 2px; }
+.stops label.here span::after { font: 0.6875rem var(--mono); color: var(--tint-ink); }
+.statebody { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 1fr); gap: 1.25rem 1.5rem; align-items: start; }
+.track .panel { min-height: 0; }
+.pbs { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.1rem; }
+.pbs li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.15rem 1rem; padding: 0.4rem 0; border-top: 1px solid color-mix(in srgb, var(--tint-ink) 18%, transparent); }
+.pbs a { font: 0.84rem var(--mono); color: var(--ink); text-decoration-color: var(--tint-ink); overflow-wrap: anywhere; }
+.pbs span { font-size: 0.84rem; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.move { background: var(--bg); border-radius: 14px; padding: 1.1rem 1.25rem; border: 1px solid var(--rule); min-width: 0; }
+.move h3 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.move .at { margin: 0 0 0.9rem; } .move .at code { font-weight: 650; padding: 0.05rem 0.45rem; border-radius: 5px; background: var(--sel); color: var(--link); }
+.mv p { font-size: 0.9375rem; margin: 0 0 0.75rem; color: var(--mute); }
+.mv label { display: block; font-size: 0.9375rem; margin-bottom: 0.35rem; }
+.mv input[type='text'] { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 8px; padding: 0.55rem 0.7rem; margin-bottom: 0.75rem; }
+.mv input[type='text']:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.mv .row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.mv .ghost { font: inherit; font-size: 0.9375rem; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 8px; padding: 0 1rem; min-height: 2.75rem; cursor: pointer; }
+.mv .ghost:hover { border-color: var(--link); }
+.steps { list-style: none; margin: 0 0 0.9rem; padding: 0; display: grid; gap: 0.5rem; font-size: 0.9375rem; }
+.steps li { display: flex; gap: 0.6rem; align-items: baseline; } .steps li b { font: 650 0.75rem var(--mono); width: 1.4rem; height: 1.4rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--link); color: var(--link); flex: none; }
+.steps li.done b { background: var(--link); color: var(--bg); } .steps li.wait { color: var(--mute); }
+.move .loghead { margin: 1.1rem 0 0.4rem; font-size: 0.8125rem; font-weight: 650; color: var(--mute); }
+.log { list-style: none; margin: 0; padding: 0; font-size: 0.875rem; display: grid; gap: 0.35rem; color: var(--mute); }
+.log code { color: var(--ink); font-size: 0.8125rem; }
+.track figcaption { margin-top: 1rem; }
+@media (max-width: 52rem) { .statebody { grid-template-columns: 1fr; } .pbs li { grid-template-columns: 1fr; } .stops label.here span::after { display: none; } .stops label span { padding: 0.4rem 0.6rem; } }
+/* state panel */
+.panel { border-radius: 14px; padding: 1.25rem 1.4rem; background: var(--tint); min-height: 9.5rem; }
+.panel h3 { margin: 0 0 0.15rem; font-size: 1.15rem; font-weight: 650; } .panel p { margin: 0 0 0.8rem; color: var(--mute); font-size: 0.9375rem; max-width: none; }
+.panel .sub { margin: 1rem 0 0; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font: 0.78rem var(--mono); color: var(--ink); }
+.sub span { background: var(--bg); border-radius: 6px; padding: 0.2rem 0.6rem; } .sub i { color: var(--mute); font-style: normal; }

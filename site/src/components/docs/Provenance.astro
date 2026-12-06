@@ -1,0 +1,20 @@
+---
+// Where a generated docs page comes from: its source file, the commit that last changed it, its phase and gates.
+import copy from '../../../config/copy.json';
+import docs from '../../../config/docs.json';
+import './Provenance.css';
+const { entry } = Astro.locals.starlightRoute;
+const { source, commit, phase, gates } = entry.data;
+const { class: cls } = Astro.props;
+const { provenance: text } = docs;
+const parts = source?.split('/') ?? [];
+const ref = commit && commit !== 'uncommitted' ? commit : 'main';
+---
+{source && (
+  <aside class={`margin ${cls}`} aria-label={text.label}>
+    <p><span class="lab lab-ok">{text.source}</span><br /><a href={`${copy.site.repo}/blob/${ref}/${source}`}><code>{parts.map((part, i) => <>{part}{i < parts.length - 1 && <>/<wbr /></>}</>)}</code></a></p>
+    {commit && <p><span class="lab">{text.commit}</span><br /><code>{commit}</code></p>}
+    {phase && <p><span class="lab">{text.phase}</span><br />{phase}</p>}
+    {gates?.length ? <p><span class="lab">{text.gates}</span><br />{gates.join(', ')}</p> : null}
+  </aside>
+)}

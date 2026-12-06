@@ -1,0 +1,124 @@
+{
+  "site": { "name": "rstack", "repo": "https://github.com/taixuann/rstack" },
+  "head": {
+    "title": "rstack: research playbooks for your AI assistant",
+    "description": "rstack reads your research project's state, picks one playbook, and ties every number to a file you can open."
+  },
+  "skip": "Skip to content",
+  "nav": {
+    "label": "Main",
+    "links": [
+      { "text": "Playbooks", "href": "playbooks/" },
+      { "text": "Skills", "href": "skills/" },
+      { "text": "Guide", "href": "guide/" },
+      { "text": "Install", "href": "#install" }
+    ],
+    "repo": "GitHub"
+  },
+  "theme": { "label": "Colour theme: {mode}. Press to change.", "auto": "Auto", "light": "Light", "dark": "Dark" },
+  "hero": {
+    "heading": "State the question. Pick a playbook. Check every number against a file.",
+    "lead": "A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open."
+  },
+  "install": { "legend": "Your assistant", "copy": "Copy", "copied": "Copied", "failed": "Select the command and copy it" },
+  "ledger": {
+    "label": "What is in rstack",
+    "items": [
+      { "count": "playbooks", "text": "playbooks", "href": "playbooks/" },
+      { "count": "principles", "text": "principles", "href": "principles/" },
+      { "count": "agents", "text": "critic agent", "href": "agents/critic/" },
+      { "count": "domainSkills", "text": "domain skills", "href": "skills/" }
+    ]
+  },
+  "claims": {
+    "heading": "How a run is kept",
+    "items": [
+      { "heading": "Every run keeps its folder", "text": "A re-run never overwrites an old one. The folder holds the input hashes, the scripts, the log and the environment." },
+      { "heading": "Checks come first", "text": "The runner refuses a figure with no checks, and refuses runs out of order. A bad run leaves nothing behind." },
+      { "heading": "You sign off", "text": "Nothing is ticked until you have seen the figure and said OK. You write every paragraph." }
+    ]
+  },
+  "sections": {
+    "trail": { "heading": "Every number points back to a file", "text": "Raw data is hashed and never copied or changed. A run records what went in and what came out. Before a draft goes out, a script looks each number up in the report." },
+    "states": { "heading": "A project moves through five states", "text": "The state is written in the project's README. A state changes only after an exit review and your approval. Pick a state to see what runs in it, or move the project yourself." },
+    "next": { "heading": "After you install", "text": "Run `/rstack:setup-research`, then start a project with `/rstack:init`. Some steps call tools that install separately, such as `qmd` and `zotero-cli`. See the [tool list](tools/). New here? Read [the guide](guide/)." }
+  },
+  "stateNotes": {
+    "anyState": "In any state:",
+    "picker": "[research-mode](skills/research-mode/) reads the state and the task, then picks the playbook. You write every paragraph. rstack prepares the report, asks questions and critiques.",
+    "sourceLabel": "[generated]",
+    "source": "docs/references/playbooks.md"
+  },
+  "footer": { "licence": "MIT licence", "built": "built from commit", "dirty": " plus uncommitted changes" },
+  "cabinet": {
+    "heading": "One folder per run",
+    "lead": "Open a drawer, pick a file. A new run gets a new drawer; the old ones stay as they were.",
+    "filesLabel": "Files kept for one run",
+    "again": "Run again",
+    "full": "Cabinet full (example)",
+    "status": "Run {n} went into a new folder. The earlier runs were not changed.",
+    "caption": "Example. File and folder names come from the analysis-run playbook; the cabinet is only a picture of them.",
+    "svg": {
+      "label": "A filing cabinet. Each drawer is one run of an analysis and holds that run's files.",
+      "plate": ".rstack/provenance",
+      "plateSub": "one folder per run",
+      "drawer": "run {n}",
+      "drawerLabel": "Run {n} drawer"
+    }
+  },
+  "trace": {
+    "legend": "Pick a number in the sentence",
+    "before": "In condition B the signal is",
+    "after": "compared with condition A.",
+    "hint": "Pick a number to follow it back.",
+    "steps": { "draft": "In the draft", "report": "In the report", "run": "In a run", "raw": "In the raw data, read only" },
+    "draft": "“{label}”, written by you",
+    "report": "found in {report}",
+    "caption": "Example. The numbers and file names are made up. Before a draft goes out, a script looks each number up in the report.",
+    "numbers": [
+      { "label": "38 %", "report": "the effect row of the results table", "run": "figure effect, run 3, verified", "raw": "run-a.csv, run-b.csv" },
+      { "label": "n = 5", "report": "the n column of the results table", "run": "inputs.yaml of run 3 lists the five selected files", "raw": "five raw files, each with its sha256" },
+      { "label": "p = 0.01", "report": "the statistics table", "run": "table written by run 3 and hashed in run.yaml", "raw": "run-a.csv, run-b.csv" }
+    ]
+  },
+  "track": {
+    "legend": "Project state to look at",
+    "here": "project is here",
+    "panelLabel": "{state}: what runs in this state",
+    "checkpoints": "Checkpoints inside this state",
+    "move": "Move the project",
+    "readme": "README.md",
+    "state": "state: {state}",
+    "logHeading": "State log",
+    "logEmpty": "Moves you make here are logged with their reason.",
+    "caption": "Example, simplified. A state changes only after an exit review run by project-admin and your approval. Moving back is allowed, and the reason is logged.",
+    "svg": {
+      "label": "A track with five stations, one per project state, and a gate between each pair.",
+      "playbook": "{n} playbook",
+      "playbooks": "{n} playbooks"
+    },
+    "script": {
+      "moving": "Moving.",
+      "reviewRunning": "Exit review running (project-admin).",
+      "reviewDone": "Exit review done (project-admin).",
+      "okAfter": "Your OK comes after the review.",
+      "okWaiting": "Waiting for your OK.",
+      "approve": "Approve",
+      "notYet": "Not yet",
+      "stayed": "Stayed in {state}.",
+      "here": "The project is here. Pick ",
+      "hereForward": "the next state to move forward, or ",
+      "hereBack": "an earlier one to go back.",
+      "hereFirst": "a state.",
+      "ask": "Ask to move to {state}",
+      "reviewStarted": "Exit review started.",
+      "reviewFinished": "Exit review done. Waiting for your OK.",
+      "skip": "After {state} comes {next}. Pick that one to move forward.",
+      "why": "Why move back to {state}?",
+      "moveBack": "Move back and log the reason",
+      "approved": "approved by you",
+      "movingFrom": "Moving from {from} to {to}.",
+      "arrived": "The project is now in {state}."
+    }
+  }
+}

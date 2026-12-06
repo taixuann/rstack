@@ -1,0 +1,34 @@
+---
+// The run cabinet: each drawer is one run, each tab one file the run keeps.
+// File names and notes come from the analysis-run playbook (see scripts/collect/run.mjs).
+import copy from '../../../config/copy.json';
+import figures from '../../../config/figures.json';
+import model from '../../generated/model.json';
+import { cabinet, ISO_RULES } from '../../lib/figures/cabinet.mjs';
+import script from '../../scripts/cabinet.js?raw';
+import './Cabinet.css';
+
+const { folder, files, notes } = model.run as { folder: string; files: string[]; notes: Record<string, string> };
+const { cabinet: text } = copy;
+const { travel, open, ease } = figures.cabinet;
+const { svg, vector } = cabinet(files, text.svg);
+---
+<figure class="cab isoscope" data-vector={JSON.stringify(vector)} data-travel={travel} data-open={open} data-ease={ease} data-full={text.full} data-status={text.status}>
+  <style set:html={ISO_RULES}></style>
+  <div class="cabview" set:html={svg} />
+  <div class="cabside">
+    <h2 class="cabh">{text.heading}</h2>
+    <p class="cabsub">{text.lead}</p>
+    <ul class="files" aria-label={text.filesLabel}>
+      {files.map((name, i) => (
+        <li><button type="button" data-i={i} data-note={notes[name] ?? ''} aria-pressed="false"><code>{name}</code></button></li>
+      ))}
+    </ul>
+    <p class="cabpath"><code>{folder.split('/').filter(Boolean).map((part) => <>{part}/<wbr /></>)}</code></p>
+    <p class="cabnote"><code id="cab-name"></code> <span id="cab-note"></span></p>
+    <button type="button" class="again" id="rerun">{text.again}</button>
+    <p class="cabstatus lab" id="cab-status" role="status"></p>
+  </div>
+  <figcaption class="lab">{text.caption}</figcaption>
+</figure>
+<script is:inline set:html={script}></script>

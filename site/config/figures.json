@@ -1,0 +1,7 @@
+{
+  "cabinet": { "drawers": 4, "filled": 2, "open": 1, "travel": 54, "ease": 0.16 },
+  "track": { "start": "analysis", "gap": 120, "gateLift": 28, "liftMs": 380, "rollMs": 1000, "fastHop": 0.6, "reviewMs": 900 },
+  "steps": {
+    "checkpoint": ["approv", "sign-off", "wait", "gate", "show the user", "the user writes"]
+  }
+}

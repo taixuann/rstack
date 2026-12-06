@@ -1,0 +1,12 @@
+---
+// What is in rstack, counted from plugin.json.
+import copy from '../../../config/copy.json';
+import model from '../../generated/model.json';
+import { href } from '../../lib/text.mjs';
+import './Ledger.css';
+const { ledger } = copy;
+const counts: Record<string, number> = model.counts;
+---
+<nav class="ledger" aria-label={ledger.label}>
+  {ledger.items.map(item => <a href={href(item.href)}><b>{counts[item.count]}</b> <span>{item.text}</span></a>)}
+</nav>

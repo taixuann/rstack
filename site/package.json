@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "collect": "node scripts/collect.mjs",
+    "collect": "node scripts/validate-config.mjs && node scripts/build-tokens.mjs && node scripts/collect.mjs",
     "dev": "npm run collect && astro dev",
     "build": "npm run collect && astro build",
     "check": "npm run build && python3 ../scripts/check_site.py"

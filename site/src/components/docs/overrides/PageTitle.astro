@@ -1,0 +1,12 @@
+---
+// Starlight's page title, then the page's diagram: a playbook's states and steps, or the playbooks that name a skill or principle.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import PhaseStrip from '../diagrams/PhaseStrip.astro';
+import Steps from '../diagrams/Steps.astro';
+import UsedBy from '../diagrams/UsedBy.astro';
+const { phase, steps, usedBy, general } = Astro.locals.starlightRoute.entry.data;
+---
+<Default><slot /></Default>
+{phase && <PhaseStrip phase={phase} />}
+{steps?.length ? <Steps groups={steps} phase={phase} /> : null}
+{usedBy && <UsedBy slugs={usedBy} general={general} />}

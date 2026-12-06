@@ -1,0 +1,27 @@
+---
+// Where a skill or principle is used: the playbooks that name it, under the project states they run in.
+import docs from '../../../../config/docs.json';
+import model from '../../../generated/model.json';
+import { to } from '../../../lib/url.mjs';
+import './UsedBy.css';
+const { slugs, general } = Astro.props as { slugs: string[]; general?: boolean };
+const { usedBy: text, phaseStrip } = docs;
+const title = Object.fromEntries(model.index.playbooks.flatMap(g => g.rows.map(r => [r.href, r.name])));
+const states = [
+  ...model.phases.map(p => ({ name: p.name, label: p.name, playbooks: p.playbooks })),
+  { name: 'any', label: phaseStrip.any, playbooks: model.anyPhase },
+].map(s => ({ ...s, here: s.playbooks.filter(p => slugs.includes(p)) })).filter(s => s.name !== 'any' || s.here.length);
+---
+{slugs.length ? (
+  <figure class="usedby not-content">
+    <figcaption>{general ? text.general : text.label}</figcaption>
+    <ol>
+      {states.map(s => (
+        <li data-phase={s.name === 'any' ? undefined : s.name} class={s.here.length ? 'on' : undefined}>
+          <span class="state">{s.label}</span>
+          {s.here.length > 0 && <ul>{s.here.map(p => <li><a href={to(`playbooks/${p}/`)}>{title[`playbooks/${p}/`]}</a></li>)}</ul>}
+        </li>
+      ))}
+    </ol>
+  </figure>
+) : <p class="usedby-none">{text.none}</p>}

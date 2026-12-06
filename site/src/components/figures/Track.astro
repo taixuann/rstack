@@ -1,0 +1,55 @@
+---
+// The state line: a track with five stations and a gate between each. The cart carries the README, so the project's state is the cart's position.
+import copy from '../../../config/copy.json';
+import figures from '../../../config/figures.json';
+import model from '../../generated/model.json';
+import { track, vectors } from '../../lib/figures/track.mjs';
+import { to } from '../../lib/url.mjs';
+import { fill } from '../../lib/text.mjs';
+import script from '../../scripts/track.js?raw';
+import './Track.css';
+const { phases, uses } = model as { phases: { name: string; focus: string; playbooks: string[]; gates: string[] }[]; uses: Record<string, string> };
+const { track: text } = copy;
+const { start, gap, gateLift, liftMs, rollMs, fastHop, reviewMs } = figures.track;
+const svg = track(phases, start, text);
+const scriptText = { ...text.script, state: text.state };
+const css = `.track .iso-face-text[class*='ink-']{font-weight:650}.stops label.here span::after{content:${JSON.stringify(text.here)}}` + phases.map(p => `.track .tint-${p.name}{fill:var(--p-${p.name})}.track .ink-${p.name}{fill:var(--p-${p.name}-ink)}`).join('') +
+  `@supports selector(:has(*)){.track .panel{display:none}` + phases.map(p => `.track:has(#s-${p.name}:checked) #p-${p.name}{display:block}`).join('') + '}';
+---
+<figure class="track isoscope" data-vx={JSON.stringify(vectors.x)} data-vz={JSON.stringify(vectors.z)} data-lift={gateLift} data-gap={gap} data-names={JSON.stringify(phases.map(p => p.name))} data-ms={JSON.stringify({ lift: liftMs, roll: rollMs, fastHop, review: reviewMs })} data-text={JSON.stringify(scriptText)}>
+  <style is:inline set:html={css}></style>
+  <div class="trackview" set:html={svg} />
+  <fieldset class="stops">
+    <legend class="sr">{text.legend}</legend>
+    {phases.map((p, i) => (
+      <label data-phase={p.name} class={p.name === start ? 'here' : ''}>
+        <input class="sr" type="radio" name="state" id={`s-${p.name}`} checked={p.name === start} />
+        <span><i aria-hidden="true">{i + 1}</i>{p.name}</span>
+      </label>
+    ))}
+  </fieldset>
+  <div class="statebody">
+    <div>
+      {phases.map(p => (
+        <section class="panel" id={`p-${p.name}`} data-phase={p.name} aria-label={fill(text.panelLabel, { state: p.name })}>
+          <h3>{p.name}</h3>
+          <p>{p.focus.charAt(0).toUpperCase() + p.focus.slice(1)}.</p>
+          <ul class="pbs">{p.playbooks.map(name => <li><a href={to(`playbooks/${name}/`)}>{name}</a><span title={uses[name]}>{uses[name]}</span></li>)}</ul>
+          {p.gates.length > 0 && (
+            <p class="sub"><b>{text.checkpoints}</b>{p.gates.map((g, j) => <>{j > 0 && <i aria-hidden="true">→</i>}<span>{g}</span></>)}</p>
+          )}
+        </section>
+      ))}
+    </div>
+    <div class="move">
+      <h3>{text.move}</h3>
+      <p class="at">{text.readme} <code>{text.state.split('{state}')[0]}<b id="cur-name">{start}</b></code></p>
+      <div class="mv" id="mv"></div>
+      <p class="lab" id="mv-status" role="status"></p>
+      <h4 class="loghead">{text.logHeading}</h4>
+      <ol class="log" id="log"><li id="log-empty">{text.logEmpty}</li></ol>
+    </div>
+  </div>
+  <figcaption class="lab">{text.caption}</figcaption>
+</figure>
+<script is:inline set:html={script}></script>

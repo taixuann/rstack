@@ -1,0 +1,14 @@
+---
+import copy from '../../../config/copy.json';
+import model from '../../generated/model.json';
+import './Footer.css';
+const { site, footer } = copy;
+const { commit, dirty } = model;
+---
+<footer>
+  <div class="wrap">
+    <span>{footer.licence}</span>
+    <a href={site.repo}>{new URL(site.repo).pathname.slice(1)}</a>
+    <span>{footer.built} <code>{commit}</code>{dirty ? footer.dirty : ''}</span>
+  </div>
+</footer>

@@ -1,0 +1,30 @@
+---
+// The landing page shell: head, theme bootstrap, header and footer around the page's sections.
+import copy from '../../config/copy.json';
+import '../styles/base.css';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+import { to } from '../lib/url.mjs';
+const { head, skip } = copy;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{head.title}</title>
+    <meta name="description" content={head.description} />
+    <link rel="icon" href={to('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      try { var t = localStorage.getItem('starlight-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{skip}</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

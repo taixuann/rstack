@@ -1,0 +1,5 @@
+/* three claims, plain text */
+.claims { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 3rem; }
+.claim { padding: 0 1.5rem; border-left: 1px solid var(--rule); } .claim:first-of-type { border-left-color: transparent; }
+.claim h3 { margin: 0 0 0.3rem; font-size: 1.0625rem; font-weight: 650; } .claim p { margin: 0; color: var(--mute); font-size: 0.9375rem; }
+@media (max-width: 52rem) { .claims { grid-template-columns: 1fr; row-gap: 1.25rem; } .claim { border-left: 0; padding: 0 0 0 1rem; } }

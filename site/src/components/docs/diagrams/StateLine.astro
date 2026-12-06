@@ -1,0 +1,18 @@
+---
+// The playbooks index's map: the project states in order, each with its playbook count, linking to its group below.
+import docs from '../../../../config/docs.json';
+import model from '../../../generated/model.json';
+import { fill } from '../../../lib/text.mjs';
+import './StateLine.css';
+const { stateLine: text } = docs;
+const groups = model.index.playbooks;
+---
+<nav class="stateline not-content" aria-label={text.label}>
+  <ol>
+    {groups.map(g => (
+      <li data-phase={g.phase === 'any' ? undefined : g.phase} class={g.phase === 'any' ? 'any' : undefined}>
+        <a href={`#${g.id}`}><span class="name">{g.label}</span><span class="count">{fill(text.count, { n: g.rows.length })}</span></a>
+      </li>
+    ))}
+  </ol>
+</nav>

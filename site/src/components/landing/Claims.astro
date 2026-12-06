@@ -1,0 +1,15 @@
+---
+// Three claims, each taken from the analysis-run playbook.
+import copy from '../../../config/copy.json';
+import './Claims.css';
+const { claims } = copy;
+---
+<section class="wide claims" aria-labelledby="claims">
+  <h2 id="claims" class="sr">{claims.heading}</h2>
+  {claims.items.map(claim => (
+    <div class="claim">
+      <h3>{claim.heading}</h3>
+      <p>{claim.text}</p>
+    </div>
+  ))}
+</section>

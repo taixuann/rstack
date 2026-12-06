@@ -1,0 +1,15 @@
+---
+// Under the state line: the playbooks that run in any state, and who picks the playbook.
+import copy from '../../../config/copy.json';
+import model from '../../generated/model.json';
+import { to } from '../../lib/url.mjs';
+import { inline } from '../../lib/text.mjs';
+import './StateNotes.css';
+const { site, stateNotes } = copy;
+const { anyPhase } = model;
+---
+<section class="wrap">
+  <p class="any">{stateNotes.anyState} {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
+  <p set:html={inline(stateNotes.picker)} />
+  <p class="src lab">{stateNotes.sourceLabel} <a href={`${site.repo}/blob/main/${stateNotes.source}`}>{stateNotes.source}</a></p>
+</section>

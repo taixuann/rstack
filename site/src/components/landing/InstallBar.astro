@@ -1,0 +1,29 @@
+---
+// Host tabs over one install command, with a copy button. The tabs are radios, so the right command shows without script.
+import copy from '../../../config/copy.json';
+import model from '../../generated/model.json';
+import script from '../../scripts/copy-command.js?raw';
+import './InstallBar.css';
+const { install: text } = copy;
+const { install } = model;
+const css = install.map((_, i) => `.hostpick:has(#host-${i}:checked) #cmd-${i}{display:block}`).join('\n');
+---
+<div id="install" class="hostpick">
+  <style is:inline set:html={css}></style>
+  <fieldset class="tabs">
+    <legend class="sr">{text.legend}</legend>
+    {install.map((h, i) => (
+      <label><input class="sr" type="radio" name="host" id={`host-${i}`} checked={i === 0} /><span>{h.host}</span></label>
+    ))}
+  </fieldset>
+  <div class="bar">
+    <span class="d" aria-hidden="true">$</span>
+    {install.map((h, i) => <code class="cmd" id={`cmd-${i}`}>{h.command}</code>)}
+    <button class="copy" type="button" aria-describedby="copy-status" data-copied={text.copied} data-failed={text.failed}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" /><path d="M11 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h1" /></svg>
+      <span>{text.copy}</span>
+    </button>
+  </div>
+  <span id="copy-status" class="lab" role="status" aria-live="polite"></span>
+</div>
+<script is:inline set:html={script}></script>

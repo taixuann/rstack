@@ -1,0 +1,10 @@
+/* the theme button in the landing header: icon and the current mode's name; icon only where the header is tight */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.6rem; margin-right: -0.6rem; font: inherit; font-size: 0.9375rem; color: var(--mute); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.theme-toggle:hover { color: var(--ink); }
+.theme-toggle .ic { display: none; flex: none; }
+.theme-toggle[data-mode='auto'] .ic-auto, .theme-toggle[data-mode='light'] .ic-light, .theme-toggle[data-mode='dark'] .ic-dark { display: block; }
+@media (max-width: 34rem) {
+  .theme-toggle { padding: 0; margin-right: -0.85rem; }
+  .theme-toggle .theme-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 30rem) { .theme-toggle { position: absolute; top: 0; right: 1rem; } }

@@ -1,0 +1,13 @@
+---
+import copy from '../../../config/copy.json';
+import InstallBar from './InstallBar.astro';
+import Ledger from './Ledger.astro';
+import './Hero.css';
+const { hero } = copy;
+---
+<section class="hero wrap">
+  <h1>{hero.heading}</h1>
+  <p class="lead">{hero.lead}</p>
+  <InstallBar />
+  <Ledger />
+</section>

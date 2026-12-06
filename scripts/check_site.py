@@ -7,6 +7,10 @@
 4. Every internal link and anchor in dist/ resolves.
 5. No built page loads anything from another host.
 6. site/ stays small: it ships inside every plugin install.
+7. Nothing hardcoded under site/src (generated, vendor and content folders excepted): no raw colour
+   (hex, rgb(), hsl()), no font family outside var(), and no literal text in .astro markup or in
+   aria-label, title, alt or placeholder attributes. Colours and fonts belong in site/config/theme.json,
+   words in site/config/copy.json or docs.json.
 """
 import json
 import os
@@ -20,6 +24,11 @@ DIST = ROOT / "site/dist"
 MODE = ROOT / "skills/research-mode"
 SIZE_BUDGET = 600_000  # bytes of tracked site/ source
 SECTIONS = ("playbooks", "principles", "skills", "guide")
+SRC = ROOT / "site/src"
+SRC_SKIP = ("styles/generated", "vendor", "generated", "content")
+COLOUR = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(")
+FONT = re.compile(r"font-family\s*:(?!\s*(?:var\(|inherit))|\b(?:sans-serif|serif|monospace|system-ui)\b")
+TEXT_ATTR = re.compile(r'\b(?:aria-label|title|alt|placeholder)="([^"]*[A-Za-z]{2}[^"]*)"')
 sys.path.insert(0, str(Path(__file__).parent))
 from check_plugin import WORKFLOW  # noqa: E402
 
@@ -47,10 +56,32 @@ def hrefs(path):
     return re.findall(r'href="([^"#?]*)', path.read_text())
 
 
+def hardcoded():
+    errs = []
+    for f in sorted(SRC.rglob("*")):
+        rel = f.relative_to(SRC).as_posix()
+        if not f.is_file() or f.suffix not in (".astro", ".css", ".mjs", ".js", ".ts") or rel.startswith(SRC_SKIP):
+            continue
+        body = f.read_text()
+        for n, line in enumerate(body.splitlines(), 1):
+            for pat, what in ((COLOUR, "raw colour"), (FONT, "font family")):
+                if pat.search(line):
+                    errs.append(f"site/src/{rel}:{n} has a {what}: {line.strip()[:80]}")
+        if f.suffix == ".astro":
+            markup = re.sub(r"^---\n.*?\n---\n|<script\b.*?</script>|<style\b.*?</style>", "", body, flags=re.S)
+            for seg in re.findall(r">([^<>]*)<", markup) + TEXT_ATTR.findall(markup):
+                while re.search(r"\{[^{}]*\}", seg):
+                    seg = re.sub(r"\{[^{}]*\}", "", seg)
+                seg = re.sub(r"\{[^}]*$", "", re.sub(r"^[^{]*\}", "", seg))  # an expression that spans tags
+                if re.search(r"[A-Za-z]{2}", seg):
+                    errs.append(f"site/src/{rel} has literal text {seg.strip()[:60]!r}: move it to site/config/")
+    return errs
+
+
 def problems():
     if not (DIST / "index.html").exists():
-        return [f"{DIST.relative_to(ROOT)}/index.html is missing: run `npm run build` in site/"]
-    errs, want = [], expected()
+        return [f"{DIST.relative_to(ROOT)}/index.html is missing: run `npm run build` in site/"] + hardcoded()
+    errs, want = hardcoded(), expected()
     plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["description"]
     stated = {k: int(re.search(rf"(\d+) {pat}", plugin).group(1))
               for k, pat in (("playbooks", "playbooks"), ("principles", "principles"), ("domain", "bundled domain skills"))}
