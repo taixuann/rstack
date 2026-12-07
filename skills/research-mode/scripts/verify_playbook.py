@@ -50,7 +50,7 @@ def check(project):
         except KeyError as e:
             miss.append(f"missing {e.args[0]}=... argument for '{item}' (pass {e.args[0]}=... to start)")
             continue
-        if kind == "file" and not any(glob.glob(str(Path(project) / g.strip())) for g in rest.split("|")):
+        if kind == "file" and not any(g.strip() and glob.glob(str(Path(project) / g.strip())) for g in rest.split("|")):
             miss.append(f"missing file: {rest}")
         elif kind == "cmd":
             r = subprocess.run(rest, shell=True, cwd=project, capture_output=True, text=True)
