@@ -11,7 +11,7 @@ Two outputs. The profile says how THIS user works. The model rule says which mod
 
 ## 0. Workspace bootstrap
 
-Before configuring the profile, check whether the workspace root already has `projects/`, `wiki/`, and `AGENTS.md`. If any of them is missing, ask the user whether to scaffold the workspace layout and run:
+Before configuring the profile, check whether the workspace root already has `projects/`, `literature-knowledge/`, and `AGENTS.md`. If any of them is missing, ask the user whether to scaffold the workspace layout and run:
 
 ```bash
 python3 ../research-mode/scripts/init_workspace.py <dir>

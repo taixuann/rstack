@@ -15,8 +15,8 @@ allowed-tools: Bash(qmd:*), mcp__qmd__*
 ## Research-space scoping and data protection
 
 - **External binary:** `rstack` bundles only this skill; install and update `qmd` externally (`npm install -g @tobilu/qmd`, `npm update -g @tobilu/qmd`).
-- **One collection per project + `wiki`:** Register each project root (`projects/<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/wiki` as `wiki`. Never index `**/data/**` (especially `data/raw/`).
-- **Always scope queries:** Pass `-c <project>` (and `-c wiki` when consulting lab experience) so results never leak across projects.
+- **One collection per project + the lab collection:** Register each project root (`projects/<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/literature-knowledge` as `literature-knowledge`. Never index `**/data/**` (especially `data/raw/`).
+- **Always scope queries:** Pass `-c <project>` (and `-c literature-knowledge` when consulting lab experience) so results never leak across projects.
 
 ## How search works
 
@@ -55,14 +55,14 @@ symbols, or rare phrases:
 
 ```bash
 qmd search "van der Pauw" -c wearable-ecg-devices -n 10
-qmd search "evaporated carbon" -c wiki -n 5
+qmd search "evaporated carbon" -c literature-knowledge -n 5
 ```
 
 Use **`qmd query` with structured fields** when the user describes an idea
 indirectly, uses different wording than the source, or needs conceptual recall:
 
 ```bash
-qmd query -c wearable-ecg-devices -c wiki $'intent: Find prior fabrication notes for evaporated carbon films.\nlex: evaporated carbon sheet resistance four-probe\nvec: thin film deposition contact resistance measurement\nhyde: Lab note describing how evaporated carbon thin films are prepared and measured with a four-probe setup.'
+qmd query -c wearable-ecg-devices -c literature-knowledge $'intent: Find prior fabrication notes for evaporated carbon films.\nlex: evaporated carbon sheet resistance four-probe\nvec: thin film deposition contact resistance measurement\nhyde: Lab note describing how evaporated carbon thin films are prepared and measured with a four-probe setup.'
 ```
 
 Structured query fields:
@@ -104,7 +104,7 @@ Only mutate indexes when the user asks for setup or maintenance:
 
 ```bash
 npm install -g @tobilu/qmd
-qmd collection add /path/to/research-space/wiki --name wiki
+qmd collection add /path/to/research-space/wiki --name literature-knowledge
 qmd collection add /path/to/research-space/projects/<name> --name <name>
 # Then add `ignore: ["**/data/**"]` under that collection in ~/.config/qmd/index.yml
 qmd update
@@ -126,8 +126,8 @@ server configuration.
 
 ## Pitfalls
 
-- **Never add `**/data/**`:** Only index `docs/` and `wiki/`.
+- **Never add `**/data/**`:** Only index `docs/` and `literature-knowledge/`.
 - **Do not stop at snippets:** Fetch documents with `qmd get`/`qmd multi-get` before making claims.
 - **Do not slice with `sed`/`head`/`tail`:** Use `path:from:count` or `--from`/`-l`.
 - **Do not lean on bare `qmd query`:** Write `intent:`/`lex:`/`vec:`/`hyde:` yourself.
-- **Always pass `-c`:** Scope to the active project collection (and `-c wiki` when needed).
+- **Always pass `-c`:** Scope to the active project collection (and `-c literature-knowledge` when needed).

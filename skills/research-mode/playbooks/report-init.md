@@ -14,7 +14,7 @@ Specific principles: `principle-question-first`, `principle-subtract-before-you-
    - Does it need `fundamental/` (background theory/concepts via `learn-mode`)?
    - Does it need `method/` — and if so, which parts: sample preparation, hardware setup, software setup, or experimental procedure?
    - Does it need `analysis/` and `results/` (or is it purely a hardware/software setup report)?
-2. **Inquiry loop (`qmd`).** Query the project collection (`-c <project>`) via **Inquiry** to check what already exists. Only query `-c wiki` when the report includes method, procedure, hardware, or software setup (label wiki items `[user]` or `[studies]`). If scope or requirements are still unclear, loop back to step 1 until settled.
+2. **Inquiry loop (`qmd`).** Query the project collection (`-c <project>`) via **Inquiry** to check what already exists. Only query `-c literature-knowledge` when the report includes method, procedure, hardware, or software setup (label wiki items `[user]` or `[studies]`). If scope or requirements are still unclear, loop back to step 1 until settled.
 3. **Open the report folder.** Ask the user for a short slug (`<question>`, e.g. "setup-4-probe-measurement"); never overwrite an existing folder. Create `docs/reports/<question>/README.md` from `templates/report/README.md`. Fill Intention in the user's own words (`[user]`); mark unneeded sections `N/A`.
 4. **Create only needed sub-areas.**
    - If `fundamental/` is needed: create `fundamental/README.md` from `templates/report/fundamental/README.md`, list required concepts, and point learning work to `learn-mode` (`docs/inputs/` → `docs/understanding/`).

@@ -2,7 +2,7 @@
 """Create the generic research-space workspace layout and front docs. Never overwrites.
 
 Usage: init_workspace.py WORKSPACE_DIR [--check]   |   init_workspace.py --selftest
-Creates projects/, wiki/, tools/ (with .gitkeep if empty), plus AGENTS.md, CLAUDE.md,
+Creates projects/, literature-knowledge/, tools/ (with .gitkeep if empty), plus AGENTS.md, CLAUDE.md,
 README.md, tools/README.md, pyproject.toml, and .gitignore from ../templates/workspace/.
 Anything that already exists is skipped and reported.
 """
@@ -18,7 +18,7 @@ import tools_catalog
 HERE = Path(__file__).resolve().parent
 TPL = HERE.parent / "templates/workspace"
 PRESETS = HERE.parents[1] / "figures/presets"
-FOLDERS = ["projects", "wiki", "tools"]
+FOLDERS = ["projects", "literature-knowledge", "tools"]
 FILES = [
     ("AGENTS.md", "AGENTS.md"),
     ("CLAUDE.md", "CLAUDE.md"),
@@ -94,7 +94,7 @@ def selftest():
         for folder in FOLDERS:
             assert (ws / folder).is_dir(), folder
         assert (ws / "projects/.gitkeep").exists()
-        assert (ws / "wiki/.gitkeep").exists()
+        assert (ws / "literature-knowledge/.gitkeep").exists()
         assert not (ws / "tools/.gitkeep").exists()  # tools/ has README.md
         for rel in expected:
             text = (ws / rel).read_text()

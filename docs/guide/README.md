@@ -3,7 +3,7 @@
 Start with a clear **intention**. Not sure which mode or playbook fits? Run `/rstack:using-rstack` — it interviews your intention, checks the active project's state, and routes you to the right mode:
 
 - `/rstack:learn-mode` — turn your raw reading into project understanding (`docs/inputs/` → `docs/understanding/`).
-- `/rstack:wiki-mode` — record reusable cross-project lab procedures in `wiki/`.
+- `/rstack:wiki-mode` — record reusable cross-project lab procedures in `literature-knowledge/`.
 - `/rstack:research-mode` — execute phase playbooks (`explore → design → analysis → write → closed`).
 - `/rstack:playbook-control` — design bespoke workflows (`figure-it-out`), fix recurring mistakes (`correct`), upgrade playbooks (`reflect`), model-check states (`statechart`), or author skills.
 
@@ -23,7 +23,7 @@ Run scripts inside `skills/research-mode/scripts/` from your project or workspac
 
 | Phase / Mode | Key script or command | Purpose |
 |---|---|---|
-| Setup & memory | `qmd collection add`, `qmd update && qmd embed` | Index `<project>` (excluding `**/data/**`) and `wiki/` for `Inquiry` |
+| Setup & memory | `qmd collection add`, `qmd update && qmd embed` | Index `<project>` (excluding `**/data/**`) and `literature-knowledge/` for `Inquiry` |
 | Project init & layout | `init_project.py`, `check_layout.py <project>`, `sync_readme_tasks.py <project>` | Scaffold project, verify standard folders, sync `README.md` tasks |
 | Explore & Zotero | `zotero_snapshot.py`, `inquiry_extract.py <project>`, `check_references.py <refs.yaml>` | Snapshot Zotero highlights, extract questions, verify links & front matter |
 | Design & Freeze | `verify_playbook.py start <playbook> --project <dir>` | Track `Done when` gates across playbooks (`report-init`, `experimental-design`, `analysis-*`, `package-results`, `paper-*`, `presentation`, etc.) |

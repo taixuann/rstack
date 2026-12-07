@@ -30,4 +30,4 @@ Each phase has a brief in `skills/research-mode/references/phases/<phase>.md`, a
 
 ## Workflow skills
 
-`learn-mode` (project understanding in `docs/understanding/`), `wiki-mode` (cross-project lab `wiki/`), `playbook-control` (meta governance: `figure-it-out`, `correct`, `reflect`, `skill-creator`), `swarm` (parallel workers), `arena` (compare options), `interrogate` (adversarial review or interview), `show-me-your-work` (decision log), `statechart` (model a workflow in TLA+), `unslop`, `init`, `setup-research`, `research-help`.
+`learn-mode` (project understanding in `docs/understanding/`), `wiki-mode` (cross-project lab `literature-knowledge/`), `playbook-control` (meta governance: `figure-it-out`, `correct`, `reflect`, `skill-creator`), `swarm` (parallel workers), `arena` (compare options), `interrogate` (adversarial review or interview), `show-me-your-work` (decision log), `statechart` (model a workflow in TLA+), `unslop`, `init`, `setup-research`, `research-help`.

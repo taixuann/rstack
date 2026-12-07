@@ -36,7 +36,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 
 | Path | Holds | Written by |
 |---|---|---|
-| `wiki/` | Reusable protocols: workflows, procedures, equipment. Its own git repo; `wiki/CLAUDE.md` is its router | wiki-mode only |
+| `literature-knowledge/` | Reusable protocols: workflows, procedures, equipment. Its own git repo; `literature-knowledge/CLAUDE.md` is its router | wiki-mode only |
 | `tools/` | Local tools. `tools/README.md` lists each tool, its entry command, and which playbook uses it | the user |
 
 A report folder is per question. Several analyses, papers and talks may serve one question (`report:` in a piece's `target.md` names the folder). `results/README.md` links to result pages and never copies a number. `resources.md` (whether per-report `method/resources.md` or shared `docs/reports/resources.md`) is a general lab inventory and must NEVER contain report-specific beaker numbers or run labels.

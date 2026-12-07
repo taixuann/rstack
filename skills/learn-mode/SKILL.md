@@ -5,7 +5,7 @@ description: "Build and organise project-level understanding notes in docs/under
 
 # Learn mode
 
-Project-level knowledge building for `projects/<name>/`. Unlike `research-mode` (which drives phase gates and experiments) and `wiki-mode` (which stores cross-project lab knowledge in `wiki/`), `learn-mode` turns what you understand into clean, searchable project notes.
+Project-level knowledge building for `projects/<name>/`. Unlike `research-mode` (which drives phase gates and experiments) and `wiki-mode` (which stores cross-project lab knowledge in `literature-knowledge/`), `learn-mode` turns what you understand into clean, searchable project notes.
 
 ## Flow
 

@@ -150,7 +150,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 
 **Design**
 
-- **Experimental design.** Hypothesis, study design, power, protocol. Reads the wiki when `wiki/` exists.
+- **Experimental design.** Hypothesis, study design, power, protocol. Reads the wiki when `literature-knowledge/` exists.
 - **Experiment log.** Record what was done as run, against the frozen design.
 
 **Analysis**
@@ -178,7 +178,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 
 **Any phase**
 
-- **Inquiry.** Cross-phase internal query (`qmd` on `-c <project>` and `-c wiki`), design-time experiment inquiry, and Zotero paper alignment/interrogation.
+- **Inquiry.** Cross-phase internal query (`qmd` on `-c <project>` and `-c literature-knowledge`), design-time experiment inquiry, and Zotero paper alignment/interrogation.
 - **Custom view.** A self-contained page in `dashboard/views/` for a view of the data that the built-in dashboard lacks. Interview, design with `frontend-design`, build with `poteto-mode`, `check_view.py`, log the decision.
 - **Project admin.** Tasks (the only writer of `docs/rstack/tasks.md`, mirrored to Todoist), docs (README, AGENTS, CLAUDE), exit review, the phase brief, and the phase change.
 

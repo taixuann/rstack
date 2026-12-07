@@ -16,7 +16,7 @@ Finds out what is known: the wiki, the user's reading and the literature. Active
 - `docs/inputs/<date>_brainstorm_*.md`
 - `docs/rstack/` documents other than 04 and 05
 - `docs/inputs/` only on the user's behalf, dated, never edited after
-- `wiki/` through wiki-mode only, with the user present
+- `literature-knowledge/` through wiki-mode only, with the user present
 
 ## Hands off
 

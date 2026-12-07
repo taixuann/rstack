@@ -13,7 +13,7 @@ Start from **intention**, not command names. Run `interrogate` (interview mode) 
 
 Ask only what is missing:
 1. **Goal:** What outcome do you want right now?
-2. **Scope:** Is it for a specific project (`projects/<name>/`), for the shared lab `wiki/`, or for `rstack` workflows themselves?
+2. **Scope:** Is it for a specific project (`projects/<name>/`), for the shared lab `literature-knowledge/`, or for `rstack` workflows themselves?
 3. **Project state (when targeting a project):** Read `state` in `<project>/README.md` (`explore`, `design`, `analysis`, `write`, `closed`).
 
 ## 2. Route to the right mode
@@ -21,7 +21,7 @@ Ask only what is missing:
 | Intention | Route to | Why / Next step |
 |---|---|---|
 | Learn a concept, capture your reading/notes into `docs/inputs/` and `docs/understanding/` | `learn-mode` | Shapes project understanding with `doc-coauthoring` + `obsidian-notes`, refreshes `qmd` |
-| Record reusable lab procedures, equipment setup, or protocols across projects | `wiki-mode` | Writes in `wiki/` (`protocol-wiki` + `doc-coauthoring`), refreshes `qmd -c wiki` |
+| Record reusable lab procedures, equipment setup, or protocols across projects | `wiki-mode` | Writes in `literature-knowledge/` (`protocol-wiki` + `doc-coauthoring`), refreshes `qmd -c literature-knowledge` |
 | Execute research work on a project (literature search, report init, design, log, analysis, writing) | `research-mode` | Picks the matching playbook for the project's `state` (or proposes a state change via `Project admin`) |
 | A page in the project dashboard for a view of my data the built-in views lack | `research-mode` | Runs the `custom-view` playbook: interview, dashboard style, `frontend-design` and `poteto-mode`, `check_view.py` |
 | Design a bespoke workflow, fix a recurring mistake, upgrade/author skills, or model-check a state machine | `playbook-control` | Routes to `figure-it-out`, `correct`, `reflect`, `statechart`, or `skill-creator` |

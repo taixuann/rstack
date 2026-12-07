@@ -6,7 +6,7 @@ A report from HyperResearch is a lead. Nothing in it is used as a claim until a 
 
 Specific principles: `principle-sources-not-memory`, `principle-guard-the-context-window`. Tools/skills: `brainstorming`, `interrogate`, `liteparse` (for non-Zotero PDFs/docs), `sources` (to audit claims against passages), `zotero-cli`.
 
-1. **Check internal memory first.** Run **Inquiry** (`qmd` on `-c <project>` and `-c wiki`) to see what the project and lab already know so the external search does not repeat it.
+1. **Check internal memory first.** Run **Inquiry** (`qmd` on `-c <project>` and `-c literature-knowledge`) to see what the project and lab already know so the external search does not repeat it.
 2. **Frame the inquiry brief.** Use `brainstorming` (named moves) and `interrogate` (interview mode) with the user to expand and sharpen the gaps, then write one brief at `docs/rstack/d-inquiry/<date>_<inquiry-problems>.md` (the questions, why they matter, what is already read from `references.yaml`, and what a good answer must contain).
 3. **Wait for user approval.** Show `docs/rstack/d-inquiry/<date>_<inquiry-problems>.md` and the proposed `/hyperresearch` prompt. Wait for the user's explicit yes before anything runs; the run costs time and money.
 4. **Tier and run.** Light first, to check scope and terms (about 30 minutes); full only for gaps that remain; dissertation only when asked (`hyperresearch profile list -j`). Run `/hyperresearch <prompt>` from `~/academic-space`, where its vault is. Read the final report path with `/opt/miniconda3/envs/core/bin/hyperresearch run status -j` and verify `run verify <vault_tag> -j` passes. A blocked fetch (login, captcha) goes to the user.

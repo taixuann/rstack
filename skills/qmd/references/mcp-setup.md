@@ -5,7 +5,7 @@
 ```bash
 npm install -g @tobilu/qmd
 npm update -g @tobilu/qmd
-qmd collection add /path/to/research-space/wiki --name wiki
+qmd collection add /path/to/research-space/wiki --name literature-knowledge
 qmd collection add /path/to/research-space/projects/<name>/docs --name <name>
 qmd embed
 ```

@@ -54,7 +54,7 @@ rstack coaches papers and slides but never writes their prose; it does not view 
 | Tool | Group | Status | Used for | Install | Licence |
 |---|---|---|---|---|---|
 | [`hyperresearch`](https://github.com/jordan-gibbs/hyperresearch) | search | active | Literature search and deep research (Literature review, Inquiry) | `pip install hyperresearch && hyperresearch install` | MIT |
-| [`qmd`](https://github.com/tobi/qmd) | search | active | Local search over each project (not data/) and wiki/ (Inquiry) | `npm install -g @tobilu/qmd` | MIT |
+| [`qmd`](https://github.com/tobi/qmd) | search | active | Local search over each project (not data/) and literature-knowledge/ (Inquiry) | `npm install -g @tobilu/qmd` | MIT |
 | [`raw-viewer`](https://github.com/taixuann/raw-viewer) | read | active | Inventory and look at data/raw/ (Raw intake) | `see the raw-viewer README` | unknown |
 | [`zotero-cli`](https://github.com/54yyyu/zotero-mcp) | read | active | Read and write the Zotero library (papers, annotations) | `uv tool install zotero-mcp-server` | unknown |
 | [`figrecipe`](https://github.com/scitex-ai/figrecipe) | plot | active | Figures at journal size with a saved recipe (Analysis plan, Analysis run); the one Python environment for rstack | `uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools/figrecipe/.venv/bin/python` | AGPL-3.0-only |
