@@ -4,6 +4,10 @@ This tutorial follows one research project from `/rstack:init` to the analysis p
 
 The running example is a polydopamine thin-film memristor study. The folder names, file names and section headings come from a real project. Everything that would be the project's own content is a placeholder in angle brackets, such as `<objective: one sentence, yours>`.
 
+Watch the whole path once, on a scratch example project with example data. It runs install, init, explore, design, analysis and write. The commands, paths and script output are real. The assistant's own wording is not shown.
+
+<video controls preload="metadata" width="1280" height="720" poster="../../site/public/video/full-walkthrough-poster.png" src="../../site/public/video/full-walkthrough.mp4" aria-label="Recorded walkthrough of the whole rstack path on an example project: install, init, explore, design, analysis and write. 2 minutes 46 seconds, no sound.">Your browser cannot play this video. <a href="../../site/public/video/full-walkthrough.mp4">Download the MP4</a> (2 minutes 46 seconds, no sound).</video>
+
 Real structure: folder names, file names, section headings, the output of `/rstack:init`, and the questions the assistant asks.
 
 Placeholders: hypotheses, measured values, figures, manuscript text, people, journals and dates. Where a file would hold your words, you see a placeholder.

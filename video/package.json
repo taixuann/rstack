@@ -1,0 +1,27 @@
+{
+  "name": "rstack-video",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "prepare-assets": "node scripts/validate-config.mjs && node scripts/tokens.mjs && node scripts/check-capture.mjs",
+    "studio": "npm run prepare-assets && remotion studio --port 3123",
+    "render": "node scripts/render.mjs",
+    "lint": "node scripts/nohardcode.mjs src --rules scripts/rules.json",
+    "typecheck": "tsc --noEmit",
+    "capture:stages": "node scripts/capture-stages.mjs",
+    "check:stages": "node scripts/validate-config.mjs && node scripts/check-stages.mjs",
+    "render:full": "node scripts/render-full.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/fonts": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}

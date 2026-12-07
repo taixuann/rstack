@@ -43,7 +43,7 @@ RETIRED = {
     r"docs/presentation": "docs/reports/<question>/presentation/<piece>/",
     r"03_literature-map|04_questions-and-hypotheses|05_methods-and-feasibility": "retired; questions, hypotheses, and methods live in docs/reports/<question>/",
 }
-BUILD_DIRS = {"vendor", ".git", "node_modules", "dist", ".astro", ".hallmark", ".impeccable"}
+BUILD_DIRS = {"vendor", ".git", "node_modules", "dist", ".astro", ".hallmark", ".impeccable", ".capture"}
 GENERATED = ("site/src/content", "site/src/generated")  # the site build writes these from the repo itself
 
 

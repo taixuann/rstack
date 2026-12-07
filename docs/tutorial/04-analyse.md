@@ -61,7 +61,6 @@ analysis/
 │   ├── load.py
 │   ├── style.py
 │   ├── figrules.py
-│   ├── color-code.yaml
 │   └── plot-config.yaml
 └── electrochemistry/
     └── cv-scanrate-kinetics/

@@ -42,7 +42,7 @@ Set `SITE_BASE=/rstack` to build for the GitHub Pages path.
 - `src/scripts/` holds the browser scripts (figures, copy, theme toggle, the docs copy-source button, the sidebar state labels). Components inline them, so nothing loads from another file.
 - `src/styles/base.css` holds the landing reset, type and shared utilities. Each component imports its own stylesheet next to it. `src/styles/docs-frame.css` places the docs group (sidebar, article, rail, header) from the `layout` tokens. `src/styles/docs.css` sets the reading surface and removes Starlight's rules and boxes.
 
-`public/video/` holds the tutorial's init walkthrough (the MP4 and its poster). They are the output of `npm run render` in `../video/` and are committed, because CI has no headless Chrome. To refresh them, run that command, then copy `video/out/init-walkthrough.mp4` and `video/out/init-walkthrough-poster.png` over the files here. `check_site.py` leaves this folder out of its source size budget.
+`public/video/` holds the tutorial's init walkthrough (the MP4 and its poster). They are the output of `npm run render` in `../video/` and are committed, because CI has no headless Chrome. To refresh them, run that command, then copy `video/out/init-walkthrough.mp4` and `video/out/init-walkthrough-poster.png` over the files here. `check_site.py` leaves this folder out of its source size budget. The same folder holds the whole-path walkthrough (`full-walkthrough.mp4` and its poster). It is the output of `npm run render:full` in `../video/`, which first reruns the real plugin scripts with `npm run capture:stages` and checks them with `npm run check:stages`.
 
 These are generated and ignored by git: `src/content/docs/`, `src/generated/`, `src/styles/generated/`, `dist/`.
 

@@ -1,0 +1,18 @@
+# The menu of every file this analysis may use. You write it; each run selects ids from it.
+# path is relative to the project root. use: why the file is included (optional).
+inputs:
+  - id: a1
+    path: data/raw/2026-09-24/20260924-103615_keithley-2400.dual-sweep_[a.1]_iv.dual-sweep_r.[example].txt
+    label: Example device a.1
+    legend: a.1
+    use: example data
+  - id: a2
+    path: data/raw/2026-09-24/20260924-105207_keithley-2400.dual-sweep_[a.2]_iv.dual-sweep.txt
+    label: Example device a.2
+    legend: a.2
+    use: example data
+  - id: a3
+    path: data/raw/2026-09-24/20260924-111500_keithley-2400.dual-sweep_[a.3]_iv.dual-sweep.txt
+    label: Example device a.3
+    legend: a.3
+    use: example data
