@@ -1,0 +1,23 @@
+/* The docs frame: sidebar, article and contents rail are one group, centred with equal outer margins.
+   Starlight pins the sidebar to the left edge and gives the leftover width to the article and the rail, so on a wide
+   screen the article drifts away from the sidebar. Here the group has a width of its own (theme.json layout) and the
+   page's left offset is half of what the group leaves over. The sidebar has no inner padding, so its labels and rows
+   start on the group's left edge, under the brand. */
+:root {
+  --docs-frame: calc(var(--sl-sidebar-width) + var(--sl-content-width));
+  --docs-gutter: max(var(--sl-nav-pad-x), calc((100% - var(--docs-frame)) / 2));
+}
+@media (min-width: 72rem) {
+  :root[data-has-toc] { --docs-frame: calc(var(--sl-sidebar-width) + var(--sl-content-width) + var(--docs-rail)); }
+  .right-sidebar-container { width: var(--docs-rail); margin-inline-start: 0; flex: none; }
+  .right-sidebar { width: var(--docs-rail); }
+  [data-has-sidebar][data-has-toc] .main-pane { --sl-content-margin-inline: 0; width: var(--sl-content-width); max-width: 100%; min-width: 0; }
+}
+@media (min-width: 50rem) {
+  html:root[data-has-sidebar] { --sl-content-inline-start: calc(var(--docs-gutter) + var(--sl-sidebar-width)); }
+  .sidebar-pane { inset-inline-start: var(--docs-gutter); --sl-sidebar-pad-x: 0; }
+  /* the header sits on the same group: the title over the sidebar's left edge, the search and the tools at the rail's right edge */
+  header.header { padding-inline: var(--docs-gutter); }
+  .main-frame { padding-inline-end: var(--docs-gutter); }
+  header.header > .header { grid-template-columns: minmax(0, 1fr) auto auto; }
+}

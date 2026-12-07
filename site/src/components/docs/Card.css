@@ -1,0 +1,17 @@
+/* the answer card: a quiet two-column definition list (one label column, one value column), no box and no rules */
+.card { display: grid; grid-template-columns: var(--card-label) minmax(0, 1fr); gap: 0.85rem 1.5rem; margin: 1.5rem 0 0; font-size: var(--sl-text-sm); line-height: 1.55; }
+.card dt { color: var(--sl-color-gray-3); font-weight: 600; }
+.card dd { margin: 0; color: var(--sl-color-text); text-wrap: pretty; overflow-wrap: anywhere; }
+.card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.card ul.checks { display: block; }
+.card .opt { color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+.card a { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.card a:hover { text-decoration-thickness: 2px; }
+.card code { font-size: 0.875em; white-space: normal; overflow-wrap: anywhere; }
+/* one treatment for every state: a small dot in the state's colour, then the word; "any state" has a neutral dot */
+.card .runs li { display: inline-flex; align-items: baseline; gap: 0.45rem; line-height: 1.55; }
+.card .dot { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--tint-ink, var(--sl-color-gray-4)); flex: none; align-self: center; }
+@media (max-width: 40rem) {
+  .card { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .card dd { margin-bottom: 0.85rem; }
+}

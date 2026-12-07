@@ -1,15 +1,14 @@
-/* section index rows: name and facts on one line, the use under it, a hairline between rows */
+/* section index rows: the name and its facts on one line, the use under it, spacing between rows and no rules */
 .rows { margin-top: 0.5rem; }
 .rows-lead { margin: 0 0 0.5rem; color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
 .rows ul { list-style: none; margin: 0; padding: 0; }
-.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; row-gap: 0.15rem; padding: 0.7rem 0; border-bottom: 1px solid var(--sl-color-hairline); }
-.rows li:last-child { border-bottom: 0; }
+.rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; row-gap: 0.15rem; padding: 0.6rem 0; }
 .rows .name { font-weight: 650; color: var(--sl-color-white); text-decoration: none; }
 .rows .name:hover { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.18em; }
-.rows .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0.35rem 0.6rem; font: var(--sl-text-xs)/1.5 var(--sl-font-mono); color: var(--sl-color-gray-3); }
-.rows .chip { padding: 0 0.45rem; border-radius: 99px; background: var(--tint, transparent); color: var(--tint-ink, var(--sl-color-gray-3)); border: 1px solid var(--sl-color-hairline); }
-.rows .chip[data-phase] { border-color: transparent; }
-.rows .use { grid-column: 1 / -1; font-size: var(--sl-text-sm); line-height: 1.5; color: var(--sl-color-gray-2); text-wrap: pretty; max-width: 36rem; }
+.rows .meta { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0.35rem 0.9rem; font-size: var(--sl-text-xs); line-height: 1.5; color: var(--sl-color-gray-3); }
+.rows .chip { display: inline-flex; align-items: baseline; gap: 0.35rem; }
+.rows .chip::before { content: ''; width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--tint-ink, var(--sl-color-gray-4)); align-self: center; }
+.rows .use { grid-column: 1 / -1; font-size: var(--sl-text-sm); line-height: 1.5; color: var(--sl-color-gray-2); text-wrap: pretty; max-width: var(--measure-narrow); }
 @media (max-width: 40rem) {
   .rows li { grid-template-columns: 1fr; }
   .rows .meta { justify-content: flex-start; grid-row: 3; }

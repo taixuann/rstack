@@ -1,5 +1,5 @@
 /* run cabinet (hero figure). Colour inside it is slate plus the link blue for the selected file. */
-.cab { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr); gap: 1rem clamp(1rem, 2.5vw, 2rem); align-items: center; text-align: left;
+.cab { margin: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(var(--cab-side), 1fr); gap: 1rem clamp(1rem, 2.5vw, 2rem); align-items: center; text-align: left;
   padding: clamp(0.75rem, 2vw, 1.5rem); border: 1px solid var(--rule); border-radius: 20px; background: var(--s-base); }
 .cabview { min-width: 0; } .cabview .iso-svg { max-height: 36rem; margin: 0 auto; }
 .cv-void { fill: var(--void); } .cv-jamb { fill: var(--jamb); } .cv-floor { fill: var(--cfloor); } .cv-card { fill: var(--anatomy-face); }

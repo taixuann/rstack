@@ -1,0 +1,4 @@
+/* the source line at the foot of a page: body font, the accent on the link only */
+.source { margin: 2.5rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); overflow-wrap: anywhere; }
+.source a { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.source a:hover { text-decoration-thickness: 2px; }

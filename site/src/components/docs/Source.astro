@@ -1,0 +1,11 @@
+---
+// One quiet line at the foot of a generated page: the file it comes from and the commit that last changed it.
+import docs from '../../../config/docs.json';
+import { source } from '../../lib/source.mjs';
+import './Source.css';
+const src = source(Astro.locals.starlightRoute.entry.data);
+const { provenance: text } = docs;
+---
+{src && (
+  <p class="source">{text.source} <a href={src.url}>{src.path}</a>{src.commit && <> {text.at} {src.commit}</>}</p>
+)}

@@ -1,0 +1,12 @@
+/* above the title: the breadcrumb on the left, the copy button on the right */
+.pagehead { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.crumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+.crumb .sep { margin-right: 0.5rem; }
+.crumb a { color: var(--sl-color-gray-3); text-decoration: none; }
+.crumb a:hover { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.18em; }
+.copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; min-width: 0; }
+.copy-page { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2rem; padding: 0 0.7rem; font: inherit; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); background: transparent; border: 1px solid var(--sl-color-hairline); border-radius: 0.5rem; cursor: pointer; }
+.copy-page[hidden] { display: none; }
+.copy-page:hover { color: var(--sl-color-text-accent); border-color: var(--sl-color-gray-5); }
+.copy-page:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+.copy-url { max-width: 100%; min-height: 2rem; padding: 0 0.5rem; font-family: var(--sl-font-mono); font-size: var(--sl-text-xs); color: var(--sl-color-text); background: transparent; border: 1px solid var(--sl-color-hairline); border-radius: 0.5rem; }

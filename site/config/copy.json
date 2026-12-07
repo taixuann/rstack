@@ -15,7 +15,7 @@
     ],
     "repo": "GitHub"
   },
-  "theme": { "label": "Colour theme: {mode}. Press to change.", "auto": "Auto", "light": "Light", "dark": "Dark" },
+  "theme": { "label": "Colour theme", "auto": "Auto", "light": "Light", "dark": "Dark" },
   "hero": {
     "heading": "State the question. Pick a playbook. Check every number against a file.",
     "lead": "A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open."

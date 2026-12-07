@@ -1,5 +1,5 @@
 /* the counts under the install bar */
-.ledger { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 40rem; margin: 1rem auto 0; text-align: left; }
+.ledger { display: grid; grid-template-columns: repeat(4, 1fr); max-width: var(--measure-narrow); margin: 1rem auto 0; text-align: left; }
 .ledger a { display: block; padding: 0.2rem 1rem; border-left: 1px solid var(--rule); text-decoration: none; color: var(--ink); }
 .ledger a:first-child { border-left: 0; padding-left: 0; }
 .ledger b { display: block; font-size: 2rem; line-height: 1.1; letter-spacing: -0.03em; font-weight: 650; font-variant-numeric: tabular-nums; }

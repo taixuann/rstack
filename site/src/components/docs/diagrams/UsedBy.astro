@@ -1,27 +1,26 @@
 ---
-// Where a skill or principle is used: the playbooks that name it, under the project states they run in.
+// Where a skill or principle is used: the playbooks that name it, each once, with a dot per project state it runs in.
+// A flat wrapped list at the foot of the page, so the page's own text starts right under its title.
 import docs from '../../../../config/docs.json';
 import model from '../../../generated/model.json';
 import { to } from '../../../lib/url.mjs';
 import './UsedBy.css';
 const { slugs, general } = Astro.props as { slugs: string[]; general?: boolean };
 const { usedBy: text, phaseStrip } = docs;
-const title = Object.fromEntries(model.index.playbooks.flatMap(g => g.rows.map(r => [r.href, r.name])));
-const states = [
-  ...model.phases.map(p => ({ name: p.name, label: p.name, playbooks: p.playbooks })),
-  { name: 'any', label: phaseStrip.any, playbooks: model.anyPhase },
-].map(s => ({ ...s, here: s.playbooks.filter(p => slugs.includes(p)) })).filter(s => s.name !== 'any' || s.here.length);
+const groups = model.index.playbooks;
+const hrefs = [...new Set(groups.flatMap(g => g.rows.map(r => r.href)))].filter(h => slugs.includes(h.replace(/^playbooks\/|\/$/g, '')));
+const rows = hrefs.map(h => ({ href: h, name: groups.flatMap(g => g.rows).find(r => r.href === h)!.name, states: groups.filter(g => g.rows.some(r => r.href === h)).map(g => g.phase as string) }));
 ---
-{slugs.length ? (
-  <figure class="usedby not-content">
-    <figcaption>{general ? text.general : text.label}</figcaption>
-    <ol>
-      {states.map(s => (
-        <li data-phase={s.name === 'any' ? undefined : s.name} class={s.here.length ? 'on' : undefined}>
-          <span class="state">{s.label}</span>
-          {s.here.length > 0 && <ul>{s.here.map(p => <li><a href={to(`playbooks/${p}/`)}>{title[`playbooks/${p}/`]}</a></li>)}</ul>}
+{rows.length ? (
+  <div class="usedby not-content">
+    <p class="usedby-label">{general ? text.general : text.label}</p>
+    <ul>
+      {rows.map(r => (
+        <li>
+          <a href={to(r.href)}>{r.name}</a>
+          <span class="states">{r.states.map(s => <span class="dot" data-phase={s === 'any' ? undefined : s}><span class="vh">{s === 'any' ? phaseStrip.any : s}</span></span>)}</span>
         </li>
       ))}
-    </ol>
-  </figure>
+    </ul>
+  </div>
 ) : <p class="usedby-none">{text.none}</p>}

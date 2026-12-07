@@ -14,7 +14,7 @@ const grouped = directory => {
     label: g.label,
     items: g.rows.filter(r => !seen.has(r.href) && seen.add(r.href)).map(r => ({ slug: r.href.replace(/\/$/, ''), attrs: g.phase && g.phase !== 'any' ? { 'data-phase': g.phase } : {} })),
   })).filter(g => g.items.length);
-  return [{ slug: directory, label: docs.indexes[directory].title }, ...groups];
+  return [{ slug: directory, label: docs.overview }, ...groups];
 };
 
 // Sidebar groups come from config/docs.json: a "directory" entry lists that folder's pages, a "slug" entry is one page.
@@ -29,11 +29,11 @@ export default defineConfig({
       title: docs.title,
       description: docs.description,
       components: {
-        PageSidebar: './src/components/docs/overrides/PageSidebar.astro',
+        ThemeSelect: './src/components/docs/overrides/ThemeSelect.astro',
         Footer: './src/components/docs/overrides/Footer.astro',
         PageTitle: './src/components/docs/overrides/PageTitle.astro',
       },
-      customCss: ['./src/styles/generated/tokens.css', './src/styles/docs.css'],
+      customCss: ['./src/styles/generated/tokens.css', './src/styles/docs-frame.css', './src/styles/docs.css'],
       social: [{ ...docs.social, href: copy.site.repo }],
       tableOfContents: docs.tableOfContents,
       sidebar,

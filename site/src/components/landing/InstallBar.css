@@ -1,4 +1,4 @@
-.hostpick { max-width: 40rem; margin: 1.75rem auto 0; }
+.hostpick { max-width: var(--measure-narrow); margin: 1.75rem auto 0; }
 .tabs { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.25rem; margin: 0 0 0.6rem; border: 0; background: var(--s-base); border-radius: 10px; min-width: 0; }
 .tabs label { cursor: pointer; }
 .tabs label span { display: block; font-size: 0.875rem; color: var(--mute); padding: 0.4rem 0.85rem; border-radius: 7px; }

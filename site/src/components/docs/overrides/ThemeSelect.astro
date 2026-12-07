@@ -1,0 +1,7 @@
+---
+// Starlight's theme select, replaced by the toggle the landing page uses; both store the choice under the same key.
+import ThemeToggle from '../../ui/ThemeToggle.astro';
+import follow from '../../../scripts/theme-follow.js?raw';
+---
+<ThemeToggle />
+<script is:inline set:html={follow}></script>

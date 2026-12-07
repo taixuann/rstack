@@ -1,12 +1,37 @@
 ---
-// Starlight's page title, then the page's diagram: a playbook's states and steps, or the playbooks that name a skill or principle.
+// Starlight's page title with a breadcrumb and a copy button above it, then the page's own parts: a playbook's card
+// and steps. A generated list of pages (a section index) has no single source file, so it has no copy button.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
-import PhaseStrip from '../diagrams/PhaseStrip.astro';
+import docs from '../../../../config/docs.json';
+import { to } from '../../../lib/url.mjs';
+import { source } from '../../../lib/source.mjs';
+import copyScript from '../../../scripts/copy-page.js?raw';
+import Card from '../Card.astro';
 import Steps from '../diagrams/Steps.astro';
-import UsedBy from '../diagrams/UsedBy.astro';
-const { phase, steps, usedBy, general } = Astro.locals.starlightRoute.entry.data;
+import '../PageHead.css';
+const { entry } = Astro.locals.starlightRoute;
+const { steps, list } = entry.data;
+const [directory, name] = entry.id.split('/');
+const section = name && name !== 'index' ? docs.sidebar.find(s => 'directory' in s && s.directory === directory) : undefined;
+const src = list ? undefined : source(entry.data);
 ---
+<div class="pagehead not-content">
+  <nav class="crumb" aria-label={docs.crumb.label}>
+    <ol>
+      <li><a href={to('')}>{docs.crumb.home}</a></li>
+      {section && <li><span class="sep" aria-hidden="true">{docs.crumb.sep}</span><a href={to(`${directory}/`)}>{section.label}</a></li>}
+    </ol>
+  </nav>
+  {src && (
+    <div class="copy">
+      <button class="copy-page" type="button" hidden data-href={src.url} data-done={docs.copyPage.done} data-failed={docs.copyPage.failed}>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 5.5v-2a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" /></svg>
+        <span class="copy-label" aria-live="polite">{docs.copyPage.label}</span>
+      </button>
+    </div>
+  )}
+</div>
 <Default><slot /></Default>
-{phase && <PhaseStrip phase={phase} />}
-{steps?.length ? <Steps groups={steps} phase={phase} /> : null}
-{usedBy && <UsedBy slugs={usedBy} general={general} />}
+<Card />
+{steps?.length ? <Steps groups={steps} /> : null}
+{src && <script is:inline set:html={copyScript}></script>}

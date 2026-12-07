@@ -10,7 +10,7 @@
 .path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
 .path::before { content: ''; position: absolute; left: 0.55rem; right: 0; top: 0.55rem; border-top: 2px solid var(--link); opacity: 0.35; }
 .path li { position: relative; padding: 1.75rem 1rem 0 0; min-width: 0; }
-.path li::before { content: ''; position: absolute; left: 0; top: 0; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--bg); border: 2px solid var(--link); }
+.path li::before { content: ''; position: absolute; left: 0; top: 0; width: var(--trace-dot); height: var(--trace-dot); border-radius: 50%; background: var(--bg); border: 2px solid var(--link); }
 .path .st-name { display: block; font-weight: 650; margin-bottom: 0.15rem; }
 .path .det { display: none; font-size: 0.9375rem; color: var(--mute); overflow-wrap: anywhere; } .path .det code { color: var(--ink); font-size: 0.8125rem; }
 .trace:has(#n-0:checked) .d0, .trace:has(#n-1:checked) .d1, .trace:has(#n-2:checked) .d2 { display: block; }

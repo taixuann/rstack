@@ -1,18 +1,12 @@
-/* the five states as one strip, then the state-free group set apart */
-.stateline { margin: 1.5rem 0 0.5rem; }
-.stateline ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.1fr); gap: 2px; }
-.stateline li { min-width: 0; }
-.stateline li:first-child a { border-radius: 6px 0 0 6px; }
-.stateline li:nth-child(5) a { border-radius: 0 6px 6px 0; }
-.stateline li.any { margin-left: 0.75rem; }
-.stateline a { display: flex; flex-direction: column; gap: 0.15rem; height: 100%; padding: 0.55rem 0.7rem 0.6rem; background: var(--tint); color: var(--tint-ink); text-decoration: none; }
-.stateline .any a { background: transparent; color: var(--sl-color-gray-2); border: 1px dashed var(--sl-color-gray-4); border-radius: 6px; }
-.stateline .name { font: var(--sl-text-xs)/1.3 var(--sl-font-mono); }
-.stateline .count { font-size: 1.5rem; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.stateline a:hover .name { text-decoration: underline; }
-.stateline a:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
-@media (max-width: 40rem) {
-  .stateline ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .stateline li a, .stateline li:first-child a, .stateline li:nth-child(5) a { border-radius: 4px; }
-  .stateline li.any { margin-left: 0; }
-}
+/* the states as one line of text: a dot in the state's colour, its name and its count; no boxes */
+.stateline { margin: 1.5rem 0 0; }
+.stateline ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
+.stateline li { display: inline-flex; align-items: baseline; gap: 0.6rem; }
+.stateline .sep { color: var(--sl-color-gray-4); }
+.stateline a { display: inline-flex; align-items: baseline; gap: 0.45rem; color: var(--sl-color-text); text-decoration: none; font-size: var(--sl-text-sm); }
+.stateline .dot { width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--tint-ink, var(--sl-color-gray-4)); flex: none; align-self: center; }
+.stateline .name { font-family: var(--sl-font-mono); }
+.stateline .count { color: var(--sl-color-gray-3); font-variant-numeric: tabular-nums; }
+.stateline a:hover .name { text-decoration: underline; text-underline-offset: 0.18em; }
+.stateline a:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; border-radius: 2px; }
+.stateline-note { margin: 0.5rem 0 0; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }

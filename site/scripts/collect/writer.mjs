@@ -3,6 +3,7 @@ import { writeFileSync, mkdirSync, existsSync, rmSync, statSync } from 'node:fs'
 import { join, dirname, relative, resolve } from 'node:path';
 import { SITE, ROOT, lastChanged } from './source.mjs';
 import { copy, docs } from '../validate-config.mjs';
+import { leadEnd } from './card.mjs';
 
 const BASE = (process.env.SITE_BASE ?? '').replace(/\/$/, '');
 const REPO = copy.site.repo;
@@ -39,11 +40,43 @@ export function writeDocs(pages, lists, tools, { names, namedBy }, index) {
     return lines.length ? `\n\n## ${docs.related.heading}\n\n${lines.join('\n\n')}` : '';
   };
 
+  // A skill or principle named in `code` links to its page, where refs.mjs resolved the name for this page. This runs
+  // after rewrite() so the links it adds are site routes, and after crossRefs() so it cannot change what names what.
+  const linkNames = (text, key) => {
+    const own = names.get(key), has = { skills: new Set(own.skills), principles: new Set(own.principles) };
+    let fenced = false;
+    return text.split('\n').map(line => {
+      if (/^```/.test(line)) fenced = !fenced;
+      if (fenced || /^#/.test(line)) return line;
+      return line.replace(/(?<!\[)`(principle-)?([\w-]+)`(?!\])/g, (all, pre, name) => has[pre ? 'principles' : 'skills'].has(name) ? `[${all}](${BASE}/${pre ? 'principles' : 'skills'}/${name}/)` : all);
+    }).join('\n');
+  };
+  // A playbook's lead (the Phase, principles and skills lines and the notes before the first section or step) folds
+  // into a details element with its Reply and its Done when section, which the card above the steps already shows, so the page opens on its
+  // steps and no text is shown twice. Their headings become bold lines, so the contents list does not repeat them. Blank lines let the markdown inside render.
+  const foldLead = text => {
+    const lines = text.split('\n'), end = leadEnd(lines);
+    const kept = [], moved = [];
+    let into = null;
+    for (const l of lines.slice(end)) {
+      const h = l.match(/^## (Reply|Done when)\b/);
+      if (h) { into = 'section'; moved.push(`**${h[1]}**`); continue; }
+      if (/^\*\*Reply\b/.test(l)) into = 'paragraph';
+      else if (/^## /.test(l)) into = null;
+      else if (into === 'paragraph' && !l.trim()) { into = null; moved.push(l); continue; }
+      (into ? moved : kept).push(l);
+    }
+    const folded = [...lines.slice(0, end), ...moved].join('\n').trim();
+    return folded ? `<details class="lead">\n<summary>${docs.lead.summary}</summary>\n\n${folded}\n\n</details>\n\n${kept.join('\n')}` : text;
+  };
+
   rmSync(OUT, { recursive: true, force: true });
   for (const p of pages) {
     const key = `${p.section}/${p.slug}`;
     const usedBy = ['skills', 'principles'].includes(p.section) ? namedBy.get(key).filter(k => k.startsWith('playbooks/')).map(k => k.slice(10)) : undefined;
-    out(`${p.section}/${p.slug}.md`, md(p.title, p.description, rewrite(p.text, p.srcRel) + related(key), { source: p.srcRel, commit: lastChanged(p.srcRel), ...p.extra, usedBy, general: p.general || undefined }));
+    const text = linkNames(rewrite(p.text, p.srcRel), key);
+    const overview = p.section === 'guide' && p.slug === 'index' ? { sidebar: { label: docs.overview } } : {};
+    out(`${p.section}/${p.slug}.md`, md(p.title, p.description, (p.section === 'playbooks' ? foldLead(text) : text) + related(key), { source: p.srcRel, commit: lastChanged(p.srcRel), ...p.extra, usedBy, general: p.general || undefined, ...overview }));
   }
 
   // Section indexes are MDX: one h2 per group, so the table of contents lists the groups, and a Rows component per group.
@@ -52,7 +85,7 @@ export function writeDocs(pages, lists, tools, { names, namedBy }, index) {
     const imports = [`import Rows from '${COMPONENTS}/index/Rows.astro';`, ...(section === 'playbooks' ? [`import StateLine from '${COMPONENTS}/diagrams/StateLine.astro';`] : [])];
     const text = [imports.join('\n'), mdx(lead), ...(section === 'playbooks' ? ['<StateLine />'] : []),
       ...groups.flatMap(g => [`## ${mdx(g.label)}`, `<Rows section="${section}" group="${g.id}" />`])].join('\n\n');
-    out(`${section}/index.mdx`, md(title, lead, text, { source: '.claude-plugin/plugin.json', commit: lastChanged('.claude-plugin/plugin.json') }));
+    out(`${section}/index.mdx`, md(title, lead, text, { source: '.claude-plugin/plugin.json', commit: lastChanged('.claude-plugin/plugin.json'), list: true, sidebar: { label: docs.overview } }));
   }
 
   out(tools.rel, md(tools.title, tools.description, tools.text, { source: tools.srcRel, commit: lastChanged(tools.srcRel) }));

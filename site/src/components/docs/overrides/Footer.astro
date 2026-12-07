@@ -1,6 +1,13 @@
 ---
+// The foot of a docs page: where it is used (a skill or principle), the source line, then Starlight's footer.
+// The inline script keeps the sidebar's project-state labels from acting as controls.
 import Default from '@astrojs/starlight/components/Footer.astro';
-import Provenance from '../Provenance.astro';
+import Source from '../Source.astro';
+import UsedBy from '../diagrams/UsedBy.astro';
+import labels from '../../../scripts/sidebar-labels.js?raw';
+const { usedBy, general } = Astro.locals.starlightRoute.entry.data;
 ---
-<Provenance class="margin-foot" />
+{usedBy && <UsedBy slugs={usedBy} general={general} />}
+<Source />
 <Default><slot /></Default>
+<script is:inline set:html={labels}></script>

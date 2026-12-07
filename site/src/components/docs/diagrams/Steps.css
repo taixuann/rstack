@@ -1,17 +1,14 @@
-/* the step track under a playbook's title */
-.steps { margin: 1.25rem 0 0; padding: 0; }
-.steps-run + .steps-run { margin-top: 1rem; }
-.steps-label { margin: 0 0 0.5rem; font: var(--sl-text-xs)/1.4 var(--sl-font-mono); color: var(--sl-color-gray-3); }
-.steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr)); row-gap: 0.9rem; }
-.steps li { position: relative; }
-.steps li::before { content: ''; position: absolute; top: 0.75rem; left: 0; right: 0; border-top: 1px solid var(--sl-color-hairline); }
-.steps li:first-child::before { left: 0.75rem; }
-.steps li:last-child::before { right: auto; width: 0.75rem; }
-.steps a { position: relative; display: block; padding-right: 0.75rem; text-decoration: none; color: var(--sl-color-gray-2); }
-.steps .stop { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tint, var(--sl-color-gray-6)); color: var(--tint-ink, var(--sl-color-gray-2)); font: 650 0.6875rem/1 var(--sl-font-mono); }
-.steps .gate .stop { border-radius: 3px; background: var(--tint-ink, var(--sl-color-gray-2)); color: var(--sl-color-black); }
-.steps .name { display: block; margin-top: 0.4rem; font-size: var(--sl-text-xs); line-height: 1.35; text-wrap: pretty; }
-.steps a:hover .name { color: var(--sl-color-text-accent); }
+/* the steps of a playbook: three equal columns, a number and a name, nothing drawn between them */
+.steps { margin: 2rem 0 0; }
+.steps-run + .steps-run { margin-top: 1.5rem; }
+.steps-label { margin: 0 0 0.6rem; font-size: var(--sl-text-sm); font-weight: 600; color: var(--sl-color-gray-3); }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.steps li { min-width: 0; }
+.steps a { display: grid; grid-template-columns: var(--step-number) minmax(0, 1fr); gap: 0.25rem; padding: 0.3rem 0; text-decoration: none; color: var(--sl-color-text); font-size: var(--sl-text-sm); line-height: 1.45; }
+.steps .n { color: var(--sl-color-text-accent); font-variant-numeric: tabular-nums; }
+.steps .name { text-wrap: pretty; overflow-wrap: anywhere; }
+.steps .mark { display: block; color: var(--sl-color-gray-3); font-size: var(--sl-text-xs); }
+.steps a:is(:hover, :focus-visible) .name { color: var(--sl-color-text-accent); text-decoration: underline; text-underline-offset: 0.18em; }
 .steps a:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; border-radius: 2px; }
-.steps figcaption { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
-.steps .key { width: 0.625rem; height: 0.625rem; border-radius: 2px; background: var(--tint-ink, var(--sl-color-gray-2)); }
+@media (max-width: 40rem) { .steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 24rem) { .steps ol { grid-template-columns: minmax(0, 1fr); } }

@@ -7,10 +7,12 @@
 4. Every internal link and anchor in dist/ resolves.
 5. No built page loads anything from another host.
 6. site/ stays small: it ships inside every plugin install.
-7. Nothing hardcoded under site/src (generated, vendor and content folders excepted): no raw colour
-   (hex, rgb(), hsl()), no font family outside var(), and no literal text in .astro markup or in
-   aria-label, title, alt or placeholder attributes. Colours and fonts belong in site/config/theme.json,
-   words in site/config/copy.json or docs.json.
+7. Nothing hardcoded under site/src (the generated, vendor and content/ folders excepted): no raw colour
+   (hex, rgb(), hsl()) in any file, no font family outside var(), no literal text in .astro markup, in
+   aria-label, title, alt or placeholder attributes, in a CSS content string, or assigned to textContent,
+   innerText, innerHTML or aria-label in a script, and no literal length in a width, min-width, max-width
+   or grid column declaration (media-query breakpoints cannot use variables and are exempt). Colours,
+   fonts, widths and words belong in site/config/theme.json, copy.json or docs.json.
 """
 import json
 import os
@@ -25,9 +27,15 @@ MODE = ROOT / "skills/research-mode"
 SIZE_BUDGET = 600_000  # bytes of tracked site/ source
 SECTIONS = ("playbooks", "principles", "skills", "guide")
 SRC = ROOT / "site/src"
-SRC_SKIP = ("styles/generated", "vendor", "generated", "content")
+SRC_SKIP = ("styles/generated/", "vendor/", "generated/", "content/")
 COLOUR = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(")
 FONT = re.compile(r"font-family\s*:(?!\s*(?:var\(|inherit))|\b(?:sans-serif|serif|monospace|system-ui)\b")
+# a script that writes words into the page or names a control from a literal
+SCRIPT_TEXT = re.compile(r"""\b(?:textContent|innerText)\s*=\s*['"`][^'"`]*[A-Za-z]{2}|\binnerHTML\s*=\s*['"`](?:[^'"`<]*[A-Za-z]{2}|[^'"`]*>[^<>'"`]*[A-Za-z]{2})|setAttribute\(\s*['"]aria-label['"]\s*,\s*['"`][^'"`]*[A-Za-z]{2}""")
+CSS_TEXT = re.compile(r"""\bcontent\s*:\s*(['"])[^'"]*[^'"\s][^'"]*\1""")
+# a length written into a width declaration; 0 and the 1px hairline are not layout choices
+SIZE_DECL = re.compile(r"(?<![\w-])(?:(?:min-|max-)?width|grid-template-columns|grid-auto-columns)\s*:\s*([^;}{]+)")
+LITERAL_LENGTH = re.compile(r"(?<![\w.#-])(?!1px\b)\d*\.?\d+(?:px|rem|em|ch|vw)\b")
 TEXT_ATTR = re.compile(r'\b(?:aria-label|title|alt|placeholder)="([^"]*[A-Za-z]{2}[^"]*)"')
 sys.path.insert(0, str(Path(__file__).parent))
 from check_plugin import WORKFLOW  # noqa: E402
@@ -56,10 +64,10 @@ def hrefs(path):
     return re.findall(r'href="([^"#?]*)', path.read_text())
 
 
-def hardcoded():
+def hardcoded(src=SRC):
     errs = []
-    for f in sorted(SRC.rglob("*")):
-        rel = f.relative_to(SRC).as_posix()
+    for f in sorted(src.rglob("*")):
+        rel = f.relative_to(src).as_posix()
         if not f.is_file() or f.suffix not in (".astro", ".css", ".mjs", ".js", ".ts") or rel.startswith(SRC_SKIP):
             continue
         body = f.read_text()
@@ -67,6 +75,15 @@ def hardcoded():
             for pat, what in ((COLOUR, "raw colour"), (FONT, "font family")):
                 if pat.search(line):
                     errs.append(f"site/src/{rel}:{n} has a {what}: {line.strip()[:80]}")
+            if f.suffix in (".js", ".mjs", ".ts") and SCRIPT_TEXT.search(line):
+                errs.append(f"site/src/{rel}:{n} writes literal text: {line.strip()[:80]}")
+            if f.suffix in (".css", ".astro"):
+                css = re.sub(r"@(?:media|container)[^{]*", "", line)  # a breakpoint cannot be a variable
+                if CSS_TEXT.search(css):
+                    errs.append(f"site/src/{rel}:{n} has literal text in a CSS content: {line.strip()[:80]}")
+                for decl in SIZE_DECL.findall(css):
+                    if LITERAL_LENGTH.search(decl):
+                        errs.append(f"site/src/{rel}:{n} has a literal width ({decl.strip()[:40]}): move it to a token in site/config/theme.json")
         if f.suffix == ".astro":
             markup = re.sub(r"^---\n.*?\n---\n|<script\b.*?</script>|<style\b.*?</style>", "", body, flags=re.S)
             for seg in re.findall(r">([^<>]*)<", markup) + TEXT_ATTR.findall(markup):

@@ -1,5 +1,6 @@
 ---
 // The playbooks index's map: the project states in order, each with its playbook count, linking to its group below.
+// A plain line of text; a playbook that runs in two states is counted in both, which the note says.
 import docs from '../../../../config/docs.json';
 import model from '../../../generated/model.json';
 import { fill } from '../../../lib/text.mjs';
@@ -9,10 +10,12 @@ const groups = model.index.playbooks;
 ---
 <nav class="stateline not-content" aria-label={text.label}>
   <ol>
-    {groups.map(g => (
-      <li data-phase={g.phase === 'any' ? undefined : g.phase} class={g.phase === 'any' ? 'any' : undefined}>
-        <a href={`#${g.id}`}><span class="name">{g.label}</span><span class="count">{fill(text.count, { n: g.rows.length })}</span></a>
+    {groups.map((g, i) => (
+      <li data-phase={g.phase === 'any' ? undefined : g.phase}>
+        {i > 0 && <span class="sep" aria-hidden="true">{text.sep}</span>}
+        <a href={`#${g.id}`}><span class="dot" aria-hidden="true"></span><span class="name">{g.label}</span> <span class="count">{fill(text.count, { n: g.rows.length })}</span></a>
       </li>
     ))}
   </ol>
 </nav>
+<p class="stateline-note not-content">{text.note}</p>

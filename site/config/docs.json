@@ -12,7 +12,8 @@
   "sidebar": [
     {
       "label": "Guide",
-      "directory": "guide"
+      "directory": "guide",
+      "collapsed": true
     },
     {
       "label": "Playbooks",
@@ -34,24 +35,45 @@
     },
     {
       "label": "Agents",
-      "directory": "agents"
+      "directory": "agents",
+      "collapsed": true
     },
     {
       "label": "Tools",
       "slug": "tools"
     }
   ],
+  "overview": "Overview",
+  "crumb": {
+    "label": "Breadcrumb",
+    "home": "Home",
+    "sep": "/"
+  },
+  "copyPage": {
+    "label": "Copy source link",
+    "done": "Copied",
+    "failed": "Copy failed. Select the link:"
+  },
   "provenance": {
-    "label": "Where this page comes from",
-    "source": "[generated]",
-    "commit": "[last changed]",
-    "phase": "[phase]",
-    "gates": "[gate]"
+    "source": "Source:",
+    "at": "at"
   },
   "phaseStrip": {
     "any": "any state",
-    "anyLabel": "Runs in any state",
-    "label": "Runs in: {states}"
+    "anyLabel": "Runs in any state"
+  },
+  "card": {
+    "label": "About this playbook",
+    "runsIn": "Runs in",
+    "skills": "Skills",
+    "principles": "Principles",
+    "doneWhen": "Done when",
+    "reply": "Reply",
+    "optional": "optional",
+    "conditionWords": ["optional", "only if", "only when", "when", "if"]
+  },
+  "lead": {
+    "summary": "Full rules"
   },
   "indexes": {
     "playbooks": {
@@ -83,16 +105,18 @@
   },
   "stateLine": {
     "label": "Playbooks by project state",
-    "count": "{n}"
+    "count": "{n}",
+    "sep": "·",
+    "note": "A playbook that runs in two states is counted in both."
   },
   "steps": {
     "label": "Steps of this playbook",
-    "checkpoint": "waits for you",
-    "legend": "Square: the step waits for you or a gate."
+    "heading": "Steps",
+    "checkpoint": "waits for you"
   },
   "usedBy": {
-    "label": "Playbooks that name this page, by project state",
-    "general": "Active in every playbook. These playbooks also name it, by project state",
+    "label": "Playbooks that name this page",
+    "general": "Active in every playbook. These playbooks also name it",
     "none": "No playbook names this page. Open it by name."
   },
   "related": {

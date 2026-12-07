@@ -92,7 +92,7 @@ The system is quiet on purpose. There is one accent, one typeface family for pro
 - White ground, near-black ink, one blue for links and focus.
 - Hairline rules instead of boxes, borders only as 1px dividers.
 - Monospace only for commands, gates, numbers, and provenance labels.
-- Single column at a 44rem measure on the landing page; Starlight's own layout in the docs with a 40rem content width.
+- Single column at a 44rem measure on the landing page; a centred group in the docs (sidebar, 48rem article, contents rail).
 - Light and dark are both first-class and follow the system, with a stored override that the landing toggle and the docs select share.
 
 ## Colors
@@ -139,18 +139,18 @@ The state row is a three-column grid (1.75rem number, 5.5rem state name, flexibl
 
 The first viewport is held to a three-line headline, a two-line lead, the counts as links, and one install command between two rules, within 844px at 390px wide. Nothing scrolls sideways at 390px.
 
-The docs use Starlight's shell with a 40rem content width, the site's own ground, ink and hairline in both themes (Starlight's colours are mapped onto the theme tokens), and a provenance margin in the right rail under the table of contents from 72rem (moved under the page footer below that). Docs headings step 2.5rem (title), 1.5rem (h2, with a hairline above), 1.1875rem (h3) at a 1.7 body leading; the scale lives in `theme.json` under `type`.
+The docs use Starlight's shell, but the sidebar, the article and the contents rail are one centred group with equal outer margins (`theme.json` `layout`: `docs-sidebar` 18rem, `docs-measure` 48rem, `docs-rail` 16rem; the article's text is about 75 characters wide at the 1.0625rem body size). The group stays put at every width: above 72rem the rail shows, below it the article takes the room. The header sits on the same group, the brand over the sidebar's left edge, the search pill and tools at the rail's right edge. Docs headings step 2.75rem (title), 1.5rem (h2, with space above and no rule), 1.1875rem (h3) at a 1.7 body leading; the scale lives in `theme.json` under `type`.
 
 ## Elevation & Depth
 
-Flat. There are no shadows, no blur, and no layered surfaces. Depth is conveyed only by 1px hairlines and whitespace. The docs theme removes the borders, fills and shadow from Starlight's search button, menu button and table-of-contents toggle so they sit as plain text on the page.
+Flat. There are no shadows, no blur, and no layered surfaces. Depth is conveyed only by 1px hairlines and whitespace. The docs theme removes the borders, fills and shadow from Starlight's menu button and table-of-contents toggle so they sit as plain text on the page, and draws the search as a pill with a hairline outline.
 
 ### Named Rules
 **The Hairline Rule.** A boundary is a 1px `rule`-colored line on one or two sides of a row. Never a box, never a filled panel.
 
 ## Shapes
 
-Square by default. The copy button and the theme toggle are rounded; the keyboard focus ring carries a 2px radius. Rows, rules, and the skip link are rectilinear. The only pills are state chips (the phase strip and index rows), and they carry a state tint, never decoration. Step stops are circles, or squares when the step waits for the user.
+Square by default. The copy button, the docs copy-source button, the search pill and the theme toggle are rounded; the keyboard focus ring carries a 2px radius. Rows, rules, and the skip link are rectilinear. A state is a small dot in its tint and its name, the same everywhere (the card, the index rows, where a page is used, the sidebar); "any state" has a neutral dot. There are no state pills.
 
 ## Components
 
@@ -175,18 +175,22 @@ The one place the page uses tint, frames and depth. Text stays on plain white wi
 
 ### Docs surface
 Read mode: comprehension first. Everything here is built from the repo by `scripts/collect`, so it cannot drift.
-- **Section indexes.** One h2 per group, so the right table of contents lists the groups: playbooks by project state (in the order `research-mode` runs them, plus "any state"), skills as workflow or domain, principles under the groups `research-mode` lists, the critic agent by mode. Each row is a hairline-separated line: the name in 650, the one-line use under it, and facts at the right in mono (state chips, step count, gate, how many playbooks name it). No cards, no grid of equal boxes.
-- **State line.** On the playbooks index, the five states as one tinted strip with a count each, linking to its group; "any state" stands apart with a dashed outline.
-- **Step track.** Under a playbook's title and state strip, its numbered steps as stops on a hairline, each linking to its step. A square stop waits for the user or a gate (words in `figures.json`, `steps.checkpoint`); a caption explains the square.
-- **Where it is used.** Under a skill's or principle's title, the five states with the playbooks that name it under each. The page's closing "Related" section lists the same links as text.
-- **Table of contents.** Levels 2 to 3. A mono label, muted links on a hairline rail, the current section in deep blue with a dot. Pages whose source has fewer than two h2s get one from each short bold label that opens a line.
-- **Sidebar.** Playbooks, skills and principles are split by their index groups; a playbook sits under the first state it runs in, with a dot in that state's ink. Subgroup labels are mono.
+- **Section indexes.** One h2 per group, so the right table of contents lists the groups: playbooks by project state (in the order `research-mode` runs them, plus "any state"), skills as workflow or domain, principles under the groups `research-mode` lists, the critic agent by mode. Each row is the name in 650 with the one-line use under it, and facts at the right (a dot and name per state, step count, gate, how many playbooks name it), with spacing between rows and no rule. No cards, no grid of equal boxes.
+- **Lines.** The docs keep one line, the header's bottom edge, plus the outline of controls (search pill, copy button) and the hairlines inside data tables. Nothing else is ruled: no line over a heading, no rail line, no sidebar border, no guide lines in the sidebar, no divider before the page footer, no connectors between steps. Spacing and weight carry the structure.
+- **State line.** On the playbooks index, the states as one line of text, a dot in the state's tint, its name and a count, linking to its group, with "any state" last and a one-line note that a playbook that runs in two states is counted in both (`docs.json` `stateLine`). No boxes, no outlines.
+- **Answer card.** Under a playbook's title, a quiet two-column list read from the playbook's own text (`site/scripts/collect/card.mjs`): Runs in (states), Skills and Principles (one row each, names as links to their pages when the site has them; a name the source makes conditional, with "optional", "only if" or "when", carries a muted "optional"), Done when (the lines of the playbook's check list as written, in mono, as text; the prose is shown only when there is no list), Reply. The card has two left edges, a label column and a value column. A part the source does not have is not drawn, and nothing the source does not say is claimed: the files a playbook writes are free prose, so there is no Writes row (the page's own "Where files go" section says it). No sentence is reworded. Labels and the condition words are in `docs.json` under `card`.
+- **Steps.** Under the card, the playbook's numbered steps in three equal columns (two on a phone), a number and a name each linking to its step, with a note on a step that waits for the user or a gate (words in `figures.json`, `steps.checkpoint`). Nothing is drawn between them. In the body the step numbers hang in a gutter.
+- **Full rules.** A playbook's lead (the Phase, principles and skills lines and the notes before its first section or step) is folded into a `details` element labelled in `docs.json` (`lead`), with the page's Reply and Done when, which the card already shows, so the page opens on the card and the steps and no text is shown twice. Skill and principle names in `code` link to their pages.
+- **Where it is used.** At the foot of a skill's or principle's page, a flat wrapped list of the playbooks that name it, each once, with a dot per state it runs in (the state's name is there for a screen reader). It sits at the foot so the page's own text starts under its title. The closing "Related" section lists the same links as text.
+- **Table of contents.** Levels 2 to 3. A small capital label with a list mark, muted links, the current section in ink and bold; no rail line and no dot. Pages whose source has fewer than two h2s get one from each short bold label that opens a line.
+- **Sidebar.** The sidebar has no inner padding, so its labels and rows start on the same left edge as the brand. Section labels are small capitals with a single chevron; only the current section is open, and each section's first entry is its index, named "Overview" (`docs.json` `overview`). Playbooks, skills and principles are split by their index groups; a playbook sits under the first state it runs in, with a dot in that state's ink. Subgroup labels are mono, always open, with no chevron, and are not controls: a small script takes them out of the tab order and ignores Enter and Space on them. Items are muted, the current page is ink and bold, and there is no border or guide line.
+- **Page head and foot.** Above the title a breadcrumb (Home, then the section) and, on every page with one source file (not the generated section indexes), where the browser has a clipboard, a button that copies the page's source link. The label is a live region; if the copy is refused the link is shown, selected, to copy by hand. At the foot one line in the body font: Source, the file as an accent link, and the commit.
 
 ### Signature: Theme Toggle
-One button at the end of the landing header: an icon and the current mode's name (icon only below 34rem; below 30rem it sits top right of the brand line, so the header keeps its height at every width). It cycles Auto, Light, Dark and stores the choice under Starlight's `starlight-theme` key, so the docs' own select and the landing page share it. The docs keep Starlight's select.
+One button at the end of the landing header (and at the end of the docs header, where it replaces Starlight's select): an icon and the current mode's name (icon only below 34rem; on the landing page below 30rem it sits top right of the brand line, so the header keeps its height at every width). It cycles Auto, Light, Dark and stores the choice under Starlight's `starlight-theme` key, so the docs' own select and the landing page share it. The button keeps one name, "Colour theme" (`copy.json` `theme.label`); the current mode is its own text in a polite live region. In the docs' mobile menu it stays in the flow of the menu, with the label and the mode written out.
 
-### Signature: Provenance Margin
-In the docs, a block with a top hairline in the right rail, at the small text size, showing where the page comes from. Evidence labels use mono; a verified label takes a green.
+### Signature: Source Line
+The docs' provenance is one small line at the foot of a page in the body font, with the file as an accent-coloured link and the commit that last changed it. It replaces the old margin of mono labels in the right rail.
 
 ## Do's and Don'ts
 
@@ -196,7 +200,7 @@ In the docs, a block with a top hairline in the right rail, at the small text si
 - **Do** define every new color for both light and dark.
 - **Do** set commands, gates and evidence labels in monospace and wrap long ones.
 - **Do** keep touch targets at least 2.75rem tall and keep 390px free of sideways scroll.
-- **Do** point claims at their source file with a provenance label.
+- **Do** point claims at their source file with the source line.
 
 ### Don't:
 - **Don't** wrap rows in cards or use equal-width feature grids; the landing is a sheet, not a card row.

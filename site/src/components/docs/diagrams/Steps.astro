@@ -1,25 +1,26 @@
 ---
-// A playbook's numbered steps as a track of stops, each linking to its step. A square stop waits for the user or a gate.
+// A playbook's numbered steps as an equal-column grid under the card, each linking to its step. A step that waits
+// for the user or a gate carries a short note.
 import docs from '../../../../config/docs.json';
 import './Steps.css';
 type Step = { n: string; name: string; id: string; checkpoint: boolean };
-const { groups, phase } = Astro.props as { groups: { label: string; items: Step[] }[]; phase?: string };
+const { groups } = Astro.props as { groups: { label: string; items: Step[] }[] };
 const { steps: text } = docs;
-const tint = phase?.split(',')[0].trim();
-const gated = groups.some(g => g.items.some(s => s.checkpoint));
 ---
-<figure class="steps not-content" data-phase={tint === 'any' ? undefined : tint} aria-label={text.label}>
+<div class="steps not-content" role="group" aria-label={text.label}>
   {groups.map(g => (
     <div class="steps-run">
-      {g.label && <p class="steps-label">{g.label}</p>}
+      <p class="steps-label">{g.label || text.heading}</p>
       <ol>
         {g.items.map(s => (
-          <li class={s.checkpoint ? 'gate' : undefined}>
-            <a href={`#${s.id}`}><span class="stop" aria-hidden="true">{s.n}</span><span class="name"><span class="sr-only">{s.n}. </span>{s.name}{s.checkpoint && <span class="sr-only">, {text.checkpoint}</span>}</span></a>
+          <li>
+            <a href={`#${s.id}`}>
+              <span class="n">{s.n}</span>
+              <span class="name">{s.name}{s.checkpoint && <span class="mark">{text.checkpoint}</span>}</span>
+            </a>
           </li>
         ))}
       </ol>
     </div>
   ))}
-  {gated && <figcaption><span class="key" aria-hidden="true"></span>{text.legend}</figcaption>}
-</figure>
+</div>

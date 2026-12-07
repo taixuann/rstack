@@ -1,0 +1,45 @@
+---
+// The answer card at the top of a playbook page, read from the playbook's own text by scripts/collect/card.mjs:
+// the states it runs in, the skills and principles it uses, what it checks when it is done and what it replies.
+// A part the source does not have is not drawn, and nothing on the card is worded here.
+import docs from '../../../config/docs.json';
+import { to } from '../../lib/url.mjs';
+import { inline } from '../../lib/text.mjs';
+import './Card.css';
+const { card } = Astro.locals.starlightRoute.entry.data;
+const { card: text, phaseStrip } = docs;
+const states = card?.runsIn.map(s => (s === 'any' ? { label: phaseStrip.any } : { label: s, phase: s })) ?? [];
+const lists = [[text.skills, card?.uses?.skills ?? []], [text.principles, card?.uses?.principles ?? []]].filter(([, list]) => list.length);
+---
+{card && (
+  <dl class="card not-content" role="group" aria-label={text.label}>
+    {states.length > 0 && (
+      <>
+        <dt>{text.runsIn}</dt>
+        <dd>
+          <ul class="runs" aria-label={card.runsIn[0] === 'any' ? phaseStrip.anyLabel : undefined}>
+            {states.map(s => <li data-phase={s.phase}><span class="dot" aria-hidden="true"></span>{s.label}</li>)}
+          </ul>
+        </dd>
+      </>
+    )}
+    {lists.map(([label, list]) => (
+      <>
+        <dt>{label}</dt>
+        <dd>
+          <ul class="names">
+            {list.map(n => <li>{n.href ? <a href={to(n.href)}>{n.name}</a> : n.name}{n.optional && <span class="opt"> {text.optional}</span>}</li>)}
+          </ul>
+        </dd>
+      </>
+    ))}
+    {card.checks?.length && (
+      <>
+        <dt>{text.doneWhen}</dt>
+        <dd><ul class="checks">{card.checks.map(c => <li><code>{c}</code></li>)}</ul></dd>
+      </>
+    )}
+    {!card.checks?.length && card.doneWhen && (<><dt>{text.doneWhen}</dt><dd set:html={inline(card.doneWhen)} /></>)}
+    {card.reply && (<><dt>{text.reply}</dt><dd set:html={inline(card.reply)} /></>)}
+  </dl>
+)}
