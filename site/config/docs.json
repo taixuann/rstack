@@ -11,6 +11,11 @@
   },
   "sidebar": [
     {
+      "label": "Tutorial",
+      "directory": "tutorial",
+      "collapsed": false
+    },
+    {
       "label": "Guide",
       "directory": "guide",
       "collapsed": true

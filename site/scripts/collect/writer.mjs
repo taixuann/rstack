@@ -18,7 +18,7 @@ const mdx = s => s.replace(/[{}<>]/g, c => `\\${c}`);
 const COMPONENTS = '../../../components/docs';
 
 export function writeDocs(pages, lists, tools, { names, namedBy }, index) {
-  const routes = new Map(pages.map(p => [join(ROOT, p.srcRel), p.section === 'guide' && p.slug === 'index' ? '/guide/' : `/${p.section}/${p.slug}/`]));
+  const routes = new Map(pages.map(p => [join(ROOT, p.srcRel), p.slug === 'index' ? `/${p.section}/` : `/${p.section}/${p.slug}/`]));
   const rewrite = (text, srcRel) => text.replace(/\]\(([^)\s]+)\)/g, (all, href) => {
     if (/^(https?:|mailto:|#)/.test(href)) return all;
     const [path, hash = ''] = href.split('#');
@@ -75,7 +75,7 @@ export function writeDocs(pages, lists, tools, { names, namedBy }, index) {
     const key = `${p.section}/${p.slug}`;
     const usedBy = ['skills', 'principles'].includes(p.section) ? namedBy.get(key).filter(k => k.startsWith('playbooks/')).map(k => k.slice(10)) : undefined;
     const text = linkNames(rewrite(p.text, p.srcRel), key);
-    const overview = p.section === 'guide' && p.slug === 'index' ? { sidebar: { label: docs.overview } } : {};
+    const overview = p.slug === 'index' ? { sidebar: { label: docs.overview } } : {};
     out(`${p.section}/${p.slug}.md`, md(p.title, p.description, (p.section === 'playbooks' ? foldLead(text) : text) + related(key), { source: p.srcRel, commit: lastChanged(p.srcRel), ...p.extra, usedBy, general: p.general || undefined, ...overview }));
   }
 

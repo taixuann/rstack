@@ -6,6 +6,7 @@ import { pages as playbooks } from './collect/playbooks.mjs';
 import { pages as principles } from './collect/principles.mjs';
 import { pages as skills } from './collect/skills.mjs';
 import { pages as guide } from './collect/guide.mjs';
+import { pages as tutorial } from './collect/tutorial.mjs';
 import { pages as agents } from './collect/agents.mjs';
 import { page as tools } from './collect/tools.mjs';
 import { model } from './collect/model.mjs';
@@ -14,7 +15,7 @@ import { indexes } from './collect/indexes.mjs';
 import { attachCards } from './collect/card.mjs';
 import { writeDocs, writeModel } from './collect/writer.mjs';
 
-const pages = [...playbooks, ...principles, ...skills, ...guide, ...agents];
+const pages = [...playbooks, ...principles, ...skills, ...tutorial, ...guide, ...agents];
 // Section index pages: title and lead from config/docs.json, with {n} the count plugin.json states.
 const lists = Object.fromEntries(Object.entries(docs.indexes).map(([section, { title, lead }]) => [section, { title, lead: lead.replace('{n}', counts[section]) }]));
 attachCards(pages);
