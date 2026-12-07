@@ -6,12 +6,12 @@
 1. Raw intake (data into `data/raw/` with provenance)
 2. Analysis plan (`analysis/<name>/`, nothing runs)
 3. Analysis run (one figure or table, with provenance)
-   Experiment log runs alongside while the experiments are carried out (what was done, as run, in `method/log.md`).
+   Experiment log runs alongside while the experiments are carried out (what was done, as run, in `log.md`).
 4. Analysis review (called, not a stage every run passes)
 5. Analysis reconcile (consolidate Check/Main/Verify into `analysis/<name>/docs/results.md` and push to `docs/reports/<question>/results/README.md`)
 6. Package results (last: a folder someone else can run)
 
-**Reads and writes.** Reads `docs/reports/<question>/` (`README.md`, `method/procedure.md` or `method/design.md`), `data/raw/`. Writes `data/raw/` (raw-intake only), `analysis/<name>/`, `analysis/<name>/docs/results/`, `.rstack/`, `docs/reports/<question>/results/README.md`, `docs/rstack/tasks.md` (through project-admin). Rows are in `layout.md`; a playbook states its own subset.
+**Reads and writes.** Reads `docs/reports/<question>/` (`README.md`, `procedure/<slug>.md` or `method/design.md`), `data/raw/`. Writes `data/raw/` (raw-intake only), `analysis/<name>/`, `analysis/<name>/docs/results/`, `.rstack/`, `docs/reports/<question>/results/README.md`, `docs/rstack/tasks.md` (through project-admin). Rows are in `layout.md`; a playbook states its own subset.
 
 **Starting tasks.** Intake data with provenance. Run the planned analyses per question. Run sensitivity checks. Accept or reject each result. Rerun the pipeline clean. Package the results. Tailor them to the project.
 

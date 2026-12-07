@@ -20,7 +20,7 @@ Run `../research-mode/scripts/init_project.py <project> [--title "<title>"]`. It
 ```
 data/raw/                              immutable source measurements; never edit, never regenerate
 docs/rstack/                           phase state & exit gate control (README.md), tasks.md, decisions.tsv, d-inquiry/
-docs/reports/                          one folder per question (README.md, fundamental/, method/, results/)
+docs/reports/                          one folder per question (README.md, fundamental/, procedure/, log.md, results/)
 docs/literature-review/papers/<cite>/  one folder per paper: README, annotations, alignment
 docs/literature-review/hyperresearch-reports/ HyperResearch and deep-research reports (leads)
 docs/literature-review/references.yaml which papers matter and why

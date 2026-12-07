@@ -37,7 +37,7 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 
 ### Goal: Report init
 - [ ] Open each question's report folder (`docs/reports/<question>/README.md`)
-- [ ] Fill Intention, scope (`fundamental/`, `method/`, `analysis/`, `results/` or `N/A`), and candidate hypotheses
+- [ ] Fill Intention, scope (`fundamental/`, `procedure/`, `analysis/`, `results/` or `N/A`), and candidate hypotheses
 - [ ] Assemble the proposal chain and run `interrogate` on it
 """
 

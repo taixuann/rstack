@@ -14,7 +14,7 @@ font: "Arial"
 **METHOD AND SETUP**
 
 - **Objective:** TODO: what this measurement tests
-- **Setup:** TODO: electrodes, instrument, or conditions from `method/`
+- **Setup:** TODO: electrodes, instrument, or conditions from `procedure/<slug>.md`
 :::
 ::: {.column width="50%"}
 **EXPERIMENT LOG AND DEVIATIONS**
