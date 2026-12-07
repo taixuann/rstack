@@ -93,7 +93,7 @@ mobile-starlight-toc .toggle { background: transparent; border: 0; border-radius
 
 /* a recorded video in a page: the box keeps its 16:9 shape from the width and height attributes before any byte loads */
 .sl-markdown-content video { display: block; max-width: 100%; height: auto; margin: 1.5rem 0 0.75rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--radius); background: var(--s-base); }
-.sl-markdown-content video:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+.sl-markdown-content video:focus-visible, .expressive-code pre:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .sidebar-content .caret, .expressive-code :is(button, .feedback) { transition: none; } }
 

@@ -1,13 +1,16 @@
 ---
 // The foot of a docs page: where it is used (a skill or principle), the source line, then Starlight's footer.
-// The inline script keeps the sidebar's project-state labels from acting as controls.
+// The inline scripts keep the sidebar's project-state labels from acting as controls and give each code block that
+// scrolls sideways a tab stop.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import Source from '../Source.astro';
 import UsedBy from '../diagrams/UsedBy.astro';
 import labels from '../../../scripts/sidebar-labels.js?raw';
+import scrollFocus from '../../../scripts/scroll-focus.js?raw';
 const { usedBy, general } = Astro.locals.starlightRoute.entry.data;
 ---
 {usedBy && <UsedBy slugs={usedBy} general={general} />}
 <Source />
 <Default><slot /></Default>
 <script is:inline set:html={labels}></script>
+<script is:inline set:html={scrollFocus}></script>
