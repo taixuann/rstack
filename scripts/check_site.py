@@ -24,8 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "site/dist"
 MODE = ROOT / "skills/research-mode"
-SIZE_BUDGET = 600_000  # bytes of tracked site/ source
-SECTIONS = ("playbooks", "principles", "skills", "guide")
+SIZE_BUDGET = 600_000  # bytes of tracked site/ source, not counting site/public/video (rendered media, refreshed from video/)
+SECTIONS = ("playbooks", "principles", "skills", "guide", "tutorial")
 SRC = ROOT / "site/src"
 SRC_SKIP = ("styles/generated/", "vendor/", "generated/", "content/")
 COLOUR = re.compile(r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(")
@@ -48,6 +48,7 @@ def expected():
         "principles": sorted(p.stem for p in (MODE / "principles").glob("*.md")),
         "skills": sorted(bundled),
         "guide": sorted(p.stem for p in (ROOT / "docs/guide").glob("*.md") if p.stem != "README"),
+        "tutorial": sorted(p.stem for p in (ROOT / "docs/tutorial").glob("*.md") if p.stem != "README"),
         "domain": sorted(d for d in bundled if d not in WORKFLOW),
     }
 
@@ -141,7 +142,7 @@ def problems():
         errs += out.stdout.strip().splitlines()[1:11] or [out.stderr.strip()[:300]]
 
     files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "site"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    size = sum((ROOT / f).stat().st_size for f in files if (ROOT / f).is_file())
+    size = sum((ROOT / f).stat().st_size for f in files if (ROOT / f).is_file() and not f.startswith("site/public/video/"))
     if size > SIZE_BUDGET:
         errs.append(f"site/ source is {size} bytes, budget {SIZE_BUDGET}")
     return errs

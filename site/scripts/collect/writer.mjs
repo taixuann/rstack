@@ -19,7 +19,15 @@ const COMPONENTS = '../../../components/docs';
 
 export function writeDocs(pages, lists, tools, { names, namedBy }, index) {
   const routes = new Map(pages.map(p => [join(ROOT, p.srcRel), p.slug === 'index' ? `/${p.section}/` : `/${p.section}/${p.slug}/`]));
-  const rewrite = (text, srcRel) => text.replace(/\]\(([^)\s]+)\)/g, (all, href) => {
+  // Raw HTML in a page (a <video>) names a file of site/public/ by its repo path; it is served at the deploy base.
+  const PUBLIC = join(SITE, 'public');
+  const asset = (all, attr, href, srcRel) => {
+    const abs = resolve(dirname(join(ROOT, srcRel)), href);
+    if (/^(https?:|mailto:|#)/.test(href) || !abs.startsWith(PUBLIC + '/')) return all;
+    if (!existsSync(abs)) throw new Error(`${srcRel}: ${attr}="${href}" points at ${relative(ROOT, abs)}, which does not exist`);
+    return `${attr}="${BASE}/${relative(PUBLIC, abs)}"`;
+  };
+  const rewrite = (text, srcRel) => text.replace(/\b(src|poster|href)="([^"]+)"/g, (all, attr, href) => asset(all, attr, href, srcRel)).replace(/\]\(([^)\s]+)\)/g, (all, href) => {
     if (/^(https?:|mailto:|#)/.test(href)) return all;
     const [path, hash = ''] = href.split('#');
     const abs = resolve(dirname(join(ROOT, srcRel)), path);

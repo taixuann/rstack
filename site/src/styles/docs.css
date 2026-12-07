@@ -91,7 +91,21 @@ mobile-starlight-toc .toggle { background: transparent; border: 0; border-radius
 .pagination-links .link-title { font-size: var(--sl-text-base); font-weight: 600; }
 .pagination-links a:hover .link-title { color: var(--sl-color-text-accent); }
 
-@media (prefers-reduced-motion: reduce) { .sidebar-content .caret { transition: none; } }
+/* a recorded video in a page: the box keeps its 16:9 shape from the width and height attributes before any byte loads */
+.sl-markdown-content video { display: block; max-width: 100%; height: auto; margin: 1.5rem 0 0.75rem; border: 1px solid var(--sl-color-hairline); border-radius: var(--radius); background: var(--s-base); }
+.sl-markdown-content video:focus-visible { outline: 2px solid var(--sl-color-text-accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .sidebar-content .caret, .expressive-code :is(button, .feedback) { transition: none; } }
+
+/* the phone menu and its controls are touch targets: at least the hit size, not a text line */
+@media (max-width: 49.99rem) {
+  .sidebar-content :is(a, summary) { min-height: var(--hit); display: flex; align-items: center; }
+  .sidebar-content summary .large { flex: 1; }
+  button.sl-menu-button, site-search button[data-open-modal] { min-width: var(--hit); min-height: var(--hit); }
+  .crumb a, .copy .copy-page, a.site-title, mobile-starlight-toc a { display: inline-flex; align-items: center; min-height: var(--hit); }
+  mobile-starlight-toc .toggle { min-height: var(--hit); }
+  mobile-starlight-toc a { display: flex; }
+}
 
 /* the tools table: below the phone breakpoint a row is a block, each cell led by its column's name */
 @media (max-width: 40rem) {

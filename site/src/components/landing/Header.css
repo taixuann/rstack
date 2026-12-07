@@ -4,3 +4,4 @@ header a { color: var(--mute); text-decoration: none; padding: 0.65rem 0; }
 header a:hover { color: var(--ink); }
 @media (max-width: 30rem) { header strong { flex-basis: 100%; padding-bottom: 0; } }
 @media (max-width: 30rem) { header .theme-toggle { position: absolute; top: 0; right: 1rem; } }
+@media (max-width: 30rem) { header .wrap { column-gap: 0.65rem; } }
