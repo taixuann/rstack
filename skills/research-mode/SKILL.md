@@ -68,7 +68,7 @@ Read the principle file in full for any principle you apply. Each principle `pri
 **Slides**
 
 - **One Slide, One Job.** Designing or reviewing a deck. One job/exhibit per slide, pre-build discovery, ghost-deck test, density caps, uniform figure zone, zero shadows, Opening + Closing structure.
-- **Slide Caption and Takeaway.** Building slides with figures or citations. Centered 14 pt `Fig. N.` caption with verified conditions from `method/`/`log.md`, finding in `SUMMARY`/`KEY POINTS`/`QUESTION` band, `n / total` right footer, `Ref:`-only left footer, no raw paths on visible slides.
+- **Slide Caption and Takeaway.** Building slides with figures or citations. Centered 14 pt `Fig. N.` caption with verified conditions from `method/` and `method/log.md`, finding in `SUMMARY`/`KEY POINTS`/`QUESTION` band, `n / total` right footer, `Ref:`-only left footer, no raw paths on visible slides.
 
 **Delegation and communication**
 
