@@ -1,6 +1,6 @@
 # Design
 
-The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](../log.md); what the lab has is in the shared [resources.md](../../resources.md); the units are in [samples.csv](samples.csv).
+The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](../log.md); what the lab has is in the shared [resources.md](../../resources.md); report-specific remark patterns are in [samples.yaml](../samples.yaml).
 
 ## E1: <name>
 
@@ -26,7 +26,7 @@ Self-contained: every quantity below has a value, unit and source, copied in ful
 - **Sample size:** TODO (replicates for devices and materials; a power calculation only for subject comparisons).
 - **Pre-stated analysis:** the comparisons and how results are shown, written before data: TODO.
 
-Unit rows go to `samples.csv` with this experiment's id.
+Remark patterns (`r.[...]`) for this experiment's units go to `../samples.yaml`; no planned runs or invented IDs.
 
 ### 3. Materials
 
