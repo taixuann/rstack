@@ -6,10 +6,10 @@
   verify_playbook.py hook                                            Stop hook (reads the hook JSON on stdin)
   verify_playbook.py --selftest
 
-Done-when lines in playbooks/<name>.md:  `- file GLOB` (at least one match), `- cmd COMMAND` (exit 0),
+Done-when lines in playbooks/<name>.md:  `- file GLOB [| GLOB ...]` (at least one match among them), `- cmd COMMAND` (exit 0),
 `- decision` (decisions.tsv has a new row since start). {key} fills from start's key=value; {scripts} is this folder.
 """
-import glob, json, os, re, shlex, subprocess, sys, tempfile, time
+import contextlib, glob, io, json, os, re, shlex, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -50,7 +50,7 @@ def check(project):
         except KeyError as e:
             miss.append(f"missing {e.args[0]}=... argument for '{item}' (pass {e.args[0]}=... to start)")
             continue
-        if kind == "file" and not glob.glob(str(Path(project) / rest)):
+        if kind == "file" and not any(glob.glob(str(Path(project) / g.strip())) for g in rest.split("|")):
             miss.append(f"missing file: {rest}")
         elif kind == "cmd":
             r = subprocess.run(rest, shell=True, cwd=project, capture_output=True, text=True)
@@ -94,19 +94,31 @@ def hook():
 
 
 def selftest():
-    with tempfile.TemporaryDirectory() as d:
-        (Path(d) / "docs/rstack").mkdir(parents=True)
-        start("experimental-design", d, {})
-        assert check(d)[1], "empty project must fail"
-        assert hook.__name__
-        des = Path(d) / "docs/reports/q"
-        des.mkdir(parents=True)
-        for n in ("method/design.md", "method/resources.md", "method/samples.csv"):
-            (des / n).parent.mkdir(exist_ok=True); (des / n).write_text("x")
-        (Path(d) / "docs/rstack/decisions.tsv").write_text("row\n")
-        name, miss = check(d)
-        assert not miss, miss
-        assert not (Path(d) / MARK).exists(), "marker cleared on pass"
+    """Each case: fresh project, `start`, one new decisions row, the given files, then `check`. Returns the misses."""
+    def case(playbook, files, args=None):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            (Path(d) / "docs/rstack").mkdir(parents=True)
+            start(playbook, d, args or {})
+            (Path(d) / "docs/rstack/decisions.tsv").write_text("row\n")
+            for rel in files:
+                f = Path(d) / rel
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text("x")
+            miss = check(d)[1]
+            assert bool(miss) == (Path(d) / MARK).exists(), "marker cleared on pass only"
+            return miss
+
+    assert hook.__name__
+    sop = ["docs/reports/resources.md", "docs/reports/q/procedure/s.md"]
+    setup = ["docs/reports/resources.md", "docs/reports/q/method/design.md"]
+    assert not case("experimental-design", sop), "procedure shape must pass"
+    assert not case("experimental-design", setup), "setup branch must pass"
+    assert case("experimental-design", sop[1:]) == ["missing file: docs/reports/resources.md"], "shared resources.md must be named"
+    assert case("experimental-design", sop[:1]) == ["missing file: docs/reports/*/procedure/*.md | docs/reports/*/method/design.md"], "procedure must be named"
+    assert "missing file: docs/reports/resources.md" in case("experimental-design", ["docs/reports/q/method/resources.md"]), "a per-report resources.md is not the shared one"
+    assert not case("experiment-log", ["docs/reports/q/log.md"], {"question": "q"}), "root log.md must pass"
+    assert case("experiment-log", [], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "root log.md must be named"
+    assert case("experiment-log", ["docs/reports/q/method/log.md"], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "legacy method/log.md must not satisfy"
     print("selftest ok")
 
 

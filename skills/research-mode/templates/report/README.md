@@ -25,15 +25,15 @@ TODO: the question, the decision it supports, and what counts as success, in the
 
 ## Plan
 
-What must be shown to answer the question, and what proof would count: TODO. Methods and feasibility: TODO (link to `method/` once designed). Wiki pages used: TODO.
+What must be shown to answer the question, and what proof would count: TODO. Methods and feasibility: TODO (link to `procedure/` once designed). Wiki pages used: TODO.
 
 ## Contents
 
 | file | holds | written by |
 |---|---|---|
 | [fundamental/](fundamental/README.md) | the user's understanding, then checked background | doc-coauthoring, with Literature review and Inquiry |
-| [method/design.md](method/design.md), [method/resources.md](method/resources.md), [method/samples.csv](method/samples.csv) | the design, including the list of analyses to build | Experimental design |
-| [method/log.md](method/log.md) | what was done as run | Experiment log |
+| `procedure/<slug>.md` (or [method/design.md](method/design.md) for a hardware or software setup), `samples.yaml`; the lab inventory is the shared `../resources.md` | the procedure, including the list of analyses to build | Experimental design |
+| [log.md](log.md) | what was done as run | Experiment log |
 | [results/README.md](results/README.md) | an index of results that answer the question; only when needed | Analysis review |
 | claims.yaml, methods.yaml, figures.yaml, citations.yaml, limitations.md | what a paper may say | Paper preparation |
 

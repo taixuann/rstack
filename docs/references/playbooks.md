@@ -7,8 +7,8 @@ rstack has 21 playbooks in `skills/research-mode/playbooks/`. `research-mode` pi
 | literature-review | explore | the Zotero loop: ingest papers, run the inquiry, find more, map the gap |
 | inquiry | any | consult the wiki, interview and brainstorm before a search or a design; in explore also align the user's reading with the assistant's, extend, search, claim |
 | custom-view | any | a self-contained page in `dashboard/views/` for what the built-in dashboard does not show; style in `references/dashboard-style.md`, built with `poteto-mode` and `frontend-design`, checked by `check_view.py` |
-| report-init | explore, design | interview and scope a report (`fundamental/`, `method/`, `analysis/`, `results/` or `N/A`), run `Inquiry`, open `docs/reports/<question>/`, hand tasks to `project-admin` |
-| experimental-design | design | one self-contained note per experiment (materials, equipment, procedure, preparation order, characterization tiers), built after an Inquiry on the experiment; no wiki links; units in `method/samples.csv` |
+| report-init | explore, design | interview and scope a report (`fundamental/`, `procedure/`, `analysis/`, `results/` or `N/A`), run `Inquiry`, open `docs/reports/<question>/`, hand tasks to `project-admin` |
+| experimental-design | design | one self-contained note per experiment (materials, equipment, procedure, preparation order, characterization tiers), built after an Inquiry on the experiment; no wiki links; remark patterns in `samples.yaml` |
 | experiment-log | design | what was done as run, against the frozen design; deviations in one line each |
 | raw-intake | analysis | checking and correcting raw filenames and date folders, dry run first, sealed by `.intake.log` |
 | analysis-plan | analysis | README, inputs menu and provenance-ready scripts for one analysis |
@@ -21,7 +21,7 @@ rstack has 21 playbooks in `skills/research-mode/playbooks/`. `research-mode` pi
 | paper-critique | write | critic modes reader, evidence, referee, prose; findings ledger; understanding check; gate `critique-passed` |
 | paper-reconcile | write | mandatory pre-submission audit: `sources` citation-to-page check, `sources.lock.yaml` figure lock (zero AI images), `number-check`, `check_output.py` on `.pdf`/`.docx`, and AI disclosure |
 | paper-package | write | build `submission-crate/` (RO-Crate 1.1) with final manuscript and one reproducible sub-crate per figure (`build_rocrate.py`) |
-| presentation | analysis, write | `brainstorming` + `interrogate` -> locate `analysis/` figures, `method/procedure.md`, and `method/log.md` -> gap check -> Quarto `slides.qmd` -> `.pptx` (`lab-report` or `talk` mode, `check_output.py`, `number-check`, plus `critic` in `talk`) -> `project-admin` handoff (`## Done when`) |
+| presentation | analysis, write | `brainstorming` + `interrogate` -> locate `analysis/` figures, `procedure/<slug>.md`, and `log.md` -> gap check -> Quarto `slides.qmd` -> `.pptx` (`lab-report` or `talk` mode, `check_output.py`, `number-check`, plus `critic` in `talk`) -> `project-admin` handoff (`## Done when`) |
 | peer-review | write | reviewing a manuscript, proposal or analysis |
 | reviewer-response | closed | answering reviewer comments |
 | project-admin | any | tasks (the only writer of `tasks.md`, mirrored to Todoist), README/AGENTS/CLAUDE, exit review, the phase brief, phase change |

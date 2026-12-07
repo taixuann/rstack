@@ -1,6 +1,6 @@
 # Resources
 
-General lab inventory of what exists in the lab, written once and reused across experiments (whether kept as shared `docs/reports/resources.md` or in `method/resources.md`). Update it when stock or access changes. **Never** include report-specific beaker numbers or run labels here — those belong in `method/procedure.md` or `method/samples.csv`. `TODO: unknown` is allowed; a guess is not.
+General lab inventory of what exists in the lab, written once and reused across experiments. Lives at the shared `docs/reports/resources.md`, not inside a report. Update it when stock or access changes. **Never** include report-specific beaker numbers or run labels here — those belong in `procedure/<slug>.md` or `samples.yaml`. `TODO: unknown` is allowed; a guess is not.
 
 ## Equipment & Software
 

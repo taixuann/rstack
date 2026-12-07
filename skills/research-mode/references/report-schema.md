@@ -1,6 +1,6 @@
 # The report: schema and number-check rules
 
-`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `method/design.md`, `method/resources.md`, `method/samples.csv` and `method/log.md` hold the design and what was done; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis review); it links to result pages and copies no number. The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
+`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `procedure/<slug>.md` (or `method/design.md` for a setup), `samples.yaml` and `log.md` hold the procedure and what was done, and the shared `docs/reports/resources.md` holds the lab inventory; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis review); it links to result pages and copies no number. The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
 
 ## Files
 

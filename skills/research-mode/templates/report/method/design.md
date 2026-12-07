@@ -1,6 +1,6 @@
 # Design
 
-The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](log.md); what the lab has is in [resources.md](resources.md); the units are in [samples.csv](samples.csv).
+The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](../log.md); what the lab has is in the shared [resources.md](../../resources.md); the units are in [samples.csv](samples.csv).
 
 ## E1: <name>
 
@@ -90,6 +90,6 @@ Every hypothesis in section 1 has at least one analysis, and every technique in 
 
 ### 9. As run
 
-The record lives in [log.md](log.md), the only place deviations are written. Here, after the run, one line per experiment: done / partly / dropped, and the log section that holds the detail.
+The record lives in [log.md](../log.md), the only place deviations are written. Here, after the run, one line per experiment: done / partly / dropped, and the log section that holds the detail.
 
 TODO: after the run.

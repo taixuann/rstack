@@ -1,12 +1,12 @@
 # Procedure
 
-The frozen experimental procedure (SOP) for this question: one `## E<n>` block per experiment (for multi-stage SOPs, index `procedure/<NN>-<slug>.md` files from here). Do not edit sections 1 to 6 once frozen; record every deviation in [log.md](log.md). Lab inventory for this report is in [resources.md](resources.md); planned and executed units are in [samples.csv](samples.csv).
+The frozen experimental procedure (SOP) for this question: one `## E<n>` block per stage (a multi-stage SOP is still one file). Do not edit sections 1 to 6 once frozen; record every deviation in [log.md](../log.md). The lab inventory is the shared [docs/reports/resources.md](../../resources.md); report-specific remark patterns are in [samples.yaml](../samples.yaml).
 
 ## E1: <name>
 
 State: design. Status: planned. Serves: TODO: link to ../README.md objective and hypothesis.
 
-Self-contained: **every** procedure file (whether `procedure.md` or each `procedure/<NN>-<slug>.md`) must be completely self-contained—including its own Materials/Solutions/Instrument Setup and Phase-structured steps—with every quantity having a value, unit, tolerance, and source copied in full. No wiki link or cross-file reference stands in for a bench number or setup step.
+Self-contained: this file must be completely self-contained—including its own Materials/Solutions/Instrument Setup and Phase-structured steps—with every quantity having a value, unit, tolerance, and source copied in full. No wiki link or cross-file reference stands in for a bench number or setup step.
 
 ### 1. Objective and scope
 
@@ -53,4 +53,4 @@ Self-contained: **every** procedure file (whether `procedure.md` or each `proced
 
 ### 7. As-run log
 
-Recorded in [log.md](log.md). Never rewrite sections 1 to 6 after freeze; log deviations in `log.md`.
+Recorded in [log.md](../log.md). Never rewrite sections 1 to 6 after freeze; log deviations in `log.md`.

@@ -68,7 +68,7 @@ Read the principle file in full for any principle you apply. Each principle `pri
 **Slides**
 
 - **One Slide, One Job.** Designing or reviewing a deck. One job/exhibit per slide, pre-build discovery, ghost-deck test, density caps, uniform figure zone, zero shadows, Opening + Closing structure.
-- **Slide Caption and Takeaway.** Building slides with figures or citations. Centered 14 pt `Fig. N.` caption with verified conditions from `method/` and `method/log.md`, finding in `SUMMARY`/`KEY POINTS`/`QUESTION` band, `n / total` right footer, `Ref:`-only left footer, no raw paths on visible slides.
+- **Slide Caption and Takeaway.** Building slides with figures or citations. Centered 14 pt `Fig. N.` caption with verified conditions from `procedure/<slug>.md` and `log.md`, finding in `SUMMARY`/`KEY POINTS`/`QUESTION` band, `n / total` right footer, `Ref:`-only left footer, no raw paths on visible slides.
 
 **Delegation and communication**
 
@@ -146,7 +146,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 **Explore**
 
 - **Literature review.** Brainstorm and interrogate gaps into `d-inquiry/<date>_<inquiry-problems>.md`, run `/hyperresearch` on approval, file the report with metadata/backlinks, and feed candidates to Zotero.
-- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`fundamental/`, `method/`, `analysis/`, `results/` or `N/A`), run `Inquiry` (`qmd`) if needed, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
+- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`fundamental/`, `procedure/`, `analysis/`, `results/` or `N/A`), run `Inquiry` (`qmd`) if needed, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
 
 **Design**
 
