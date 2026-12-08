@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>rstack Dashboard</title>
+<link rel="icon" href="data:,">
 <style>
 /* Black ink on white, one weight scale for text roles, monochrome line icons, three ruled panels. */
 :root{
@@ -25,7 +26,7 @@
 }}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer} a:hover{text-decoration-color:var(--ink);background:var(--hover)}
@@ -36,7 +37,8 @@ code{font:13px var(--mono);background:var(--hover);color:var(--ink);border-radiu
 .i{width:16px;height:16px;flex:none;vertical-align:-3px}
 
 /* Shell: three ruled panels */
-.app{height:100vh;display:grid;grid-template-columns:var(--lw,252px) 1px minmax(0,1fr) 1px var(--rw,340px)}
+.demo{flex:none;padding:8px 16px;background:var(--callout);font-size:13px;line-height:1.45} .demo[hidden]{display:none} .demo b{font-weight:700}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:var(--lw,252px) 1px minmax(0,1fr) 1px var(--rw,340px)}
 .rz{background:var(--line2);position:relative;cursor:col-resize}
 .rz::after{content:"";position:absolute;inset:0 -3px}
 .rz:hover,.rz.drag{background:var(--ink)}
@@ -58,6 +60,7 @@ button.phead{width:100%;border:0;text-align:left;font:inherit;font-weight:600;fo
 .item .n{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .item .tw{width:16px;color:var(--ink2);border-radius:3px;display:inline-flex}
 .srch{display:flex;align-items:center;gap:8px;padding:3px 8px;min-height:32px;border-radius:4px;box-shadow:var(--ring);background:var(--bg);margin:2px 0 8px;color:var(--ink2)}
+.srch:focus-within{outline:2px solid var(--ink);outline-offset:1px}
 .srch input{flex:1;min-width:0;border:0;background:none;outline:none;padding:0;color:var(--ink)} .srch input::placeholder{color:var(--ink2)}
 .sec{border:0;background:none;width:100%;text-align:left;cursor:default;border-radius:4px;padding:16px 8px 4px;font-size:12px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between}
 button.sec{cursor:pointer} button.sec:hover{background:var(--hover)}
@@ -70,7 +73,8 @@ button.sec{cursor:pointer} button.sec:hover{background:var(--hover)}
 button.crumb{cursor:pointer} button.crumb:hover{background:var(--hover);text-decoration:underline;text-underline-offset:3px}
 .crumb.cur{font-weight:700;max-width:48ch;cursor:default}
 .clk{cursor:pointer}
-.sep{color:var(--ink3)} .grow{flex:1}
+.rowlink{color:inherit;text-decoration:none} .rowlink:hover{text-decoration:underline}
+.sep{color:var(--ink2)} .grow{flex:1}
 .ghost{border:0;background:none;border-radius:4px;padding:4px 6px;color:var(--ink);display:inline-flex} .ghost:hover{background:var(--hover)}
 .page{max-width:960px;margin:0 auto;padding:30px 48px 140px}
 .pageicon{width:52px;height:52px;margin:0 0 14px;border:1.5px solid var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center}
@@ -102,9 +106,11 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .callout{display:flex;gap:12px;padding:14px 16px;background:var(--callout);border-radius:6px;margin:14px 0}
 .callout ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
 .todo{display:flex;gap:10px;align-items:flex-start;padding:3px 0}
-.cb{flex:none;width:17px;height:17px;margin-top:3px;border:1.6px solid var(--ink);border-radius:4px;display:inline-flex;align-items:center;justify-content:center}
+.cb{position:relative;padding:0;background:none;color:inherit;flex:none;width:17px;height:17px;margin-top:3px;border:1.6px solid var(--ink);border-radius:4px;display:inline-flex;align-items:center;justify-content:center}
 .cb .i{width:12px;height:12px;stroke-width:3}
 .cb.on{background:var(--ink);color:var(--bg)}
+.cb::after{content:"";position:absolute;inset:-4px}
+.tt{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .todo.clk{cursor:pointer;border-radius:4px;padding:3px 6px;margin:0 -6px} .todo.clk:hover,.todo.sel{background:var(--hover)}
 .fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:270px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink)} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto 26px;align-items:center;gap:8px;min-height:32px;padding:0 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{border-color:transparent;background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{border-color:var(--line2);background:var(--bg);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} .jcard{margin:14px 0 8px;padding:8px 12px} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:16px 0 10px;padding:14px;border-radius:8px;background:#fafaf8} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:#000} .fld{width:100%;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;background:#fff;color:#000} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:#000} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:#fafaf8;cursor:pointer} .dcard:hover{background:#f1f1ee} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:#000;stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0} .dtxt b{color:#000;font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:#000;stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:#000;stroke-width:2.8}
 .xbar{display:grid;gap:5px;margin:12px 0;max-width:520px} .cell{height:40px;border-radius:4px;border:0;background:var(--hover);font-size:12px;color:var(--ink)} .cell:hover{border-color:var(--ink)} .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
@@ -117,7 +123,7 @@ tr.selrow td{background:var(--sel)}
 .doc p{margin:8px 0;line-height:1.6} .doc .li{margin:3px 0;line-height:1.55} .doc .bul{display:inline-block;width:18px;margin-left:-18px;color:var(--ink2)} .doc blockquote{margin:10px 0;padding:2px 14px;background:var(--callout);border-radius:6px}
 .doc .tbl{max-height:none;margin:10px 0} .doc code{font-family:var(--mono);font-size:.9em;background:var(--hover);border-radius:3px;padding:0 4px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:80vw} #toast.on{opacity:1}
-.todo.done span:last-child{color:var(--ink2);text-decoration:line-through}
+.todo.done .tt{color:var(--ink2);text-decoration:line-through}
 details{margin:2px 0} summary{cursor:pointer;padding:5px 4px;border-radius:4px;list-style:none;font-weight:650;display:flex;align-items:center;gap:6px} summary::-webkit-details-marker{display:none}
 summary .i{transition:none} details[open]>summary .chev{transform:rotate(90deg)}
 summary:hover{background:var(--hover)} details>.kids{padding:2px 0 10px 26px}
@@ -154,7 +160,7 @@ iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:#fff;displa
 .right{overflow:auto;min-width:0;background:var(--bg)}
 .right .phead{background:var(--bg)}
 .rbody{padding:4px 16px 60px;font-size:14px}
-.rbody h3{margin:22px 0 8px;font-size:13px;font-weight:700}
+.rbody h2{margin:22px 0 8px;font-size:13px;line-height:1.55;font-weight:700;letter-spacing:0;display:block}
 .lineage{list-style:none;margin:6px 0 0 6px;padding:0 0 0 16px;border-left:2px solid var(--ink)}
 .lineage li{position:relative;padding:0 0 16px 4px}
 .lineage li::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
@@ -167,14 +173,27 @@ details.hashes{margin-top:20px} details.hashes summary{cursor:pointer;font-weigh
 textarea{width:100%;min-height:76px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);padding:8px;resize:vertical}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:var(--ink2)} dd{margin:0;word-break:break-all;font-weight:500}
 
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1000px){
-  body{overflow:auto} .app{height:auto;grid-template-columns:1fr} .app>*{grid-column:1!important} .rz{display:none}
-  .left{max-height:40vh} .page{padding:22px 18px 80px} h1{font-size:30px} iframe.view{height:70vh}
+  body{overflow:auto;display:block} .app{grid-template-columns:1fr} .app>*{grid-column:1!important} .rz{display:none}
+  .left{max-height:60vh} .page{padding:22px 18px 80px} h1{font-size:30px} iframe.view{height:70vh}
   .right{border-top:1px solid var(--line2)} .pl{width:120px}
+  .phead .far{display:none} .crumb.cur{flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
 }
+@media (max-width:1000px),(pointer:coarse){
+  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tag.opt,.btn{min-height:44px} .btn.sm{height:44px}
+  .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
+  .pv a,.pv .clk,.lk{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
+  .cb::after{inset:-14px} .todo.clk{align-items:center} .cb{margin-top:0}
+  summary{min-height:44px} .rowlink{display:block;min-height:44px}
+  td a:not(.rowlink){display:inline-block;padding:15px 0}
+  .tt{display:block;flex:1;min-height:44px;padding:10px 0} .phead .clk{display:inline-flex;align-items:center;min-height:44px} .crumb.cur{line-height:44px} .pv a,.chip{min-width:44px;justify-content:center}
+}
+@media (max-width:600px){.phead .clk{display:none}} /* the state is on the Overview; the crumbs need the room */
 </style>
 </head>
 <body>
+<section class="demo" id="demo" aria-label="Demo notice" hidden></section>
 <div class="app">
   <nav class="left" id="left" aria-label="Explorer"></nav>
   <div class="rz" data-rz="L" role="separator" aria-orientation="vertical"></div>
@@ -194,6 +213,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const md = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
 const store = { get(k,d){try{return JSON.parse(localStorage.getItem("rstack:"+D.project+":"+k)) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem("rstack:"+D.project+":"+k,JSON.stringify(v))}catch(e){}} };
 
+const narrow = matchMedia("(max-width:1000px)");
 /* Monochrome line icons, drawn in currentColor so they follow the ink. */
 const ICONS = {
   layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>', list:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
@@ -217,6 +237,7 @@ const PHASES = ["explore","design","analysis","write","closed"];
 const PHASE_COLOR = { explore:"blue", design:"purple", analysis:"orange", write:"green", closed:"gray" };
 const TECH_COLORS = ["blue","green","orange","purple","pink","yellow","brown"];
 const techColor = t => TECH_COLORS[[...String(t)].reduce((a,c)=>a+c.charCodeAt(0),0) % TECH_COLORS.length];
+const pl = (n, one, many) => `${n} ${n===1 ? one : many}`;
 const fmtT = t => (t||"").replace("T"," ").slice(0,16);
 const kb = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : n > 1e3 ? (n/1e3).toFixed(0)+" kB" : n+" B";
 function fmt(v){ if(v===0) return "0"; const a=Math.abs(v); return (a>=1e-3&&a<1e5) ? String(+v.toPrecision(4)) : v.toExponential(2); }
@@ -245,7 +266,7 @@ const provOf = a => (D.analyses.find(x => x.id===a) || {}).prov;
 /* ---- router ---- */
 let route = { kind:"home", id:"" }, query = "", fview = store.get("fview","gallery"), rview = "latest"; const openG = new Set(store.get("open", [groups[0]]));
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
-function parseHash(){ selTask = null; const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
+function parseHash(){ selTask = null; if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
 addEventListener("hashchange", parseHash);
 document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if(!t) return; e.preventDefault(); const [k,...r]=t.dataset.go.split(":"); go(k, r.join(":")); });
 
@@ -293,7 +314,7 @@ $("#left").addEventListener("click", e => { const m = e.target.closest("[data-m]
 $("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["decisions","date","figs","runs","analyses","group","rawlist","devices","device","reports"].includes(route.kind)) renderCenter(); });
 
 /* ---- panel 2: building blocks ---- */
-const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Toggle explorer">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""]; return (i?`<span class="sep">/</span>`:"")+(to?`<button class="crumb" data-go="${esc(to)}">${esc(label)}</button>`:`<span class="crumb cur">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Toggle details">${ic("right")}</button></div>`;
+const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Details" aria-controls="right" aria-expanded="${!document.body.classList.contains("no-right")}">${ic("right")}</button></div>`;
 const prop = (icon, label, val) => `<div class="prop"><div class="pl">${ic(icon)}${label}</div><div class="pv">${val}</div></div>`;
 const head = (icon, title, props, small) => `<div class="pageicon">${ic(icon)}</div><h1${small?' class="small"':""}>${esc(title)}</h1><div class="props">${props}</div>`;
 const link = (label, href, view) => href ? (view ? `<a data-go="view:${esc(href)}">${esc(label)}</a>` : `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`) : "";
@@ -310,8 +331,8 @@ const evLink = e => { const t = (e||"").split(/[\s;,]+/)[0]; let m;
 const decisionsFor = (a, f) => { const key = a.id.toLowerCase(), nm = a.name.toLowerCase(), fg = f ? (f.fig||f.name).toLowerCase() : "";
   return D.decisions.filter(d => { const hay = (d.decision+" "+d.why+" "+d.evidence).toLowerCase(); return hay.includes("analysis/"+key) || (nm.length>=5 && hay.includes(nm)) || (fg.length>=4 && hay.includes(fg)); }); };
 const decList = ds => ds.length ? `<div class="stack">${ds.slice(0,6).map(d=>`<div><button class="lk" data-go="decisions:${d.i}">${esc(d.decision)}</button><div class="muted mono">${esc((d.ts||"").slice(0,10))}</div></div>`).join("")}</div>${ds.length>6?`<p class="meta">and ${ds.length-6} more</p>`:""}` : `<p class="meta">No decision mentions this yet.</p>`;
-const decTable = rows => `<div class="tbl"><table><thead><tr><th>When</th><th>Phase</th><th>Decision</th><th>Why</th><th>Evidence</th><th>Result</th></tr></thead>${rows.map(d=>`<tr><td class="mono">${esc((d.ts||"").slice(0,16).replace("T"," "))}</td><td>${tag(d.phase,PHASE_COLOR[d.phase]||"gray")}</td><td class="title">${esc(d.decision)}</td><td class="muted">${esc(d.why)}</td><td class="mono" style="max-width:220px;word-break:break-all">${evLink(d.evidence)?`<a data-go="${esc(evLink(d.evidence))}">${esc(d.evidence)}</a>`:esc(d.evidence)}</td><td>${esc(d.result)}</td></tr>`).join("")}</table></div>`;
-const runRows = rows => `<div class="tbl"><table><thead><tr><th>Run</th><th>Analysis</th><th>Figure</th><th>Stage</th><th>Status</th><th>Approved</th></tr></thead>${rows.map(r=>`<tr class="click" data-go="run:${esc(runKey(r))}"><td class="mono">${esc(r.run_id)}</td><td>${esc(r.analysis_rel)}</td><td class="title">${esc(r.figure)}</td><td>${tag(r.stage,"gray")}</td><td>${status(r.status)}</td><td>${r.approved?"Yes":"No"}</td></tr>`).join("")}</table></div>`;
+const decTable = rows => !rows.length ? `<p class="meta">No decisions to show. They are logged in docs/rstack/decisions.tsv.</p>` : `<div class="tbl"><table><thead><tr><th>When</th><th>Phase</th><th>Decision</th><th>Why</th><th>Evidence</th><th>Result</th></tr></thead>${rows.map(d=>`<tr><td class="mono">${esc((d.ts||"").slice(0,16).replace("T"," "))}</td><td>${tag(d.phase,PHASE_COLOR[d.phase]||"gray")}</td><td class="title">${esc(d.decision)}</td><td class="muted">${esc(d.why)}</td><td class="mono" style="max-width:220px;word-break:break-all">${evLink(d.evidence)?`<a data-go="${esc(evLink(d.evidence))}">${esc(d.evidence)}</a>`:esc(d.evidence)}</td><td>${esc(d.result)}</td></tr>`).join("")}</table></div>`;
+const runRows = rows => !rows.length ? `<p class="meta">No runs recorded yet. A run is recorded in .rstack/provenance/ when a figure script runs.</p>` : `<div class="tbl"><table><thead><tr><th>Run</th><th>Analysis</th><th>Figure</th><th>Stage</th><th>Status</th><th>Approved</th></tr></thead>${rows.map(r=>`<tr class="click" data-go="run:${esc(runKey(r))}"><td class="mono">${esc(r.run_id)}</td><td>${esc(r.analysis_rel)}</td><td class="title">${esc(r.figure)}</td><td>${tag(r.stage,"gray")}</td><td>${status(r.status)}</td><td>${r.approved?"Yes":"No"}</td></tr>`).join("")}</table></div>`;
 
 /* ---- panel 2: views ---- */
 function vHome(){
@@ -321,12 +342,12 @@ function vHome(){
   const tasks = D.tasks.filter(g => g.phase===D.state || !D.tasks.some(x=>x.phase===D.state));
   const phases = PHASES.map(p => `<span class="tag ${p===D.state?"t-"+PHASE_COLOR[p]:"t-gray"}" style="${p===D.state?"":"opacity:.6"}">${p}</span>`).join(`<span class="muted">→</span>`);
   return bar("Overview") + `<div class="page">${head("flask", D.title,
-    prop("state","State",phases) + prop("clock","Generated",esc(D.generated_at)) + prop("chart","Analyses",`${D.analyses.length} analyses`) +
-    prop("image","Figures",`<a data-go="figs:">${FIGS.length} figures</a>`) + prop("branch","Latest runs",`<a data-go="runs:">${ver} of ${LR.length} verified</a>`) + prop("lock","Raw folders",`${sealed} of ${D.raw.length} sealed`))}
+    prop("state","State",phases) + prop("clock","Generated",esc(D.generated_at)) + prop("chart","Analyses",pl(D.analyses.length,"analysis","analyses")) +
+    prop("image","Figures",`<a data-go="figs:">${pl(FIGS.length,"figure","figures")}</a>`) + prop("branch","Latest runs",`<a data-go="runs:">${ver} of ${LR.length} verified</a>`) + prop("lock","Raw folders",`${sealed} of ${D.raw.length} sealed`))}
    ${attn.length ? callout("alert",`<b>${attn.length} item${attn.length>1?"s":""} need attention</b><ul>${attn.map(a=>`<li><a data-go="${esc(a.go)}">${esc(a.t)}</a> ${status(a.s)}</li>`).join("")}</ul>`)
      : callout("check",`<b>Nothing needs attention.</b> Every latest run is verified and no figure is flagged.`)}
    <h2>Tasks in ${esc(D.state)}</h2>
-   ${tasks.map(g=>{const d=g.items.filter(i=>tdone(tkey("t",g.phase,g.goal,i.text),i.done)).length; return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii)=>`<div class="todo clk ${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?"done":""} ${selTask&&selTask.k==="t"&&selTask.a===D.tasks.indexOf(g)&&selTask.b===ii?"sel":""}" role="button" tabindex="0" data-task="t:${D.tasks.indexOf(g)}:${ii}"><span class="cb ${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?"on":""}" role="checkbox" tabindex="0" aria-checked="${tdone(tkey("t",g.phase,g.goal,i.text),i.done)}" data-cb="t:${D.tasks.indexOf(g)}:${ii}">${tdone(tkey("t",g.phase,g.goal,i.text),i.done)?ic("check"):""}</span><span>${md(i.text)}</span></div>`).join("")}</div></details>`}).join("") || `<p class="meta">No tasks in docs/rstack/tasks.md.</p>`}
+   ${tasks.map(g=>{const d=g.items.filter(i=>tdone(tkey("t",g.phase,g.goal,i.text),i.done)).length; return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii)=>todoRow(`t:${D.tasks.indexOf(g)}:${ii}`, `t:${D.tasks.indexOf(g)}:${ii}`, tdone(tkey("t",g.phase,g.goal,i.text),i.done), i.text, selTask&&selTask.k==="t"&&selTask.a===D.tasks.indexOf(g)&&selTask.b===ii)).join("")}</div></details>`}).join("") || `<p class="meta">No tasks in docs/rstack/tasks.md.</p>`}
    <h2>Recent decisions <small><a data-go="decisions:">Open all ${D.decisions.length}</a></small></h2>${decTable(D.decisions.slice(0,5))}</div>`;
 }
 /* ---- devices (native custom view) ---- */
@@ -451,7 +472,7 @@ const mdInline = (t, base) => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").rep
 function mdDoc(text, base){ const L = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,"").split(/\r?\n/), I = t => mdInline(t, base); let o = "", i = 0;
   while(i < L.length){ const ln = L[i]; let m;
     if(/^\s*```/.test(ln)){ const b = []; i++; while(i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++]); i++; o += `<pre class="code">${esc(b.join("\n"))}</pre>`; continue; }
-    if(m = ln.match(/^(#{1,4})\s+(.*)$/)){ const n = Math.min(m[1].length+1,4); o += `<h${n}>${I(m[2])}</h${n}>`; i++; continue; }
+    if(m = ln.match(/^(#{1,4})\s+(.*)$/)){ const n = Math.min(m[1].length,4); o += `<h${n}${n===1?' class="small"':""}>${I(m[2])}</h${n}>`; i++; continue; }
     if(ln.trim().startsWith("|") && /^\s*\|?[\s:|-]+\|?\s*$/.test(L[i+1]||"")){ const cells = r => r.trim().replace(/^\||\|$/g,"").split("|").map(c => c.trim()); const head = cells(ln); i += 2; const rows = [];
       while(i < L.length && L[i].trim().startsWith("|")) rows.push(cells(L[i++]));
       o += `<div class="tbl"><table><thead><tr>${head.map(c=>`<th>${I(c)}</th>`).join("")}</tr></thead>${rows.map(r=>`<tr>${r.map(c=>`<td>${I(c)}</td>`).join("")}</tr>`).join("")}</table></div>`; continue; }
@@ -518,8 +539,8 @@ document.addEventListener("click", e => { const t = e.target.closest("[data-fv]"
 
 function vFig(){ const f = FIGS.find(x=>x.key===route.id); if(!f) return notFound(); const r = runOf(f), prov = provOf(f.analysis);
   const fmts = [["PNG",f.href],["SVG",f.svg_href],["PDF",f.pdf_href]].filter(x=>x[1]).map(([l,h])=>link(l,h)).join("");
-  const [fg,fn] = f.analysis.split("/");
-  return bar(["Overview","home:"],["Analyses","analyses:"],[fg,"group:"+fg],[fn,"analysis:"+f.analysis],f.name) + `<div class="page">${head("image", f.name,
+  const an = D.analyses.find(x => x.id===f.analysis) || {group:"", name:f.analysis};
+  return bar(["Overview","home:"],["Analyses","analyses:"],...(an.group ? [[an.group,"group:"+an.group]] : []),[an.name,"analysis:"+f.analysis],f.name) + `<div class="page">${head("image", f.name,
     prop("chart","Analysis",`<a data-go="analysis:${esc(f.analysis)}">${esc(f.analysis)}</a>`) + prop("state","Review",status(FLAGS[f.key]?.status||"not reviewed")) +
     prop("branch","Latest run", r ? `${status(r.status)} <a data-go="run:${esc(runKey(r))}" class="mono">${esc(r.run_id)}</a>` : status("")) +
     (prov?prop("term","Provenance",`<a data-go="view:${esc(prov)}">Open provenance page</a>`):"") + prop("link","Files",fmts))}
@@ -628,8 +649,8 @@ async function revealFile(x){ let msg;
   toast(msg); return msg; }
 function figActions(f){ const fm = figFmts(f); if(!fm.length) return ""; const cur = curFmt(f), U = cur.toUpperCase();
   return `<h3>Figure files</h3><div class="row">${fm.map(x=>`<button class="chip ${x===cur?"on":""}" data-ffmt="${x}">${x.toUpperCase()}</button>`).join("")}</div>
-   <div class="stack"><button class="btn" data-fa="open">${ic("ext")}Open ${U}</button><button class="btn" data-fa="reveal">${ic("folder")}Reveal in Finder</button><button class="btn" data-fa="copyabs">${ic("copy")}Copy full path</button><button class="btn" data-fa="copyrel">${ic("copy")}Copy project path</button></div>
-   <p class="meta" id="faMsg">${LIVE?"Reveal opens Finder.":"Reveal copies a Finder command. Run rstack_dashboard.py --serve for a direct button."}</p>`; }
+   <div class="stack"><button class="btn" data-fa="open">${ic("ext")}Open ${U}</button>${D.demo?"":`<button class="btn" data-fa="reveal">${ic("folder")}Reveal in Finder</button><button class="btn" data-fa="copyabs">${ic("copy")}Copy full path</button>`}<button class="btn" data-fa="copyrel">${ic("copy")}Copy project path</button></div>
+   <p class="meta" id="faMsg">${D.demo?"":LIVE?"Reveal opens Finder.":"Reveal copies a Finder command. Run rstack_dashboard.py --serve for a direct button."}</p>`; }
 const figForRoute = () => route.kind==="fig" ? FIGS.find(x=>x.key===route.id) : route.kind==="run" && RUNS[route.id] ? figOfRun(RUNS[route.id]) : null;
 document.addEventListener("click", async e => {
   const c = e.target.closest("[data-ffmt]"); if(c){ ffmt = c.dataset.ffmt; store.set("ffmt",ffmt); renderRight(); return; }
@@ -648,13 +669,15 @@ function lineage(r, f){
    <li class="ok"><div class="k">Raw inputs (${r.inputs.length})</div>${r.inputs.slice(0,8).map(i=>`<div><button class="lk" data-go="raw:${esc(i.path)}">${esc(i.path.split("/").pop())}</button> <span class="mono muted">${esc(i.sha)}</span></div>`).join("") || `<span class="muted">none listed</span>`}${r.inputs.length>8?`<div><button class="lk" data-go="run:${esc(runKey(r))}">and ${r.inputs.length-8} more in the run</button></div>`:""}</li>
    <li class="${statColor(r.status)==="green"?"ok":""}"><div class="k">Run</div><button class="lk mono" data-go="run:${esc(runKey(r))}">${esc(r.run_id)}</button> ${status(r.status)}<div class="muted">${esc(r.stage)}, ${fmtT(r.started)}${r.approved?", approved by you":", not yet approved"}</div></li>
    <li class="ok"><div class="k">Figure</div>${f.key?`<button class="lk" data-go="fig:${esc(f.key)}">${esc(f.name)}</button>`:esc(f.name)}<div class="muted">${r.n_out} output files hashed</div></li></ol>`; }
+/* A task row is two buttons: the box toggles done, the text opens the task in the details panel. */
+const todoRow = (task, cb, done, text, sel) => `<div class="todo clk${done?" done":""}${sel?" sel":""}" data-task="${task}"><button class="cb${done?" on":""}" role="checkbox" aria-checked="${done}" aria-label="${esc(text.replace(/`/g,""))}" data-cb="${cb}">${done?ic("check"):""}</button><button class="tt"${sel?' aria-current="true"':""}>${md(text)}</button></div>`;
 const taskRaw = t => t.k==="t" ? (g => ({...g.items[t.b], goal:g.goal, phase:g.phase}))(D.tasks[t.a]) : {...D.exit_gate[t.a], goal:"Exit gate", phase:D.state};
 const taskOf = t => { const x = taskRaw(t); return {...x, done: tdone(tkey(t.k, t.k==="g"?"":x.phase, t.k==="g"?"":x.goal, x.text), x.done)}; };
-async function toggleTask(t){ const x = taskRaw(t), key = tkey(t.k, t.k==="g"?"":x.phase, t.k==="g"?"":x.goal, x.text), nv = !tdone(key, x.done); TSTATE[key] = nv; store.set("tasks", TSTATE);
-  let msg = "Saved in this browser only. Start rstack_dashboard.py --serve to write the task files.";
+async function toggleTask(t){ const was = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.cb, x = taskRaw(t), key = tkey(t.k, t.k==="g"?"":x.phase, t.k==="g"?"":x.goal, x.text), nv = !tdone(key, x.done); TSTATE[key] = nv; store.set("tasks", TSTATE);
+  let msg = D.demo ? "Saved in this browser only." : "Saved in this browser only. Start rstack_dashboard.py --serve to write the task files.";
   if(LIVE){ try{ const r = await fetch("/api/task",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:t.k,phase:x.phase,goal:x.goal,text:x.text,done:nv})}); const j = await r.json();
     if(j.ok){ (t.k==="t" ? D.tasks[t.a].items[t.b] : D.exit_gate[t.a]).done = nv; delete TSTATE[key]; store.set("tasks", TSTATE); msg = t.k==="t" ? "Saved to docs/rstack/tasks.md" : "Saved to docs/rstack/README.md"; } else msg = "Save failed: "+j.error; }catch(err){ msg = "Save failed: "+err; } }
-  toast(msg); renderCenter(); renderRight(); }
+  toast(msg); renderCenter(); renderRight(); if(was){ const b = document.querySelector(`[data-cb="${was}"]`); if(b) b.focus(); } }
 document.addEventListener("click", e => { const c = e.target.closest("[data-cb]"); if(!c) return; e.stopPropagation(); const [k,a,b] = c.dataset.cb.split(":"); toggleTask({k, a:+a, b:+b}); }, true);
 const taskHTML = t => { const toks = [...t.text.matchAll(/`([^`]+)`/g)].map(m=>m[1]);
   const links = toks.map(tk => { const f = FIGS.find(x => x.fig===tk || x.name===tk); if(f) return `<button class="lk" data-go="fig:${esc(f.key)}">Figure ${esc(tk)}</button>`;
@@ -664,10 +687,10 @@ const taskHTML = t => { const toks = [...t.text.matchAll(/`([^`]+)`/g)].map(m=>m
    <p class="meta">The dashboard is read only. Change a task in docs/rstack/tasks.md.</p>`; };
 document.addEventListener("click", e => { const b = e.target.closest("[data-task],#taskBack"); if(!b || e.target.closest("[data-cb]")) return;
   if(b.id==="taskBack") selTask = null; else { const [k,a,bb] = b.dataset.task.split(":"); selTask = {k, a:+a, b:+bb}; }
-  document.querySelectorAll(".todo.sel").forEach(x => x.classList.remove("sel")); if(selTask) b.classList.add("sel"); renderRight(); });
-document.addEventListener("keydown", e => { if((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches("[data-task],[data-cb]")){ e.preventDefault(); e.target.click(); } });
+  document.querySelectorAll(".todo.sel").forEach(x => { x.classList.remove("sel"); x.querySelector(".tt").removeAttribute("aria-current"); }); if(selTask){ b.classList.add("sel"); b.querySelector(".tt").setAttribute("aria-current","true"); } renderRight(); });
+document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.matches && e.target.matches("[data-go][role=link]")){ e.preventDefault(); e.target.click(); } });
 const gateHTML = () => { const dn = D.exit_gate.filter(g=>tdone(tkey("g","","",g.text),g.done)).length;
-  return `<h3>Exit gate for ${esc(D.state)}</h3>${D.exit_gate.length?`<div class="mono muted">${dn} of ${D.exit_gate.length}</div><div class="bar2"><i style="width:${100*dn/D.exit_gate.length}%"></i></div>${D.exit_gate.map((g,gi)=>`<div class="todo clk ${tdone(tkey("g","","",g.text),g.done)?"done":""} ${selTask&&selTask.k==="g"&&selTask.a===gi?"sel":""}" role="button" tabindex="0" data-task="g:${gi}"><span class="cb ${tdone(tkey("g","","",g.text),g.done)?"on":""}" role="checkbox" tabindex="0" aria-checked="${tdone(tkey("g","","",g.text),g.done)}" data-cb="g:${gi}:0">${tdone(tkey("g","","",g.text),g.done)?ic("check"):""}</span><span>${md(g.text)}</span></div>`).join("")}`:`<p class="meta">No gate checklist in docs/rstack/README.md.</p>`}
+  return `<h3>Exit gate for ${esc(D.state)}</h3>${D.exit_gate.length?`<div class="mono muted">${dn} of ${D.exit_gate.length}</div><div class="bar2"><i style="width:${100*dn/D.exit_gate.length}%"></i></div>${D.exit_gate.map((g,gi)=>todoRow(`g:${gi}`, `g:${gi}:0`, tdone(tkey("g","","",g.text),g.done), g.text, selTask&&selTask.k==="g"&&selTask.a===gi)).join("")}`:`<p class="meta">No gate checklist in docs/rstack/README.md.</p>`}
   <h3>Project</h3><dl>${kv("Reports",D.artifacts.reports.map(esc).join(", ")||"none")}${kv("Papers",D.artifacts.papers)}${kv("Inputs",D.artifacts.inputs)}</dl>`; };
 function renderRight(){
   let title = "Details", h = "";
@@ -693,7 +716,8 @@ function renderRight(){
       `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}`)}</dl>` +
       (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : ""); } }
   else h = selTask ? taskHTML(taskOf(selTask)) : gateHTML();
-  $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
+  h = h.replace(/<(\/?)h3>/g, "<$1h2>");
+  $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" aria-controls="right" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-flag]"); if(!b || route.kind!=="fig") return; setFlag(route.id, { status:b.dataset.flag }); });
 document.addEventListener("input", e => { if(e.target.id==="note") { clearTimeout(window._nt); window._nt = setTimeout(()=>setFlag(route.id,{note:e.target.value}), 500); } });
@@ -717,15 +741,26 @@ function renderCenter(){
   const fv = $("#fv"); if(fv && $("#zoomBtn")) $("#zoomBtn").onclick = () => fv.classList.toggle("zoom");
 }
 function render(){ const mo = route.kind==="date" ? route.id.slice(0,7) : route.kind==="raw" && route.id.startsWith("data/raw/") ? route.id.split("/")[2].slice(0,7) : ""; if(mo && !openM.has(mo)){ openM.add(mo); store.set("openM",[...openM]); }
-  renderLeft(); renderCenter(); if(route.kind!=="raw") renderRight(); $("#center").scrollTop = 0; }
+  renderLeft(); renderCenter(); if(route.kind!=="raw") renderRight(); $("#center").scrollTop = 0; if(narrow.matches) scrollTo(0,0); }
 document.addEventListener("click", e => {
-  if(e.target.closest("#tgL")){ document.body.classList.toggle("no-left"); store.set("noL", document.body.classList.contains("no-left")); }
+  const tl = e.target.closest("#tgL"); if(tl){ document.body.classList.toggle("no-left"); if(!narrow.matches) store.set("noL", document.body.classList.contains("no-left")); tl.setAttribute("aria-expanded", String(!document.body.classList.contains("no-left"))); }
   if(e.target.closest("#back")) history.back();
-  if(e.target.closest("#tgR, #tgR2")){ document.body.classList.toggle("no-right"); store.set("noR", document.body.classList.contains("no-right")); }
+  if(e.target.closest("#tgR, #tgR2")){ document.body.classList.toggle("no-right"); store.set("noR", document.body.classList.contains("no-right")); const tr = $("#tgR"); if(tr) tr.setAttribute("aria-expanded", String(!document.body.classList.contains("no-right"))); }
 });
-addEventListener("keydown", e => { if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $("#q").focus(); } });
-if(store.get("noL")) document.body.classList.add("no-left"); if(store.get("noR")) document.body.classList.add("no-right");
+addEventListener("keydown", e => { if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); document.body.classList.remove("no-left"); $("#q").focus(); } });
+if(store.get("noL") || narrow.matches) document.body.classList.add("no-left"); if(store.get("noR")) document.body.classList.add("no-right");
 for(const id of ["left","center","right"]){ const el = document.getElementById(id); el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 4)); }
+/* Things the markup cannot say: a click target gets a tab stop and a link role, and a block that scrolls gets a tab stop so the keyboard can scroll it. */
+const hashOf = go => { const [k,...r] = go.split(":"); return "#"+k+":"+encodeURIComponent(r.join(":")); };
+function enhance(){
+  document.querySelectorAll("a[data-go]:not([href])").forEach(a => a.setAttribute("href", hashOf(a.dataset.go)));
+  document.querySelectorAll("span.clk[data-go]:not([tabindex])").forEach(x => { x.setAttribute("tabindex","0"); x.setAttribute("role","link"); });
+  document.querySelectorAll("tr.click[data-go]").forEach(tr => { const c = [...tr.cells].find(x => x.textContent.trim()) || tr.cells[0]; if(c && !tr.querySelector(".rowlink")) c.innerHTML = `<a class="rowlink" href="${esc(hashOf(tr.dataset.go))}" data-go="${esc(tr.dataset.go)}">${c.innerHTML}</a>`; });
+  document.querySelectorAll(".tbl,.fv,pre.code").forEach(x => { if(x.scrollWidth > x.clientWidth || x.scrollHeight > x.clientHeight) x.setAttribute("tabindex","0"); else x.removeAttribute("tabindex"); });
+}
+let enhQ = 0; const enhLater = () => { cancelAnimationFrame(enhQ); enhQ = requestAnimationFrame(enhance); };
+for(const id of ["center","right"]) new MutationObserver(enhLater).observe(document.getElementById(id), {childList:true, subtree:true});
+addEventListener("resize", enhLater);
 const app = document.querySelector(".app");
 for(const k of ["lw","rw"]){ const v = store.get(k); if(v) app.style.setProperty("--"+k, v+"px"); }
 document.querySelectorAll(".rz").forEach(z => z.addEventListener("pointerdown", e => {
@@ -734,7 +769,7 @@ document.querySelectorAll(".rz").forEach(z => z.addEventListener("pointerdown", 
   const up = () => { z.classList.remove("drag"); z.removeEventListener("pointermove", mv); z.removeEventListener("pointerup", up); };
   z.addEventListener("pointermove", mv); z.addEventListener("pointerup", up);
 }));
-(async () => { if(location.protocol.startsWith("http")){ try{ const r = await fetch("/api/flags",{cache:"no-store"}); LIVE = r.ok && (await r.json()).ok === true; }catch(e){} } parseHash(); })();
+(async () => { if(D.demo){ const n = $("#demo"); n.innerHTML = `<b>Demo on example data.</b> Changes you make are kept in this browser only.${D.demo.home ? ` <a href="${esc(D.demo.home)}">About rstack</a>` : ""}`; n.hidden = false; } else if(location.protocol.startsWith("http")){ try{ const r = await fetch("/api/flags",{cache:"no-store"}); LIVE = r.ok && (await r.json()).ok === true; }catch(e){} } parseHash(); })();
 </script>
 </body>
 </html>

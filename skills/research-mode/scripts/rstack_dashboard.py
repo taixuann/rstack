@@ -2,12 +2,14 @@
 """Generate (and optionally serve) a read-only rstack Project Dashboard.
 
 Usage:
-  rstack_dashboard.py PROJECT_DIR [--out PATH] [--serve] [--port 8785] [--open]
+  rstack_dashboard.py PROJECT_DIR [--out PATH] [--serve] [--port 8785] [--open] [--demo [HOME_URL]]
   rstack_dashboard.py --selftest
 
 Reads (never modifies data/raw/): README.md, docs/rstack/, .rstack/provenance/,
 analysis/**/provenance.html, analysis/**/figures/, docs/figures/, and dashboard/views/.
 With --serve, POST /api/flags saves figure flags & notes to docs/rstack/flags.yaml.
+With --demo the page says it is a demo on example data and keeps changes in the browser, and the
+project's absolute path is replaced by DEMO_ROOT, so the page can be published.
 """
 import argparse
 import csv
@@ -37,6 +39,7 @@ def _rel_href(target: Path, base_dir: Path) -> str:
 
 
 ASSET_DIR = "rstack-assets"
+DEMO_ROOT = "/path/to/example-project"
 
 
 def _asset(project: Path, out_dir: Path, src: Path) -> str:
@@ -383,15 +386,21 @@ RAW_RE = re.compile(r"^(\d{8})-(\d{6})_([^_.]+)\.([^_]+)_\[(.*?)\]_(.+?)_r\.\[(.
 
 
 def _read_analyses(project: Path, out_dir: Path) -> list[dict]:
+    """An analysis sits directly under analysis/<name>/ or in a group, analysis/<group>/<name>/ (see analysis-run)."""
     root = project / "analysis"
     out = []
-    for d in sorted(root.glob("*/*")) if root.is_dir() else []:
-        if not d.is_dir() or d.parent.name == "lib":
-            continue
+    tops = sorted(d for d in root.iterdir() if d.is_dir() and d.name != "lib") if root.is_dir() else []
+    found = []
+    for top in tops:  # an analysis has scripts/ or inputs.yaml; any other folder is a group of analyses
+        if (top / "scripts").is_dir() or (top / "inputs.yaml").is_file():
+            found.append(("ungrouped", top))
+        else:
+            found += [(top.name, d) for d in sorted(top.iterdir()) if d.is_dir()]
+    for group, d in found:
         def link(rel):
             return _asset(project, out_dir, d / rel) if (d / rel).is_file() else ""
         tables = [{"name": t.name, "rel": t.relative_to(project).as_posix()} for t in sorted((d / "tables").glob("*.csv"))] if (d / "tables").is_dir() else []
-        out.append({"id": f"{d.parent.name}/{d.name}", "group": d.parent.name, "name": d.name,
+        out.append({"id": d.relative_to(root).as_posix(), "group": group, "name": d.name,
                     "readme": link("README.md"), "method": link("docs/method.md"), "prov": link("provenance.html"), "tables": tables})
     return out
 
@@ -513,11 +522,16 @@ def collect(project: Path, out_file: Path) -> dict:
     }
 
 
-def write_dashboard(project: Path, out_file: Path) -> Path:
+def write_dashboard(project: Path, out_file: Path, demo: str | None = None) -> Path:
+    """demo: None for a normal dashboard; else the page's "back" link ("" for none)."""
     out_file.parent.mkdir(parents=True, exist_ok=True)
     data = collect(project, out_file)
     _write_previews(project, out_file.parent, data)
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(data, ensure_ascii=False)
+    if demo is not None:
+        root = json.dumps(data["root"], ensure_ascii=False)[1:-1]
+        payload = json.dumps({**json.loads(payload.replace(root, DEMO_ROOT)), "demo": {"home": demo}}, ensure_ascii=False)
+    payload = payload.replace("</", "<\\/")
     html = TPL.read_text(encoding="utf-8").replace("__DATA__", payload)
     out_file.write_text(html, encoding="utf-8")
     return out_file
@@ -649,6 +663,12 @@ def selftest():
         text = out.read_text()
         for expected in ("Demo Project", "nyquist.png", "approved", "Custom View", "custom-view.html", "Use EIS"):
             assert expected in text, expected
+        assert str(proj.resolve()) in text
+        (proj / "analysis/flat/scripts").mkdir(parents=True)  # a flat analysis is one analysis, not one per subfolder
+        got = {(a["id"], a["group"]) for a in _read_analyses(proj, proj / "dashboard")}
+        assert got == {("eis/figures", "eis"), ("flat", "ungrouped")}, got
+        demo = write_dashboard(proj, proj / "dashboard/demo.html", "../").read_text()
+        assert str(proj.resolve()) not in demo and DEMO_ROOT in demo and '"demo": {"home": "../"}' in demo
     print("selftest ok")
 
 
@@ -662,10 +682,11 @@ if __name__ == "__main__":
         ap.add_argument("--serve", action="store_true", help="Serve project over HTTP so flags save live to docs/rstack/flags.yaml")
         ap.add_argument("--port", type=int, default=8785, help="Port for --serve (default: 8785)")
         ap.add_argument("--open", action="store_true", help="Open dashboard in default browser")
+        ap.add_argument("--demo", nargs="?", const="", metavar="HOME_URL", help="Mark the page as a demo on example data and hide the absolute project path; HOME_URL adds a link back")
         args = ap.parse_args()
         proj = Path(args.project).resolve()
         out_file = Path(args.out).resolve() if args.out else proj / "dashboard/rstack.html"
-        write_dashboard(proj, out_file)
+        write_dashboard(proj, out_file, args.demo)
         print(f"wrote {out_file}")
         if args.serve:
             serve_dashboard(proj, out_file, args.port, args.open)

@@ -3,7 +3,7 @@
 
 Usage: check_view.py dashboard/views/<name>.html | --selftest
 A view must work from a static file viewer: no network, a title, a viewport, theme tokens with a dark
-variant, text colour from the tokens, and no emoji (icons are monochrome SVG). Exit 1 and list what fails.
+variant, a prefers-reduced-motion rule, text colour from the tokens, and no emoji (icons are monochrome SVG). Exit 1 and list what fails.
 """
 import re
 import sys
@@ -24,6 +24,8 @@ def problems(text):
         errs.append("no :root tokens (--ink, --bg, ...): copy templates/custom-view.html")
     if "prefers-color-scheme" not in text:
         errs.append("no dark-mode variant (prefers-color-scheme)")
+    if "prefers-reduced-motion" not in text:
+        errs.append("no prefers-reduced-motion rule; motion must stop for people who ask")
     if re.search(r"(?<![-\w])color\s*:\s*(?:#9|#a|#b|#c|#d|#e|gr[ae]y\b)", text, re.I):
         errs.append("text is set to a light grey; use var(--ink) or var(--ink2)")
     m = EMOJI.search(text)
@@ -37,7 +39,7 @@ def selftest():
     assert not problems(good.read_text()), problems(good.read_text())
     bad = '<title>x</title><script src="https://cdn.example/x.js"></script><p style="color:#bbb">ok ✅</p>'
     got = " ".join(problems(bad))
-    for must in ("network", "viewport", ":root", "dark-mode", "light grey", "emoji"):
+    for must in ("network", "viewport", ":root", "dark-mode", "reduced-motion", "light grey", "emoji"):
         assert must in got, (must, got)
     print("selftest ok")
 
