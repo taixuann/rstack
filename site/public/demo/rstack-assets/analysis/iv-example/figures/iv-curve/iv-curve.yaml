@@ -1,6 +1,6 @@
 figrecipe: '1.0'
-id: fig_caee57fb
-created: '2026-12-08T16:06:45.055967'
+id: fig_00000000
+created: '2026-10-01T09:00:02'
 matplotlib_version: 3.11.2
 figure:
   figsize:
@@ -193,6 +193,7 @@ figure:
     legend.title_fontsize: 7.0
     lines.linewidth: 0.9921259842519685
     lines.markersize: 4.251968503937008
+    svg.hashsalt: rstack-demo
     xtick.labelsize: 7.5
     ytick.labelsize: 7.5
   crop_info:
@@ -243,7 +244,7 @@ axes:
             - 0.0
             - 0.25098039215686274
             - 1.0
-        timestamp: '2026-12-08T16:06:45.118161'
+        timestamp: '2026-10-01T09:00:03'
       - id: a2
         function: plot
         args:
@@ -259,7 +260,7 @@ axes:
             - 0.8823529411764706
             - 0.14901960784313725
             - 0.0
-        timestamp: '2026-12-08T16:06:45.150274'
+        timestamp: '2026-10-01T09:00:04'
       - id: a3
         function: plot
         args:
@@ -275,7 +276,7 @@ axes:
             - 0.0
             - 0.6196078431372549
             - 0.45098039215686275
-        timestamp: '2026-12-08T16:06:45.179568'
+        timestamp: '2026-10-01T09:00:05'
     decorations:
       - id: set_xlabel_000
         function: set_xlabel
@@ -283,14 +284,14 @@ axes:
           - name: xlabel
             data: Voltage (V)
         kwargs: {}
-        timestamp: '2026-12-08T16:06:45.183453'
+        timestamp: '2026-10-01T09:00:06'
       - id: set_ylabel_000
         function: set_ylabel
         args:
           - name: ylabel
             data: Current (mA)
         kwargs: {}
-        timestamp: '2026-12-08T16:06:45.186902'
+        timestamp: '2026-10-01T09:00:07'
     bbox:
       - 0.1650702426564495
       - 0.16540181354996164

@@ -1,5 +1,5 @@
-start: 2026-12-08T16:06:44.367681
-end: 2026-12-08T16:06:46.345009
+start: 2026-10-01T09:00:02
+end: 2026-10-01T09:00:03
 exit: 0
 --- stdout ---
 a1: n=11 points, resistance from slope = 100.0 ohm
