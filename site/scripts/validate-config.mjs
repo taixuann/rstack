@@ -30,7 +30,7 @@ const schemas = {
     skip: str,
     nav: obj({ label: str, links: z.array(link).min(1), repo: str }),
     theme: strs(['label', 'auto', 'light', 'dark']),
-    hero: strs(['heading', 'lead', 'cta', 'ctaHref', 'previewLink', 'previewAlt', 'previewNote']),
+    hero: strs(['heading', 'lead', 'cta', 'ctaHref']),
     install: strs(['legend', 'copy', 'copied', 'failed']),
     ledger: obj({ label: str, items: z.array(obj({ count: z.enum(['playbooks', 'principles', 'agents', 'domainSkills']), text: str, href: str })).min(1) }),
     claims: obj({ heading: str, items: z.array(strs(['heading', 'text'])).min(1) }),

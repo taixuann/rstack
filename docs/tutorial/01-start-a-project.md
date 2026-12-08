@@ -4,10 +4,6 @@ You run `/rstack:init` in a new folder. The assistant creates the standard folde
 
 The project ends this chapter in the `explore` state. Nothing has been read, designed or measured yet.
 
-<video controls preload="metadata" width="1280" height="720" poster="../../site/public/video/init-walkthrough-poster.png" src="../../site/public/video/init-walkthrough.mp4" aria-label="Recorded walkthrough of /rstack:init: the command, the folders and files it creates, and the README it writes. 40 seconds, no sound.">Your browser cannot play this video. <a href="../../site/public/video/init-walkthrough.mp4">Download the MP4</a> (40 seconds, no sound).</video>
-
-The same output is written out below.
-
 ## Steps
 
 1. Open the assistant in a new project folder and type `/rstack:init`. The assistant confirms the folder and whether it is new. For an existing folder it lists what is there and never renames, moves or overwrites.
