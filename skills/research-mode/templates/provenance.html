@@ -14,7 +14,6 @@
   --ok:#007a5a; --pending:#5b6470; --warn:#9a5b00; --bad:#b33c00;
   --ok-bg:#dff2ea; --pending-bg:#e6e9ee; --warn-bg:#faebcf; --bad-bg:#f9e0d3;
   --lift:0 1px 2px rgba(20,28,40,.06),0 12px 32px -8px rgba(20,28,40,.16);
-  --serif:Charter,"Iowan Old Style","Palatino Linotype",Georgia,serif;
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0e1115; --surface:#1a1f26; --soft:#232a33; --ink:#e8ebef; --muted:#97a1ae; --code-bg:#12161b; --ln:#667180;
@@ -35,7 +34,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--glass);-webkit-backd
 .titleline{display:flex;gap:.2rem 1rem;align-items:baseline;flex-wrap:wrap}
 .titleline h1{margin:0;font-size:1.1rem;font-weight:650}
 .titleline .sum{color:var(--muted);font-size:13px}
-.question{font-family:var(--serif);font-size:1.2rem;line-height:1.4;margin:0;max-width:80ch;white-space:pre-wrap}
+.question{font-size:1.2rem;line-height:1.4;margin:0;max-width:80ch;white-space:pre-wrap}
 nav.figs{position:relative;display:flex;gap:1.4rem;overflow-x:auto;padding:.2rem 0 .1rem;scrollbar-width:none}
 nav.figs .grp{display:flex;gap:.3rem;align-items:center;flex:none}
 nav.figs .gl{color:var(--muted);font-size:12.5px;margin-right:.25rem}
@@ -61,7 +60,7 @@ main#work{max-width:1480px;margin:0 auto;padding:1rem 1.5rem 30vh}
 .imgbox{background:#fff;border-radius:22px;box-shadow:var(--lift);display:flex;align-items:center;justify-content:center;min-height:16rem;overflow:hidden;padding:1rem}
 .imgbox img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto}
 .imgbox .none{padding:2rem 1rem;color:#5b6470;text-align:center;font-size:13px}
-.objective{font-family:var(--serif);font-size:1.4rem;line-height:1.3;margin:.4rem 0 0;white-space:pre-wrap}
+.objective{font-size:1.4rem;line-height:1.3;margin:.4rem 0 0;white-space:pre-wrap}
 .note{margin:0}
 .note dt{font-size:13px;color:var(--muted);margin-top:.7rem}
 .note dd{margin:.1rem 0 0;white-space:pre-wrap;max-width:68ch}
@@ -112,7 +111,7 @@ ul.flags li.problem{background:var(--bad-bg)} ul.flags li.warning{background:var
 .rvhead{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:.7rem}
 .kv{display:flex;flex-wrap:wrap;gap:.3rem .9rem;color:var(--muted);font-size:13px;margin-bottom:.7rem}
 .kv b{color:var(--ink);font-weight:600}
-.rvtext{white-space:pre-wrap;font-family:var(--serif);font-size:1rem;line-height:1.55;max-width:70ch;margin:0}
+.rvtext{white-space:pre-wrap;font-size:1rem;line-height:1.55;max-width:70ch;margin:0}
 .reviewblock{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:1rem 0 .5rem}
 .reviewblock section{background:var(--surface);border-radius:22px;box-shadow:var(--lift);padding:1.1rem 1.3rem;min-width:0}
 .reviewblock h2{margin:0 0 .6rem;font-size:1rem}
@@ -162,7 +161,7 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const rc = (el, ...k) => el.replaceChildren(...k.flat().filter(x => x != null && x !== false));
-const GLYPH = { approved: "✓", verified: "◐", completed: "◐", failed: "✕", rejected: "⊘", "check-failed": "▲", none: "○" };
+const GLYPH = { approved: "●", verified: "◐", completed: "◐", failed: "×", rejected: "⊘", "check-failed": "▲", none: "○" };
 const LABEL = {
   approved: "Approved", verified: "Verified, not approved", completed: "Completed (no checks)",
   failed: "Failed", rejected: "Rejected", "check-failed": "Check failed", none: "Not run yet"
@@ -191,12 +190,12 @@ function reviewBadge(state, fm, cited, subject) {
   const n = Number(fm && fm.blocking) || 0, waived = !!(fm && fm.waiver);
   const open = n > 0 && !waived;
   let cls = "rv-none", glyph = "○", text = state === "no result" ? "No result yet" : "No review";
-  if (state === "run") { cls = "rv-current"; glyph = "✓"; text = "Review of this run"; }
-  else if (state === "current") { cls = "rv-current"; glyph = "✓"; text = "Review current"; }
+  if (state === "run") { cls = "rv-current"; glyph = "●"; text = "Review of this run"; }
+  else if (state === "current") { cls = "rv-current"; glyph = "●"; text = "Review current"; }
   else if (String(state).startsWith("carried")) { cls = "rv-carried"; glyph = "↪"; text = "Review " + state; }
   else if (state === "stale") { cls = "rv-stale"; glyph = "▲"; text = "Review stale"; }
-  else if (state === "none" && cited) { cls = "rv-bad"; glyph = "✕"; text = "Cited, no review"; }
-  if (open) { cls = "rv-bad"; glyph = "✕"; }
+  else if (state === "none" && cited) { cls = "rv-bad"; glyph = "×"; text = "Cited, no review"; }
+  if (open) { cls = "rv-bad"; glyph = "×"; }
   const tail = n > 0 ? (waived ? ` · ${n} blocking, waived` : ` · ${n} blocking`) : "";
   return h("span", { class: "badge " + cls, title: subject }, h("span", { "aria-hidden": "true" }, glyph), text + tail);
 }
@@ -245,7 +244,7 @@ function workspace(f) {
     dl, sel,
     h("div", { class: "meta" }, ...(r ? [
       h("span", {}, "Run ", h("b", {}, when(r.run_id))),
-      f.result && String(f.result.run) === r.run_id ? h("span", { class: "accepted" }, "✓ Accepted result") : null,
+      f.result && String(f.result.run) === r.run_id ? h("span", { class: "accepted" }, "● Accepted result") : null,
       r.approved ? h("span", {}, "Approved ", h("b", {}, r.approved)) : null,
       r.note ? h("span", {}, "Note: ", r.note) : null] : [])));
 
@@ -299,7 +298,7 @@ function workspace(f) {
     }
     if (k === "env") return isEmpty(r.env) ? none("No environment recorded.") : codeBox(r.env, { wrap: true, label: "Environment" });
     const items = [
-      ...(r.problems || []).map(t => ["problem", "✕ Problem", t]),
+      ...(r.problems || []).map(t => ["problem", "× Problem", t]),
       ...(r.warnings || []).map(t => ["warning", "▲ Warning", t]),
       ...(r.overrides || []).map(t => ["override", "◆ Override", t])];
     if (!items.length) return none("No style overrides, warnings or problems recorded.");
@@ -368,7 +367,7 @@ function build() {
     }, h("span", { "aria-hidden": "true" }, GLYPH[f.__state]), f.figure, h("span", { class: "sr" }, ", " + LABEL[f.__state])))));
   }
   const probs = D.problems || [], AR = D.analysis_review || { state: "none", front: {}, text: "" };
-  rc(top, h("div", { class: "titleline" }, h("h1", {}, D.analysis), h("span", { class: "sum" }, `${ok} of ${D.figures.length} figures approved. Read from stored runs; nothing was re-run. `,
+  rc(top, h("div", { class: "titleline" }, h("h1", {}, D.analysis), h("span", { class: "sum" }, `${ok} of ${D.figures.length} ${D.figures.length === 1 ? "figure" : "figures"} approved. Read from stored runs; nothing was re-run. `,
       probs.length ? h("a", { href: "#review", onclick: e => { e.preventDefault(); document.getElementById("review").scrollIntoView({ block: "start" }); } }, `▲ ${probs.length} review problem${probs.length > 1 ? "s" : ""}`) : null)),
     D.question ? h("p", { class: "question" }, D.question) : null, strip);
   if (!D.figures.length) { work.append(h("p", { class: "empty" }, "This analysis has no figure tasks yet.")); return; }

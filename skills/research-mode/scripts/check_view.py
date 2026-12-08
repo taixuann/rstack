@@ -35,8 +35,9 @@ def problems(text):
 
 
 def selftest():
-    good = Path(__file__).resolve().parent.parent / "templates/custom-view.html"
-    assert not problems(good.read_text()), problems(good.read_text())
+    for name in ("custom-view.html", "provenance.html", "dashboard.html"):  # the pages the plugin itself ships
+        text = (Path(__file__).resolve().parent.parent / "templates" / name).read_text()
+        assert not problems(text), (name, problems(text))
     bad = '<title>x</title><script src="https://cdn.example/x.js"></script><p style="color:#bbb">ok ✅</p>'
     got = " ".join(problems(bad))
     for must in ("network", "viewport", ":root", "dark-mode", "reduced-motion", "light grey", "emoji"):
