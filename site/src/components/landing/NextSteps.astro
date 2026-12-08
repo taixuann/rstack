@@ -8,7 +8,7 @@ const { next } = copy;
 ---
 <section class="wide sec" aria-labelledby="next">
   <SectionHead id="next" eyebrow={next.eyebrow} heading={next.heading} />
-  <ol class="steps2">
+  <ol class="steps2" role="list">
     {next.items.map(item => (
       <li class="tile rv">
         <h3>{item.heading}</h3>

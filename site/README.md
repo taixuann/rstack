@@ -25,7 +25,7 @@ The script builds the example project in a scratch folder with the plugin's own 
 
 | To change | Edit |
 | --- | --- |
-| A colour, light or dark, a state tint, the figure palette, a font, a page width, the docs frame (`layout`: sidebar, article and rail widths), the docs type scale | `config/theme.json` |
+| A colour, light or dark, a state tint, the figure palette (mint and teal solids, lavender files), the card wash, a font, a page width, the docs frame (`layout`: sidebar, article and rail widths), the docs type scale | `config/theme.json` |
 | Any word on the landing page, including the figures, their script messages and the theme toggle | `config/copy.json` |
 | The docs sidebar (`grouped` splits a section by its index groups, `overview` names each section's index), table of contents, the breadcrumb, the copy button, the answer card's labels and the words that make a skill optional, the folded lead's label, the source line, the state line's separator and note, index leads, group labels and row facts, step and used-by captions, Related labels, tools page | `config/docs.json` |
 | Figure parameters: drawers, travel, start state, gate lift, animation timing, the words that mark a step as a checkpoint | `config/figures.json` |
@@ -43,14 +43,14 @@ The script builds the example project in a scratch folder with the plugin's own 
 - `scripts/verify-cards.mjs` checks every built playbook card against its source file (names, optional marks, check lines, Reply; no Writes row) and then breaks a card on purpose to prove the check can fail. Run it after a build.
 - `src/pages/index.astro` lists the landing page's sections in order.
 - `src/layouts/Landing.astro` is the page shell: head, theme bootstrap, header and footer.
-- `src/components/landing/` holds the text sections: header, hero, install bar, ledger, claims, section intros, state notes and footer.
+- `src/components/landing/` holds the text sections: header, hero, install bar, ledger (the counts as tiles), `SectionHead` (eyebrow, headline with one `*accent*` word, lead; `Accent` sets the word), claims (tiles with line icons from `src/lib/icons.mjs`), state notes, next steps, the closing call-to-action band and footer.
 - `src/components/figures/` holds the cabinet, the trace and the state track.
 - `src/components/docs/` holds the docs parts: `overrides/` (Starlight's PageTitle, Footer and ThemeSelect slots), `Card` (the answer card at the top of a playbook), `PageHead.css` (breadcrumb and copy button), `Source` (the source line at the foot), `diagrams/` (step grid, where it is used, state line) and `index/` (the index rows).
 - `src/components/ui/` holds parts both surfaces use: the theme toggle. In the docs it replaces Starlight's select.
 - `src/lib/figures/` draws the isometric figures at build time with the vendored kit in `src/vendor/anatomy/`.
 - `src/lib/url.mjs` prefixes the deploy base. `src/lib/text.mjs` fills `{name}` placeholders and renders inline `code` and `[links](path)` from copy.
-- `src/scripts/` holds the browser scripts (figures, copy, theme toggle, the docs copy-source button, the sidebar state labels). Components inline them, so nothing loads from another file.
-- `src/styles/base.css` holds the landing reset, type and shared utilities. Each component imports its own stylesheet next to it. `src/styles/docs-frame.css` places the docs group (sidebar, article, rail, header) from the `layout` tokens. `src/styles/docs.css` sets the reading surface and removes Starlight's rules and boxes.
+- `src/scripts/` holds the browser scripts (figures, copy, theme toggle, the docs copy-source button, the sidebar state labels, `reveal.js`: a scroll-in fade that does nothing under `prefers-reduced-motion`). Components inline them, so nothing loads from another file.
+- `src/styles/base.css` holds the landing reset, type and shared utilities (the pill buttons, the `surface` card and `tile`, the scroll-in fade). Each component imports its own stylesheet next to it. `src/styles/docs-frame.css` places the docs group (sidebar, article, rail, header) from the `layout` tokens. `src/styles/docs.css` sets the reading surface and removes Starlight's rules and boxes.
 
 These are generated and ignored by git: `src/content/docs/`, `src/generated/`, `src/styles/generated/`, `dist/`.
 
