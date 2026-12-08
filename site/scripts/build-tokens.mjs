@@ -21,7 +21,7 @@ const sl = map => Object.entries(map).map(([k, token]) => {
 // One dark map, emitted for the OS preference (unless the page forces light) and for a forced dark theme.
 const dark = (scope, body) => `@media (prefers-color-scheme: dark) { :root:not([data-theme='light'])${scope} { ${body} } }\n:root[data-theme='dark']${scope} { ${body} }`;
 
-const faces = Object.values(theme.fonts).filter(f => f.file).map(f => `@font-face { font-family: "${f.family}"; font-style: normal; font-weight: ${f.weight}; font-display: swap; ` +
+const faces = Object.values(theme.fonts).filter(f => f.file).map(f => `@font-face { font-family: "${f.family}"; font-style: ${f.style ?? 'normal'}; font-weight: ${f.weight}; font-display: swap; ` +
   `src: url("${relative(dirname(OUT), join(SITE, f.file))}") format("woff2"); unicode-range: ${f.unicodeRange}; }`);
 
 const css = [
