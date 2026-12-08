@@ -1,102 +1,311 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T00:00:00Z",
+  "generatedAt": "2026-12-08T00:00:00Z",
   "title": "Design System: rstack",
   "extensions": {
     "colorMeta": {
-      "link": { "role": "primary", "displayName": "Link Blue", "canonical": "#2a4fd6", "tonalRamp": ["#10205f", "#1c3aa8", "#2a4fd6", "#5f7de8", "#93abff", "#aebcff", "#dfe5fb", "#f1f4fe"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1b1c1f", "tonalRamp": ["#0b0c0d", "#1b1c1f", "#2d2e33", "#5b5e66", "#a1a4ad", "#e4e4e7", "#ececee", "#f6f6f7"] },
-      "mute": { "role": "neutral", "displayName": "Muted Slate", "canonical": "#5b5e66", "tonalRamp": ["#1b1c1f", "#2d2e33", "#43454b", "#5b5e66", "#7c7f88", "#a1a4ad", "#e4e4e7", "#f4f4f5"] },
-      "rule": { "role": "neutral", "displayName": "Hairline", "canonical": "#e4e4e7", "tonalRamp": ["#2d2e33", "#5b5e66", "#a1a4ad", "#c9c9ce", "#e4e4e7", "#ececee", "#f4f4f5", "#ffffff"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff", "tonalRamp": ["#16171a", "#2d2e33", "#5b5e66", "#a1a4ad", "#e4e4e7", "#f4f4f5", "#fafafa", "#ffffff"] }
+      "link": {
+        "role": "primary",
+        "displayName": "Deep Green",
+        "canonical": "#175a47",
+        "tonalRamp": [
+          "#0f3f32",
+          "#175a47",
+          "#3fa583",
+          "#93e6c8",
+          "#a6efd2",
+          "#d9efe5",
+          "#e0f2e9"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1b1c1f",
+        "tonalRamp": [
+          "#1b1c1f",
+          "#3d4048",
+          "#5b5e66",
+          "#b4b8c1",
+          "#e4e4e7",
+          "#ececee"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#5b5e66",
+        "tonalRamp": [
+          "#1b1c1f",
+          "#3d4048",
+          "#5b5e66",
+          "#b4b8c1",
+          "#e4e4e7"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e4e4e7",
+        "tonalRamp": [
+          "#2d2e33",
+          "#5b5e66",
+          "#b4b8c1",
+          "#e4e4e7",
+          "#ffffff"
+        ]
+      },
+      "bg": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#16171a",
+          "#2d2e33",
+          "#e4e4e7",
+          "#ffffff"
+        ]
+      },
+      "hero-sky": {
+        "role": "secondary",
+        "displayName": "Hero Sky",
+        "canonical": "#bcd9f3",
+        "tonalRamp": [
+          "#1f4863",
+          "#bcd9f3",
+          "#e9f1fa"
+        ]
+      },
+      "hero-mint": {
+        "role": "secondary",
+        "displayName": "Hero Mint",
+        "canonical": "#c2e9d5",
+        "tonalRamp": [
+          "#1b4c42",
+          "#c2e9d5",
+          "#cfeadd",
+          "#d9f1e6"
+        ]
+      },
+      "hero-lilac": {
+        "role": "secondary",
+        "displayName": "Hero Lilac",
+        "canonical": "#d6dcf7",
+        "tonalRamp": [
+          "#2e3475",
+          "#d3d9f6",
+          "#d6dcf7",
+          "#e0e3f8"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Landing h1 only." },
-      "headline": { "displayName": "Headline", "purpose": "Section titles." },
-      "body": { "displayName": "Body", "purpose": "Paragraphs and rows." },
-      "lead": { "displayName": "Lead", "purpose": "One line of context under the h1." },
-      "code": { "displayName": "Code", "purpose": "Install and slash commands." },
-      "label": { "displayName": "Label", "purpose": "Gates, provenance tags, copy status." }
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing h1, centred."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Centred landing section headers."
+      },
+      "accent-word": {
+        "displayName": "Accent Word",
+        "purpose": "One Instrument Serif Italic word per heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs and rows."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "One line of context under a headline."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Install and slash commands, file names."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Gates, provenance tags, copy status."
+      }
     },
-    "shadows": [],
-    "motion": [],
+    "shadows": [
+      {
+        "name": "nav",
+        "value": "0 10px 30px -14px rgb(28 58 92 / 0.38)",
+        "purpose": "Floating pill nav and primary buttons (hero-shadow, light)."
+      },
+      {
+        "name": "card",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(23 90 71 / 0.1), 0 32px 64px -44px rgb(28 58 92 / 0.38)",
+        "purpose": "Large figure cards (card-light, card-line, hero-shadow, light)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hero-drift",
+        "value": "46s ease-in-out infinite alternate",
+        "purpose": "Slow drift of the hero colour. Only under prefers-reduced-motion: no-preference."
+      },
+      {
+        "name": "scroll-in",
+        "value": "0.6s ease, translateY(14px) to none",
+        "purpose": "Section parts fade in as they enter view. Off under reduced motion; nothing hidden without script."
+      },
+      {
+        "name": "hover-lift",
+        "value": "0.2s ease, translateY(-2px)",
+        "purpose": "Count tiles. Off under reduced motion."
+      }
+    ],
     "breakpoints": [
-      { "name": "narrow", "value": "30rem" },
-      { "name": "docs-rail", "value": "72rem" }
+      {
+        "name": "narrow",
+        "value": "30rem"
+      },
+      {
+        "name": "tiles",
+        "value": "40rem"
+      },
+      {
+        "name": "claims",
+        "value": "44rem"
+      },
+      {
+        "name": "docs-rail",
+        "value": "72rem"
+      }
     ]
   },
   "components": [
     {
-      "name": "Copy Button",
+      "name": "Primary Button",
       "kind": "button",
-      "refersTo": "button-copy",
-      "description": "The only button: copies the install command.",
-      "html": "<button class=\"ds-copy\" type=\"button\">Copy</button>",
-      "css": ".ds-copy { font: inherit; font-size: 0.875rem; color: #2a4fd6; background: none; border: 1px solid #e4e4e7; border-radius: 4px; padding: 0.3rem 0.7rem; min-height: 2.75rem; cursor: pointer; } .ds-copy:hover { border-color: #2a4fd6; } .ds-copy:focus-visible { outline: 2px solid #2a4fd6; outline-offset: 3px; border-radius: 2px; }"
+      "refersTo": "button-primary",
+      "description": "The solid pill: Follow the tutorial.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Follow the tutorial</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.5rem; border-radius: 62rem; background: #1b1c1f; color: #ffffff; font-weight: 650; text-decoration: none; box-shadow: 0 8px 24px -10px rgb(28 58 92 / 0.38); } .ds-btn:hover { opacity: 0.88; } .ds-btn:focus-visible { outline: 2px solid #175a47; outline-offset: 3px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "The glass pill beside it: Try the demo dashboard.",
+      "html": "<a class=\"ds-btn-quiet\" href=\"#\">Try the demo dashboard</a>",
+      "css": ".ds-btn-quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.5rem; border-radius: 62rem; background: rgb(255 255 255 / 0.62); color: #1b1c1f; border: 1px solid rgb(255 255 255 / 0.95); font-weight: 650; text-decoration: none; } .ds-btn-quiet:hover { background: #ffffff; } .ds-btn-quiet:focus-visible { outline: 2px solid #175a47; outline-offset: 3px; }"
     },
     {
       "name": "Command Strip",
       "kind": "custom",
       "refersTo": "install-row",
-      "description": "Install command between two hairlines with the copy button.",
-      "html": "<div class=\"ds-first\"><code>/plugin install rstack</code><button class=\"ds-copy2\" type=\"button\">Copy</button></div>",
-      "css": ".ds-first { display: flex; gap: 0.75rem; justify-content: space-between; align-items: flex-start; padding: 0.875rem 0; border-top: 1px solid #e4e4e7; border-bottom: 1px solid #e4e4e7; color: #1b1c1f; } .ds-first code { font: 0.875rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: break-word; min-width: 0; } .ds-copy2 { font: inherit; font-size: 0.875rem; color: #2a4fd6; background: none; border: 1px solid #e4e4e7; border-radius: 4px; padding: 0.3rem 0.7rem; min-height: 2.75rem; } .ds-copy2:hover { border-color: #2a4fd6; }"
+      "description": "The install command in the frosted bar, with the outlined copy button.",
+      "html": "<div class=\"ds-bar\"><span class=\"d\">$</span><code>/plugin install rstack</code><button class=\"ds-copy\" type=\"button\">Copy</button></div>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 0.75rem; border: 1px solid rgb(255 255 255 / 0.95); border-radius: 12px; padding: 0.55rem 0.6rem 0.55rem 1rem; background: rgb(255 255 255 / 0.62); color: #1b1c1f; } .ds-bar .d { color: #5b5e66; font: 0.875rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .ds-bar code { flex: 1; min-width: 0; font: 0.84rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; } .ds-copy { font: inherit; font-size: 0.875rem; font-weight: 650; border: 1px solid #5b5e66; background: transparent; color: #1b1c1f; border-radius: 8px; padding: 0 0.9rem; min-height: 2.75rem; }"
     },
     {
       "name": "Navigation",
       "kind": "nav",
       "refersTo": "",
-      "description": "Plain text header links, brand at left.",
-      "html": "<nav class=\"ds-nav\"><strong>rstack</strong><a href=\"#\">Playbooks</a><a href=\"#\">Skills</a><a href=\"#\">Guide</a></nav>",
-      "css": ".ds-nav { display: flex; gap: 0 1.25rem; align-items: center; font-family: inherit; } .ds-nav strong { margin-right: auto; font-weight: 650; padding: 0.65rem 0; color: #1b1c1f; } .ds-nav a { color: #5b5e66; text-decoration: none; padding: 0.65rem 0; } .ds-nav a:hover { color: #1b1c1f; } .ds-nav a:focus-visible { outline: 2px solid #2a4fd6; outline-offset: 3px; }"
+      "description": "The floating white pill over the hero: brand at left, muted links.",
+      "html": "<nav class=\"ds-nav\"><strong>rstack</strong><a href=\"#\">Tutorial</a><a href=\"#\">Playbooks</a><a href=\"#\">Demo</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 0 1.25rem; align-items: center; max-width: 50rem; padding: 0.2rem 0.5rem 0.2rem 1.25rem; background: rgb(255 255 255 / 0.9); border: 1px solid rgb(255 255 255 / 0.95); border-radius: 62rem; box-shadow: 0 10px 30px -14px rgb(28 58 92 / 0.38); } .ds-nav strong { margin-right: auto; font-weight: 650; padding: 0.65rem 0; color: #1b1c1f; } .ds-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #5b5e66; text-decoration: none; } .ds-nav a:hover { color: #1b1c1f; } .ds-nav a:focus-visible { outline: 2px solid #175a47; outline-offset: 3px; }"
     },
     {
-      "name": "State Sheet",
+      "name": "Section Header",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Eyebrow pill, headline with one accent word, one-line lead, centred.",
+      "html": "<div class=\"ds-head\"><p class=\"eb\">Traceability</p><h2>Every <em>number</em> points back to a file</h2><p class=\"lede\">One line of context.</p></div>",
+      "css": ".ds-head { max-width: 54rem; margin: 0 auto; text-align: center; color: #1b1c1f; } .ds-head .eb { display: inline-block; margin: 0; padding: 0.25rem 0.8rem; border-radius: 62rem; background: #e0f2e9; box-shadow: inset 0 0 0 1px rgb(23 90 71 / 0.1); color: #175a47; font-size: 0.8125rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; } .ds-head h2 { margin: 1rem 0 0.75rem; font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; } .ds-head h2 em { font: italic 400 1.12em/1 'Instrument Serif', ui-serif, Georgia, serif; letter-spacing: -0.01em; color: #175a47; } .ds-head .lede { margin: 0 auto; max-width: 38rem; color: #5b5e66; }"
+    },
+    {
+      "name": "Claim Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "A soft tinted tile with a line icon in a rounded square.",
+      "html": "<div class=\"ds-tile\"><span class=\"ico\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg></span><h3>Every run keeps its folder</h3><p>A re-run never overwrites an old one.</p></div>",
+      "css": ".ds-tile { padding: 1.75rem; border-radius: 1.25rem; background: linear-gradient(150deg, #f2f9f6, #f0f2fb); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(23 90 71 / 0.1); color: #1b1c1f; } .ds-tile .ico { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 1.25rem; border-radius: 0.9rem; background: #ffffff; color: #175a47; box-shadow: inset 0 0 0 1px rgb(23 90 71 / 0.28); } .ds-tile h3 { margin: 0 0 0.4rem; font-size: 1.1875rem; font-weight: 650; letter-spacing: -0.01em; } .ds-tile p { margin: 0; color: #5b5e66; font-size: 0.9375rem; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "custom",
+      "refersTo": "chip",
+      "description": "A pill link in the accent: the any-state links and trace pills.",
+      "html": "<a class=\"ds-chip\" href=\"#\">any state</a>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 0.9rem; border-radius: 62rem; background: #e0f2e9; box-shadow: inset 0 0 0 1px rgb(23 90 71 / 0.28); color: #175a47; font-size: 0.875rem; font-weight: 650; text-decoration: none; } .ds-chip:hover { box-shadow: inset 0 0 0 1.5px #175a47; } .ds-chip:focus-visible { outline: 2px solid #175a47; outline-offset: 3px; }"
+    },
+    {
+      "name": "Docs Row",
       "kind": "custom",
       "refersTo": "state-row",
-      "description": "Numbered, ruled rows: state, playbooks, gates.",
-      "html": "<ol class=\"ds-states\"><li><span class=\"n\">1</span><span class=\"s\">explore</span><span class=\"pb\"><a href=\"#\">brainstorming</a><a href=\"#\">sources</a></span><span class=\"gate\">gates: question</span></li><li><span class=\"n\">2</span><span class=\"s\">design</span><span class=\"pb\"><a href=\"#\">hypotheses</a></span></li></ol>",
-      "css": ".ds-states { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e4e4e7; color: #1b1c1f; } .ds-states li { display: grid; grid-template-columns: 1.75rem 5.5rem 1fr; gap: 0.25rem 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid #e4e4e7; } .ds-states .n { color: #5b5e66; font: 0.875rem/1.7 ui-monospace, Menlo, monospace; } .ds-states .s { font-weight: 650; } .ds-states .pb { display: flex; flex-wrap: wrap; gap: 0.125rem 0.9rem; } .ds-states a { color: #2a4fd6; } .ds-states .gate { grid-column: 3; color: #5b5e66; font: 0.8125rem/1.5 ui-monospace, Menlo, monospace; }"
-    },
-    {
-      "name": "Install Row",
-      "kind": "custom",
-      "refersTo": "install-row",
-      "description": "Host name and its command, ruled.",
-      "html": "<dl class=\"ds-install\"><div><dt>Codex</dt><dd><code>codex plugin add rstack</code></dd></div></dl>",
-      "css": ".ds-install { margin: 0; border-top: 1px solid #e4e4e7; } .ds-install > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.25rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e4e4e7; } .ds-install dt { color: #5b5e66; } .ds-install dd { margin: 0; } .ds-install code { font: 0.875rem/1.5 ui-monospace, Menlo, monospace; color: #1b1c1f; }"
+      "description": "The docs stay quiet: a row of name, one-line use and a state dot, no box.",
+      "html": "<ul class=\"ds-rows\"><li><a href=\"#\">analysis-run</a><span>Run one figure end to end.</span></li><li><a href=\"#\">hypotheses</a><span>State what would change your mind.</span></li></ul>",
+      "css": ".ds-rows { list-style: none; margin: 0; padding: 0; color: #1b1c1f; } .ds-rows li { padding: 0.75rem 0; } .ds-rows a { font-weight: 650; color: #175a47; } .ds-rows span { display: block; color: #5b5e66; }"
     }
   ],
   "narrative": {
-    "northStar": "The Protocol Sheet",
-    "overview": "The site reads like a lab protocol: numbered steps on a white page, separated by hairlines, with the commands set apart in monospace. The landing page is the research state machine read top to bottom. The docs section carries the same ink, blue, and hairlines into a documentation layout. One accent, one prose typeface family, no cards, no filled pills, no shadows, no animation.",
+    "northStar": "The Lab Sheet Under Soft Light",
+    "overview": "The landing page is a soft gradient hero (sky, mint, lilac, with grain) under a floating white pill nav, followed by centred section headers over rounded washed cards and isometric figures. The docs under it stay quiet and ruled: hairlines and spacing, no boxes around prose. /demo/ is a separate generated dashboard with its own flat style. One accent (deep green), one prose typeface family, one italic serif accent word per heading.",
     "keyCharacteristics": [
-      "White ground, near-black ink, one blue for links and focus.",
-      "Hairline rules instead of boxes, borders only as 1px dividers.",
-      "Monospace only for commands, gates, numbers, and provenance labels.",
-      "Single column at a 44rem measure on the landing page; Starlight's own layout in the docs with a 40rem content width.",
+      "One accent: deep green for links, chips, selected states and focus rings; light and dark pairs.",
+      "Gradients, soft shadow, blur and rounded cards only on the landing page's hero, nav, cards, tiles and closing band.",
+      "Docs pages are quiet and ruled, with no boxes around documentation prose.",
+      "Monospace only for commands, file names, gates, numbers and evidence labels.",
+      "Isometric figures in mint, teal and lavender, with the accent green for the selected item.",
+      "Motion (hero drift, scroll-in fades, hover lift) is off under prefers-reduced-motion.",
       "Light and dark are both first-class and follow the system, with a stored override."
     ],
     "rules": [
-      { "name": "The One Blue Rule", "body": "Blue marks only what can be clicked or focused. It is never decoration and never a background fill on the landing page.", "section": "colors" },
-      { "name": "The Paired Palette Rule", "body": "Every light value has a dark value defined in the same place. A new color is added to both.", "section": "colors" },
-      { "name": "The Typed-Things Rule", "body": "Monospace is for text a person types, a gate, a number, or an evidence label. Prose and navigation stay in Hanken Grotesk.", "section": "typography" },
-      { "name": "The Hairline Rule", "body": "A boundary is a 1px rule-colored line on one or two sides of a row. Never a box, never a filled panel.", "section": "elevation" }
+      {
+        "name": "The One Accent Rule",
+        "body": "Deep green is the only accent. It marks what can be clicked, focused or selected. The pastel washes are never text or control colours. No second accent hue and no cream or terracotta palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paired Palette Rule",
+        "body": "Every light value has a dark value defined in the same place (theme.json). A new colour is added to both.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Rule",
+        "body": "Colours, fonts and widths come from theme.json; check_site.py fails on a hardcoded value in site code.",
+        "section": "colors"
+      },
+      {
+        "name": "The Typed-Things Rule",
+        "body": "Monospace is for text a person types or checks: commands, file names, gates, numbers, evidence labels. Prose, navigation and captions stay in Hanken Grotesk.",
+        "section": "typography"
+      },
+      {
+        "name": "The Soft Light Rule",
+        "body": "Gradient, shadow, blur and motion belong to the landing page's hero, nav, cards and band. They never carry meaning and never appear in docs prose or the demo dashboard. Every moving part is off under prefers-reduced-motion.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "In the docs, a boundary is a 1px rule line on one or two sides of a row, or nothing. Never a box, never a filled panel around prose.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do separate content with 1px rule hairlines and spacing, not containers.",
-      "Do keep blue for interactive things and focus rings only.",
-      "Do define every new color for both light and dark.",
-      "Do set commands, gates and evidence labels in monospace and wrap long ones.",
-      "Do keep touch targets at least 2.75rem tall and keep 390px free of sideways scroll.",
-      "Do point claims at their source file with a provenance label."
+      "Do use one accent (deep green) for links, chips, selected states and focus rings, and define every new colour for both light and dark in theme.json.",
+      "Do keep gradients, soft shadows, blur and rounded cards to the landing page's hero, nav, cards, tiles and closing band, with a centred section header over each.",
+      "Do use at most one Instrument Serif Italic accent word per heading.",
+      "Do keep docs pages quiet: hairlines and spacing, no boxes around prose.",
+      "Do set commands, file names, gates and evidence labels in monospace and wrap long ones.",
+      "Do label made-up values \"Example\" wherever a figure or page shows them.",
+      "Do turn every animation and transition off under prefers-reduced-motion, and never hide content without script.",
+      "Do keep touch targets at least 2.75rem tall and keep 360px free of sideways scroll.",
+      "Do point claims at their source file with the source line."
     ],
     "donts": [
-      "Don't wrap rows in cards or use equal-width feature grids; the landing is a sheet, not a card row.",
-      "Don't add shadows, gradients, blur, or animation; the system has none.",
-      "Don't add a second accent color or a cream-and-terracotta palette.",
-      "Don't use emoji or icon glyphs as decoration.",
-      "Don't hardcode counts; they come from the plugin data at build time.",
+      "Don't put cards, gradients, shadows or blur on docs prose, the section indexes, the answer card or the demo dashboard.",
+      "Don't let a gradient, shadow or motion carry meaning, or add decoration outside the hero, nav, cards, tiles and band.",
+      "Don't add a second accent colour or a cream-and-terracotta palette, or use the pastel washes as text or control colours.",
+      "Don't use emoji or icon glyphs as decoration; line icons are inline SVG and mark a claim.",
+      "Don't set prose or captions in monospace, or use a second serif or italic outside the one accent word.",
+      "Don't load a font, image or script from another host; fonts are self-hosted and the pages make no network calls.",
+      "Don't hardcode counts or colours; counts come from the generated model and colours from theme.json.",
       "Don't describe or name another product to explain a look; use plain words."
     ]
   }

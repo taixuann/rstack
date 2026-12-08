@@ -1,33 +1,63 @@
 ---
 name: rstack
-description: A white, ruled protocol sheet for a research plugin. Near-black ink, one blue, hairlines instead of boxes.
+description: A soft mint, sky and lavender gradient landing page with one deep green accent, rounded washed cards and isometric figures, over quiet ruled documentation pages. Near-black ink, Hanken Grotesk, one italic serif accent word.
 colors:
   ink: "#1b1c1f"
   mute: "#5b5e66"
   rule: "#e4e4e7"
-  paper: "#ffffff"
-  link: "#2a4fd6"
-  link-soft: "#dfe5fb"
-  link-deep: "#1c3aa8"
+  bg: "#ffffff"
+  link: "#175a47"
+  sel: "#e0f2e9"
+  accent: "#175a47"
+  accent-low: "#d9efe5"
+  accent-high: "#0f3f32"
+  hero-base: "#e9f1fa"
+  hero-sky: "#bcd9f3"
+  hero-mint: "#c2e9d5"
+  hero-lilac: "#d6dcf7"
+  hero-glow: "#ffffff"
+  hero-mute: "#3d4048"
+  card-a: "#f2f9f6"
+  card-b: "#f0f2fb"
+  card-glow: "#d9f1e6"
+  card-glow-2: "#e0e3f8"
+  band-a: "#cfeadd"
+  band-b: "#d3d9f6"
   ink-night: "#ececee"
-  mute-night: "#a1a4ad"
+  mute-night: "#b4b8c1"
   rule-night: "#2d2e33"
-  paper-night: "#16171a"
-  link-night: "#93abff"
-  link-night-deep: "#aebcff"
-  link-night-low: "#1d2a5c"
+  bg-night: "#16171a"
+  link-night: "#93e6c8"
+  sel-night: "#173a32"
+  accent-night: "#3fa583"
+  accent-low-night: "#12342b"
+  accent-high-night: "#a6efd2"
+  hero-base-night: "#13171c"
+  hero-sky-night: "#1f4863"
+  hero-mint-night: "#1b4c42"
+  hero-lilac-night: "#2e3475"
+  card-a-night: "#18221f"
+  card-b-night: "#1a1d2c"
+  band-a-night: "#17443b"
+  band-b-night: "#2a2f68"
 typography:
   display:
     fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "clamp(2rem, 5.4vw, 3rem)"
-    fontWeight: 650
-    lineHeight: 1.08
-    letterSpacing: "-0.02em"
+    fontSize: "clamp(2.35rem, 1.2rem + 4.6vw, 4.25rem)"
+    fontWeight: 600
+    lineHeight: 1.04
+    letterSpacing: "-0.035em"
   headline:
     fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.4rem"
-    fontWeight: 650
-    lineHeight: 1.25
+    fontSize: "clamp(1.9rem, 1.2rem + 2.8vw, 3rem)"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.03em"
+  accent-word:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "1.12em"
+    fontWeight: 400
+    lineHeight: 1
     letterSpacing: "-0.01em"
   body:
     fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
@@ -50,7 +80,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  sm: "4px"
+  base: "0.5rem"
+  tile: "1.25rem"
+  card: "1.75rem"
+  pill: "62rem"
 spacing:
   xs: "0.25rem"
   sm: "0.75rem"
@@ -58,16 +91,40 @@ spacing:
   lg: "1.5rem"
   xl: "3.5rem"
   measure: "44rem"
+  wide: "74rem"
 components:
-  button-copy:
-    backgroundColor: "transparent"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.5rem"
+    height: "2.75rem"
+  button-quiet:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.5rem"
+    height: "2.75rem"
+  chip:
+    backgroundColor: "{colors.sel}"
     textColor: "{colors.link}"
     typography: "{typography.body}"
-    rounded: "{rounded.sm}"
-    padding: "0.3rem 0.7rem"
-    height: "2.75rem"
-  button-copy-hover:
-    textColor: "{colors.link}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.9rem"
+    height: "2.25rem"
+  card:
+    backgroundColor: "{colors.card-a}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.card}"
+  tile:
+    backgroundColor: "{colors.card-a}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.tile}"
+    padding: "1.75rem"
   state-row:
     textColor: "{colors.ink}"
     typography: "{typography.body}"
@@ -82,96 +139,145 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Protocol Sheet"**
+**Creative North Star: "The Lab Sheet Under Soft Light"**
 
-The site reads like a lab protocol: numbered steps on a white page, separated by hairlines, with the commands set apart in monospace. The landing page is the research state machine read top to bottom (five numbered states, each listing its playbooks and gates). The docs section carries the same ink, the same blue, and the same hairlines into a documentation layout.
+The landing page is a soft, bright first screen followed by calm rounded cards, all on one centred column. The documentation under it is still a quiet, ruled reading surface. The two share one ink, one typeface family and one deep green accent.
 
-The system is quiet on purpose. There is one accent, one typeface family for prose, no cards, no shadows, and no animation; the only filled pills are state chips, tinted by their state. Structure comes from rules and spacing. Monospace is reserved for things a person types or checks: commands, gates, state numbers, and evidence labels such as `[generated]`.
+Three layers, each with its own rules:
+
+- **Landing page (persuade).** A gradient field of sky, mint and lilac behind a floating white pill nav and a centred headline with one italic serif accent word. Below it, every section opens with a centred header (eyebrow pill, headline with one accent word, one-line lead) over a rounded card or a row of tiles on a faint wash of the same colours, and the page ends in a closing call-to-action band in the hero's colours.
+- **Docs (read).** White page, hairlines and spacing, no boxes around documentation prose. Section indexes, the answer card and the steps are quiet lists, not cards.
+- **Demo dashboard (operate).** `/demo/` is its own page, generated by `scripts/build_demo.py` from the plugin's dashboard template. It has its own flat style, written in `skills/research-mode/references/dashboard-style.md`, and does not use the landing page's gradients or Instrument Serif.
 
 **Key Characteristics:**
-- White ground, near-black ink, one blue for links and focus.
-- Hairline rules instead of boxes, borders only as 1px dividers.
-- Monospace only for commands, gates, numbers, and provenance labels.
-- Single column at a 44rem measure on the landing page; a centred group in the docs (sidebar, 48rem article, contents rail).
+- One accent: deep green (`colors.link`, `#175a47` light, `#93e6c8` dark) for links, chips, selected states, numbered badges and focus rings. Docs share it through the Starlight accent tokens.
+- Gradients live in the hero field, the closing band, the card washes and the faint tint behind the cards. Nowhere else.
+- Soft tinted rounded cards on the landing page; no boxes around docs prose.
+- Monospace only for things a person types or checks: commands, file names, gates, numbers, evidence labels.
+- Isometric figures in mint, teal and lavender, drawn from tokens.
+- Motion is small and optional: a slow hero drift, scroll-in fades and a 2px hover lift. All of it is off under `prefers-reduced-motion`.
 - Light and dark are both first-class and follow the system, with a stored override that the landing toggle and the docs select share.
 
 ## Colors
 
-A neutral grey-and-ink palette with one saturated blue. Dark mode is a counterpart palette, not an inversion of one hue.
+A white and near-black base with one deep green accent, and a pastel mint, sky and lilac family that appears only as washes and figure solids. Dark mode is a counterpart palette, not an inversion. Every value lives in `site/config/theme.json` as a light and dark pair.
 
 ### Primary
-- **Link Blue** (`colors.link`, #2a4fd6): links, focus rings, the copy button text. In dark mode it becomes Night Link (`colors.link-night`, #93abff). The docs theme uses a pale tint (`colors.link-soft`) and a deeper step (`colors.link-deep`) for accent surfaces and the current sidebar page.
+- **Deep Green** (`colors.link`, #175a47): links, chips, selected states, numbered badges, the claim icons, focus rings, and the Starlight accent (`colors.accent`, same value). In dark mode it becomes `colors.link-night` (#93e6c8) for text and `colors.accent-night` (#3fa583) for fills. The docs use `colors.accent-low` for accent surfaces and `colors.accent-high` for the current sidebar page. `colors.sel` is the pale chip and selection fill.
+
+### Secondary (washes, never text or controls)
+- **Hero field** (`hero-base` #e9f1fa with `hero-sky` #bcd9f3, `hero-mint` #c2e9d5, `hero-lilac` #d6dcf7 and a `hero-glow` highlight): the gradient behind the first screen and the nav, and, with `band-a` #cfeadd and `band-b` #d3d9f6, the closing band. Hero text sits on it in `ink`, `hero-mute` (#3d4048) and the accent.
+- **Card wash** (`card-a` #f2f9f6, `card-b` #f0f2fb, glows `card-glow` #d9f1e6 and `card-glow-2` #e0e3f8): the surface of cards and tiles, and a faint tint drifting down the page behind them.
+- **State tints** (`states` in `theme.json`): five tint and ink pairs for explore, design, analysis, write and closed. Colour there means the state and nothing else.
+- **Figure solids** (`isoscope` in `theme.json`): mint and teal for the cabinet and track, lavender for files, the accent green for the selected file.
 
 ### Neutral
-- **Ink** (`colors.ink`, #1b1c1f): body text and headings. Night counterpart `colors.ink-night`.
-- **Muted Slate** (`colors.mute`, #5b5e66): header links, counts, labels, state numbers, footer. Night counterpart `colors.mute-night`.
-- **Hairline** (`colors.rule`, #e4e4e7): every divider and the copy button border. Night counterpart `colors.rule-night`.
-- **Paper** (`colors.paper`, #ffffff): page ground. Night counterpart `colors.paper-night` (#16171a).
+- **Ink** (`colors.ink`, #1b1c1f): body text and headings. Night counterpart `colors.ink-night` (#ececee).
+- **Muted Slate** (`colors.mute`, #5b5e66): header links, counts, labels, captions, footer. Night counterpart `colors.mute-night` (#b4b8c1).
+- **Hairline** (`colors.rule`, #e4e4e7): docs dividers. Night counterpart `colors.rule-night`.
+- **Paper** (`colors.bg`, #ffffff): page ground. Night counterpart `colors.bg-night` (#16171a).
 
 ### Named Rules
-**The One Blue Rule.** Blue marks only what can be clicked or focused. It is never decoration and never a background fill on the landing page.
+**The One Accent Rule.** Deep green is the only accent. It marks what can be clicked, focused or selected, and the numbered badges and icons that belong to those parts. It is not a background wash. The pastel family is wash and figure colour only. No second accent hue, and no cream or terracotta palette.
 
-**The Paired Palette Rule.** Every light value has a dark value defined in the same place. A new color is added to both.
+**The Paired Palette Rule.** Every light value has a dark value defined in the same place (`theme.json`). A new colour is added to both.
+
+**The Token Rule.** Colours, fonts and widths come from `theme.json`; `check_site.py` fails on a hardcoded value in site code.
 
 ## Typography
 
 **Display and Body Font:** Hanken Grotesk (self-hosted variable woff2, weights 100-900, Latin subset, `font-display: swap`), falling back to the system sans stack.
+**Accent Font:** Instrument Serif Italic (self-hosted woff2, weight 400, OFL), for one word in a heading.
 **Mono Font:** the system monospace stack, not self-hosted.
 
-**Character:** A plain, slightly warm grotesque set at tight display size and a comfortable reading size. Weight 650 does the work of emphasis; there is no italic and no second display face.
+**Character:** A plain, slightly warm grotesque set tight at display size, with a single italic serif word as the only flourish. Weight 600 carries headings; 650 carries emphasis and UI labels.
 
 ### Hierarchy
-- **Display** (650, clamp(2rem, 5.4vw, 3rem), 1.08, -0.02em): the landing h1 only, balanced wrapping.
-- **Headline** (650, 1.4rem, 1.25, -0.01em): section titles, with 3.5rem space above.
-- **Lead** (400, 1.125rem): the single line of context under the h1.
+- **Display** (600, clamp(2.35rem, 1.2rem + 4.6vw, 4.25rem), 1.04, -0.035em): the landing h1, centred, balanced.
+- **Headline** (600, clamp(1.9rem, 1.2rem + 2.8vw, 3rem), 1.1, -0.03em): landing section headers, centred. The closing band headline is slightly larger.
+- **Accent word** (Instrument Serif Italic, 400, 1.12em, line-height 1, accent colour): one word per heading, marked `*word*` in `copy.json` and rendered by the `Accent` component. Headings use italic for nothing else.
+- **Eyebrow** (650, 0.8125rem, uppercase, 0.08em tracking, accent on `sel`): a pill above each section headline.
+- **Lead** (400, 1.125rem in the hero, 1.0625rem in sections): one line of context under a headline.
 - **Body** (400, 1rem, 1.6): paragraphs, capped near 38rem with pretty wrapping.
 - **Code** (400, 0.875rem, 1.5, mono): commands, wrapped rather than scrolled.
-- **Label** (400, 0.8125rem, 1.5, mono, muted): gates, provenance tags, copy status.
+- **Label** (400, 0.8125rem, 1.5, mono, muted): gates, provenance tags, copy status. Figure captions are sans.
+- **Docs scale** (`theme.json` `type`): title clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem), h2 1.5rem, h3 1.1875rem, body 1.0625rem at 1.7.
 
 ### Named Rules
-**The Typed-Things Rule.** Monospace is for text a person types, a gate, a number, or an evidence label. Prose and navigation stay in Hanken Grotesk.
+**The Typed-Things Rule.** Monospace is for text a person types or checks: commands, file names, gates, numbers, evidence labels. Prose, navigation and captions stay in Hanken Grotesk.
 
 ## Layout
 
-A single centered column. The landing `.wrap` is 44rem wide with 1rem side padding; the main region opens with `clamp(2.5rem, 9vh, 5.5rem)` of top space. Vertical rhythm is built from a few steps: 0.25, 0.75, 1, 1.5 and 3.5rem. Rows (states, hosts) are grids separated by hairlines with 0.75rem of vertical padding.
+The landing page is one column of sections on a shared axis. Text is capped at 44rem (`layout.measure`), and cards, tiles and the closing band sit on a wider column of up to 74rem (`layout.wide`), centred under centred headers. Sections are spaced `clamp(4.5rem, 10vw, 7.5rem)` apart. The hero is 68rem wide with a 36rem lead and an 18em headline.
 
-The state row is a three-column grid (1.75rem number, 5.5rem state name, flexible playbook list), with the gate line placed under the playbooks in column 3. The host row is a 7.5rem label column plus the command. Below 30rem both collapse: the state row to number plus content, the host row to a single column, and the header brand takes a full line.
+Order, top to bottom: hero (headline, lead, two buttons, install bar) and the counts as four tiles; the run cabinet; the three claims as tiles; the evidence trace; the state track with its notes; the Next steps list; the closing band; the footer. Each section starts with its centred header. Grids collapse to one column (claims, below 44rem) or two (counts, below 40rem), and nothing scrolls sideways from 360px up.
 
-The first viewport is held to a three-line headline, a two-line lead, the counts as links, and one install command between two rules, within 844px at 390px wide. Nothing scrolls sideways at 390px.
-
-The docs use Starlight's shell, but the sidebar, the article and the contents rail are one centred group with equal outer margins (`theme.json` `layout`: `docs-sidebar` 18rem, `docs-measure` 48rem, `docs-rail` 16rem; the article's text is about 75 characters wide at the 1.0625rem body size). The group stays put at every width: above 72rem the rail shows, below it the article takes the room. The header sits on the same group, the brand over the sidebar's left edge, the search pill and tools at the rail's right edge. Docs headings step 2.75rem (title), 1.5rem (h2, with space above and no rule), 1.1875rem (h3) at a 1.7 body leading; the scale lives in `theme.json` under `type`.
+The docs use Starlight's shell, but the sidebar, the article and the contents rail are one centred group with equal outer margins (`theme.json` `layout`: `docs-sidebar` 18rem, `docs-measure` 48rem, `docs-rail` 16rem; the article's text is about 75 characters wide at the 1.0625rem body size). The group stays put at every width: above 72rem the rail shows, below it the article takes the room. The header sits on the same group, the brand over the sidebar's left edge, the search pill and tools at the rail's right edge. Docs headings step 2.75rem (title), 1.5rem (h2, with space above and no rule), 1.1875rem (h3) at a 1.7 body leading.
 
 ## Elevation & Depth
 
-Flat. There are no shadows, no blur, and no layered surfaces. Depth is conveyed only by 1px hairlines and whitespace. The docs theme removes the borders, fills and shadow from Starlight's menu button and table-of-contents toggle so they sit as plain text on the page, and draws the search as a pill with a hairline outline.
+Depth is soft and low, and only on the landing page.
+
+- **Hero field.** Four radial gradients on `hero-base` (sky, mint, lilac, a top glow), masked to fade into the page at the foot, with a slowly drifting layer and a fine grain (an inline SVG noise filter at `hero-grain` opacity). It is pure CSS with no image and no request. The drift runs only under `prefers-reduced-motion: no-preference`.
+- **Pill nav.** A white pill (`nav-bg`) over the hero with a `glass-line` edge, a soft shadow and a backdrop blur.
+- **Cards and tiles.** A wash of `card-a`, `card-b` and the glows, with a 1px inner highlight and a faint inner line (`card-line`), no heavy border. Large cards carry a long, low shadow; tiles carry none.
+- **Closing band.** The hero's colours at card size.
+- **Scroll-in fades.** Section parts (`.rv`) rise 14px and fade in as they enter view. A script adds the class only when the visitor accepts motion and the browser has the observer, so nothing is hidden otherwise.
+- **Docs and the dashboard.** Flat. No shadows, blur or gradient. The docs theme removes the borders, fills and shadow from Starlight's menu button and table-of-contents toggle, and draws the search as a pill with a hairline outline.
 
 ### Named Rules
-**The Hairline Rule.** A boundary is a 1px `rule`-colored line on one or two sides of a row. Never a box, never a filled panel.
+**The Soft Light Rule.** Gradient, shadow, blur and motion belong to the landing page's hero, nav, cards and band. They never carry meaning and never appear in docs prose or the demo dashboard. Every moving part is off under `prefers-reduced-motion`.
+
+**The Hairline Rule.** In the docs, a boundary is a 1px `rule` line on one or two sides of a row, or nothing. Never a box, never a filled panel around prose.
 
 ## Shapes
 
-Square by default. The copy button, the docs copy-source button, the search pill and the theme toggle are rounded; the keyboard focus ring carries a 2px radius. Rows, rules, and the skip link are rectilinear. A state is a small dot in its tint and its name, the same everywhere (the card, the index rows, where a page is used, the sidebar); "any state" has a neutral dot. There are no state pills.
+Rounded and soft on the landing page; square and plain in the docs.
+
+- **Pills** (`rounded.pill`, fully round): the nav, buttons, eyebrow, chips, trace pills and the theme toggle.
+- **Cards** (`rounded.card`, 1.75rem): figure cards and the closing band. **Tiles** (`rounded.tile`, 1.25rem): counts, claims, Next steps. The claim icon sits in a 2.75rem rounded square.
+- **Install bar and tabs:** a 12px bar, a 10px tab group with 7px selected tab; the copy button is 8px.
+- **Docs:** small radii only (`rounded.base`, 0.5rem; code chips 6px). The keyboard focus ring carries a 2px radius. Rows, rules and the skip link are rectilinear.
+- **States** are a small dot in the state's tint plus its name, the same everywhere (the card, the index rows, where a page is used, the sidebar); "any state" has a neutral dot.
 
 ## Components
 
 ### Buttons
-- **Shape:** 8px radius, solid ink fill with paper text, minimum height 2.75rem for touch.
-- **Copy (the only filled button):** 0.875rem at weight 650 with a copy glyph, sits right of the command inside the install bar.
+- **Primary pill:** solid `ink` fill with `bg` text, 650 weight, minimum height 2.75rem. In the hero and the closing band, "Follow the tutorial" is primary and "Try the demo dashboard" is the quiet pill (glass fill, light edge).
+- **Copy:** 650 weight with a copy glyph, an outlined 8px button at the right of the command inside the install bar.
 - **Theme toggle:** a quiet text button, muted like the header links (see Theme Toggle below).
-- **Hover:** a slight fade. **Focus:** 2px blue outline with 3px offset.
-- **Status:** a polite live region under the command announces "Copied" for 2.5s in the label style.
+- **Hover:** a slight fade. **Focus:** 2px accent outline with 3px offset.
+- **Status:** a polite live region under the command announces "Copied" for 2.5s.
 
 ### Links
-Blue, underline at 1px with 0.18em offset, 2px on hover. Header links are muted, un-underlined, and turn to ink on hover.
+Deep green, underline at 1px with 0.18em offset, 2px on hover. Header links are muted, un-underlined, and turn to ink on hover.
 
 ### Navigation
-A wrapping row of text links in a header: brand in 650 weight at left, links muted in a 1.25rem gap, 0.65rem vertical padding for tap size. No background, no border. In the docs, the current sidebar page is blue-deep at weight 650 with no pill.
+Landing: a floating white pill over the hero, brand at left in 650 weight, muted links (Tutorial, Playbooks, Skills, Guide, Demo, Install, GitHub) and the theme toggle at the end; on a phone it keeps its shape with a smaller radius. Docs: Starlight's header on the docs group, no pill. The current sidebar page is accent-high at weight 650 with no pill.
+
+### Cards and tiles
+A card or tile is a rounded surface on the card wash (see Elevation). The landing page uses them for the figures, the four counts, the three claims (each with a line icon in a rounded square), the Next steps (numbered by a round accent badge) and the closing band. The icons are inline SVG line icons from `src/lib/icons.mjs`, drawn in `currentColor`; they are not emoji and load nothing. Documentation prose is never put in a card.
+
+### Chips
+A pill in `sel` with accent text and a faint accent ring, used for the "any state" links and the trace pills. A chip is a link or a selected state, not decoration.
 
 ### Signature: Install Bar
-A segmented control of the four hosts (native radio inputs, so arrow keys work and no script switches them), above one bordered bar holding a `$` prompt, the selected host's command in monospace and the Copy button. Below it, a ledger of four large tabular numerals (playbooks, principles, critic agent, domain skills), each a link, split by hairlines.
+A segmented control of the four hosts (native radio inputs, so arrow keys work and no script switches them) in a glass tab group, above one frosted bar holding a `$` prompt, the selected host's command in monospace and the Copy button. It sits in the hero under the two buttons and is the page's one install action.
+
+### Signature: Hero
+A centred headline with one italic serif accent word, a lead, two pill buttons and the install bar, over the gradient field. Copy lives in `copy.json`, colours in `theme.json`.
+
+### Signature: Section Header
+Every landing section opens with the same centred header: an eyebrow pill, a headline with one Instrument Serif Italic accent word, a one-line lead. It is centred on the same axis as the cards under it.
 
 ### Signature: Figures
-The one place the page uses tint, frames and depth. Text stays on plain white with hairlines; a figure may sit on a flat tinted panel (no gradient mesh) and break out of the text measure (up to 74rem). Figures are drawn as real objects, not boxes and arrows, and each one can be clicked where the click shows something true. The run cabinet (hero) is an isometric filing cabinet drawn at build time with the vendored anatomy kit (MIT, `site/src/vendor/anatomy/`): each drawer is a run, each tab a file from the analysis-run playbook, with the same files in a button list beside it for keyboard and touch. Opening a drawer closes the others; Run again fills a new drawer and leaves the old ones alone. Slate neutrals, with the link blue only on the selected file. The three claims are plain text. The evidence trace is a sentence whose numbers are radio inputs; picking one shows its path through the report and a run to the raw files. The state line is an isometric track with five stations (one per state, tinted by state), a gate between each pair and a cart that carries the README, so the project's state is the cart's position. Picking a station (or a tab, which is a native radio so it works without script) shows what runs in it: each playbook with its one-line use from `docs/references/playbooks.md`, and the checkpoints inside write. A small simulation lets you move the project: forward asks for an exit review (project-admin) and your approval, then the gate lifts and the cart rolls through; going back needs a reason, which goes in the state log. It is captioned as a simplified example. Each state has one tint with a light and a dark pair (`site/config/theme.json`, `states`); colour there means the state and nothing else, and the same tints mark a playbook's states on its docs page. Figures are HTML and CSS, with SVG only for the plots, diagrams and connectors, and an "Example" label wherever the values are made up. File names, state names, focus lines and checkpoint names come from the repo through `collect.mjs`, so a figure cannot drift from it.
+The one place the landing page uses depth beyond the card wash. A figure sits in a large rounded card and may break out of the text measure (up to 74rem). Figures are drawn as real objects, not boxes and arrows, and each one can be clicked where the click shows something true. They use the isometric palette in `theme.json` (`isoscope`): mint and teal solids with ink linework, lavender paper for files, and the accent green for the selected file, the lit lamp and the lit card. Only tokens change the colours; the four-tone shading and painter's order live in `ISO_RULES` (`site/src/lib/figures/`). The run cabinet (first figure) is an isometric filing cabinet drawn at build time with the vendored anatomy kit (MIT, `site/src/vendor/anatomy/`): each drawer is a run, each tab a file from the analysis-run playbook, with the same files in a button list beside it for keyboard and touch. Opening a drawer closes the others; Run again fills a new drawer and leaves the old ones alone. The three claims are tiles with line icons, not a figure. The evidence trace is a sentence whose numbers are radio inputs; picking one shows its path through the report and a run to the raw files. The state line is an isometric track with five stations (one per state, tinted by state), a gate between each pair and a cart that carries the README, so the project's state is the cart's position. Picking a station (or a tab, which is a native radio so it works without script) shows what runs in it: each playbook with its one-line use from `docs/references/playbooks.md`, and the checkpoints inside write. A small simulation lets you move the project: forward asks for an exit review (project-admin) and your approval, then the gate lifts and the cart rolls through; going back needs a reason, which goes in the state log. It is captioned as a simplified example. Each state has one tint with a light and a dark pair (`site/config/theme.json`, `states`); colour there means the state and nothing else, and the same tints mark a playbook's states on its docs page. Figures are HTML and CSS, with SVG only for the plots, diagrams and connectors. Each figure has one short sans caption, and an "Example" label (for instance "An example with made-up numbers and file names") wherever values are made up; the 38 % trace is labelled made up. File names, state names, focus lines and checkpoint names come from the repo through `collect.mjs`, so a figure cannot drift from it.
+
+### Signature: Closing Band
+The hero's colours at card size, above the footer: a centred headline with an accent word, a line and the same two pill buttons (Follow the tutorial, Try the demo dashboard).
+
+### Signature: Demo Dashboard
+`/demo/` is a separate page, not part of the landing page's look. `scripts/build_demo.py` regenerates it from the example project with the real plugin scripts, every number read from the run's CSV, the words marked as example. It follows `skills/research-mode/references/dashboard-style.md`: white page, grey sidebar, flat blocks, system fonts, monochrome line icons, no network, no web fonts, no entrance animation. It is excluded from the site's 600 KB source budget and capped at 3 MB by `check_site.py`.
 
 ### Docs surface
 Read mode: comprehension first. Everything here is built from the repo by `scripts/collect`, so it cannot drift.
@@ -192,20 +298,26 @@ One button at the end of the landing header (and at the end of the docs header, 
 ### Signature: Source Line
 The docs' provenance is one small line at the foot of a page in the body font, with the file as an accent-coloured link and the commit that last changed it. It replaces the old margin of mono labels in the right rail.
 
+
 ## Do's and Don'ts
 
 ### Do:
-- **Do** separate content with 1px `rule` hairlines and spacing, not containers.
-- **Do** keep blue for interactive things and focus rings only.
-- **Do** define every new color for both light and dark.
-- **Do** set commands, gates and evidence labels in monospace and wrap long ones.
-- **Do** keep touch targets at least 2.75rem tall and keep 390px free of sideways scroll.
+- **Do** use one accent (deep green, `colors.link`) for links, chips, selected states and focus rings, and define every new colour for both light and dark in `theme.json`.
+- **Do** keep gradients, soft shadows, blur and rounded cards to the landing page's hero, nav, cards, tiles and closing band, with a centred section header over each.
+- **Do** use at most one Instrument Serif Italic accent word per heading.
+- **Do** keep docs pages quiet: hairlines and spacing, no boxes around prose.
+- **Do** set commands, file names, gates and evidence labels in monospace and wrap long ones.
+- **Do** label made-up values "Example" wherever a figure or page shows them.
+- **Do** turn every animation and transition off under `prefers-reduced-motion`, and never hide content without script.
+- **Do** keep touch targets at least 2.75rem tall and keep 360px free of sideways scroll.
 - **Do** point claims at their source file with the source line.
 
 ### Don't:
-- **Don't** wrap rows in cards or use equal-width feature grids; the landing is a sheet, not a card row.
-- **Don't** add shadows, gradients, blur, or animation; the system has none.
-- **Don't** add a second accent color or a cream-and-terracotta palette.
-- **Don't** use emoji or icon glyphs as decoration.
-- **Don't** hardcode counts; they come from the plugin data at build time.
+- **Don't** put cards, gradients, shadows or blur on docs prose, the section indexes, the answer card or the demo dashboard.
+- **Don't** let a gradient, shadow or motion carry meaning, or add decoration outside the hero, nav, cards, tiles and band.
+- **Don't** add a second accent colour or a cream-and-terracotta palette, or use the pastel washes as text or control colours.
+- **Don't** use emoji or icon glyphs as decoration; line icons are inline SVG and mark a claim.
+- **Don't** set prose or captions in monospace, or use a second serif or italic outside the one accent word.
+- **Don't** load a font, image or script from another host; fonts are self-hosted and the pages make no network calls.
+- **Don't** hardcode counts or colours; counts come from the generated model and colours from `theme.json`.
 - **Don't** describe or name another product to explain a look; use plain words.
