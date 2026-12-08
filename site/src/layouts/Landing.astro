@@ -5,6 +5,7 @@ import '../styles/base.css';
 import Header from '../components/landing/Header.astro';
 import Footer from '../components/landing/Footer.astro';
 import { to } from '../lib/url.mjs';
+import reveal from '../scripts/reveal.js?raw';
 const { head, skip } = copy;
 ---
 <!doctype html>
@@ -26,5 +27,6 @@ const { head, skip } = copy;
       <slot />
     </main>
     <Footer />
+    <script is:inline set:html={reveal}></script>
   </body>
 </html>

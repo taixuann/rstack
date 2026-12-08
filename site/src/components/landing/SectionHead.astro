@@ -1,0 +1,12 @@
+---
+// A centred section header: an eyebrow label, a headline with one accent word and a one-line lead.
+import Accent from './Accent.astro';
+import { inline } from '../../lib/text.mjs';
+import './SectionHead.css';
+const { id, eyebrow, heading, text } = Astro.props as { id: string; eyebrow: string; heading: string; text?: string };
+---
+<div class="sechead rv">
+  <p class="eyebrow">{eyebrow}</p>
+  <h2 id={id}><Accent text={heading} /></h2>
+  {text && <p class="lede" set:html={inline(text)} />}
+</div>

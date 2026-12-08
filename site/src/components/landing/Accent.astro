@@ -1,0 +1,6 @@
+---
+// Text with one "*accent*" word set in the accent face. Used by every heading that has one.
+const { text } = Astro.props as { text: string };
+const parts = text.split(/\*([^*]+)\*/);
+---
+{parts.map((part, i) => (i % 2 ? <em>{part}</em> : part))}

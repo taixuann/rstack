@@ -1,0 +1,8 @@
+/* two next steps, numbered by the list */
+.steps2 { list-style: none; counter-reset: s; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.steps2 li { counter-increment: s; padding: 1.5rem 1.75rem; }
+.steps2 li::before { content: counter(s); display: grid; place-items: center; width: var(--badge); height: var(--badge); margin-bottom: 0.9rem; border-radius: 50%; background: var(--link); color: var(--bg); font-size: 0.8125rem; font-weight: 650; }
+.steps2 h3 { margin: 0 0 0.35rem; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; }
+.steps2 p { margin: 0; color: var(--mute); font-size: 0.9375rem; max-width: none; }
+.steps2 p a { color: var(--link); }
+@media (max-width: 40rem) { .steps2 { grid-template-columns: 1fr; } }

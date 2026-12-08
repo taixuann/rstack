@@ -21,8 +21,3 @@
 .hero h1 em { font: italic 400 1.12em/1 var(--italic); letter-spacing: -0.01em; color: var(--hero-accent); padding-right: 0.04em; }
 .hero p { margin-inline: auto; }
 .lead { max-width: var(--hero-lead); font-size: 1.125rem; color: var(--hero-mute); }
-.cta { margin: 1.75rem auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: 0 1.5rem; border-radius: var(--pill); background: var(--ink); color: var(--bg); font-weight: 650; font-size: 1rem; text-decoration: none; box-shadow: 0 8px 24px -10px var(--hero-shadow); }
-.btn:hover { opacity: 0.88; text-decoration: none; }
-.btn.quiet { background: var(--glass); color: var(--ink); border: 1px solid var(--glass-line); box-shadow: none; }
-.btn.quiet:hover { opacity: 1; background: var(--bg); }

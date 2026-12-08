@@ -33,11 +33,13 @@ const schemas = {
     hero: strs(['heading', 'lead', 'cta', 'ctaHref', 'demo', 'demoHref']),
     install: strs(['legend', 'copy', 'copied', 'failed']),
     ledger: obj({ label: str, items: z.array(obj({ count: z.enum(['playbooks', 'principles', 'agents', 'domainSkills']), text: str, href: str })).min(1) }),
-    claims: obj({ heading: str, items: z.array(strs(['heading', 'text'])).min(1) }),
-    sections: obj({ trail: strs(['heading', 'text']), states: strs(['heading', 'text']), next: strs(['heading', 'text']) }),
+    claims: obj({ heading: str, items: z.array(obj({ icon: z.enum(['folder', 'checks', 'pen']), heading: str, text: str })).min(1) }),
+    sections: obj({ trail: strs(['eyebrow', 'heading', 'text']), states: strs(['eyebrow', 'heading', 'text']) }),
+    next: obj({ eyebrow: str, heading: str, items: z.array(strs(['heading', 'text'])).length(2) }),
+    cta: strs(['heading', 'text', 'primary', 'primaryHref', 'demo', 'demoHref']),
     stateNotes: strs(['anyState', 'picker', 'sourceLabel', 'source']),
-    footer: strs(['licence', 'built', 'dirty']),
-    cabinet: obj({ ...strs(['heading', 'lead', 'filesLabel', 'again', 'full', 'status', 'caption']).shape, svg: strs(['label', 'plate', 'plateSub', 'drawer', 'drawerLabel']) }),
+    footer: strs(['label', 'licence', 'built', 'dirty']),
+    cabinet: obj({ ...strs(['eyebrow', 'heading', 'lead', 'filesLabel', 'again', 'full', 'status', 'caption']).shape, svg: strs(['label', 'plate', 'plateSub', 'drawer', 'drawerLabel']) }),
     trace: obj({
       ...strs(['legend', 'before', 'after', 'hint', 'draft', 'report', 'caption']).shape,
       steps: strs(['draft', 'report', 'run', 'raw']),
@@ -92,7 +94,10 @@ for (const [name, schema] of Object.entries(schemas)) {
   else errors.push(...result.error.issues.map(i => `${file}: ${i.path.join('.') || '(root)'}: ${i.message}`));
 }
 if (!errors.length) {
-  const { theme, figures } = config;
+  const { theme, figures, copy } = config;
+  for (const [where, h] of [['hero.heading', copy.hero.heading], ['sections.trail.heading', copy.sections.trail.heading], ['sections.states.heading', copy.sections.states.heading], ['cabinet.heading', copy.cabinet.heading], ['next.heading', copy.next.heading], ['cta.heading', copy.cta.heading]]) {
+    if (!/\*[^*]+\*/.test(h)) errors.push(`config/copy.json: ${where} has no *accent* word`);
+  }
   if (!theme.states[figures.track.start]) errors.push(`config/figures.json: track.start "${figures.track.start}" is not a state in theme.json`);
   if (figures.cabinet.filled > figures.cabinet.drawers) errors.push('config/figures.json: cabinet.filled is more than cabinet.drawers');
   if (figures.cabinet.open >= figures.cabinet.drawers) errors.push('config/figures.json: cabinet.open is not a drawer');

@@ -1,0 +1,7 @@
+/* eyebrow, headline and lead, centred on the same axis as the cards under them */
+.sechead { max-width: var(--sechead); margin: 0 auto 2.25rem; padding: 0 1rem; text-align: center; }
+.eyebrow { display: inline-block; margin: 0; padding: 0.25rem 0.8rem; border-radius: var(--pill); background: var(--sel); box-shadow: inset 0 0 0 1px var(--card-line); color: var(--link); font-size: 0.8125rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.5; }
+.sechead h2 { margin: 1rem 0 0.75rem; font-size: clamp(1.9rem, 1.2rem + 2.8vw, 3rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
+.sechead h2 em, .band h2 em { font: italic 400 1.12em/1 var(--italic); letter-spacing: -0.01em; color: var(--hero-accent); padding-right: 0.04em; }
+.sechead .lede { margin: 0 auto; max-width: var(--measure-para); font-size: 1.0625rem; color: var(--mute); }
+.tile code { background: var(--sel); border-radius: 6px; padding: 0.05rem 0.3rem; color: var(--ink); white-space: nowrap; }

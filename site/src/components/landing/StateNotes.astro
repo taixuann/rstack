@@ -8,8 +8,8 @@ import './StateNotes.css';
 const { site, stateNotes } = copy;
 const { anyPhase } = model;
 ---
-<section class="wrap">
-  <p class="any">{stateNotes.anyState} {anyPhase.map((name, i) => <><a href={to(`playbooks/${name}/`)}>{name}</a>{i < anyPhase.length - 1 ? ', ' : '.'}</>)}</p>
+<div class="wide notes rv">
+  <p class="any">{stateNotes.anyState} {anyPhase.map(name => <a class="chip" href={to(`playbooks/${name}/`)}>{name}</a>)}</p>
   <p set:html={inline(stateNotes.picker)} />
   <p class="src lab">{stateNotes.sourceLabel} <a href={`${site.repo}/blob/main/${stateNotes.source}`}>{stateNotes.source}</a></p>
-</section>
+</div>

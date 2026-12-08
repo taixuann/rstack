@@ -8,5 +8,5 @@ const { ledger } = copy;
 const counts: Record<string, number> = model.counts;
 ---
 <nav class="ledger" aria-label={ledger.label}>
-  {ledger.items.map(item => <a href={href(item.href)}><b>{counts[item.count]}</b> <span>{item.text}</span></a>)}
+  {ledger.items.map(item => <a class="tile" href={href(item.href)}><b>{counts[item.count]}</b> <span>{item.text}</span></a>)}
 </nav>

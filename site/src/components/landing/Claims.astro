@@ -1,15 +1,19 @@
 ---
-// Three claims, each taken from the analysis-run playbook.
+// Three claims, each taken from the analysis-run playbook, as a row of tiles with a line icon each.
 import copy from '../../../config/copy.json';
+import { icons } from '../../lib/icons.mjs';
 import './Claims.css';
 const { claims } = copy;
 ---
 <section class="wide claims" aria-labelledby="claims">
-  <h2 id="claims" class="sr">{claims.heading}</h2>
-  {claims.items.map(claim => (
-    <div class="claim">
-      <h3>{claim.heading}</h3>
-      <p>{claim.text}</p>
-    </div>
-  ))}
+  <h2 id="claims" class="eyebrow rv">{claims.heading}</h2>
+  <div class="claim-row">
+    {claims.items.map(claim => (
+      <div class="tile claim rv">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={icons[claim.icon]} /></span>
+        <h3>{claim.heading}</h3>
+        <p>{claim.text}</p>
+      </div>
+    ))}
+  </div>
 </section>
