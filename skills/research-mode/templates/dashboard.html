@@ -260,6 +260,7 @@ const figsOf = id => FIGS.filter(f => f.analysis === id);
 const figOfRun = r => FIGS.find(f => f.analysis===r.analysis_rel && f.fig===r.figure);
 const FLAGS = Object.assign({}, D.flags || {}, store.get("flags", {}));
 const groups = [...new Set(D.analyses.map(a => a.group))];
+const aGroup = id => (D.analyses.find(x => x.id===id) || {}).group;
 const rawFile = rel => { const [,, date, name] = rel.split("/"); const d = D.raw.find(x => x.date===date); return d && d.files.find(f => f.n===name); };
 const provOf = a => (D.analyses.find(x => x.id===a) || {}).prov;
 
@@ -288,13 +289,14 @@ function renderLeft(){
   for(const g of groups){
     const as = D.analyses.filter(a => a.group===g && (!q || (a.id+" "+figsOf(a.id).map(f=>f.name).join(" ")).toLowerCase().includes(q)));
     if(!as.length) continue;
-    const open = q || openG.has(g) || (route.kind==="analysis" && route.id.startsWith(g+"/")) || (route.kind==="fig" && route.id.startsWith("analysis/"+g+"/"));
-    h += `<button class="item" data-g="${esc(g)}" data-go="group:${esc(g)}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span>${ic("folder")}<span class="lbl">${esc(g)}</span><span class="n">${as.length}</span></button>`;
+    const here = route.kind==="analysis" ? aGroup(route.id) : route.kind==="fig" ? aGroup((FIGS.find(f=>f.key===route.id)||{}).analysis) : null;
+    const flat = g==="", open = flat || q || openG.has(g) || here===g;  // a flat analysis (no group folder) sits directly under Analyses
+    if(!flat) h += `<button class="item" data-g="${esc(g)}" data-go="group:${esc(g)}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span>${ic("folder")}<span class="lbl">${esc(g)}</span><span class="n">${as.length}</span></button>`;
     if(open) for(const a of as){
       const fs = figsOf(a.id), showFigs = q || (route.kind==="analysis" && route.id===a.id) || (route.kind==="fig" && fs.some(f=>f.key===route.id));
-      h += item("analysis:"+a.id, "chart", a.name, fs.length, 1, cur("analysis",a.id));
+      h += item("analysis:"+a.id, "chart", a.name, fs.length, flat?0:1, cur("analysis",a.id));
       if(showFigs) for(const f of fs.filter(f=>!q||f.name.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)))
-        h += item("fig:"+f.key, "image", f.name, null, 2, cur("fig",f.key));
+        h += item("fig:"+f.key, "image", f.name, null, flat?1:2, cur("fig",f.key));
     }
   }
   h += `<button class="sec" data-go="rawlist:"><span>Raw data</span><span>${D.raw.reduce((n,d)=>n+d.files.length,0)}</span></button>`;
@@ -509,7 +511,7 @@ const anaStatus = a => { const l = figsOf(a.id).map(runOf).filter(Boolean); retu
 function vAnalyses(g){ const q = query.toLowerCase(), rows = D.analyses.filter(a => (!g||a.group===g) && (!q||a.id.toLowerCase().includes(q)));
   const crumbs = g ? [["Overview","home:"],["Analyses","analyses:"],g] : [["Overview","home:"],"Analyses"];
   return bar(...crumbs) + `<div class="page">${head("folder", g||"Analyses", prop("hash","Showing",`${rows.length} analyses`) + prop("info","What this is","Each row is one analysis folder with its figures, tables and runs. Click a row to open it."))}
-   <h2>Analyses <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Analysis</th><th>Group</th><th>Figures</th><th>Runs</th><th>Status</th></tr></thead>${rows.map(a=>`<tr class="click" data-go="analysis:${esc(a.id)}"><td class="title">${esc(a.name)}</td><td>${tag(a.group,techColor(a.group))}</td><td class="num">${figsOf(a.id).length}</td><td class="num">${D.runs.filter(r=>r.analysis_rel===a.id).length}</td><td>${status(anaStatus(a))}</td></tr>`).join("")}</table></div></div>`; }
+   <h2>Analyses <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Analysis</th><th>Group</th><th>Figures</th><th>Runs</th><th>Status</th></tr></thead>${rows.map(a=>`<tr class="click" data-go="analysis:${esc(a.id)}"><td class="title">${esc(a.name)}</td><td>${a.group?tag(a.group,techColor(a.group)):""}</td><td class="num">${figsOf(a.id).length}</td><td class="num">${D.runs.filter(r=>r.analysis_rel===a.id).length}</td><td>${status(anaStatus(a))}</td></tr>`).join("")}</table></div></div>`; }
 function vRawList(){ const q = query.toLowerCase(), rows = D.raw.filter(d => !q || d.files.some(f=>f.n.toLowerCase().includes(q)));
   return bar(["Overview","home:"],"Raw data") + `<div class="page">${head("calendar","Raw data",prop("hash","Folders",`${rows.length} dated folders, ${D.raw.reduce((n,d)=>n+d.files.length,0)} files`)+prop("lock","Read only","Raw files are never edited here."))}
    <h2>Folders <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Date</th><th>Files</th><th>Sealed</th><th>Techniques</th></tr></thead>${rows.map(d=>{const t={}; d.files.forEach(f=>t[f.t||"other"]=(t[f.t||"other"]||0)+1); return `<tr class="click" data-go="date:${esc(d.date)}"><td class="title mono">${esc(d.date)}</td><td class="num">${d.files.length}</td><td>${d.sealed?tag("Sealed","green"):tag("Not sealed","yellow")}</td><td>${Object.entries(t).map(([k,n])=>tag(`${k} ${n}`,techColor(k))).join(" ")}</td></tr>`}).join("")}</table></div></div>`; }
@@ -526,8 +528,8 @@ function vAnalysis(){ const a = D.analyses.find(x=>x.id===route.id); if(!a) retu
   const links = [link("Provenance page",a.prov,1), link("README",a.readme), link("Method",a.method)].filter(Boolean).join("");
   const figs = fview==="gallery" ? `<div class="gal">${fs.map(f=>figCard(f)).join("")}</div>`
     : `<div class="tbl"><table><thead><tr><th>Name</th><th>Status</th><th>Latest run</th><th>Approved</th></tr></thead>${fs.map(f=>{const r=runOf(f); return `<tr class="click" data-go="fig:${esc(f.key)}"><td class="title">${esc(f.name)}</td><td>${status(FLAGS[f.key]?.status||r?.status)}</td><td class="mono">${esc(r?.run_id||"")}</td><td>${r?(r.approved?"Yes":"No"):""}</td></tr>`}).join("")}</table></div>`;
-  return bar(["Overview","home:"],["Analyses","analyses:"],[a.group,"group:"+a.group],a.name) + `<div class="page">${head("chart", a.name,
-    prop("state","Status", latest.length ? (latest.every(r=>r.status==="verified") ? status("verified") : status("check-failed")) : status("")) + prop("folder","Group",`<span class="clk" data-go="group:${esc(a.group)}">${tag(a.group,techColor(a.group))}</span>`) +
+  return bar(["Overview","home:"],["Analyses","analyses:"],...(a.group ? [[a.group,"group:"+a.group]] : []),a.name) + `<div class="page">${head("chart", a.name,
+    prop("state","Status", latest.length ? (latest.every(r=>r.status==="verified") ? status("verified") : status("check-failed")) : status("")) + (a.group ? prop("folder","Group",`<span class="clk" data-go="group:${esc(a.group)}">${tag(a.group,techColor(a.group))}</span>`) : "") +
     prop("path","Path",`<span class="mono">analysis/${esc(a.id)}</span>`) + prop("hash","Contents",`${fs.length} figures, ${a.tables.length} tables, ${runs.length} runs`) + (links?prop("link","Open",links):""))}
    <h2>Figures <small>${fs.length}</small></h2>
    ${fs.length ? `<div class="dbhead"><button class="vtab ${fview==="gallery"?"on":""}" data-fv="gallery">${ic("grid")}Gallery</button><button class="vtab ${fview==="table"?"on":""}" data-fv="table">${ic("rows")}Table</button></div>${figs}` : `<p class="meta">No figures yet. Run the analysis to produce them.</p>`}
@@ -686,8 +688,9 @@ const taskHTML = t => { const toks = [...t.text.matchAll(/`([^`]+)`/g)].map(m=>m
    ${links.length?`<h3>Related</h3><div class="stack">${links.join("")}</div>`:""}<div class="stack"><button class="btn" id="taskBack">${ic("back")}Back to exit gate</button></div>
    <p class="meta">The dashboard is read only. Change a task in docs/rstack/tasks.md.</p>`; };
 document.addEventListener("click", e => { const b = e.target.closest("[data-task],#taskBack"); if(!b || e.target.closest("[data-cb]")) return;
-  if(b.id==="taskBack") selTask = null; else { const [k,a,bb] = b.dataset.task.split(":"); selTask = {k, a:+a, b:+bb}; }
-  document.querySelectorAll(".todo.sel").forEach(x => { x.classList.remove("sel"); x.querySelector(".tt").removeAttribute("aria-current"); }); if(selTask){ b.classList.add("sel"); b.querySelector(".tt").setAttribute("aria-current","true"); } renderRight(); });
+  const from = selTask; if(b.id==="taskBack") selTask = null; else { const [k,a,bb] = b.dataset.task.split(":"); selTask = {k, a:+a, b:+bb}; }
+  document.querySelectorAll(".todo.sel").forEach(x => { x.classList.remove("sel"); x.querySelector(".tt").removeAttribute("aria-current"); }); if(selTask){ b.classList.add("sel"); b.querySelector(".tt").setAttribute("aria-current","true"); } renderRight();
+  if(b.closest("#right")){ const t = selTask ? $("#taskBack") : from && $(`#right [data-task="${from.k}:${from.a}${from.k==="t"?":"+from.b:""}"] .tt`) || $("#right .tt"); if(t) t.focus(); } }); /* the panel was rebuilt under the focus */
 document.addEventListener("keydown", e => { if(e.key==="Enter" && e.target.matches && e.target.matches("[data-go][role=link]")){ e.preventDefault(); e.target.click(); } });
 const gateHTML = () => { const dn = D.exit_gate.filter(g=>tdone(tkey("g","","",g.text),g.done)).length;
   return `<h3>Exit gate for ${esc(D.state)}</h3>${D.exit_gate.length?`<div class="mono muted">${dn} of ${D.exit_gate.length}</div><div class="bar2"><i style="width:${100*dn/D.exit_gate.length}%"></i></div>${D.exit_gate.map((g,gi)=>todoRow(`g:${gi}`, `g:${gi}:0`, tdone(tkey("g","","",g.text),g.done), g.text, selTask&&selTask.k==="g"&&selTask.a===gi)).join("")}`:`<p class="meta">No gate checklist in docs/rstack/README.md.</p>`}

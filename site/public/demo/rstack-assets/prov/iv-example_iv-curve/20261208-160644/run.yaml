@@ -1,21 +1,21 @@
-run_id: 20261208-160112
+run_id: 20261208-160644
 analysis: iv-example
 analysis_rel: iv-example
 figure: iv-curve
 stage: main
 status: verified
 exit_code: 0
-started: '2026-12-08T16:01:12.683227'
-ended: '2026-12-08T16:01:14.220987'
+started: '2026-12-08T16:06:44.367681'
+ended: '2026-12-08T16:06:46.345009'
 selected_ids:
 - a1
 - a2
 - a3
 outputs:
-  figures/iv-curve/iv-curve.pdf: cff2b9c13dda521ab667302b0ac581c2f6e774bcc17e05e491299c1f04f99be8
-  figures/iv-curve/iv-curve.png: 31345ce085647b13af91df20fc5e8d2ed77177636f31eec9e975c7f9aa08e583
-  figures/iv-curve/iv-curve.svg: f7262640242639bb06f6eccfd59ea62a1a1aa6d061301d7d42861d7d19d6d82c
-  figures/iv-curve/iv-curve.yaml: 2d10a8306b91ebdbc74e4e7f7823715a80f8606c34ff32b6d64ca3a3e5b393d8
+  figures/iv-curve/iv-curve.pdf: ececf47c5ea35d69c863e8c4da96334b01bd97165c9eff54cb022710c0d4aaa0
+  figures/iv-curve/iv-curve.png: 00ebcf3a22e2fd8c7de94a1e61f56cc6b9874fb66cda859692e00392d0a11e22
+  figures/iv-curve/iv-curve.svg: ddcefb8df0d38bf47ba22506366d19318d4137d7846cd6431ddee39e2c3b02b5
+  figures/iv-curve/iv-curve.yaml: 2056479e7d80b960cce11c7863f14c6186d124f7288bb0a2a93d332fa9244c79
   figures/iv-curve/iv-curve_data/a1_x.csv: 92cd38472eee1f038041f5ac03888b21172c9a30e387d2655ae9b7478d0009c6
   figures/iv-curve/iv-curve_data/a1_y.csv: bbd09035b2504ed33448a338eb0169202f514ac0823f7484bbd27acf171bf56b
   figures/iv-curve/iv-curve_data/a2_x.csv: 92cd38472eee1f038041f5ac03888b21172c9a30e387d2655ae9b7478d0009c6
