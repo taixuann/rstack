@@ -1,4 +1,0 @@
-{
-  "title": { "heading": "Start a project", "command": "/rstack:init" },
-  "closing": { "heading": "Next: read and scope" }
-}
