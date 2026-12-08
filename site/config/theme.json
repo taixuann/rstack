@@ -73,7 +73,7 @@
     },
     "mono": { "fallback": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }
   },
-  "layout": { "measure": "44rem", "wide": "74rem", "docs-measure": "48rem", "docs-sidebar": "18rem", "docs-rail": "16rem", "card-label": "7.5rem", "dot": "0.5rem", "docs-search": "14rem", "step-number": "1.5rem", "measure-narrow": "40rem", "measure-para": "38rem", "hero": "68rem", "nav": "50rem", "preview": "60rem", "hero-lead": "36rem", "hero-title": "18em", "head": "12rem", "pill": "62rem", "cab-side": "15rem", "trace-dot": "1.1rem", "track-dot": "1.35rem", "track-panel": "16rem", "track-label": "11rem", "track-step": "1.4rem", "hit": "2.75rem", "radius": "0.5rem", "caret": "0.9em", "icon": "0.9rem" },
+  "layout": { "measure": "44rem", "wide": "74rem", "docs-measure": "48rem", "docs-sidebar": "18rem", "docs-rail": "16rem", "card-label": "7.5rem", "dot": "0.5rem", "docs-search": "14rem", "step-number": "1.5rem", "measure-narrow": "40rem", "measure-para": "38rem", "hero": "68rem", "nav": "50rem", "hero-lead": "36rem", "hero-title": "18em", "head": "12rem", "pill": "62rem", "cab-side": "15rem", "trace-dot": "1.1rem", "track-dot": "1.35rem", "track-panel": "16rem", "track-label": "11rem", "track-step": "1.4rem", "hit": "2.75rem", "radius": "0.5rem", "caret": "0.9em", "icon": "0.9rem" },
   "type": { "docs-title": "clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem)", "docs-body": "1.0625rem", "docs-h2": "1.5rem", "docs-h3": "1.1875rem", "docs-h4": "1.0625rem", "docs-leading": "1.7" },
   "starlight": {
     "all": {

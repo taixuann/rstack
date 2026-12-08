@@ -1,8 +1,7 @@
 ---
 // The first screen: a soft gradient field, the headline with one accent word, one call to action,
-// the install line and a frame from the recorded walkthrough. Every word comes from config/copy.json.
+// and the install line. Every word comes from config/copy.json.
 import copy from '../../../config/copy.json';
-import { to } from '../../lib/url.mjs';
 import { href } from '../../lib/text.mjs';
 import InstallBar from './InstallBar.astro';
 import Ledger from './Ledger.astro';
@@ -18,16 +17,6 @@ const parts = hero.heading.split(/\*([^*]+)\*/);
     <p class="lead">{hero.lead}</p>
     <p class="cta"><a class="btn" href={href(hero.ctaHref)}>{hero.cta}</a></p>
     <InstallBar />
-    <figure class="preview">
-      <a class="shot" href={href(hero.ctaHref)}>
-        <img src={to('video/full-walkthrough-poster.png')} width="1280" height="720" alt={hero.previewAlt} decoding="async" />
-        <span class="watch">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" /></svg>
-          {hero.previewLink}
-        </span>
-      </a>
-      <figcaption>{hero.previewNote}</figcaption>
-    </figure>
   </div>
 </section>
 <div class="wrap"><Ledger /></div>

@@ -24,9 +24,3 @@
 .cta { margin: 1.75rem auto 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--hit); padding: 0 1.5rem; border-radius: var(--pill); background: var(--ink); color: var(--bg); font-weight: 650; font-size: 1rem; text-decoration: none; box-shadow: 0 8px 24px -10px var(--hero-shadow); }
 .btn:hover { opacity: 0.88; text-decoration: none; }
-.preview { max-width: var(--preview); margin: 2.75rem auto 0; }
-.shot { display: block; border-radius: 1.1rem; text-decoration: none; color: var(--ink); }
-.shot img { display: block; width: 100%; height: auto; border-radius: 1.1rem; border: 1px solid var(--glass-line); box-shadow: 0 40px 90px -30px var(--hero-shadow), 0 8px 24px -12px var(--hero-shadow); }
-.watch { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--hit); margin-top: 0.5rem; font-weight: 650; font-size: 0.9375rem; }
-.shot:hover .watch { text-decoration: underline; }
-.preview figcaption { margin: 0 auto; max-width: var(--measure-narrow); font-size: 0.875rem; color: var(--hero-mute); }
