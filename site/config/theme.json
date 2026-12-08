@@ -10,7 +10,19 @@
     "s-base": { "light": "#f4f6fb", "dark": "#1b1c22" },
     "accent-low": { "light": "#dfe5fb", "dark": "#1d2a5c" },
     "accent": { "light": "#2a4fd6", "dark": "#5f7de8" },
-    "accent-high": { "light": "#1c3aa8", "dark": "#aebcff" }
+    "accent-high": { "light": "#1c3aa8", "dark": "#aebcff" },
+    "hero-base": { "light": "#e9f1fa", "dark": "#13171c" },
+    "hero-sky": { "light": "#bcd9f3", "dark": "#1f4863" },
+    "hero-mint": { "light": "#c2e9d5", "dark": "#1b4c42" },
+    "hero-lilac": { "light": "#d6dcf7", "dark": "#2e3475" },
+    "hero-glow": { "light": "#ffffff", "dark": "#2a4a5e" },
+    "hero-accent": { "light": "#175a47", "dark": "#93e6c8" },
+    "hero-mute": { "light": "#3d4048", "dark": "#c1c4cd" },
+    "hero-shadow": { "light": "rgb(28 58 92 / 0.38)", "dark": "rgb(0 0 0 / 0.65)" },
+    "hero-grain": { "light": "0.32", "dark": "0.3" },
+    "glass": { "light": "rgb(255 255 255 / 0.62)", "dark": "rgb(22 26 32 / 0.62)" },
+    "glass-line": { "light": "rgb(255 255 255 / 0.95)", "dark": "rgb(255 255 255 / 0.2)" },
+    "nav-bg": { "light": "rgb(255 255 255 / 0.9)", "dark": "rgb(28 32 39 / 0.84)" }
   },
   "states": {
     "explore": { "tint": { "light": "#e6edfc", "dark": "#1e2749" }, "ink": { "light": "#2c47ab", "dark": "#9db1ff" } },
@@ -51,9 +63,17 @@
       "weight": "100 900",
       "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
     },
+    "italic": {
+      "family": "Instrument Serif",
+      "fallback": "ui-serif, Georgia, \"Times New Roman\", serif",
+      "file": "src/assets/fonts/instrument-serif-latin-italic.woff2",
+      "weight": "400",
+      "style": "italic",
+      "unicodeRange": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+    },
     "mono": { "fallback": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }
   },
-  "layout": { "measure": "44rem", "wide": "74rem", "docs-measure": "48rem", "docs-sidebar": "18rem", "docs-rail": "16rem", "card-label": "7.5rem", "dot": "0.5rem", "docs-search": "14rem", "step-number": "1.5rem", "measure-narrow": "40rem", "measure-para": "38rem", "hero": "62rem", "cab-side": "15rem", "trace-dot": "1.1rem", "track-dot": "1.35rem", "track-panel": "16rem", "track-label": "11rem", "track-step": "1.4rem", "hit": "2.75rem", "radius": "0.5rem", "caret": "0.9em", "icon": "0.9rem" },
+  "layout": { "measure": "44rem", "wide": "74rem", "docs-measure": "48rem", "docs-sidebar": "18rem", "docs-rail": "16rem", "card-label": "7.5rem", "dot": "0.5rem", "docs-search": "14rem", "step-number": "1.5rem", "measure-narrow": "40rem", "measure-para": "38rem", "hero": "68rem", "nav": "50rem", "preview": "60rem", "hero-lead": "36rem", "hero-title": "18em", "head": "12rem", "pill": "62rem", "cab-side": "15rem", "trace-dot": "1.1rem", "track-dot": "1.35rem", "track-panel": "16rem", "track-label": "11rem", "track-step": "1.4rem", "hit": "2.75rem", "radius": "0.5rem", "caret": "0.9em", "icon": "0.9rem" },
   "type": { "docs-title": "clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem)", "docs-body": "1.0625rem", "docs-h2": "1.5rem", "docs-h3": "1.1875rem", "docs-h4": "1.0625rem", "docs-leading": "1.7" },
   "starlight": {
     "all": {

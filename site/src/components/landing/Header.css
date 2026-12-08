@@ -1,7 +1,10 @@
-header .wrap { position: relative; display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; padding-top: 0.5rem; }
+/* A white pill that floats over the top of the hero. Landing only; the docs have their own header. */
+header { position: relative; z-index: 3; padding: 0.75rem 1rem 0; }
+header .wrap { position: relative; display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-items: center; max-width: var(--nav); padding: 0.2rem 0.5rem 0.2rem 1.25rem; background: var(--nav-bg); border: 1px solid var(--glass-line); border-radius: var(--pill); box-shadow: 0 10px 30px -14px var(--hero-shadow); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 header strong { margin-right: auto; font-weight: 650; padding: 0.65rem 0; }
-header a { color: var(--mute); text-decoration: none; padding: 0.65rem 0; }
+header a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--hit); min-height: var(--hit); color: var(--mute); text-decoration: none; padding: 0.65rem 0; }
 header a:hover { color: var(--ink); }
+header .theme-toggle { margin-right: 0; }
 @media (max-width: 30rem) { header strong { flex-basis: 100%; padding-bottom: 0; } }
-@media (max-width: 30rem) { header .theme-toggle { position: absolute; top: 0; right: 1rem; } }
-@media (max-width: 30rem) { header .wrap { column-gap: 0.65rem; } }
+@media (max-width: 30rem) { header .theme-toggle { position: absolute; top: 0.2rem; right: 0.5rem; } }
+@media (max-width: 30rem) { header .wrap { column-gap: 0.4rem; border-radius: 1.5rem; padding-inline: 0.85rem; } header a { font-size: 0.875rem; } }
