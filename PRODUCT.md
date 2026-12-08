@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Delegated: Astro for the landing page plus Starlight for the docs section, built from the repo's own markdown. The user was offered the choice and left it to the implementer. The site code lives in `site/` inside this repository. Hosting is undecided: Vercel with root directory `site/` is the recommendation, GitHub Pages (with a `/rstack` base path) the fallback.
+Delegated: Astro for the landing page plus Starlight for the docs section, built from the repo's own markdown. The user was offered the choice and left it to the implementer. The site code lives in `site/` inside this repository. Hosting is GitHub Pages, under a `/rstack` base path (a merge to `main` deploys it).
 
 ## Users
 
@@ -42,7 +42,8 @@ Every number in a result is verified against a file, and the work is labelled by
 - Repository rules: the plugin check keeps a list of retired names that must not appear in repo files, so describe visual styles in plain words and avoid brand names of other products.
 - The built site must add little to the plugin install size; `node_modules` and `dist` stay out of git.
 - No network calls in built pages beyond what the host needs.
-- Undecided: hosting, custom domain, analytics (default none).
+- Undecided: custom domain, analytics (default none).
+- The site has two voices. The landing page persuades: a soft gradient hero, rounded cards and isometric figures, one deep green accent. The docs are read: quiet, ruled, no boxes around prose. `/demo/` is a generated try-it dashboard on example data, with its own flat style (`skills/research-mode/references/dashboard-style.md`). `DESIGN.md` has the rules for each.
 
 ## Brand Commitments
 
@@ -58,9 +59,9 @@ Name is lowercase `rstack`. Author is taixuann, licence MIT. Voice is plain and 
 1. Show the evidence, not the claim: wherever the site states something about rstack, it points to the file that backs it.
 2. Two clicks from the landing page to any playbook, skill or guide chapter.
 3. Generated from the repo, never copied by hand, so the site cannot disagree with the plugin.
-4. Quiet by default: reading and finding come before decoration.
+4. Quiet where people read: the docs and the demo have no decoration. The landing page may be soft and bright (gradient, rounded cards, one accent word in italic serif), but decoration never carries meaning and never delays the install command or the way to a playbook.
 5. Install before explain: the one-line install per host is always within reach.
 
 ## Accessibility & Inclusion
 
-Keyboard focus visible everywhere, reduced-motion respected, light and dark mode, no horizontal scroll at 390px width. Readers include non-native English speakers, so copy stays plain.
+Keyboard focus visible everywhere, reduced-motion respected (the hero drift, scroll-in fades and hover lifts all stop, and nothing is hidden without script), light and dark mode, no horizontal scroll at 390px width. Readers include non-native English speakers, so copy stays plain.
