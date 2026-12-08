@@ -11,6 +11,16 @@ npm run check     # build, then python3 ../scripts/check_site.py
 
 Set `SITE_BASE=/rstack` to build for the GitHub Pages path.
 
+## The demo dashboard
+
+`public/demo/` is the project dashboard the plugin writes, on example data, served at `/demo/`. It is generated, committed output: CI does not run the plugin. To refresh it after a change to `skills/research-mode/` or `video/fixtures/`, run from the repo root:
+
+```sh
+python3 scripts/build_demo.py --venv path/to/figrecipe/.venv   # a venv with figrecipe, matplotlib, pandas
+```
+
+The script builds the example project in a scratch folder with the plugin's own scripts (the `init`, `explore`, `design` and `analysis` stages of `video/src/config/capture.json`, then `rstack_run.py tick`, `sync_readme_tasks.py`, `show` and `check_layout.py`). It stops at the `analysis` state: the `write` state needs an exit review and a referee pass that nobody ran on the example. `scripts/demo_content.py` holds the example's own words (question, hypotheses, procedure, decisions, ticks); every number in them is read from the run's output, and the text says it is an example. It renders the result with `rstack_dashboard.py --demo`. `scripts/demo_clock.py` fixes the clock, the uuids and the svg ids for the build, so a rebuild writes the same bytes; the run id `20261001-090001` comes from that pinned clock, not from a real run date. The run's platform line is replaced by a note and the scratch folder is cut from the paths. `--keep DIR` also copies the built project to `DIR` so you can read it. `--venv` defaults to `video/.capture/tools/figrecipe/.venv` or `$RSTACK_FIGRECIPE_VENV`. `check_site.py` fails if `public/demo/` holds more than 3 MB, a private project name, an absolute local path, an email address or a load from another host. The folder does not count toward the 600 KB source budget.
+
 ## What to edit
 
 | To change | Edit |

@@ -1,0 +1,36 @@
+run_id: 20261001-090001
+analysis: iv-example
+analysis_rel: iv-example
+figure: iv-curve
+stage: main
+status: verified
+exit_code: 0
+started: '2026-10-01T09:00:02'
+ended: '2026-10-01T09:00:03'
+selected_ids:
+- a1
+- a2
+- a3
+outputs:
+  figures/iv-curve/iv-curve.pdf: 7dee26f0e696dd4a2d11223a1f1ed558089930b763c8ce29421fecd49dedfe50
+  figures/iv-curve/iv-curve.png: fa300820423ff6fc33041caca03adfe8d9576f0e4c69664d28981ddf4c653e4b
+  figures/iv-curve/iv-curve.svg: 7c26f1787817e91989f1869b3e8404a169eca241d957e6f4216e3ec3a79ab5d8
+  figures/iv-curve/iv-curve.yaml: 8772ffaaa92369e136e8a0edc5c6d9307e09633b8914fb888d19a99a86e4e373
+  figures/iv-curve/iv-curve_data/a1_x.csv: 92cd38472eee1f038041f5ac03888b21172c9a30e387d2655ae9b7478d0009c6
+  figures/iv-curve/iv-curve_data/a1_y.csv: bbd09035b2504ed33448a338eb0169202f514ac0823f7484bbd27acf171bf56b
+  figures/iv-curve/iv-curve_data/a2_x.csv: 92cd38472eee1f038041f5ac03888b21172c9a30e387d2655ae9b7478d0009c6
+  figures/iv-curve/iv-curve_data/a2_y.csv: 1d0a7cd33e5d43ba7fae39bc56a8a169c5b7581228992b656f852b254f54c619
+  figures/iv-curve/iv-curve_data/a3_x.csv: 92cd38472eee1f038041f5ac03888b21172c9a30e387d2655ae9b7478d0009c6
+  figures/iv-curve/iv-curve_data/a3_y.csv: c1de1f0d9624e0f20993ee99cc2b4c1a531bfc5b259aae4bb8e3d5bc05524916
+  tables/iv-curve_resistance.csv: 8818a45a2b3f909f591d069988dd5bd6e807f0610664059ce8880f556d34692f
+problems: []
+lib:
+  figrules.py: bc378ea6e5d0e47ea22b51605ed150baccdee699375ef94d8f068ea780b96720
+  load.py: 73a4643f6ac308e2443b2bf215c8d9946cc9161d4108f0b24ac234419291a2e2
+  style.py: b2cfa522ecd3e57183590ff167e33416c5e99c41de0fea8474311736ebe6f1f7
+presets:
+- nature-single.yaml
+style_overrides: []
+warnings: []
+note: example run
+approved_by_user: '2026-10-01T09:00:01'
