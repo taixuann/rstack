@@ -11,6 +11,7 @@
     document.documentElement.dataset.theme = mode === 'auto' ? (dark.matches ? 'dark' : 'light') : mode;
     btn.dataset.mode = mode;
     btn.querySelector('.theme-name').textContent = names[mode];
+    btn.setAttribute('aria-label', btn.dataset.label + ': ' + names[mode]);
   };
   apply();
   btn.addEventListener('click', function () {
