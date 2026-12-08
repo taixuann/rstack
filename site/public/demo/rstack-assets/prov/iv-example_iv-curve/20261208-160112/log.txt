@@ -1,0 +1,9 @@
+start: 2026-12-08T16:01:12.683227
+end: 2026-12-08T16:01:14.220987
+exit: 0
+--- stdout ---
+a1: n=11 points, resistance from slope = 100.0 ohm
+a2: n=11 points, resistance from slope = 105.0 ohm
+a3: n=11 points, resistance from slope = 98.0 ohm
+--- stderr ---
+SUCC: Saved: figures/iv-curve/iv-curve.{png,yaml} (Reproducibility Validation: PASSED)

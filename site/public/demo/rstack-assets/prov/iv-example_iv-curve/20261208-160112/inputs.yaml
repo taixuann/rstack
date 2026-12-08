@@ -1,0 +1,19 @@
+inputs:
+- id: a1
+  path: data/raw/2026-09-24/20260924-103615_keithley-2400.dual-sweep_[a.1]_iv.dual-sweep_r.[example].txt
+  label: Example device a.1
+  legend: a.1
+  use: example data
+  sha256: ff3e2974d6c0e0e191ae7c8ee809fb44863365f71af6b7203c1de57ab18a9545
+- id: a2
+  path: data/raw/2026-09-24/20260924-105207_keithley-2400.dual-sweep_[a.2]_iv.dual-sweep.txt
+  label: Example device a.2
+  legend: a.2
+  use: example data
+  sha256: 2d7e0ed097bdb2264ceba344f2cff59ce7656d257e3482a74bb5e361d9c907a7
+- id: a3
+  path: data/raw/2026-09-24/20260924-111500_keithley-2400.dual-sweep_[a.3]_iv.dual-sweep.txt
+  label: Example device a.3
+  legend: a.3
+  use: example data
+  sha256: 0d54616f70394851e93bc5fb8b9426af34d6d0cf32970765e05436170ba2cbbf

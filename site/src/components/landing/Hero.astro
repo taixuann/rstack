@@ -15,7 +15,10 @@ const parts = hero.heading.split(/\*([^*]+)\*/);
   <div class="hero-in">
     <h1>{parts.map((part, i) => (i % 2 ? <em>{part}</em> : part))}</h1>
     <p class="lead">{hero.lead}</p>
-    <p class="cta"><a class="btn" href={href(hero.ctaHref)}>{hero.cta}</a></p>
+    <p class="cta">
+      <a class="btn" href={href(hero.ctaHref)}>{hero.cta}</a>
+      <a class="btn quiet" href={href(hero.demoHref)}>{hero.demo}</a>
+    </p>
     <InstallBar />
   </div>
 </section>

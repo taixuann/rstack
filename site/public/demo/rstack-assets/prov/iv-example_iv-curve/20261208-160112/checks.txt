@@ -1,0 +1,4 @@
+exit: 0
+--- stdout ---
+iv-curve checks: known answer ok, 3 devices, 11 points each, resistance within 50 to 200 ohm
+--- stderr ---

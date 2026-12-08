@@ -17,4 +17,6 @@ Placeholders: hypotheses, measured values, figures, manuscript text, people, jou
 
 Each chapter is a three minute read. Each ends with the files that exist after it and a link to the playbooks it used.
 
+Want to see the finished result first? <a href="../../site/public/demo/index.html">Open the demo dashboard</a>: the real project dashboard on example data, in your browser, with nothing to install.
+
 Not sure where to begin on your own project? Type `/rstack:using-rstack`. It interviews you about what you want to achieve, checks the project's state, and routes you to the right mode and playbook.

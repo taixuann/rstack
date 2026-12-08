@@ -11,6 +11,16 @@ npm run check     # build, then python3 ../scripts/check_site.py
 
 Set `SITE_BASE=/rstack` to build for the GitHub Pages path.
 
+## The demo dashboard
+
+`public/demo/` is the project dashboard the plugin writes, on example data, served at `/demo/`. It is generated, committed output: CI does not run the plugin. To refresh it after a change to `skills/research-mode/` or `video/fixtures/`, run from the repo root:
+
+```sh
+python3 scripts/build_demo.py --venv path/to/figrecipe/.venv   # a venv with figrecipe, matplotlib, pandas
+```
+
+The script builds the example project in a scratch folder with the plugin's own scripts (the commands in `video/src/config/capture.json`, then `rstack_run.py show`) and renders it with `rstack_dashboard.py --demo`. `--venv` defaults to `video/.capture/tools/figrecipe/.venv` or `$RSTACK_FIGRECIPE_VENV`. `check_site.py` fails if `public/demo/` holds more than 3 MB, a private project name, an absolute local path, an email address or a load from another host. The folder does not count toward the 600 KB source budget.
+
 ## What to edit
 
 | To change | Edit |

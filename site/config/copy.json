@@ -12,6 +12,7 @@
       { "text": "Playbooks", "href": "playbooks/" },
       { "text": "Skills", "href": "skills/" },
       { "text": "Guide", "href": "guide/" },
+      { "text": "Demo", "href": "demo/" },
       { "text": "Install", "href": "#install" }
     ],
     "repo": "GitHub"
@@ -21,7 +22,9 @@
     "heading": "State the question. Pick a playbook. Check every number against a *file*.",
     "lead": "A research plugin for your AI assistant. It reads the project's state, picks one playbook, and ties every result to a file you can open.",
     "cta": "Follow the tutorial",
-    "ctaHref": "tutorial/"
+    "ctaHref": "tutorial/",
+    "demo": "Try the demo dashboard",
+    "demoHref": "demo/"
   },
   "install": { "legend": "Your assistant", "copy": "Copy", "copied": "Copied", "failed": "Select the command and copy it" },
   "ledger": {

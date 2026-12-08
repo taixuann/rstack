@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Usage: node links.mjs <built-dir> [--base /prefix]. Exit 1 on any unresolved internal href, src or #anchor.
+// Usage: node links.mjs <built-dir> [--base /prefix] [--skip dir]. Exit 1 on any unresolved internal href, src or #anchor.
+// --skip: a folder of the built dir whose pages are not read (the demo dashboard builds its links in script); links to it are still checked.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, extname } from 'node:path';
 
@@ -8,7 +9,9 @@ const root = resolve(args[0] ?? '.');
 const baseAt = args.indexOf('--base');
 const base = baseAt > -1 ? args[baseAt + 1].replace(/\/$/, '') : '';
 const walk = d => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
-const pages = walk(root).filter(p => extname(p) === '.html');
+const skipAt = args.indexOf('--skip');
+const skip = skipAt > -1 ? join(root, args[skipAt + 1]) + '/' : null;
+const pages = walk(root).filter(p => extname(p) === '.html' && !(skip && p.startsWith(skip)));
 const ids = new Map(pages.map(p => [p, new Set([...readFileSync(p, 'utf8').matchAll(/\sid=["']([^"']+)["']/g)].map(m => m[1]))]));
 const bad = [];
 
