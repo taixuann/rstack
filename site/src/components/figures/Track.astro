@@ -16,7 +16,7 @@ const scriptText = { ...text.script, state: text.state };
 const css = `.track .iso-face-text[class*='ink-']{font-weight:650}.stops label.here span::after{content:${JSON.stringify(text.here)}}` + phases.map(p => `.track .tint-${p.name}{fill:var(--p-${p.name})}.track .ink-${p.name}{fill:var(--p-${p.name}-ink)}`).join('') +
   `@supports selector(:has(*)){.track .panel{display:none}` + phases.map(p => `.track:has(#s-${p.name}:checked) #p-${p.name}{display:block}`).join('') + '}';
 ---
-<figure class="track isoscope" data-vx={JSON.stringify(vectors.x)} data-vz={JSON.stringify(vectors.z)} data-lift={gateLift} data-gap={gap} data-names={JSON.stringify(phases.map(p => p.name))} data-ms={JSON.stringify({ lift: liftMs, roll: rollMs, fastHop, review: reviewMs })} data-text={JSON.stringify(scriptText)}>
+<figure class="track isoscope surface" data-vx={JSON.stringify(vectors.x)} data-vz={JSON.stringify(vectors.z)} data-lift={gateLift} data-gap={gap} data-names={JSON.stringify(phases.map(p => p.name))} data-ms={JSON.stringify({ lift: liftMs, roll: rollMs, fastHop, review: reviewMs })} data-text={JSON.stringify(scriptText)}>
   <style is:inline set:html={css}></style>
   <div class="trackview" set:html={svg} />
   <fieldset class="stops">

@@ -1,14 +1,24 @@
 ---
 import copy from '../../../config/copy.json';
 import model from '../../generated/model.json';
+import { href } from '../../lib/text.mjs';
 import './Footer.css';
-const { site, footer } = copy;
+const { site, footer, nav } = copy;
 const { commit, dirty } = model;
 ---
 <footer>
-  <div class="wrap">
-    <span>{footer.licence}</span>
-    <a href={site.repo}>{new URL(site.repo).pathname.slice(1)}</a>
-    <span>{footer.built} <code>{commit}</code>{dirty ? footer.dirty : ''}</span>
+  <div class="wide foot">
+    <div class="foot-top">
+      <strong>{site.name}</strong>
+      <nav aria-label={footer.label}>
+        {nav.links.map(link => <a href={href(link.href)}>{link.text}</a>)}
+        <a href={site.repo}>{nav.repo}</a>
+      </nav>
+    </div>
+    <p class="foot-meta">
+      <span>{footer.licence}</span>
+      <a href={site.repo}>{new URL(site.repo).pathname.slice(1)}</a>
+      <span>{footer.built} <code>{commit}</code>{dirty ? footer.dirty : ''}</span>
+    </p>
   </div>
 </footer>

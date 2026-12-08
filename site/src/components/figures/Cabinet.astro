@@ -13,13 +13,12 @@ const { cabinet: text } = copy;
 const { travel, open, ease } = figures.cabinet;
 const { svg, vector } = cabinet(files, text.svg);
 ---
-<figure class="cab isoscope" data-vector={JSON.stringify(vector)} data-travel={travel} data-open={open} data-ease={ease} data-full={text.full} data-status={text.status}>
+<figure class="cab isoscope surface" data-vector={JSON.stringify(vector)} data-travel={travel} data-open={open} data-ease={ease} data-full={text.full} data-status={text.status}>
   <style set:html={ISO_RULES}></style>
   <div class="cabview" set:html={svg} />
   <div class="cabside">
-    <h2 class="cabh">{text.heading}</h2>
-    <p class="cabsub">{text.lead}</p>
-    <ul class="files" aria-label={text.filesLabel}>
+    <p class="cablabel" id="cab-files">{text.filesLabel}</p>
+    <ul class="files" aria-labelledby="cab-files">
       {files.map((name, i) => (
         <li><button type="button" data-i={i} data-note={notes[name] ?? ''} aria-pressed="false"><code>{name}</code></button></li>
       ))}

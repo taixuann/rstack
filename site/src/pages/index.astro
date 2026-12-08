@@ -1,21 +1,33 @@
 ---
 import Landing from '../layouts/Landing.astro';
+import copy from '../../config/copy.json';
 import Hero from '../components/landing/Hero.astro';
 import Claims from '../components/landing/Claims.astro';
-import SectionIntro from '../components/landing/SectionIntro.astro';
+import SectionHead from '../components/landing/SectionHead.astro';
 import StateNotes from '../components/landing/StateNotes.astro';
+import NextSteps from '../components/landing/NextSteps.astro';
+import CtaBand from '../components/landing/CtaBand.astro';
 import Cabinet from '../components/figures/Cabinet.astro';
 import Trace from '../components/figures/Trace.astro';
 import Track from '../components/figures/Track.astro';
+const { cabinet, sections } = copy;
 ---
 <Landing>
   <Hero />
-  <div class="wide"><Cabinet /></div>
+  <section class="sec" aria-labelledby="cabinet">
+    <SectionHead id="cabinet" eyebrow={cabinet.eyebrow} heading={cabinet.heading} text={cabinet.lead} />
+    <div class="wide rv"><Cabinet /></div>
+  </section>
   <Claims />
-  <SectionIntro id="trail" />
-  <div class="wide"><Trace /></div>
-  <SectionIntro id="states" />
-  <div class="wide"><Track /></div>
-  <StateNotes />
-  <SectionIntro id="next" />
+  <section class="sec" aria-labelledby="trail">
+    <SectionHead id="trail" {...sections.trail} />
+    <div class="wide rv"><Trace /></div>
+  </section>
+  <section class="sec" aria-labelledby="states">
+    <SectionHead id="states" {...sections.states} />
+    <div class="wide rv"><Track /></div>
+    <StateNotes />
+  </section>
+  <NextSteps />
+  <CtaBand />
 </Landing>

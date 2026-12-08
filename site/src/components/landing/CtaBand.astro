@@ -1,0 +1,18 @@
+---
+// The closing call to action: the hero's gradient and pill buttons, above the footer.
+import copy from '../../../config/copy.json';
+import { href, inline } from '../../lib/text.mjs';
+import Accent from './Accent.astro';
+import './CtaBand.css';
+const { cta } = copy;
+---
+<section class="wide sec" aria-labelledby="cta">
+  <div class="band rv">
+    <h2 id="cta"><Accent text={cta.heading} /></h2>
+    <p set:html={inline(cta.text)} />
+    <p class="cta">
+      <a class="btn" href={href(cta.primaryHref)}>{cta.primary}</a>
+      <a class="btn quiet" href={href(cta.demoHref)}>{cta.demo}</a>
+    </p>
+  </div>
+</section>

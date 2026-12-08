@@ -1,0 +1,19 @@
+---
+// After the install: two short steps in two columns.
+import copy from '../../../config/copy.json';
+import { inline } from '../../lib/text.mjs';
+import SectionHead from './SectionHead.astro';
+import './NextSteps.css';
+const { next } = copy;
+---
+<section class="wide sec" aria-labelledby="next">
+  <SectionHead id="next" eyebrow={next.eyebrow} heading={next.heading} />
+  <ol class="steps2">
+    {next.items.map(item => (
+      <li class="tile rv">
+        <h3>{item.heading}</h3>
+        <p set:html={inline(item.text)} />
+      </li>
+    ))}
+  </ol>
+</section>

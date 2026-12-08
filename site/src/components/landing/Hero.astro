@@ -3,17 +3,16 @@
 // and the install line. Every word comes from config/copy.json.
 import copy from '../../../config/copy.json';
 import { href } from '../../lib/text.mjs';
+import Accent from './Accent.astro';
 import InstallBar from './InstallBar.astro';
 import Ledger from './Ledger.astro';
 import './Hero.css';
 const { hero } = copy;
-// "*word*" in the heading is the accent word.
-const parts = hero.heading.split(/\*([^*]+)\*/);
 ---
 <section class="hero">
   <div class="field" aria-hidden="true"></div>
   <div class="hero-in">
-    <h1>{parts.map((part, i) => (i % 2 ? <em>{part}</em> : part))}</h1>
+    <h1><Accent text={hero.heading} /></h1>
     <p class="lead">{hero.lead}</p>
     <p class="cta">
       <a class="btn" href={href(hero.ctaHref)}>{hero.cta}</a>
@@ -22,4 +21,4 @@ const parts = hero.heading.split(/\*([^*]+)\*/);
     <InstallBar />
   </div>
 </section>
-<div class="wrap"><Ledger /></div>
+<div class="wide ledger-wrap"><Ledger /></div>

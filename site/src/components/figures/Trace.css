@@ -1,20 +1,21 @@
 /* a number in a draft, traced back to a file */
-.trace { margin: 0; border: 1px solid var(--rule); border-radius: 20px; padding: clamp(1rem, 3vw, 2rem); background: var(--bg); }
-.trace .claimline { font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.9; max-width: none; margin: 0 0 0.5rem; }
+.trace { margin: 0; padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 3rem) clamp(1rem, 2.5vw, 1.5rem); }
+.trace .claimline { font-size: clamp(1.2rem, 1rem + 1.6vw, 1.75rem); line-height: 2; letter-spacing: -0.01em; max-width: none; margin: 0 0 0.5rem; text-align: center; }
 .trace .pick { display: inline-block; cursor: pointer; margin: 0 0.15rem; }
-.trace .pick span { display: inline-block; padding: 0 0.5rem; border-radius: 6px; background: var(--sel); color: var(--link); font-weight: 650; border: 1px solid transparent; font-variant-numeric: tabular-nums; }
-.trace .pick:hover span { border-color: var(--link); }
-.trace .pick:has(input:checked) span { background: var(--link); color: var(--bg); }
-.trace .pick:has(input:focus-visible) span { outline: 2px solid var(--link); outline-offset: 2px; }
-.trace .hint { margin: 0 0 1.5rem; }
-.path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
-.path::before { content: ''; position: absolute; left: 0.55rem; right: 0; top: 0.55rem; border-top: 2px solid var(--link); opacity: 0.35; }
-.path li { position: relative; padding: 1.75rem 1rem 0 0; min-width: 0; }
-.path li::before { content: ''; position: absolute; left: 0; top: 0; width: var(--trace-dot); height: var(--trace-dot); border-radius: 50%; background: var(--bg); border: 2px solid var(--link); }
-.path .st-name { display: block; font-weight: 650; margin-bottom: 0.15rem; }
+.trace .pick span { display: inline-block; padding: 0 0.7rem; border-radius: var(--pill); background: var(--sel); color: var(--link); font-weight: 650; box-shadow: inset 0 0 0 1px var(--chip-line); font-variant-numeric: tabular-nums; }
+.trace .pick:hover span { box-shadow: inset 0 0 0 1.5px var(--link); }
+.trace .pick:has(input:checked) span { background: var(--link); color: var(--bg); box-shadow: none; }
+.trace .pick:has(input:focus-visible) span { outline: 2px solid var(--link); outline-offset: 3px; }
+.trace .hint { margin: 0 0 2rem; text-align: center; max-width: none; }
+.path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; position: relative; }
+.path li { position: relative; padding: 1.1rem 1.15rem 1.25rem; min-width: 0; border-radius: var(--radius-tile); background: var(--card-inner); box-shadow: inset 0 1px 0 var(--card-light), inset 0 0 0 1px var(--card-line); }
+.path li::before { content: ''; display: block; width: var(--trace-dot); height: var(--trace-dot); margin-bottom: 0.8rem; border-radius: 50%; background: var(--bg); border: 2px solid var(--link); }
+.path li:not(:last-child)::after { content: ''; position: absolute; top: 1.65rem; left: calc(1.15rem + var(--trace-dot) + 0.3rem); right: -0.9rem; border-top: 2px solid var(--link); opacity: 0.35; }
+.path .st-name { display: block; font-weight: 650; margin-bottom: 0.2rem; }
 .path .det { display: none; font-size: 0.9375rem; color: var(--mute); overflow-wrap: anywhere; } .path .det code { color: var(--ink); font-size: 0.8125rem; }
 .trace:has(#n-0:checked) .d0, .trace:has(#n-1:checked) .d1, .trace:has(#n-2:checked) .d2 { display: block; }
 @supports not selector(:has(*)) { .path .det { display: block; } }
-@media (max-width: 40rem) { .path { grid-template-columns: 1fr; } .path::before { left: 0.55rem; right: auto; top: 0.5rem; bottom: 1rem; border-top: 0; border-left: 2px solid var(--link); } .path li { padding: 0 0 1.25rem 2rem; } }
+@media (max-width: 52rem) { .path { grid-template-columns: 1fr 1fr; } .path li:not(:last-child)::after { display: none; } }
+@media (max-width: 34rem) { .path { grid-template-columns: 1fr; } .trace .claimline { text-align: left; } .trace .hint { text-align: left; } }
 .trace fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .trace figcaption { margin-top: 1.5rem; }
