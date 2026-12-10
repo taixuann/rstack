@@ -44,6 +44,15 @@ the wrong paper. The deliverable is a table, not a reassurance.
    contradicted, not supported.
 6. **Report, do not repair.** The audit lists what it found; changing the text is a
    separate step the user asks for (paper-writing).
+7. **Count origins, not sources.** When several sources back one claim, follow their
+   references until you reach where each number or finding came from. Sources that trace to
+   the same study or dataset are one origin; the claim is as strong as that one origin. Write
+   the origin count in the Note column.
+8. **Check an unfamiliar source sideways before reading it.** For a report, site or
+   preprint you do not know, open two or three other pages first: who publishes it, what
+   independent sources say about it, what interest it has in the result. Reading the source's
+   own About page does not count. Record the verdict in the Note column; a weak source is
+   graded on its passage as usual, with the weakness noted.
 
 ## Workflow
 
@@ -76,8 +85,16 @@ so and let the user decide whether it needs one.
 | 3 | ... | unsupported | none found | | searched OpenAlex, arXiv |
 
 Supported 14 · Partially 3 · Unsupported 2 · Contradicted 1
+Recall 14/20 claims supported · Precision 15/17 citations support their claim
 Fix first: #7 (contradicted, central claim), #3, #9.
 ```
+
+Two counts, because they fail separately. **Recall**: claims graded supported, over claims
+audited; it drops when claims have no support. **Precision**: citations whose passage supports
+the claim they are attached to, over citations checked (one row per citation when a claim
+carries several); it drops when a valid, on-topic source only discusses the subject. A report
+can score high on one and low on the other. Both follow the idea in Gao et al., EMNLP 2023
+(ALCE); the counts here are by hand, not that benchmark's automatic metric.
 
 ## Before you hand it over
 

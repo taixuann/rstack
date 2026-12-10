@@ -1,6 +1,6 @@
 # Design
 
-The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](../log.md); what the lab has is in the shared [resources.md](../../resources.md); report-specific remark patterns are in [samples.yaml](../samples.yaml).
+The experimental design for this question: one `## E<n>` block per experiment, copied from the first one. Each block is a snapshot once frozen: do not edit its sections 1 to 8 afterwards; the as-run section 9 records every deviation. What was done is in [log.md](../log.md); what the lab has is in the shared [resources.yaml](../../resources.yaml); report-specific remark patterns are in [samples.yaml](../samples.yaml).
 
 ## E1: <name>
 
@@ -30,7 +30,7 @@ Remark patterns (`r.[...]`) for this experiment's units go to `../samples.yaml`;
 
 ### 3. Materials
 
-| item (from resources.md) | grade / lot | amount per unit | units | overage | total to prepare |
+| item (from resources.yaml) | grade / lot | amount per unit | units | overage | total to prepare |
 |---|---|---|---|---|---|
 | TODO | | | | | |
 
@@ -40,7 +40,7 @@ Stock solutions to make:
 |---|---|---|---|---|---|
 | TODO | | | | | |
 
-Check against `resources.md`: enough on hand, not expired. Anything short is a task, not a surprise.
+Check against `docs/reports/resources.yaml` (status active, `checked` recent): enough on hand, not expired. Anything short is a task, not a surprise.
 
 ### 4. Preparation plan
 

@@ -140,6 +140,102 @@ def check_links(root):
     return errs
 
 
+RES_STATUS = {"active", "external_collab", "unavailable", "planned"}
+RES_LISTS = ("instruments", "materials", "chemicals", "substrates")
+PROC_STATUS = {"planned", "frozen", "run"}  # run: already executed, so history may name gear the lab no longer has
+
+
+def fm_yaml(f):
+    """(front matter as a dict or None when there is none, error text or '')."""
+    m = re.match(r"---\n(.*?)\n---\n", f.read_text(), re.S)
+    if not m:
+        return None, ""
+    try:
+        d = yaml.safe_load(m.group(1))
+    except yaml.YAMLError as e:
+        return None, f"front matter is not valid YAML ({str(e).splitlines()[0]})"
+    return (d if isinstance(d, dict) else None), ""
+
+
+def load_resources(root):
+    """(errors, {id: status}) for docs/reports/resources.yaml; ids is None when the file is absent."""
+    f = root / "docs/reports/resources.yaml"
+    if not f.is_file():
+        return [], None
+    try:
+        data = yaml.safe_load(f.read_text()) or {}
+    except yaml.YAMLError as e:
+        return [f"resources.yaml: not valid YAML ({str(e).splitlines()[0]})"], None
+    errs, ids = [], {}
+    for sect in RES_LISTS:
+        for it in data.get(sect) or []:
+            i = it.get("id") if isinstance(it, dict) else None
+            if not i:
+                errs.append(f"resources.yaml {sect}: an entry has no id")
+                continue
+            if i in ids:
+                errs.append(f"resources.yaml: duplicate id {i}")
+            ids[i] = it.get("status")
+            if it.get("status") not in RES_STATUS:
+                errs.append(f"resources.yaml {i}: status must be one of {sorted(RES_STATUS)}")
+            if not re.fullmatch(DATED, str(it.get("checked", ""))):
+                errs.append(f"resources.yaml {i}: checked must be a date YYYY-MM-DD (when it was last confirmed true)")
+            if sect == "instruments" and not it.get("location"):
+                errs.append(f"resources.yaml {i}: an instrument needs a location")
+    return errs, ids
+
+
+def check_reports(root):
+    """Procedure and log front matter links to resources.yaml, samples.yaml, procedures and data/raw.
+    A file with no front matter, or another kind, is legacy and skipped."""
+    errs, res = load_resources(root)
+    sf = root / "docs/reports/samples.yaml"
+    devs = set((yaml.safe_load(sf.read_text()) or {}).get("devices") or {}) if sf.is_file() else None
+    seen = {}
+    for rep in sorted(p for p in (root / "docs/reports").glob("*") if p.is_dir()):
+        procs = set()
+        for f in sorted(rep.glob("procedure/*.md")) + [rep / "log.md"]:
+            if not f.is_file():
+                continue
+            kind = "procedure" if f.parent.name == "procedure" else "log"
+            rel = f.relative_to(root / "docs/reports")
+            fm, bad = fm_yaml(f)
+            if bad:
+                errs.append(f"{rel}: {bad}")
+            if not fm or fm.get("kind") != kind:
+                continue
+            if fm.get("report") != rep.name:
+                errs.append(f"{rel}: report '{fm.get('report')}' must be the folder name '{rep.name}'")
+            if kind == "procedure":
+                pid = fm.get("procedure_id")
+                if pid != f.stem:
+                    errs.append(f"{rel}: procedure_id '{pid}' must equal the file name '{f.stem}'")
+                elif pid in seen:
+                    errs.append(f"{rel}: procedure_id '{pid}' is already used by {seen[pid]}")
+                seen.setdefault(pid, str(rel))
+                procs.add(pid)
+                if fm.get("status") not in PROC_STATUS:
+                    errs.append(f"{rel}: status must be one of {sorted(PROC_STATUS)}")
+            for key, known, home in (("instrument_ids", res, "resources.yaml"), ("chemical_ids", res, "resources.yaml"),
+                                     ("device_ids", devs, "docs/reports/samples.yaml devices"),
+                                     ("procedure_ids", procs, "this report's procedure/ files")):
+                vals = fm.get(key) or []
+                if not isinstance(vals, list):
+                    errs.append(f"{rel}: {key} must be a list")
+                    continue
+                for v in vals:
+                    if known is None:
+                        errs.append(f"{rel}: {key} names '{v}' but {home} does not exist")
+                    elif v not in known:
+                        errs.append(f"{rel}: {key} '{v}' is not in {home}")
+                    elif key == "instrument_ids" and kind == "procedure" and fm.get("status") in ("planned", "frozen") and res.get(v) == "unavailable":
+                        errs.append(f"{rel}: instrument '{v}' is unavailable in resources.yaml (set status: run if this procedure already ran, else change the design)")
+            for rf in fm.get("raw_folders") or []:
+                if not str(rf).startswith("data/raw/") or not (root / str(rf)).is_dir():
+                    errs.append(f"{rel}: raw_folders '{rf}' must be an existing folder under data/raw/")
+    return errs
+
+
 def check(ref_file):
     ref_file = Path(ref_file)
     root = ref_file.resolve().parents[2]
@@ -171,7 +267,7 @@ def check(ref_file):
         for u in p.get("used_in") or []:
             if u not in USED_IN:
                 errs.append(f"{k}: unknown used_in {u}")
-    return errs + check_raw(root) + check_readmes(root) + check_notes(root) + check_links(root)
+    return errs + check_raw(root) + check_readmes(root) + check_notes(root) + check_links(root) + check_reports(root)
 
 
 def selftest():
@@ -247,7 +343,59 @@ def selftest():
         for ok in ("none", "TODO: unknown"):
             r.write_text(f"---\ninquiry: {ok}\n---\nx")
             assert "hyperresearch-reports" not in " ".join(check_raw(root))
+    selftest_reports()
     print("selftest ok")
+
+
+def selftest_reports():
+    """Known-answer cases: each break must name its file; the good tree must be silent."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        rep = root / "docs/reports"
+        (rep / "q/procedure").mkdir(parents=True)
+        (root / "data/raw/2026-11-26").mkdir(parents=True)
+        res = {"instruments": [{"id": "scope-1", "status": "active", "location": "lab B", "checked": "2026-12-10"},
+                               {"id": "wgfmu", "status": "unavailable", "location": "old lab", "checked": "2026-12-10"}], "chemicals": [{"id": "kcl", "status": "active", "checked": "2026-12-10"}]}
+        (rep / "resources.yaml").write_text(yaml.safe_dump(res))
+        (rep / "samples.yaml").write_text(yaml.safe_dump({"devices": {"gce-pda": {}, "pda.q15-ito.2": {}}}))
+        proc, log = rep / "q/procedure/s1.md", rep / "q/log.md"
+
+        def put(f, **kw):
+            fm = dict(kw)
+            f.write_text("---\n" + yaml.safe_dump(fm) + "---\nbody")
+            return " | ".join(check_reports(root))
+
+        good_p = dict(kind="procedure", report="q", procedure_id="s1", status="planned", instrument_ids=["scope-1"], device_ids=["pda.q15-ito.2"])
+        good_l = dict(kind="log", report="q", procedure_ids=["s1"], device_ids=["gce-pda"], instrument_ids=["wgfmu"], raw_folders=["data/raw/2026-11-26"])
+        put(proc, **good_p)
+        assert put(log, **good_l) == "", "a good tree must be silent (a log may name gear that is now unavailable)"
+        (rep / "q/log.md").write_text("no front matter, legacy")
+        assert not check_reports(root), "legacy file without front matter is skipped"
+        put(log, **good_l)
+        e = put(proc, **dict(good_p, instrument_ids=["nope"])); assert "instrument_ids 'nope' is not in resources.yaml" in e, e
+        e = put(proc, **dict(good_p, device_ids=["ghost"])); assert "device_ids 'ghost' is not in docs/reports/samples.yaml" in e, e
+        e = put(proc, **dict(good_p, instrument_ids=["wgfmu"])); assert "instrument 'wgfmu' is unavailable" in e, e
+        assert "unavailable" not in put(proc, **dict(good_p, instrument_ids=["wgfmu"], status="run")), "an executed procedure may name old gear"
+        e = put(proc, **dict(good_p, status="done")); assert "status must be one of" in e, e
+        e = put(proc, **dict(good_p, procedure_id="other")); assert "must equal the file name 's1'" in e, e
+        e = put(proc, **dict(good_p, report="z")); assert "must be the folder name 'q'" in e, e
+        put(proc, **good_p)
+        (rep / "q2/procedure").mkdir(parents=True)
+        put(rep / "q2/procedure/s1.md", **dict(good_p, report="q2"))
+        assert "already used by" in " | ".join(check_reports(root)), "procedure_id must be unique in the project"
+        (rep / "q2/procedure/s1.md").unlink()
+        e = put(log, **dict(good_l, raw_folders=["data/raw/1999-01-01"])); assert "raw_folders" in e, e
+        e = put(log, **dict(good_l, procedure_ids=["s9"])); assert "procedure_ids 's9'" in e, e
+        e = put(log, **dict(good_l, instrument_ids="scope-1")); assert "instrument_ids must be a list" in e, e
+        put(log, **good_l)
+        res["instruments"][0]["status"] = "gone"
+        del res["instruments"][1]["checked"]
+        (rep / "resources.yaml").write_text(yaml.safe_dump(res))
+        e = " | ".join(check_reports(root)); assert "scope-1: status must be one of" in e and "wgfmu: checked must be a date" in e, e
+        (rep / "resources.yaml").write_text(yaml.safe_dump(res).replace("scope-1", "wgfmu"))
+        assert "duplicate id wgfmu" in " | ".join(check_reports(root))
+        (rep / "resources.yaml").unlink()
+        assert "does not exist" in " | ".join(check_reports(root)), "ids with no resources.yaml must fail, not pass silently"
 
 
 if __name__ == "__main__":

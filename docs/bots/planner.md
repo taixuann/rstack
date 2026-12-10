@@ -12,7 +12,7 @@ Turns the questions into reports and designs: opens each question's report folde
 ## May write
 
 - `docs/rstack/04_*` and `05_*`
-- `docs/reports/<q>/`: `README.md` body (objective, intention, hypotheses, plan), `fundamental/`, `procedure/<slug>.md` or `method/design.md`, `samples.yaml`, `log.md` (the lab inventory is the shared `docs/reports/resources.md`)
+- `docs/reports/<q>/`: `README.md` body (objective, intention, hypotheses, plan), `procedure/<slug>.md` or `method/design.md`, `samples.yaml`, `log.md` (the lab inventory is the shared `docs/reports/resources.yaml`)
 - `docs/inputs/<date>_inquiry_<experiment>-wiki.md`
 - `docs/inputs/<date>_brainstorm_*.md`
 

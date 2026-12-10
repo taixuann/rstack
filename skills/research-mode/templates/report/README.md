@@ -31,8 +31,7 @@ What must be shown to answer the question, and what proof would count: TODO. Met
 
 | file | holds | written by |
 |---|---|---|
-| [fundamental/](fundamental/README.md) | the user's understanding, then checked background | doc-coauthoring, with Literature review and Inquiry |
-| `procedure/<slug>.md` (or [method/design.md](method/design.md) for a hardware or software setup), `samples.yaml`; the lab inventory is the shared `../resources.md` | the procedure, including the list of analyses to build | Experimental design |
+| `procedure/<slug>.md` (or [method/design.md](method/design.md) for a hardware or software setup), `samples.yaml`; the lab inventory is the shared `../resources.yaml`; background reading lives in `docs/understanding/` | the procedure, including the list of analyses to build | Experimental design |
 | [log.md](log.md) | what was done as run | Experiment log |
 | [results/README.md](results/README.md) | an index of results that answer the question; only when needed | Analysis review |
 | claims.yaml, methods.yaml, figures.yaml, citations.yaml, limitations.md | what a paper may say | Paper preparation |

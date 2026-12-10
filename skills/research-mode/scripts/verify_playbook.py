@@ -7,7 +7,7 @@
   verify_playbook.py --selftest
 
 Done-when lines in playbooks/<name>.md:  `- file GLOB [| GLOB ...]` (at least one match among them), `- cmd COMMAND` (exit 0),
-`- decision` (decisions.tsv has a new row since start). {key} fills from start's key=value; {scripts} is this folder.
+`- newfile GLOB [| GLOB ...]` (a match changed since start: a note written in this run), `- decision` (decisions.tsv has a new row since start). {key} fills from start's key=value; {scripts} is this folder.
 """
 import contextlib, glob, io, json, os, re, shlex, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -56,9 +56,11 @@ def check(project):
             r = subprocess.run(rest, shell=True, cwd=project, capture_output=True, text=True)
             if r.returncode:
                 miss.append(f"command failed ({rest}): {(r.stdout + r.stderr).strip()[-300:]}")
+        elif kind == "newfile" and not any(os.path.getmtime(x) >= mk["started"] for g in rest.split("|") if g.strip() for x in glob.glob(str(Path(project) / g.strip()))):
+            miss.append(f"no new file since start: {rest}")
         elif kind == "decision" and rows(project) <= mk["decisions"]:
             miss.append("no new row in docs/rstack/decisions.tsv")
-        elif kind not in ("file", "cmd", "decision"):
+        elif kind not in ("file", "cmd", "decision", "newfile"):
             miss.append(f"unknown Done-when item: {item}")
     if not miss:
         p.unlink()
@@ -95,7 +97,7 @@ def hook():
 
 def selftest():
     """Each case: fresh project, `start`, one new decisions row, the given files, then `check`. Returns the misses."""
-    def case(playbook, files, args=None):
+    def case(playbook, files, args=None, old=()):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             (Path(d) / "docs/rstack").mkdir(parents=True)
             start(playbook, d, args or {})
@@ -104,18 +106,26 @@ def selftest():
                 f = Path(d) / rel
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text("x")
+                if rel in old:
+                    os.utime(f, (0, 0))
             miss = check(d)[1]
             assert bool(miss) == (Path(d) / MARK).exists(), "marker cleared on pass only"
             return miss
 
     assert hook.__name__
-    sop = ["docs/reports/resources.md", "docs/reports/q/procedure/s.md"]
-    setup = ["docs/reports/resources.md", "docs/reports/q/method/design.md"]
+    note = "docs/inputs/2026-12-10_inquiry_x.md"
+    sop = ["docs/reports/resources.yaml", "docs/reports/q/procedure/s.md", note]
+    setup = ["docs/reports/resources.yaml", "docs/reports/q/method/design.md", note]
     assert not case("experimental-design", sop), "procedure shape must pass"
     assert not case("experimental-design", setup), "setup branch must pass"
-    assert case("experimental-design", sop[1:]) == ["missing file: docs/reports/resources.md"], "shared resources.md must be named"
-    assert case("experimental-design", sop[:1]) == ["missing file: docs/reports/*/procedure/*.md | docs/reports/*/method/design.md"], "procedure must be named"
-    assert "missing file: docs/reports/resources.md" in case("experimental-design", ["docs/reports/q/method/resources.md"]), "a per-report resources.md is not the shared one"
+    assert case("experimental-design", sop[1:]) == ["missing file: docs/reports/resources.yaml"], "shared resources.yaml must be named"
+    assert case("experimental-design", ["docs/reports/resources.md", *sop[1:]]) == ["missing file: docs/reports/resources.yaml"], "legacy resources.md must not satisfy"
+    assert case("experimental-design", sop[:1] + [note]) == ["missing file: docs/reports/*/procedure/*.md | docs/reports/*/method/design.md"], "procedure must be named"
+    assert "missing file: docs/reports/resources.yaml" in case("experimental-design", ["docs/reports/q/method/resources.yaml", *sop[1:]]), "a per-report resources.yaml is not the shared one"
+    assert case("experimental-design", sop, old=(note,)) == ["no new file since start: docs/inputs/*_inquiry_*.md"], "an old inquiry note is not this run's context pull"
+    assert case("experimental-design", sop[:2]) == ["no new file since start: docs/inputs/*_inquiry_*.md"], "the context pull note must be named"
+    assert not case("report-init", ["docs/reports/q/README.md", note], {"question": "q"}), "report-init with a context note must pass"
+    assert case("report-init", ["docs/reports/q/README.md"], {"question": "q"}) == ["no new file since start: docs/inputs/*_inquiry_*.md"], "report-init needs the context pull note"
     assert not case("experiment-log", ["docs/reports/q/log.md"], {"question": "q"}), "root log.md must pass"
     assert case("experiment-log", [], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "root log.md must be named"
     assert case("experiment-log", ["docs/reports/q/method/log.md"], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "legacy method/log.md must not satisfy"

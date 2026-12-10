@@ -24,7 +24,7 @@ Use whatever sub-agent facility the harness offers. In Claude Science that is `h
 Spawn all candidates in one step. Each produces the artifact plus a short rationale naming the alternatives it considered and rejected. A candidate with no output is a dropout; proceed with N-1.
 
 ## Cross-judge
-After all candidates finish, spawn one read-only judge, preferably from a different model than the one that did the work. It sees the rubric and candidates by label, scores each criterion, and recommends a base. If no independent judge is possible, skip it and say so.
+After all candidates finish, spawn one read-only judge, preferably from a different model than the one that did the work. It sees the rubric and candidates by label, scores each criterion, and recommends a base. A judge that agrees with a candidate has not verified it: models share errors, so the Verify step against the real artifact still decides. If no independent judge is possible, skip it and say so.
 
 ## Pick a base
 Read every candidate end to end. Score against the rubric criterion by criterion, not on feel, and compare with the judge. Disagreement means someone is biased or the rubric was ambiguous; read both rationales. Pick the base easiest to extend without breaking invariants; if tied, prefer the simpler one.

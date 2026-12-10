@@ -1,6 +1,16 @@
+---
+kind: procedure
+report: <question>              # the report folder name
+procedure_id: <slug>            # this file's name without .md; unique in the project
+status: planned                 # planned | frozen | run (run: already executed, so it may name gear the lab no longer has)
+instrument_ids: []              # ids in docs/reports/resources.yaml
+chemical_ids: []                # ids in docs/reports/resources.yaml
+device_ids: []                  # ids under devices in docs/reports/samples.yaml
+---
+
 # Procedure
 
-The frozen experimental procedure (SOP) for this question: one `## E<n>` block per stage (a multi-stage SOP is still one file). Do not edit sections 1 to 6 once frozen; record every deviation in [log.md](../log.md). The lab inventory is the shared [docs/reports/resources.md](../../resources.md); report-specific remark patterns are in [samples.yaml](../samples.yaml).
+The frozen experimental procedure (SOP) for this question: one `## E<n>` block per stage (a multi-stage SOP is still one file). Do not edit sections 1 to 6 once frozen; record every deviation in [log.md](../log.md). The lab inventory is the shared [docs/reports/resources.yaml](../../resources.yaml); report-specific remark patterns are in [samples.yaml](../samples.yaml).
 
 ## E1: <name>
 
@@ -22,8 +32,8 @@ Self-contained: this file must be completely self-contained—including its own 
 
 ### 3. Materials, solutions, and instrument setup
 
-- **Materials / solutions / stocks:** TODO (reagents, grade, concentration, recipe, volume, overage from `resources.md`).
-- **Instrument setup:** TODO (equipment model, key settings, ranges, compliance/booking limits from `resources.md`).
+- **Materials / solutions / stocks:** TODO (reagents, grade, concentration, recipe, volume, overage from `docs/reports/resources.yaml`).
+- **Instrument setup:** TODO (equipment model, key settings, ranges, compliance/booking limits from `docs/reports/resources.yaml`).
 - **Specimen / unit specifications:** TODO (dimensions, substrate, cleaning, naming convention `<experiment>_<unit>_<technique>`).
 
 ### 4. Phase-structured procedure

@@ -118,13 +118,25 @@ Statements in `docs/literature-review/` carry a label and move up only through r
 
 **No is an acceptable answer.** Asked whether to run an extra analysis or add scope, give your real judgment. Say "this doesn't earn its place" when true. Candor over agreement.
 
+## Context pull
+
+Before brainstorming, **Report init**, **Experimental design** and **Experiment log**, pull what the project already holds. Do not rely on memory or on what the user happens to mention: that is how a design names an instrument the lab no longer has, or repeats a study that exists.
+
+1. Run `qmd update`.
+2. Read directly (YAML, which `qmd` does not index): `docs/reports/resources.yaml`, `docs/reports/samples.yaml`, and each report's `README.md` (question, status).
+3. Query `qmd` on the topic, with structured queries (see `qmd`): `-c <project>`, `-c literature-knowledge` (always, not only for method work), and each collection named in `predecessors:` in the project `README.md` front matter. Predecessors are read-only and their hits are labelled `[prior-project]`; they are the one exception to project scoping.
+4. For any entry of `resources.yaml` the topic touches that is not `active`, or whose `checked` date is older than 90 days (default): ask the user whether it is still true before designing around it. Never propose an `unavailable` or `planned` item as available.
+5. Write the result to `docs/inputs/<date>_inquiry_<slug>.md` (`voice: assistant`, `confirmed: no`) under **Context**: what can be used now, what is excluded and why, prior results found (paths), and the gaps. A fact found nowhere on disk is a question for the user, not a guess.
+
+Without `qmd`, say so and read the registries and the reports' `README.md` and `log.md` by hand.
+
 ## Subagents
 
 Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. The chat that receives `/research-mode` runs the playbook. Never spawn a subagent to run the playbook itself. Routed workflow skills (`swarm`, `arena`, `interrogate`) set their own agents.
 
 Defaults for every spawn: run in the background, give file pointers instead of inlined data, and for other spawns pick the model per the `rstack-models.md` rule if it exists (see `setup-research`). Judgment, prose, and the hardest analysis go to your strongest model. Routine reading, scripting, and formatting go to a cheaper model. With no rule, omit `model`.
 
-You own every subagent's work. Review the output and write your own summary instead of passing through theirs. A second opinion is the same prompt against a different model. Agreement is high-signal.
+You own every subagent's work. Review the output and write your own summary instead of passing through theirs. A second opinion is the same prompt against a different model; it finds what the first missed. Models make correlated errors (Kim et al., ICML 2025), so agreement between them does not verify a claim. Check any claim the conclusion rests on against the original data, and trace a disagreement to its cause.
 
 Give new work to a fresh subagent with the consolidated brief: the question, every later directive, and the prior report and paths. Resume an agent only when the new work needs state that lives in it (a running job, uncommitted files).
 
@@ -146,7 +158,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 **Explore**
 
 - **Literature review.** Brainstorm and interrogate gaps into `d-inquiry/<date>_<inquiry-problems>.md`, run `/hyperresearch` on approval, file the report with metadata/backlinks, and feed candidates to Zotero.
-- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`fundamental/`, `procedure/`, `analysis/`, `results/` or `N/A`), run `Inquiry` (`qmd`) if needed, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
+- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`procedure/`, `analysis/`, `results/` or `N/A`) after the **Context pull**, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
 
 **Design**
 

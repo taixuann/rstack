@@ -16,7 +16,7 @@ allowed-tools: Bash(qmd:*), mcp__qmd__*
 
 - **External binary:** `rstack` bundles only this skill; install and update `qmd` externally (`npm install -g @tobilu/qmd`, `npm update -g @tobilu/qmd`).
 - **One collection per project + the lab collection:** Register each project root (`projects/<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/literature-knowledge` as `literature-knowledge`. Never index `**/data/**` (especially `data/raw/`).
-- **Always scope queries:** Pass `-c <project>` (and `-c literature-knowledge` when consulting lab experience) so results never leak across projects.
+- **Always scope queries:** The only cross-project reads are the collections a project lists under `predecessors:` in its `README.md` front matter (the Context pull in `research-mode`), read-only and labelled `[prior-project]`. Otherwise pass `-c <project>` (and `-c literature-knowledge` when consulting lab experience) so results never leak across projects.
 
 ## How search works
 

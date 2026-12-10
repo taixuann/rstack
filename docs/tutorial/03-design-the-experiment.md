@@ -6,9 +6,9 @@ After the design is frozen, you log what you actually did against it. The log is
 
 ## Steps
 
-1. **Sketch the design first.** The assistant reads the report's `README.md`, especially its Objective. It runs `brainstorming` and `interrogate` with you to find missing parameters and weak assumptions before it looks anything up.
-2. **Let it check what the lab already knows.** The assistant queries the project and the lab collection with `qmd` and saves the findings to `docs/inputs/<date>_inquiry_<experiment>-wiki.md`. Lab notes are labelled `[user]` or `[studies]`, never as published evidence. The procedure copies every value it needs from this file, so it stands alone at the bench.
-3. **Fill the shared resources file.** `docs/reports/resources.md` is the general lab inventory. Tell the assistant which equipment, software, materials and chemicals you have. Anything short becomes a task. The file never holds report-specific beaker numbers or run labels. Its sections are listed below.
+1. **Pull the context, then sketch the design.** Before any idea, the assistant reads `resources.yaml` and `samples.yaml`, queries the project, the lab collection and any `predecessors` you listed in the project README, and shows you what it found: what can be used now, what is excluded, what already exists. An instrument marked `unavailable` is never proposed, and an entry not checked for 90 days is confirmed with you first. Then it reads the report's `README.md`, especially its Objective, and runs `brainstorming` and `interrogate` with you to find missing parameters and weak assumptions.
+2. **Let it keep checking what the lab already knows.** When a new topic or instrument comes up, the assistant repeats the query and adds to `docs/inputs/<date>_inquiry_<experiment>-wiki.md`. Lab notes are labelled `[user]`, `[studies]` or `[prior-project]`, never as published evidence. The procedure copies every value it needs from this file, so it stands alone at the bench.
+3. **Fill the shared resources file.** `docs/reports/resources.yaml` is the general lab inventory. Tell the assistant which equipment, software, materials and chemicals you have, where each is, and whether it is usable now (`active`, `external_collab`, `unavailable`, `planned`). Each entry carries the date you last confirmed it. If your project still has the older `resources.md`, the assistant converts it with you, entry by entry. Anything short becomes a task. The file never holds report-specific beaker numbers or run labels. Its sections are listed below.
 4. **List the samples.** Shared devices and library studies go in `docs/reports/samples.yaml`. Each report keeps its own `docs/reports/<question>/samples.yaml` with only its `r.[...]` remark patterns. No planned runs and no invented IDs.
 5. **Write one procedure per experiment.** Each experiment gets a self-contained file, `procedure/<slug>.md`, with one `## E<n>` block per stage. Give the assistant the steps in order, the tolerance for each, and what counts as a pass or a failure. Say which analysis the data will need. That goes in the last block, so the analysis can be prepared before any data exists. A hardware or software setup report gets `method/design.md` instead.
 6. **Attack the design.** The assistant runs `interrogate` on the design and `what-if-oracle` for failure modes and fallbacks. It plans the smallest end to end pilot first when one applies.
@@ -18,16 +18,12 @@ After the design is frozen, you log what you actually did against it. The log is
 ## What the shared resources file holds
 
 ```text
-# Resources
-## Equipment & Software
-### Equipment + Software (Coupled)     <e.g. a potentiostat and its control software>
-### Equipment Only
-### Software Only
-## Materials, Tools & Consumables
-## Raw Chemicals (as purchased)
-## Standing Stock Solutions & Standard Reagents
-## Characterization menu
-## Safety and training
+instruments:   equipment and software, each with id, status, location, checked
+materials:     tools and consumables
+chemicals:     raw (as purchased) and stock solutions
+substrates:
+techniques:    the characterization menu
+safety:        approvals, training, waste routes
 ```
 
 ## What one procedure holds
@@ -66,11 +62,10 @@ docs/
 ├── inputs/
 │   └── <date>_inquiry_<experiment>-wiki.md
 └── reports/
-    ├── resources.md
+    ├── resources.yaml
     ├── samples.yaml
     └── effect-of-protonation/              <question>
         ├── README.md
-        ├── fundamental/
         ├── procedure/
         │   ├── protonation-condition-screening.md
         │   └── protonation-scanrate-kinetics.md

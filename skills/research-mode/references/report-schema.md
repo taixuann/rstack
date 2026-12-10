@@ -1,6 +1,6 @@
 # The report: schema and number-check rules
 
-`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `procedure/<slug>.md` (or `method/design.md` for a setup), `samples.yaml` and `log.md` hold the procedure and what was done, and the shared `docs/reports/resources.md` holds the lab inventory; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis review); it links to result pages and copies no number. The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
+`docs/reports/<question>/` is the folder of one question. Its `README.md` indexes it; `procedure/<slug>.md` (or `method/design.md` for a setup), `samples.yaml` and `log.md` hold the procedure and what was done, and the shared `docs/reports/resources.yaml` holds the lab inventory; the five files below hold what a piece may say. rstack builds the five in preparation from its outputs and the user's answers. `results/README.md` is an optional index of results that answer the question, written only when needed (Analysis review); it links to result pages and copies no number. The text is checked against it by `number-check` (`skills/number-check/scripts/number_check.py`).
 
 ## Files
 
@@ -11,7 +11,7 @@
 | `methods.yaml` | facts of the method, with value and unit where there is one | the analysis method notes and the experiment records |
 | `figures.yaml` | figure id, path, what it shows, the run behind it | the accepted runs |
 | `citations.yaml` | key, DOI, what the work is cited for, page, label | the literature notes |
-| `limitations.md` | one line per limit, with an id (`L1`) | the user's words |
+| `limitations.md` | one line per limit, with an id (`L1`); for each chosen claim, one line naming what would flip it (the switching value) | the user's words |
 | `docs/writing/<piece>/references.bib` | the bibliography | exported from Zotero or made with `citation-management` |
 | `docs/rstack/writing/<piece>/todo.md` | what is still unknown, with an owner | the assistant |
 
