@@ -130,9 +130,11 @@ Without a subagent, run the same steps yourself, as the scout brief lists them.
 
 ## Subagents
 
-Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. The context scout is a default-type subagent given `references/context-scout.md`. The chat that receives `/research-mode` runs the playbook. Never spawn a subagent to run the playbook itself. Routed workflow skills (`swarm`, `arena`, `interrogate`) set their own agents.
+The chat that receives `/research-mode` runs the playbook. Never spawn a subagent to run the playbook itself. The context scout is a default-type subagent (or `routine` role via `delegate_task` on T3 Code) given `references/context-scout.md`. Routed workflow skills (`swarm`, `arena`, `interrogate`) set their own agents and model roles.
 
-Defaults for every spawn: run in the background, give file pointers instead of inlined data, and for other spawns pick the model per the `rstack-models.md` rule if it exists (see `setup-research`). Judgment, prose, and the hardest analysis go to your strongest model. Routine reading, scripting, and formatting go to a cheaper model. With no rule, omit `model`.
+**On T3 Code (`delegate_task`).** Start every working subagent, `critic`, and panel seat with `delegate_task` (`mode: "async"`) and the target from its role's line in the model sheet (`~/.config/rstack/models.md`, or `$XDG_CONFIG_HOME/rstack/models.md` when set), even when that line names this chat's own provider and model. Keep native subagent tools (`Agent`, `spawn_agent`, `invoke_subagent`) for read-only lookups because they cannot set reasoning options. If the SessionStart hook did not inject the sheet, read `~/.config/rstack/models.md` before the first spawn (falling back to `~/.claude/rules/rstack-models.md` or `$CODEX_HOME/rstack-models.md` if missing). Map `<providerInstanceId>/<modelId> <optionId>=<value>` to `delegate_task`'s `target` (`providerInstanceId`, `model`, `options`, splitting at the first `/`), and omit `target` for `inherit-parent` or `auto`. For `critic`, dispatch via `delegate_task` using the `critics` role and pass the absolute path to `agents/critic.md`, the mode, and the `research-mode` path in the brief. If `delegate_task` rejects an entry, fall back to the role's default in [Models](#models), then another target of the same family from `orchestrator_capabilities`, then omit `target`, and say so. A `delegate_task` child is a leaf: it does the work itself and starts no subagent unless its brief names one.
+
+**On non-T3 hosts.** Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. Run in the background, give file pointers instead of inlined data, and pick the model per `~/.claude/rules/rstack-models.md` (or `$HERMES_HOME/rstack-models.md` in Hermes) if it exists (see `setup-research`). Judgment, prose, `critics`, and the hardest analysis go to your strongest model; routine reading, scripting, and formatting go to a cheaper model. With no rule, omit `model`.
 
 You own every subagent's work. Review the output and write your own summary instead of passing through theirs. A second opinion is the same prompt against a different model; it finds what the first missed. Models make correlated errors (Kim et al., ICML 2025), so agreement between them does not verify a claim. Check any claim the conclusion rests on against the original data, and trace a disagreement to its cause.
 
@@ -195,3 +197,13 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 For project understanding notes use **learn-mode**; for cross-project lab wiki protocols use **wiki-mode**; for meta-workflow governance (`figure-it-out`, `correct`, `reflect`, `skill-creator`) use **playbook-control**. Notes the user reads and comments on in Obsidian use the **obsidian-notes** skill.
 
 Spanning two playbooks: finish the first, save its output to its home folder, then read the second.
+
+## Models
+
+Role defaults on T3, stamped from `models.json`. A role line in `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set) overrides each one; `/setup-research` writes it. When missing, fall back to `~/.claude/rules/rstack-models.md` (or `$CODEX_HOME/rstack-models.md`). An entry splits at its first `/` into `providerInstanceId`, `model`, and `options` for `delegate_task`'s `target`; `inherit-parent` or `auto` omits `target`.
+
+- analysis and code: `claudeAgent/claude-opus-5-5 effort=high`
+- hardest analysis: `claudeAgent/claude-opus-5-5 effort=xhigh`
+- judgment and prose: `claudeAgent/claude-opus-5-5 effort=xhigh`
+- critics: `claudeAgent/claude-opus-5-5 effort=xhigh`
+- literature workers: `claudeAgent/claude-opus-5-5 effort=high`

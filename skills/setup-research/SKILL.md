@@ -1,6 +1,6 @@
 ---
 name: setup-research
-description: "Set up the user's research defaults and, optionally, which models rstack uses per role. Use for /setup-research, 'set up research mode', 'configure my research preferences', changing citation style, journals, statistics defaults, slide template, or model choices, or when research-mode finds no research-profile.md. Writes research-profile.md in the research-space root and ~/.claude/rules/rstack-models.md."
+description: "Set up the user's research defaults and, optionally, which models rstack uses per role. Use for /setup-research, 'set up research mode', 'configure my research preferences', changing citation style, journals, statistics defaults, slide template, or model choices, or when research-mode finds no research-profile.md. Writes research-profile.md in the research-space root and ~/.config/rstack/models.md on T3 Code (or ~/.claude/rules/rstack-models.md on non-T3 hosts)."
 ---
 
 # Setup research
@@ -27,21 +27,56 @@ The script never overwrites existing files and skips anything already present.
 
 ## 2. Models (optional)
 
-Ask whether to set models now. If no, say every role keeps the session model and stop.
+Ask whether to set models now. If no, say every role keeps its default (or session model on non-T3 hosts) and stop.
+
+### On T3 Code (when `orchestrator_capabilities` or `acp-mcp-call` is available)
+
+Write `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set), one per machine.
+
+1. **Detect available models.** Call `orchestrator_capabilities`, or `acp-mcp-call orchestrator_capabilities '{}'` where T3 tools are deferred. A target is valid only when its provider instance has `canRunChildTask: true` and lists the model. Note each provider's option IDs and values (`effort` on Claude, `reasoningEffort` on Codex and Grok, `thought_level` on Antigravity). Never write a target not returned there. `inherit-parent` and `auto` are always valid.
+2. **Load current state.** Read `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set) if it exists; otherwise check the host config fallback (`$CLAUDE_CONFIG_DIR/rules/rstack-models.md` or `~/.claude/rules/rstack-models.md` on Claude Code, `$CODEX_HOME/rstack-models.md` or `~/.codex/rstack-models.md` on Codex), or start from the defaults in `models.json` at the plugin root (the canonical sheet in step 6). When migrating a non-T3 sheet, drop values without `<providerInstanceId>/<modelId>` and any `default effort` line.
+3. **Ask for a budget.** Ask a structured multiple-choice question with these three options, naming the current `# budget` if set or noting that `large` matches the defaults:
+   - `large - xhigh reasoning`
+   - `medium - high reasoning`
+   - `small - medium reasoning`
+4. **Apply the ladder.** Adjust each role's target reasoning level on the ladder `xhigh` > `high` > `medium` > `low`: `large` keeps the role's default effort, `medium` lowers it one step, and `small` lowers it two steps (never above `xhigh`, floor at `low`). Keep user-changed roles by provider, family, list, or alias (`inherit-parent`, `auto`), updating concrete entries to the role's target (or the provider's highest supported value at or below it). Never write `fastMode` on Opus 5.5 or Fable 5.2.
+5. **Confirm all 9 roles and session hook.** Show all 9 roles (`analysis and code`, `hardest analysis`, `judgment and prose`, `critics`, `literature workers`, `swarm workers`, `arena runners`, `arena cross-judge pool`, `interrogate reviewers`), marking any entry absent from `orchestrator_capabilities` as needing a choice, and let the user accept or change roles. Panel roles (`arena runners`, `interrogate reviewers`) spawn one subagent per entry and, along with `arena cross-judge pool`, require at least two model families among concrete targets (`claude-fable-*` counts as its own family `claude-fable`; `inherit-parent` and `auto` do not count toward family diversity). `arena cross-judge pool` picks one judge from a vendor other than the parent's in list order (Fable and other Claude models share one vendor; `inherit-parent`/`auto` never judges). Ask whether rstack's SessionStart hook should inject T3 routing context and the model sheet into new T3 chats (`session hook: on` or `session hook: off`).
+6. **Validate and write.** Write the candidate to a temp file and save `orchestrator_capabilities` (adding any omitted candidate or default models returned by `search`) as `{"providers": [...]}` to `<catalog.json>`. Run `node <plugin root>/skills/setup-research/scripts/t3-sheet.mjs <candidate> <catalog.json>` and fix every problem it reports (if `node` is unavailable, verify manually against the catalog and say so). Overwrite `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set), creating its directory and resolving symlinks with `realpath`. Canonical sheet with defaults:
+
+```markdown
+# rstack model configuration (T3). One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` as a value: the role runs on the parent chat's model (`delegate_task` omits `target`). Alias entries in a panel list still count toward its fan-out.
+# defaults: 1
+# budget: large (xhigh)
+analysis and code: claudeAgent/claude-opus-5-5 effort=high
+hardest analysis: claudeAgent/claude-opus-5-5 effort=xhigh
+judgment and prose: claudeAgent/claude-opus-5-5 effort=xhigh
+critics: claudeAgent/claude-opus-5-5 effort=xhigh
+literature workers: claudeAgent/claude-opus-5-5 effort=high
+swarm workers: claudeAgent/claude-opus-5-5 effort=high
+arena runners: claudeAgent/claude-fable-5-2 effort=high, claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
+arena cross-judge pool: claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
+interrogate reviewers: claudeAgent/claude-fable-5-2 effort=high, claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
+session hook: on
+```
+
+### On non-T3 hosts (Claude Code standalone, Hermes, etc.)
 
 1. Ask for a budget with AskUserQuestion: `unlimited` (max reasoning), `large` (xhigh), `medium` (high), `small` (medium). The effort value for each role starts from this.
 2. Show the roles with defaults and ask whether to accept or change specific ones. Valid values are `opus`, `sonnet`, `haiku`, `fable`, or `inherit-parent` (omit `model`), each with the budget's effort.
-3. Write `~/.claude/rules/rstack-models.md`, overwriting the whole file. No frontmatter. Shape:
+3. Write `~/.claude/rules/rstack-models.md` (or `$HERMES_HOME/rstack-models.md` in Hermes), overwriting the whole file. No frontmatter. Shape:
 
 ```
 # rstack model configuration. One line per role. Delete a line to fall back to the session model.
 # budget: large (xhigh)
 analysis and code: sonnet xhigh
-judgment and prose: opus xhigh
 hardest analysis: opus xhigh
+judgment and prose: opus xhigh
+critics: opus xhigh
 literature workers: sonnet xhigh
 swarm workers: sonnet xhigh
 arena runners: opus xhigh, sonnet xhigh
+arena cross-judge pool: opus xhigh, sonnet xhigh
 interrogate reviewers: opus xhigh, sonnet xhigh
 ```
 
@@ -58,4 +93,4 @@ Report what is missing and how to get or update it. Install nothing yourself.
 
 ## 4. Confirm
 
-Read both files back and report their paths. Say the rule applies to new sessions. Re-running this skill updates both.
+Read both files back and report their paths. Say the model configuration applies to new sessions. Re-running this skill updates both.
