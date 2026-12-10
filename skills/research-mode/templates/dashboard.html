@@ -523,12 +523,13 @@ const kbs = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : Math.max(1,Math.round(n/1e
 
 /* ---- report interactive flow canvas & procedure-log links ---- */
 const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null };
-const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples & raw", "Analyses & results"];
+const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples, gear & raw", "Analyses & results"];
 const KIND_META = {
   report:    { label:"Report",    bg:"--callout", tag:"gray" },
   procedure: { label:"Procedure", bg:"--blue",    tag:"blue" },
   log:       { label:"Log entry", bg:"--orange",  tag:"orange" },
   sample:    { label:"Sample",    bg:"--purple",  tag:"purple" },
+  instrument:{ label:"Instrument", bg:"--gray",   tag:"gray" },
   raw:       { label:"Raw data",  bg:"--gray",    tag:"gray" },
   analysis:  { label:"Analysis",  bg:"--green",   tag:"green" },
   result:    { label:"Result",    bg:"--green",   tag:"green" },
@@ -650,12 +651,12 @@ function drawReportCanvas(){
   // Edges
   for(const e of L.edges){
     const a = L.pos[e.from], b = L.pos[e.to]; if(!a || !b) continue;
-    const g = rcEdgeGeom(a, b), isHi = hiEdges.has(e.id), isSel = RCANVAS.selEdge===e.id, isDev = e.kind==="deviation";
+    const g = rcEdgeGeom(a, b), isHi = hiEdges.has(e.id), isSel = RCANVAS.selEdge===e.id, isDev = e.kind==="deviation", isBad = e.kind==="conflict", isInf = e.src==="inferred";
     ctx.save();
     ctx.globalAlpha = hasFocus ? (isHi ? 1 : 0.18) : 0.72;
-    ctx.strokeStyle = isSel ? T.ink : isDev ? T.warn : isHi ? T.ink : T.line2;
-    ctx.lineWidth = isSel ? 2.4 : isHi ? 2 : 1.3;
-    if(isDev) ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = isSel ? T.ink : isBad ? T.bad : isDev ? T.warn : isHi ? T.ink : T.line2;
+    ctx.lineWidth = isSel ? 2.4 : isBad ? 2.2 : isHi ? 2 : 1.3;
+    if(isDev) ctx.setLineDash([5, 4]); else if(isInf && !isBad) ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.bezierCurveTo(g.cx1, g.cy1, g.cx2, g.cy2, g.x2, g.y2); ctx.stroke();
     ctx.setLineDash([]);
     // Arrowhead at target
@@ -666,12 +667,12 @@ function drawReportCanvas(){
     ctx.lineTo(g.x2 - al*Math.cos(ang + 0.45), g.y2 - al*Math.sin(ang + 0.45));
     ctx.closePath(); ctx.fill();
     // Edge label pill when highlighted, selected, or deviation
-    if((isHi || isSel || isDev) && e.label){
+    if((isHi || isSel || isDev || isBad) && e.label){
       const [mx, my] = rcBezierPt(g, 0.5);
       ctx.font = "500 10.5px " + T.mono;
       const tw = ctx.measureText(e.label).width + 10, th = 17;
       rcRoundRect(ctx, mx - tw/2, my - th/2, tw, th, 4);
-      ctx.fillStyle = isDev ? T.yellow : T.bg; ctx.fill();
+      ctx.fillStyle = isBad ? T.bad : isDev ? T.yellow : T.bg; ctx.fill();
       ctx.strokeStyle = isSel ? T.ink : T.line2; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.fillText(e.label, mx, my + 0.5); ctx.textAlign = "left";
     }
@@ -681,11 +682,12 @@ function drawReportCanvas(){
   // Nodes
   for(const n of L.nodes){
     const p = L.pos[n.id], isSel = RCANVAS.selNode===n.id, isHov = RCANVAS.hoverNode===n.id, isHi = hiNodes.has(n.id);
-    const isDev = n.status==="deviation", isOk = n.status==="verified" || n.status==="sealed";
+    const isDev = n.status==="deviation", isOk = n.status==="verified" || n.status==="sealed", isBadN = n.kind==="instrument" && (n.status==="unavailable" || n.status==="unknown");
     let fill = T.callout;
     if(n.kind==="procedure") fill = T.blue;
     else if(n.kind==="log") fill = isDev ? T.yellow : T.orange;
     else if(n.kind==="sample") fill = T.purple;
+    else if(n.kind==="instrument") fill = T.gray;
     else if(n.kind==="raw") fill = isOk ? T.green : T.gray;
     else if(n.kind==="analysis" || n.kind==="result") fill = T.green;
 
@@ -697,9 +699,9 @@ function drawReportCanvas(){
     ctx.strokeStyle = (isSel || isHov) ? T.ink : T.line2;
     ctx.stroke();
     // Left accent bar for deviation or verified/sealed
-    if(isDev || isOk){
+    if(isDev || isOk || isBadN){
       ctx.save(); ctx.beginPath(); rcRoundRect(ctx, p.x, p.y, p.w, p.h, 6); ctx.clip();
-      ctx.fillStyle = isDev ? T.warn : T.ok; ctx.fillRect(p.x, p.y, 4, p.h); ctx.restore();
+      ctx.fillStyle = isBadN ? T.bad : isDev ? T.warn : T.ok; ctx.fillRect(p.x, p.y, 4, p.h); ctx.restore();
     }
     // Kind micro-label + status on top row
     const km = KIND_META[n.kind] || { label:n.kind };
@@ -707,7 +709,7 @@ function drawReportCanvas(){
     ctx.fillText(km.label.toUpperCase(), p.x + 11, p.y + 7);
     if(n.status){
       ctx.textAlign = "right";
-      ctx.fillStyle = isDev ? T.warn : isOk ? T.ok : T.ink2;
+      ctx.fillStyle = isBadN ? T.bad : isDev ? T.warn : isOk ? T.ok : T.ink2;
       ctx.fillText(rcTrunc(ctx, n.status, 86), p.x + p.w - 10, p.y + 7);
       ctx.textAlign = "left";
     }
@@ -753,7 +755,7 @@ function reportInspectorHTML(r, compact){
   if(RCANVAS.selEdge){
     const e = rcEdgeById(r, RCANVAS.selEdge); if(!e) return "";
     const fn = rcNodeById(r, e.from), tn = rcNodeById(r, e.to);
-    return `<div class="rcinsp-h">${tag(e.kind, e.kind==="deviation"?"yellow":"gray")}<b>${esc(e.label||e.kind)}</b><span class="grow"></span><button class="chip" data-rcact="clear">Clear</button></div>
+    return `<div class="rcinsp-h">${tag(e.kind, e.kind==="deviation"?"yellow":e.kind==="conflict"?"red":"gray")}<b>${esc(e.label||e.kind)}</b>${e.src?tag(e.src==="explicit"?"declared":"inferred","gray"):""}<span class="grow"></span><button class="chip" data-rcact="clear">Clear</button></div>
       <div class="stack">
         ${fn?`<div><span class="meta">From</span> <button class="lk" data-rcnode="${esc(fn.id)}">${esc(fn.label)}</button></div>`:""}
         ${tn?`<div><span class="meta">To</span> <button class="lk" data-rcnode="${esc(tn.id)}">${esc(tn.label)}</button></div>`:""}
@@ -893,7 +895,7 @@ function reportCanvasSection(r){
   const g = r.graph || { nodes:[], edges:[] }; if(g.nodes.length < 2) return "";
   const hasDev = g.nodes.some(n => n.status==="deviation");
   const flt = RCANVAS.reportName===r.name ? RCANVAS.filter : "all";
-  return `<h2>Experiment flow <small>${g.nodes.length} nodes, ${g.edges.length} links</small></h2>
+  return `<h2>Experiment flow <small>${g.nodes.length} nodes, ${g.edges.length} links${g.explicit?`, ${g.explicit} declared in front matter`:""}</small></h2>
    <div class="rcw">
      <div class="rcbar">
        <button class="chip ${flt==="all"?"on":""}" data-rcflt="all">All</button>
@@ -911,7 +913,9 @@ function reportCanvasSection(r){
        <span><i class="rcdot" style="background:var(--orange)"></i>Log entry</span>
        <span><i class="rcdot" style="background:var(--yellow)"></i>Deviation</span>
        <span><i class="rcdot" style="background:var(--purple)"></i>Sample</span>
+       <span><i class="rcdot" style="background:var(--gray)"></i>Instrument</span>
        <span><i class="rcdot" style="background:var(--green)"></i>Analysis / result</span>
+       <span>solid = declared · dotted = inferred · red = unavailable gear</span>
        <span class="grow"></span>
        <span>Click a node or edge to inspect · Drag to pan</span>
      </div>

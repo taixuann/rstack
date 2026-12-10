@@ -320,6 +320,26 @@ _STEP_CODE_RE = re.compile(r"^(?:\d+\.\s*)?(?:(Step\s+\d+)|(E\d+[a-z]?))\b", re.
 _DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
 
 
+RES_LISTS = ("instruments", "materials", "chemicals", "substrates")
+
+
+def _front(path: Path) -> dict:
+    """YAML front matter of a markdown file; {} when there is none or it does not parse."""
+    try:
+        m = re.match(r"---\n(.*?)\n---\n", path.read_text(errors="ignore"), re.S)
+        d = yaml.safe_load(m.group(1)) if m and yaml else None
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _read_resources(project: Path) -> dict:
+    """{id: entry} from docs/reports/resources.yaml; {} when the file is absent."""
+    data = _load_yaml(project / "docs/reports/resources.yaml")
+    data = data if isinstance(data, dict) else {}
+    return {str(i["id"]): i for sect in RES_LISTS for i in (data.get(sect) or []) if isinstance(i, dict) and i.get("id")}
+
+
 def _extract_md_sections(text: str) -> list[dict]:
     body_text = re.sub(r"^---\r?\n[\s\S]*?\r?\n---\r?\n", "", text)
     parts = re.split(r"^##\s+", body_text, flags=re.M)
@@ -773,13 +793,76 @@ def _build_report_graph(
         else:
             _add_edge("report", nid, "results", "summarizes")
 
+    # Links declared in front matter (procedure_id, instrument_ids, device_ids, procedure_ids) are explicit;
+    # everything the text heuristics found stays "inferred". Declared links add edges, never remove inferred ones.
+    for e in edges:
+        e["src"] = "explicit" if e["kind"] == "defines" else "inferred"
+    by_key = {(e["from"], e["to"], e["kind"]): e for e in edges}
+    resources = _read_resources(project)
+
+    def _declare(frm: str, to: str, label: str, kind: str):
+        if frm not in node_ids or to not in node_ids:
+            return
+        e = by_key.get((frm, to, kind))
+        if e is None:
+            _add_edge(frm, to, label, kind)
+            e = edges[-1] if edges and (edges[-1]["from"], edges[-1]["to"], edges[-1]["kind"]) == (frm, to, kind) else None
+            if e is not None:
+                by_key[(frm, to, kind)] = e
+        if e is not None:
+            e["src"] = "explicit"
+
+    def _ensure_sample(sid: str):
+        if f"sample:{sid}" in node_ids:
+            return
+        dev = next((x for x in devices if x["id"] == sid), {})
+        _add_node({"id": f"sample:{sid}", "kind": "sample", "lane": 3, "label": sid, "sub": dev.get("name") or sid, "status": "device",
+                   "target_go": f"device:{sid}" if sid in device_ids else "", "meta": dev.get("film") or dev.get("name") or sid})
+
+    def _ensure_instrument(iid: str) -> str:
+        nid = f"inst:{iid}"
+        if nid not in node_ids:
+            r = resources.get(iid)
+            _add_node({"id": nid, "kind": "instrument", "lane": 3, "label": iid, "sub": str((r or {}).get("name") or "not in resources.yaml"),
+                       "status": str(r.get("status")) if r else "unknown", "target_go": "",
+                       "meta": (f"{r.get('location') or 'location unknown'} · checked {r.get('checked') or 'never'}" if r else "id is not in docs/reports/resources.yaml")})
+        return nid
+
+    for p in procedures:
+        fm = _front(project / p["rel"])
+        if fm.get("kind") != "procedure":
+            continue
+        for iid in fm.get("instrument_ids") or []:
+            nid = _ensure_instrument(str(iid))
+            bad = (resources.get(str(iid)) or {}).get("status") == "unavailable" and fm.get("status") in ("planned", "frozen")
+            _declare(p["id"], nid, "unavailable" if bad else "instrument", "conflict" if bad else "uses")
+        for sid in fm.get("device_ids") or []:
+            _ensure_sample(str(sid))
+            _declare(p["id"], f"sample:{sid}", "device_ids", "uses")
+    lfm = _front(report_dir / "log.md")
+    if lfm.get("kind") == "log":
+        listed = [p for p in procedures if p["slug"] in [str(x) for x in lfm.get("procedure_ids") or []]]
+        for e in log_entries:
+            kind = "deviation" if e["has_deviation"] else "logs"
+            for lp in listed:
+                if len(listed) == 1 or (f"proc:{lp['rel']}", e["id"], kind) in by_key:
+                    _declare(f"proc:{lp['rel']}", e["id"], "deviation" if e["has_deviation"] else "front matter", kind)
+        for dt in lfm.get("raw_folders") or []:
+            dt = str(dt).rsplit("/", 1)[-1]
+            for e in log_entries:
+                if (e["id"], f"raw:{dt}", "produces") in by_key:
+                    by_key[(e["id"], f"raw:{dt}", "produces")]["src"] = "explicit"
+    for iid in sorted({str(i) for i in lfm.get("instrument_ids") or []}):
+        _ensure_instrument(iid)
+    n_explicit = sum(1 for e in edges if e["src"] == "explicit")
+
     return {
         "procedures": procedures,
         "log_entries": log_entries,
         "samples": list(samples_map.values()),
         "remarks": remarks_list,
         "analyses": all_ana_ids,
-        "graph": {"nodes": nodes, "edges": edges},
+        "graph": {"nodes": nodes, "edges": edges, "explicit": n_explicit},
     }
 
 
@@ -1175,6 +1258,16 @@ def selftest():
         g_kinds = {n["kind"] for n in r0["graph"]["nodes"]}
         assert {"report", "procedure", "log", "sample", "raw", "analysis"} <= g_kinds, g_kinds
         assert any(e["from"].startswith("proc:") and e["to"].startswith("log:") and e["kind"] == "deviation" for e in r0["graph"]["edges"]), r0["graph"]["edges"]
+        # Front matter: declared links are explicit, an unavailable instrument in a planned procedure is a conflict
+        (proj / "docs/reports/resources.yaml").write_text("instruments:\n  - {id: keithley, name: Keithley 2400, status: unavailable, location: old lab, checked: 2026-12-01}\n  - {id: ps-1, name: Potentiostat, status: active, location: lab B, checked: 2026-12-01}\n")
+        (rep / "procedure/main-sop.md").write_text("---\nkind: procedure\nreport: demo-q\nprocedure_id: main-sop\nstatus: planned\ninstrument_ids: [keithley, ps-1, ghost]\ndevice_ids: [gce-pda]\n---\n" + (rep / "procedure/main-sop.md").read_text())
+        g = collect(proj, proj / "dashboard/rstack.html")["reports"][0]["graph"]
+        ins = {n["label"]: n["status"] for n in g["nodes"] if n["kind"] == "instrument"}
+        assert ins == {"keithley": "unavailable", "ps-1": "active", "ghost": "unknown"}, ins
+        by = {(e["to"], e["kind"]): e["src"] for e in g["edges"] if e["from"].startswith("proc:")}
+        assert by[("inst:keithley", "conflict")] == "explicit" and by[("inst:ps-1", "uses")] == "explicit", by
+        assert by[("sample:gce-pda", "uses")] == "explicit" and g["explicit"] >= 4, (by, g["explicit"])
+        assert any(e["src"] == "inferred" for e in g["edges"]) and not any("src" not in e for e in g["edges"]), g["edges"]
         demo = write_dashboard(proj, proj / "dashboard/demo.html", "../").read_text()
         assert str(proj.resolve()) not in demo and DEMO_ROOT in demo and '"demo": {"home": "../"}' in demo
     print("selftest ok")
