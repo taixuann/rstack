@@ -124,6 +124,27 @@ tr.selrow td{background:var(--sel)}
 .doc{max-width:78ch} .doc h2{font-size:20px;margin:30px 0 8px} .doc h3{font-size:17px;margin:24px 0 6px} .doc h4{font-size:14.5px;margin:18px 0 4px}
 .doc p{margin:8px 0;line-height:1.6} .doc .li{margin:3px 0;line-height:1.55} .doc .bul{display:inline-block;width:18px;margin-left:-18px;color:var(--ink2)} .doc blockquote{margin:10px 0;padding:2px 14px;background:var(--callout);border-radius:6px}
 .doc .tbl{max-height:none;margin:10px 0} .doc th{white-space:normal;vertical-align:bottom} .doc code{font-family:var(--mono);font-size:.9em;background:var(--hover);border-radius:3px;padding:0 4px}
+.rcw{border:1px solid var(--line2);border-radius:6px;background:var(--bg);margin:12px 0 18px;overflow:hidden}
+.rcbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--side);border-bottom:1px solid var(--line)}
+.rcstage{position:relative;width:100%;height:420px;background:var(--bg);touch-action:none}
+.rcstage canvas{display:block;width:100%;height:100%;cursor:grab}
+.rcstage canvas.grabbing{cursor:grabbing}
+.rcstage canvas.ptr{cursor:pointer}
+.rcleg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--side);font-size:12px;color:var(--ink2)}
+.rcdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line2)}
+.rcinsp{padding:12px 14px;border-top:1px solid var(--line2);background:var(--bg)}
+.rcinsp-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.rcsteps{display:grid;gap:6px;margin-top:8px}
+.rcstep{padding:8px 10px;border-radius:5px;background:var(--callout)}
+.rcstep summary{padding:2px 0;font-size:13.5px}
+.rcstep .doc{margin-top:6px;font-size:13.5px}
+.rckb{padding:6px 10px;border-top:1px solid var(--line);background:var(--bg)}
+.rckb summary{font-size:13px;font-weight:600;color:var(--ink2)}
+.rckb .row{margin-top:6px}
+.rclinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rclinks .chip{height:auto;min-height:26px;padding:3px 10px;text-align:left;line-height:1.35}
+@media (min-width:1001px){body:not(.no-right) .rcinsp{display:none}}
+@media (max-width:1000px){.rcstage{height:340px}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:80vw} #toast.on{opacity:1}
 .todo.done .tt{color:var(--ink2);text-decoration:line-through}
 details{margin:2px 0} summary{cursor:pointer;padding:5px 4px;border-radius:4px;list-style:none;font-weight:650;display:flex;align-items:center;gap:6px} summary::-webkit-details-marker{display:none}
@@ -499,22 +520,460 @@ function mdDoc(text, base){ const L = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?
 const secsOf = text => { const o = {}; text.split(/^## /m).slice(1).forEach(b => { const nl = b.indexOf("\n"); o[b.slice(0,nl).trim()] = b.slice(nl+1); }); return o; };
 const reportOf = rel => D.reports.find(r => rel.startsWith("docs/reports/"+r.name+"/"));
 const kbs = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : Math.max(1,Math.round(n/1e3))+" kB";
+
+/* ---- report interactive flow canvas & procedure-log links ---- */
+const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null };
+const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples & raw", "Analyses & results"];
+const KIND_META = {
+  report:    { label:"Report",    bg:"--callout", tag:"gray" },
+  procedure: { label:"Procedure", bg:"--blue",    tag:"blue" },
+  log:       { label:"Log entry", bg:"--orange",  tag:"orange" },
+  sample:    { label:"Sample",    bg:"--purple",  tag:"purple" },
+  raw:       { label:"Raw data",  bg:"--gray",    tag:"gray" },
+  analysis:  { label:"Analysis",  bg:"--green",   tag:"green" },
+  result:    { label:"Result",    bg:"--green",   tag:"green" },
+};
+function rcTokens(){
+  const cs = getComputedStyle(document.documentElement), g = k => cs.getPropertyValue(k).trim();
+  return { bg:g("--bg"), side:g("--side"), ink:g("--ink"), ink2:g("--ink2"), ink3:g("--ink3"), line:g("--line"), line2:g("--line2"),
+    callout:g("--callout"), blue:g("--blue"), orange:g("--orange"), purple:g("--purple"), green:g("--green"), yellow:g("--yellow"),
+    red:g("--red"), gray:g("--gray"), ok:g("--ok"), warn:g("--warn"), bad:g("--bad"), sans:g("--sans"), mono:g("--mono") };
+}
+function rcFilterGraph(r, filter){
+  const g = r.graph || { nodes:[], edges:[] };
+  if(filter==="all") return { nodes:g.nodes, edges:g.edges };
+  let keep;
+  if(filter==="core"){
+    keep = new Set(g.nodes.filter(n => n.kind==="report" || n.kind==="procedure" || n.kind==="log").map(n => n.id));
+  } else if(filter==="deviations"){
+    const devLogs = new Set(g.nodes.filter(n => n.kind==="log" && n.status==="deviation").map(n => n.id));
+    keep = new Set(["report", ...devLogs]);
+    g.edges.forEach(e => { if(devLogs.has(e.to)) keep.add(e.from); if(devLogs.has(e.from)) keep.add(e.to); });
+  } else {
+    keep = new Set(g.nodes.filter(n => n.kind!=="report" && n.kind!=="result").map(n => n.id));
+  }
+  const nodes = g.nodes.filter(n => keep.has(n.id));
+  const edges = g.edges.filter(e => keep.has(e.from) && keep.has(e.to));
+  return { nodes, edges };
+}
+function rcLayout(r, filter){
+  const { nodes, edges } = rcFilterGraph(r, filter);
+  const byLane = new Map();
+  nodes.forEach(n => { const a = byLane.get(n.lane) || []; a.push(n); byLane.set(n.lane, a); });
+  const lanes = [...byLane.keys()].sort((a,b) => a - b);
+  const COL_W = 212, COL_GAP = 54, NODE_H = 62, ROW_GAP = 16, PAD_X = 24, PAD_Y = 44;
+  const maxRows = Math.max(1, ...lanes.map(l => byLane.get(l).length));
+  const contentH = maxRows * NODE_H + (maxRows - 1) * ROW_GAP;
+  const pos = {}, headers = [];
+  lanes.forEach((lane, ci) => {
+    const list = byLane.get(lane), colH = list.length * NODE_H + (list.length - 1) * ROW_GAP;
+    const x = PAD_X + ci * (COL_W + COL_GAP), y0 = PAD_Y + (contentH - colH) / 2;
+    headers.push({ x, y: PAD_Y - 18, lane, title: LANE_TITLES[lane] || ("Lane " + lane), count: list.length });
+    list.forEach((n, ri) => { pos[n.id] = { node:n, x, y: y0 + ri * (NODE_H + ROW_GAP), w: COL_W, h: NODE_H }; });
+  });
+  const width = PAD_X * 2 + Math.max(1, lanes.length) * COL_W + Math.max(0, lanes.length - 1) * COL_GAP;
+  const height = PAD_Y + contentH + 28;
+  return { nodes, edges, pos, headers, width, height };
+}
+function rcFit(canvas){
+  const L = RCANVAS.layout; if(!L || !canvas) return;
+  const rect = canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return;
+  const s = Math.max(0.22, Math.min(1.05, Math.min((rect.width - 20) / L.width, (rect.height - 20) / L.height)));
+  RCANVAS.scale = s;
+  RCANVAS.tx = (rect.width - L.width * s) / 2;
+  RCANVAS.ty = (rect.height - L.height * s) / 2;
+}
+function rcRoundRect(ctx, x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath();
+}
+function rcTrunc(ctx, text, maxW){
+  const s = String(text || ""); if(ctx.measureText(s).width <= maxW) return s;
+  let lo = 0, hi = s.length;
+  while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(ctx.measureText(s.slice(0, mid) + "...").width <= maxW) lo = mid; else hi = mid - 1; }
+  return s.slice(0, Math.max(1, lo)) + "...";
+}
+function rcEdgeGeom(a, b){
+  const sameCol = Math.abs(a.x - b.x) < 10;
+  if(sameCol){
+    const x1 = a.x + a.w, y1 = a.y + a.h/2, x2 = b.x + b.w, y2 = b.y + b.h/2, dx = 34;
+    return { x1, y1, cx1: x1 + dx, cy1: y1, cx2: x2 + dx, cy2: y2, x2, y2 };
+  }
+  const fwd = b.x > a.x;
+  const x1 = fwd ? a.x + a.w : a.x, y1 = a.y + a.h/2, x2 = fwd ? b.x : b.x + b.w, y2 = b.y + b.h/2;
+  const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
+  return { x1, y1, cx1: fwd ? x1 + dx : x1 - dx, cy1: y1, cx2: fwd ? x2 - dx : x2 + dx, cy2: y2, x2, y2 };
+}
+function rcBezierPt(g, t){
+  const u = 1 - t;
+  return [u*u*u*g.x1 + 3*u*u*t*g.cx1 + 3*u*t*t*g.cx2 + t*t*t*g.x2,
+          u*u*u*g.y1 + 3*u*u*t*g.cy1 + 3*u*t*t*g.cy2 + t*t*t*g.y2];
+}
+function drawReportCanvas(){
+  const canvas = document.getElementById("rcanvas"); if(!canvas || !RCANVAS.layout) return;
+  const rect = canvas.getBoundingClientRect(); if(!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if(canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)){
+    canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+  }
+  const ctx = canvas.getContext("2d"), T = rcTokens(), L = RCANVAS.layout;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, rect.width, rect.height);
+  // Subtle dot grid in world coordinates
+  const step = 24 * RCANVAS.scale;
+  if(step >= 10){
+    ctx.fillStyle = T.line;
+    const ox = ((RCANVAS.tx % step) + step) % step, oy = ((RCANVAS.ty % step) + step) % step;
+    for(let x = ox; x < rect.width; x += step) for(let y = oy; y < rect.height; y += step) ctx.fillRect(x, y, 1.2, 1.2);
+  }
+  ctx.save(); ctx.translate(RCANVAS.tx, RCANVAS.ty); ctx.scale(RCANVAS.scale, RCANVAS.scale);
+
+  // Active neighborhood for highlight
+  const activeN = RCANVAS.selNode || RCANVAS.hoverNode;
+  const activeE = RCANVAS.selEdge || RCANVAS.hoverEdge;
+  const hiNodes = new Set(), hiEdges = new Set();
+  if(activeN){
+    hiNodes.add(activeN);
+    L.edges.forEach(e => { if(e.from===activeN || e.to===activeN){ hiEdges.add(e.id); hiNodes.add(e.from); hiNodes.add(e.to); } });
+  } else if(activeE){
+    const eo = L.edges.find(e => e.id===activeE);
+    if(eo){ hiEdges.add(eo.id); hiNodes.add(eo.from); hiNodes.add(eo.to); }
+  }
+  const hasFocus = hiNodes.size > 0;
+
+  // Lane headers
+  ctx.font = "650 11.5px " + T.sans; ctx.textBaseline = "middle";
+  for(const h of L.headers){
+    ctx.fillStyle = T.ink2; ctx.fillText(`${h.title} (${h.count})`, h.x, h.y);
+  }
+
+  // Edges
+  for(const e of L.edges){
+    const a = L.pos[e.from], b = L.pos[e.to]; if(!a || !b) continue;
+    const g = rcEdgeGeom(a, b), isHi = hiEdges.has(e.id), isSel = RCANVAS.selEdge===e.id, isDev = e.kind==="deviation";
+    ctx.save();
+    ctx.globalAlpha = hasFocus ? (isHi ? 1 : 0.18) : 0.72;
+    ctx.strokeStyle = isSel ? T.ink : isDev ? T.warn : isHi ? T.ink : T.line2;
+    ctx.lineWidth = isSel ? 2.4 : isHi ? 2 : 1.3;
+    if(isDev) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.bezierCurveTo(g.cx1, g.cy1, g.cx2, g.cy2, g.x2, g.y2); ctx.stroke();
+    ctx.setLineDash([]);
+    // Arrowhead at target
+    const [px, py] = rcBezierPt(g, 0.94), ang = Math.atan2(g.y2 - py, g.x2 - px), al = 6;
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(g.x2, g.y2);
+    ctx.lineTo(g.x2 - al*Math.cos(ang - 0.45), g.y2 - al*Math.sin(ang - 0.45));
+    ctx.lineTo(g.x2 - al*Math.cos(ang + 0.45), g.y2 - al*Math.sin(ang + 0.45));
+    ctx.closePath(); ctx.fill();
+    // Edge label pill when highlighted, selected, or deviation
+    if((isHi || isSel || isDev) && e.label){
+      const [mx, my] = rcBezierPt(g, 0.5);
+      ctx.font = "500 10.5px " + T.mono;
+      const tw = ctx.measureText(e.label).width + 10, th = 17;
+      rcRoundRect(ctx, mx - tw/2, my - th/2, tw, th, 4);
+      ctx.fillStyle = isDev ? T.yellow : T.bg; ctx.fill();
+      ctx.strokeStyle = isSel ? T.ink : T.line2; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.fillText(e.label, mx, my + 0.5); ctx.textAlign = "left";
+    }
+    ctx.restore();
+  }
+
+  // Nodes
+  for(const n of L.nodes){
+    const p = L.pos[n.id], isSel = RCANVAS.selNode===n.id, isHov = RCANVAS.hoverNode===n.id, isHi = hiNodes.has(n.id);
+    const isDev = n.status==="deviation", isOk = n.status==="verified" || n.status==="sealed";
+    let fill = T.callout;
+    if(n.kind==="procedure") fill = T.blue;
+    else if(n.kind==="log") fill = isDev ? T.yellow : T.orange;
+    else if(n.kind==="sample") fill = T.purple;
+    else if(n.kind==="raw") fill = isOk ? T.green : T.gray;
+    else if(n.kind==="analysis" || n.kind==="result") fill = T.green;
+
+    ctx.save();
+    ctx.globalAlpha = hasFocus && !isHi ? 0.34 : 1;
+    rcRoundRect(ctx, p.x, p.y, p.w, p.h, 6);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = isSel ? 2.2 : isHov ? 1.8 : 1;
+    ctx.strokeStyle = (isSel || isHov) ? T.ink : T.line2;
+    ctx.stroke();
+    // Left accent bar for deviation or verified/sealed
+    if(isDev || isOk){
+      ctx.save(); ctx.beginPath(); rcRoundRect(ctx, p.x, p.y, p.w, p.h, 6); ctx.clip();
+      ctx.fillStyle = isDev ? T.warn : T.ok; ctx.fillRect(p.x, p.y, 4, p.h); ctx.restore();
+    }
+    // Kind micro-label + status on top row
+    const km = KIND_META[n.kind] || { label:n.kind };
+    ctx.font = "600 10px " + T.mono; ctx.fillStyle = T.ink2; ctx.textBaseline = "top";
+    ctx.fillText(km.label.toUpperCase(), p.x + 11, p.y + 7);
+    if(n.status){
+      ctx.textAlign = "right";
+      ctx.fillStyle = isDev ? T.warn : isOk ? T.ok : T.ink2;
+      ctx.fillText(rcTrunc(ctx, n.status, 86), p.x + p.w - 10, p.y + 7);
+      ctx.textAlign = "left";
+    }
+    // Main label
+    ctx.font = "650 12.5px " + T.sans; ctx.fillStyle = T.ink;
+    ctx.fillText(rcTrunc(ctx, n.label, p.w - 22), p.x + 11, p.y + 22);
+    // Subtitle
+    ctx.font = "400 11px " + T.mono; ctx.fillStyle = T.ink2;
+    ctx.fillText(rcTrunc(ctx, n.sub || "", p.w - 22), p.x + 11, p.y + 41);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function rcScreenToWorld(canvas, clientX, clientY){
+  const rect = canvas.getBoundingClientRect();
+  return [(clientX - rect.left - RCANVAS.tx) / RCANVAS.scale, (clientY - rect.top - RCANVAS.ty) / RCANVAS.scale];
+}
+function rcHit(wx, wy){
+  const L = RCANVAS.layout; if(!L) return { node:null, edge:null };
+  for(let i = L.nodes.length - 1; i >= 0; i--){
+    const n = L.nodes[i], p = L.pos[n.id];
+    if(wx >= p.x && wx <= p.x + p.w && wy >= p.y && wy <= p.y + p.h) return { node:n.id, edge:null };
+  }
+  let best = null, bestD = 9 / Math.max(0.4, RCANVAS.scale);
+  for(const e of L.edges){
+    const a = L.pos[e.from], b = L.pos[e.to]; if(!a || !b) continue;
+    const g = rcEdgeGeom(a, b);
+    for(let k = 1; k <= 15; k++){
+      const [px, py] = rcBezierPt(g, k / 16), d = Math.hypot(wx - px, wy - py);
+      if(d < bestD){ bestD = d; best = e.id; }
+    }
+  }
+  return { node:null, edge:best };
+}
+function rcNodeById(r, id){ return (r.graph && r.graph.nodes || []).find(n => n.id===id); }
+function rcEdgeById(r, id){ return (r.graph && r.graph.edges || []).find(e => e.id===id); }
+function rcSelectNode(id){ RCANVAS.selNode = id; RCANVAS.selEdge = null; drawReportCanvas(); updateReportInspector(); renderRight(); }
+function rcSelectEdge(id){ RCANVAS.selEdge = id; RCANVAS.selNode = null; drawReportCanvas(); updateReportInspector(); renderRight(); }
+function rcClearSel(){ RCANVAS.selNode = null; RCANVAS.selEdge = null; drawReportCanvas(); updateReportInspector(); renderRight(); }
+
+function reportInspectorHTML(r, compact){
+  const g = r.graph || { nodes:[], edges:[] };
+  if(RCANVAS.selEdge){
+    const e = rcEdgeById(r, RCANVAS.selEdge); if(!e) return "";
+    const fn = rcNodeById(r, e.from), tn = rcNodeById(r, e.to);
+    return `<div class="rcinsp-h">${tag(e.kind, e.kind==="deviation"?"yellow":"gray")}<b>${esc(e.label||e.kind)}</b><span class="grow"></span><button class="chip" data-rcact="clear">Clear</button></div>
+      <div class="stack">
+        ${fn?`<div><span class="meta">From</span> <button class="lk" data-rcnode="${esc(fn.id)}">${esc(fn.label)}</button></div>`:""}
+        ${tn?`<div><span class="meta">To</span> <button class="lk" data-rcnode="${esc(tn.id)}">${esc(tn.label)}</button></div>`:""}
+      </div>`;
+  }
+  if(!RCANVAS.selNode) return "";
+  const n = rcNodeById(r, RCANVAS.selNode); if(!n) return "";
+  const km = KIND_META[n.kind] || { label:n.kind, tag:"gray" };
+  const inc = g.edges.filter(e => e.to===n.id).map(e => ({ e, other: rcNodeById(r, e.from) })).filter(x => x.other);
+  const out = g.edges.filter(e => e.from===n.id).map(e => ({ e, other: rcNodeById(r, e.to) })).filter(x => x.other);
+  let detail = "";
+  if(n.kind==="procedure"){
+    const proc = (r.procedures || []).find(p => p.id===n.id);
+    if(proc){
+      const logs = (r.log_entries || []).filter(e => e.procedures.some(lp => lp.rel===proc.rel));
+      detail += logs.length ? `<h3>Linked log entries (${logs.length})</h3><div class="rclinks">${logs.map(l=>`<button class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,44))}${l.has_deviation?" · deviation":""}</button>`).join("")}</div>` : `<p class="meta">No log entries linked to this procedure yet.</p>`;
+      if(proc.steps && proc.steps.length){
+        detail += `<h3>Procedure steps (${proc.steps.length})</h3><div class="rcsteps">${proc.steps.slice(0, compact ? 4 : 12).map(s=>`<details class="rcstep"><summary>${ic("chev").replace('class="i"','class="i chev"')}${s.code?tag(s.code,"blue"):""}<span>${esc(s.title)}</span></summary>${s.body?mdDoc(s.body, proc.rel):""}</details>`).join("")}</div>`;
+      }
+    }
+  } else if(n.kind==="log"){
+    const entry = (r.log_entries || []).find(e => e.id===n.id);
+    if(entry){
+      const procs = entry.procedures.map(lp => ({ lp, p: (r.procedures || []).find(x => x.rel===lp.rel) })).filter(x => x.p);
+      if(procs.length){
+        detail += `<h3>Linked procedures</h3><div class="rclinks">${procs.map(({lp,p})=>`<button class="chip" data-rcnode="${esc(p.id)}">${esc(p.slug)}.md · ${esc(lp.reason)}</button>`).join("")}</div>`;
+      }
+      if(entry.body){
+        detail += `<h3>Log entry</h3><div class="rcstep">${mdDoc(entry.body, entry.rel)}</div>`;
+      }
+    }
+  } else {
+    detail += `<p class="meta">${esc(n.meta || n.sub || "")}</p>`;
+    if(inc.length) detail += `<h3>Upstream (${inc.length})</h3><div class="rclinks">${inc.map(x=>`<button class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
+    if(out.length) detail += `<h3>Downstream (${out.length})</h3><div class="rclinks">${out.map(x=>`<button class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
+  }
+  return `<div class="rcinsp-h">${tag(km.label, n.status==="deviation"?"yellow":km.tag)}<b>${esc(n.label)}</b>${n.status?tag(n.status, n.status==="deviation"?"yellow":statColor(n.status)):""}<span class="grow"></span>${n.target_go?`<button class="btn" data-go="${esc(n.target_go)}">${ic("ext")}Open</button>`:""}<button class="chip" data-rcact="clear">Clear</button></div>${detail}`;
+}
+function updateReportInspector(){
+  const box = document.getElementById("rcanvasInspect"); if(!box || route.kind!=="report") return;
+  const r = D.reports.find(x => x.name===route.id); if(!r) return;
+  const h = reportInspectorHTML(r, true);
+  box.innerHTML = h; box.hidden = !h;
+}
+function initReportCanvas(){
+  const canvas = document.getElementById("rcanvas"); if(!canvas || route.kind!=="report") return;
+  const r = D.reports.find(x => x.name===route.id); if(!r) return;
+  const changed = RCANVAS.reportName !== r.name;
+  if(changed){ RCANVAS.reportName = r.name; RCANVAS.filter = "all"; RCANVAS.selNode = null; RCANVAS.selEdge = null; RCANVAS.hoverNode = null; RCANVAS.hoverEdge = null; }
+  RCANVAS.layout = rcLayout(r, RCANVAS.filter);
+  rcFit(canvas);
+  drawReportCanvas();
+  updateReportInspector();
+  if(canvas.dataset.bound) return;
+  canvas.dataset.bound = "1";
+  let drag = null;
+  canvas.addEventListener("pointerdown", e => {
+    drag = { id:e.pointerId, x0:e.clientX, y0:e.clientY, tx0:RCANVAS.tx, ty0:RCANVAS.ty, moved:false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if(drag){
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if(Math.hypot(dx, dy) > 4){ drag.moved = true; canvas.classList.add("grabbing"); }
+      if(drag.moved){ RCANVAS.tx = drag.tx0 + dx; RCANVAS.ty = drag.ty0 + dy; drawReportCanvas(); return; }
+    }
+    const [wx, wy] = rcScreenToWorld(canvas, e.clientX, e.clientY), hit = rcHit(wx, wy);
+    if(hit.node !== RCANVAS.hoverNode || hit.edge !== RCANVAS.hoverEdge){
+      RCANVAS.hoverNode = hit.node; RCANVAS.hoverEdge = hit.edge;
+      canvas.classList.toggle("ptr", Boolean(hit.node || hit.edge));
+      drawReportCanvas();
+    }
+  });
+  const endDrag = e => {
+    if(!drag) return;
+    const wasDrag = drag.moved; drag = null; canvas.classList.remove("grabbing");
+    if(wasDrag) return;
+    const [wx, wy] = rcScreenToWorld(canvas, e.clientX, e.clientY), hit = rcHit(wx, wy);
+    if(hit.node) rcSelectNode(hit.node);
+    else if(hit.edge) rcSelectEdge(hit.edge);
+    else rcClearSel();
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", () => { drag = null; canvas.classList.remove("grabbing"); });
+  canvas.addEventListener("wheel", e => {
+    if(!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.12 : 0.89, ns = Math.max(0.3, Math.min(2.2, RCANVAS.scale * factor));
+    RCANVAS.tx = mx - (mx - RCANVAS.tx) * (ns / RCANVAS.scale);
+    RCANVAS.ty = my - (my - RCANVAS.ty) * (ns / RCANVAS.scale);
+    RCANVAS.scale = ns; drawReportCanvas();
+  }, { passive:false });
+  canvas.addEventListener("keydown", e => {
+    const L = RCANVAS.layout; if(!L || !L.nodes.length) return;
+    if(e.key==="ArrowRight" || e.key==="ArrowDown" || e.key==="ArrowLeft" || e.key==="ArrowUp"){
+      e.preventDefault();
+      const ids = L.nodes.map(n => n.id), cur = ids.indexOf(RCANVAS.selNode), dir = (e.key==="ArrowRight"||e.key==="ArrowDown") ? 1 : -1;
+      const next = cur < 0 ? 0 : (cur + dir + ids.length) % ids.length;
+      rcSelectNode(ids[next]);
+    } else if(e.key==="Enter" && RCANVAS.selNode){
+      const n = L.nodes.find(x => x.id===RCANVAS.selNode);
+      if(n && n.target_go){ const [k,...rest] = n.target_go.split(":"); go(k, rest.join(":")); }
+    } else if(e.key==="Escape"){ rcClearSel(); }
+    else if(e.key==="+" || e.key==="="){ RCANVAS.scale = Math.min(2.2, RCANVAS.scale * 1.15); drawReportCanvas(); }
+    else if(e.key==="-"){ RCANVAS.scale = Math.max(0.3, RCANVAS.scale * 0.85); drawReportCanvas(); }
+    else if(e.key==="0"){ rcFit(canvas); drawReportCanvas(); }
+  });
+}
+addEventListener("resize", () => { if(route.kind==="report" && document.getElementById("rcanvas")){ rcFit(document.getElementById("rcanvas")); drawReportCanvas(); } });
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { if(route.kind==="report") drawReportCanvas(); });
+document.addEventListener("click", e => {
+  const flt = e.target.closest("[data-rcflt]");
+  if(flt && route.kind==="report"){
+    const r = D.reports.find(x => x.name===route.id); if(!r) return;
+    RCANVAS.filter = flt.dataset.rcflt; RCANVAS.selNode = null; RCANVAS.selEdge = null;
+    RCANVAS.layout = rcLayout(r, RCANVAS.filter);
+    document.querySelectorAll("[data-rcflt]").forEach(b => b.classList.toggle("on", b.dataset.rcflt===RCANVAS.filter));
+    rcFit(document.getElementById("rcanvas")); drawReportCanvas(); updateReportInspector(); renderRight(); return;
+  }
+  const act = e.target.closest("[data-rcact]");
+  if(act && route.kind==="report"){
+    const c = document.getElementById("rcanvas"), a = act.dataset.rcact;
+    if(a==="fit"){ rcFit(c); drawReportCanvas(); }
+    else if(a==="zin"){ RCANVAS.scale = Math.min(2.2, RCANVAS.scale * 1.18); drawReportCanvas(); }
+    else if(a==="zout"){ RCANVAS.scale = Math.max(0.3, RCANVAS.scale * 0.84); drawReportCanvas(); }
+    else if(a==="clear"){ rcClearSel(); }
+    return;
+  }
+  const rn = e.target.closest("[data-rcnode]");
+  if(rn && route.kind==="report"){ rcSelectNode(rn.dataset.rcnode); return; }
+});
+
 function vReports(){ return bar(["Overview","home:"],"Reports") + `<div class="page">${head("book","Reports",prop("hash","Reports",String(D.reports.length))+prop("info","Source","docs/reports. Read only."))}
-   <h2>All reports <small>${D.reports.length}</small></h2><div class="tbl"><table><thead><tr><th>Report</th><th>State</th><th>Documents</th><th>Presentations</th><th>Figures</th><th>Updated</th></tr></thead>${D.reports.map(r=>`<tr class="click" data-go="report:${esc(r.name)}"><td class="title">${esc(r.name)}<div class="muted" style="font-weight:400">${esc(r.title)}</div></td><td>${r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):""}</td><td class="num">${r.docs.length}</td><td class="num">${r.presentations.length}</td><td class="num">${r.figures.length}</td><td class="mono">${esc(r.updated)}</td></tr>`).join("")}</table></div></div>`; }
+   <h2>All reports <small>${D.reports.length}</small></h2><div class="tbl"><table><thead><tr><th>Report</th><th>State</th><th>Procedures</th><th>Logs</th><th>Documents</th><th>Figures</th><th>Updated</th></tr></thead>${D.reports.map(r=>`<tr class="click" data-go="report:${esc(r.name)}"><td class="title">${esc(r.name)}<div class="muted" style="font-weight:400">${esc(r.title)}</div></td><td>${r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):""}</td><td class="num">${(r.procedures||[]).length}</td><td class="num">${(r.log_entries||[]).length}</td><td class="num">${r.docs.length}</td><td class="num">${r.figures.length}</td><td class="mono">${esc(r.updated)}</td></tr>`).join("")}</table></div></div>`; }
+function reportCanvasSection(r){
+  const g = r.graph || { nodes:[], edges:[] }; if(g.nodes.length < 2) return "";
+  const hasDev = g.nodes.some(n => n.status==="deviation");
+  const flt = RCANVAS.reportName===r.name ? RCANVAS.filter : "all";
+  return `<h2>Experiment flow <small>${g.nodes.length} nodes, ${g.edges.length} links</small></h2>
+   <div class="rcw">
+     <div class="rcbar">
+       <button class="chip ${flt==="all"?"on":""}" data-rcflt="all">All</button>
+       <button class="chip ${flt==="core"?"on":""}" data-rcflt="core">Procedures &amp; logs</button>
+       ${hasDev?`<button class="chip ${flt==="deviations"?"on":""}" data-rcflt="deviations">Deviations</button>`:""}
+       <button class="chip ${flt==="data"?"on":""}" data-rcflt="data">Data lineage</button>
+       <span class="grow"></span>
+       <button class="chip" data-rcact="zout" aria-label="Zoom out">-</button>
+       <button class="chip" data-rcact="zin" aria-label="Zoom in">+</button>
+       <button class="chip" data-rcact="fit">Fit</button>
+     </div>
+     <div class="rcstage"><canvas id="rcanvas" tabindex="0" role="img" aria-label="Interactive flow graph connecting report, procedures, experimental logs, samples, raw data and analyses. Use arrow keys to step through nodes, Enter to open."></canvas></div>
+     <div class="rcleg">
+       <span><i class="rcdot" style="background:var(--blue)"></i>Procedure</span>
+       <span><i class="rcdot" style="background:var(--orange)"></i>Log entry</span>
+       <span><i class="rcdot" style="background:var(--yellow)"></i>Deviation</span>
+       <span><i class="rcdot" style="background:var(--purple)"></i>Sample</span>
+       <span><i class="rcdot" style="background:var(--green)"></i>Analysis / result</span>
+       <span class="grow"></span>
+       <span>Click a node or edge to inspect · Drag to pan</span>
+     </div>
+     <div class="rcinsp" id="rcanvasInspect" hidden></div>
+     <details class="rckb"><summary>${ic("chev").replace('class="i"','class="i chev"')}All nodes (${g.nodes.length})</summary><div class="row">${g.nodes.map(n=>`<button class="chip" data-rcnode="${esc(n.id)}">${esc(n.label.slice(0,36))}</button>`).join("")}</div></details>
+   </div>`;
+}
+function reportLinksSection(r){
+  const procs = r.procedures || [], logs = r.log_entries || [];
+  if(!procs.length && !logs.length) return "";
+  let h = `<h2>Procedures &amp; experimental logs <small>${pl(procs.length,"procedure","procedures")}, ${pl(logs.length,"log entry","log entries")}</small></h2>`;
+  if(procs.length){
+    h += `<div class="tbl"><table><thead><tr><th>Procedure</th><th>Steps</th><th>Linked log entries</th><th>Samples / raw</th></tr></thead><tbody>${procs.map(p=>{
+      const lgs = logs.filter(e => e.procedures.some(lp => lp.rel===p.rel));
+      const lgHtml = lgs.length ? lgs.map(l=>`<button class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,34))}${l.has_deviation?" (dev)":""}</button>`).join(" ") : `<span class="meta">none logged</span>`;
+      const srHtml = [...p.samples.map(s=>tag(s,"purple")), ...p.raw_dates.map(dt=>`<a data-go="date:${esc(dt)}">${tag("raw/"+dt,"gray")}</a>`)].join(" ");
+      return `<tr><td class="title"><a data-go="doc:${esc(p.rel)}">${esc(p.title)}</a><div class="mono muted" style="font-weight:400">${esc(p.slug)}.md</div></td><td class="num">${p.steps.length}</td><td><div class="row">${lgHtml}</div></td><td><div class="row">${srHtml || `<span class="meta">-</span>`}</div></td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+  return h;
+}
 function vReport(){ const r = D.reports.find(x => x.name===route.id); if(!r) return notFound(); const rd = "docs/reports/"+r.name+"/README.md", secs = secsOf(D.report_docs[rd]||""), base = rd;
   const order = ["index","fundamental","procedure","results"], groups = [...new Set([...order, ...r.docs.map(d=>d.group)])].filter(g => r.docs.some(d => d.group===g));
   const figs = r.figures.map(f => ({...f, fg: FIGS.find(x => x.key===f.key)}));
   return bar(["Overview","home:"],["Reports","reports:"],r.name) + `<div class="page">${head("book", r.title,
-    prop("state","State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"") + prop("clock","Updated",esc(r.updated)) + prop("hash","Contents",`${pl(r.docs.length,"document","documents")}, ${pl(r.presentations.length,"presentation","presentations")}, ${pl(r.figures.length,"figure","figures")}`) + prop("path","Path",`<span class="mono">docs/reports/${esc(r.name)}</span>`), true)}
+    prop("state","State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"") + prop("clock","Updated",esc(r.updated)) + prop("hash","Contents",`${pl(r.docs.length,"document","documents")}, ${pl((r.procedures||[]).length,"procedure","procedures")}, ${pl((r.log_entries||[]).length,"log entry","log entries")}, ${pl(r.figures.length,"figure","figures")}`) + prop("path","Path",`<span class="mono">docs/reports/${esc(r.name)}</span>`), true)}
    ${secs.Objective?`<h2>Objective</h2>${mdDoc(secs.Objective, base)}`:""}
+   ${reportCanvasSection(r)}
+   ${reportLinksSection(r)}
    ${secs.Hypotheses?`<h2>Hypotheses</h2>${mdDoc(secs.Hypotheses, base)}`:""}
    ${secs.Intention?`<details><summary>${ic("chev").replace('class="i"','class="i chev"')}Intention</summary><div class="kids">${mdDoc(secs.Intention, base)}</div></details>`:""}
    ${secs.Plan?`<details><summary>${ic("chev").replace('class="i"','class="i chev"')}Plan</summary><div class="kids">${mdDoc(secs.Plan, base)}</div></details>`:""}
    <h2>Documents <small>${r.docs.length}</small></h2>${groups.map(g=>`<h3>${esc(g==="index"?"Index":g[0].toUpperCase()+g.slice(1))}</h3><div class="tbl"><table><tbody>${r.docs.filter(d=>d.group===g).map(d=>`<tr class="click" data-go="doc:${esc(d.rel)}"><td class="title">${ic("file")} ${esc(d.title)}</td><td class="mono muted">${esc(d.rel.split("/").slice(3).join("/"))}</td></tr>`).join("")}</tbody></table></div>`).join("")}
    ${r.presentations.length?`<h2>Presentation <small>${r.presentations.length}</small></h2><div class="tbl"><table><thead><tr><th>File</th><th>Size</th><th>Open</th></tr></thead>${r.presentations.map((x,k)=>`<tr><td class="title">${ic("slides")} ${esc(x.name)}<div class="muted mono" style="font-weight:400">${esc(x.rel.split("/").slice(3).join("/"))}</div></td><td class="num">${kbs(x.size)}</td><td><div class="row">${x.href?`<a class="btn" href="${esc(x.href)}" target="_blank" rel="noopener">${ic("ext")}Open</a>`:""}<button class="btn" data-pa="reveal" data-i="${k}">${ic("folder")}Reveal</button><button class="btn" data-pa="abs" data-i="${k}">${ic("copy")}Path</button></div></td></tr>`).join("")}</table></div>`:""}
    ${figs.length?`<h2>Results figures <small>${figs.length}</small></h2><div class="gal">${figs.map(f=>f.fg?figCard(f.fg):`<a class="card" href="${esc(f.href)}" target="_blank" rel="noopener"><div class="cv"><img src="${esc(f.href)}" alt="${esc(f.name)}"></div><div class="cb2">${esc(f.name)}</div></a>`).join("")}</div>`:""}</div>`; }
+function docConnectionsBanner(r, rel){
+  if(!r) return "";
+  const proc = (r.procedures || []).find(p => p.rel===rel);
+  if(proc){
+    const lgs = (r.log_entries || []).filter(e => e.procedures.some(lp => lp.rel===rel));
+    const items = [
+      lgs.length ? `<div><b>Experimental logs (${lgs.length}):</b> ${lgs.map(l=>`<a data-go="doc:${esc(l.rel)}">${esc(l.title.slice(0,52))}</a>${l.has_deviation?" "+tag("deviation","yellow"):""}`).join(" · ")}</div>` : "",
+      proc.raw_dates.length ? `<div><b>Raw folders:</b> ${proc.raw_dates.map(dt=>`<a data-go="date:${esc(dt)}">data/raw/${esc(dt)}</a>`).join(", ")}</div>` : "",
+      proc.analyses.length ? `<div><b>Analyses:</b> ${proc.analyses.map(a=>`<a data-go="analysis:${esc(a)}">${esc(a)}</a>`).join(", ")}</div>` : "",
+    ].filter(Boolean);
+    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}">Open flow canvas</a></div>`) : "";
+  }
+  const lgs = (r.log_entries || []).filter(e => e.rel===rel);
+  if(lgs.length){
+    const prels = [...new Set(lgs.flatMap(e => e.procedures.map(lp => lp.rel)))];
+    const procs = prels.map(pr => (r.procedures || []).find(p => p.rel===pr)).filter(Boolean);
+    const dates = [...new Set(lgs.flatMap(e => e.raw_dates))];
+    const items = [
+      procs.length ? `<div><b>Procedures:</b> ${procs.map(p=>`<a data-go="doc:${esc(p.rel)}">${esc(p.title)}</a>`).join(", ")}</div>` : "",
+      dates.length ? `<div><b>Raw folders:</b> ${dates.map(dt=>`<a data-go="date:${esc(dt)}">data/raw/${esc(dt)}</a>`).join(", ")}</div>` : "",
+    ].filter(Boolean);
+    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}">Open flow canvas</a></div>`) : "";
+  }
+  return "";
+}
 function vDoc(){ const t = D.report_docs[route.id]; if(t==null) return notFound(); const r = reportOf(route.id), d = r && r.docs.find(x => x.rel===route.id);
-  return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${mdDoc(t, route.id)}</div>`; }
+  return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${docConnectionsBanner(r, route.id)}${mdDoc(t, route.id)}</div>`; }
 document.addEventListener("click", async e => { const b = e.target.closest("[data-pa]"); if(!b || route.kind!=="report") return; const r = D.reports.find(x => x.name===route.id), x = r && r.presentations[+b.dataset.i]; if(!x) return;
   if(b.dataset.pa==="abs") toast(await copyText(x.abs) ? "Copied "+x.abs : "Copy failed"); else revealFile({rel:x.rel, abs:x.abs}); });
 function vDecisions(){ const q=query.toLowerCase(), one = route.id!=="" ? D.decisions[+route.id] : null; const rows = one ? [one] : D.decisions.filter(d=>!q||Object.values(d).join(" ").toLowerCase().includes(q));
@@ -732,8 +1191,17 @@ function renderRight(){
     h = `<h3>Plot</h3>${PV ? (PV.error||PV.text ? `<p class="meta">${PV.error?esc(PV.error):"Text file, no plot."}</p>` : plotHTML([{label:rel.split("/").pop(), path:rel, pv:PV}], {log:/_iv\./i.test(rel), pick:true})) : `<p class="meta">Loading preview…</p>`}<h3>File</h3><dl>${kv("Size",PV&&PV.size?kb(PV.size):rf?kb(rf.s):"")}${PV&&PV.n_rows?kv("Rows",PV.n_rows.toLocaleString()):""}</dl>
       ${PV&&PV.range?`<h3>Column ranges</h3><dl>${Object.entries(PV.range).map(([k,v])=>kv(esc(k),`<span class="mono">${fmt(v[0])} to ${fmt(v[1])}</span>`)).join("")}</dl>`:""}
       <h3>Used by ${by.length}</h3>${by.length?`<div class="stack">${by.slice(0,20).map(k=>{const [a,fg]=k.split("|"); const f=FIGS.find(x=>x.analysis===a&&x.fig===fg); return `<button class="lk" data-go="${f?"fig:"+esc(f.key):"analysis:"+esc(a)}">${esc(a.split("/").pop())} / ${esc(fg)}</button>`}).join("")}</div>`:`<p class="meta">No recorded run reads this file.</p>`}`; }
-  else if(route.kind==="report" || route.kind==="doc"){ const r = route.kind==="report" ? D.reports.find(x => x.name===route.id) : reportOf(route.id); if(r){ title = "Report";
-    h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}</dl><h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`; } }
+  else if(route.kind==="report" || route.kind==="doc"){ const r = route.kind==="report" ? D.reports.find(x => x.name===route.id) : reportOf(route.id); if(r){
+    const insp = route.kind==="report" ? reportInspectorHTML(r, false) : "";
+    if(insp){ title = "Flow inspector"; h = insp; }
+    else {
+      title = "Report";
+      const procs = r.procedures || [], logs = r.log_entries || [], samps = r.samples || [];
+      h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}${kv("Procedures",String(procs.length))}${kv("Log entries",String(logs.length))}</dl>` +
+        (procs.length?`<h3>Procedures</h3><div class="stack">${procs.map(p=>`<button class="lk" data-go="doc:${esc(p.rel)}"${route.id===p.rel?' aria-current="true"':""}>${esc(p.title)}</button>`).join("")}</div>`:"") +
+        (samps.length?`<h3>Samples</h3><div class="row">${samps.map(s=>s.in_devices?`<button class="chip" data-go="device:${esc(s.id)}">${esc(s.id)}</button>`:tag(s.id,"purple")).join("")}</div>`:"") +
+        `<h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`;
+    } } }
   else if(route.kind==="analysis"){ const a = D.analyses.find(x => x.id===route.id); if(a){ title = "Analysis"; h = `<h3>Decisions</h3>${decList(decisionsFor(a))}`; } }
   else if(route.kind==="device"){ const d = devOf(route.id); if(d){ const hv = DEVST.hover, base = devSel(d), paths = hv ? (base.includes(hv) ? base : [hv]) : base; title = hv && !base.includes(hv) ? "Preview" : "Plot";
     const dates = [...new Set(paths.map(p => p.split("/")[2]))], need = dates.filter(x => !loaded.has(x)), cur = route.id;
@@ -765,6 +1233,7 @@ function renderCenter(){
   if(route.kind==="raw"){ vRaw(); return; }
   const v = { home:vHome, decisions:vDecisions, figs:vFigs, runs:vRuns, run:vRun, analyses:()=>vAnalyses(""), group:()=>vAnalyses(route.id), rawlist:vRawList, analysis:vAnalysis, fig:vFig, date:vDate, devices:vDevices, device:vDevice, reports:vReports, report:vReport, doc:vDoc, view:vView }[route.kind] || vHome;
   c.innerHTML = v(); c.scrollTop = top;
+  if(route.kind==="report") initReportCanvas();
   const fv = $("#fv"); if(fv && $("#zoomBtn")) $("#zoomBtn").onclick = () => fv.classList.toggle("zoom");
 }
 function render(){ const mo = route.kind==="date" ? route.id.slice(0,7) : route.kind==="raw" && route.id.startsWith("data/raw/") ? route.id.split("/")[2].slice(0,7) : ""; if(mo && !openM.has(mo)){ openM.add(mo); store.set("openM",[...openM]); }
