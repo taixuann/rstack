@@ -158,7 +158,7 @@ def fm_yaml(f):
 
 
 def load_resources(root):
-    """(errors, {id: status}) for docs/reports/resources.yaml; ids is None when the file is absent."""
+    """(errors, {id: (section, status)}) for docs/reports/resources.yaml; ids is None when the file is absent."""
     f = root / "docs/reports/resources.yaml"
     if not f.is_file():
         return [], None
@@ -175,7 +175,7 @@ def load_resources(root):
                 continue
             if i in ids:
                 errs.append(f"resources.yaml: duplicate id {i}")
-            ids[i] = it.get("status")
+            ids[i] = (sect, it.get("status"))
             if it.get("status") not in RES_STATUS:
                 errs.append(f"resources.yaml {i}: status must be one of {sorted(RES_STATUS)}")
             if not re.fullmatch(DATED, str(it.get("checked", ""))):
@@ -228,7 +228,9 @@ def check_reports(root):
                         errs.append(f"{rel}: {key} names '{v}' but {home} does not exist")
                     elif v not in known:
                         errs.append(f"{rel}: {key} '{v}' is not in {home}")
-                    elif key == "instrument_ids" and kind == "procedure" and fm.get("status") in ("planned", "frozen") and res.get(v) == "unavailable":
+                    elif key in ("instrument_ids", "chemical_ids") and (known[v][0] == "instruments") != (key == "instrument_ids"):
+                        errs.append(f"{rel}: {key} '{v}' is in the {known[v][0]} list of resources.yaml, which {key} cannot name")
+                    elif key == "instrument_ids" and kind == "procedure" and fm.get("status") in ("planned", "frozen") and res[v][1] == "unavailable":
                         errs.append(f"{rel}: instrument '{v}' is unavailable in resources.yaml (set status: run if this procedure already ran, else change the design)")
             for rf in fm.get("raw_folders") or []:
                 if not str(rf).startswith("data/raw/") or not (root / str(rf)).is_dir():
@@ -376,6 +378,9 @@ def selftest_reports():
         e = put(proc, **dict(good_p, device_ids=["ghost"])); assert "device_ids 'ghost' is not in docs/reports/samples.yaml" in e, e
         e = put(proc, **dict(good_p, instrument_ids=["wgfmu"])); assert "instrument 'wgfmu' is unavailable" in e, e
         assert "unavailable" not in put(proc, **dict(good_p, instrument_ids=["wgfmu"], status="run")), "an executed procedure may name old gear"
+        e = put(proc, **dict(good_p, instrument_ids=["kcl"])); assert "instrument_ids 'kcl' is in the chemicals list" in e, e
+        e = put(proc, **dict(good_p, chemical_ids=["scope-1"])); assert "chemical_ids 'scope-1' is in the instruments list" in e, e
+        assert put(proc, **dict(good_p, chemical_ids=["kcl"])) == "", "a chemical may be named in chemical_ids"
         e = put(proc, **dict(good_p, status="done")); assert "status must be one of" in e, e
         e = put(proc, **dict(good_p, procedure_id="other")); assert "must equal the file name 's1'" in e, e
         e = put(proc, **dict(good_p, report="z")); assert "must be the folder name 'q'" in e, e
