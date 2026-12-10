@@ -6,6 +6,7 @@ Use these to set style files (reference.docx, preamble.tex, CSL). Do not take va
 | File | Scope |
 |---|---|
 | [nature.md](nature.md) | Nature, Nature Communications, Nature Materials, Nature Nanotechnology, Nature Electronics, Scientific Reports |
+| [../article-types.md](../article-types.md) | Which article types these specs cover (Article, Communication, Letter) and the families they map to |
 | [../output-requirements.md](../output-requirements.md) | What a built docx, pdf and pptx must satisfy; `scripts/check_output.py` checks it |
 | [acs.md](acs.md) | JACS, ACS Nano, ACS Applied Materials & Interfaces, Nano Letters, Chemistry of Materials, ACS Applied Electronic Materials, Langmuir |
 

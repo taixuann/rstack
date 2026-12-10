@@ -26,7 +26,7 @@ A finding survives only if it names the file and the missing or weak item.
 9. **Scope.** Was the question narrowed, with a gap and a feasibility judgement, before papers were analysed? If the aims changed, was the scope redone?
 10. **Learning in sync.** The user's overview page has no open point without an owner. Lessons ingested since the last review are carried into `docs/rstack/`.
 11. **Wiki is not literature.** Anything taken from `literature-knowledge/` is labelled as the user's own experience and is never the sole support of a claim about the literature.
-12. **Reports opened** (**Report init**). Every question has `docs/reports/<question>/README.md` with its intention, hypotheses, what would refute each, and the plan, and `fundamental/README.md` listing the background and its checks.
+12. **Reports opened** (**Report init**). Every question has `docs/reports/<question>/README.md` with its intention, hypotheses, what would refute each, and the plan, and its background reading linked from `docs/understanding/`.
 
 **Done when.** The proposal chain holds (`interrogate`), `scripts/check_references.py` passes, each question has candidate hypotheses and an opened `docs/reports/<question>/README.md`.
 

@@ -1,0 +1,36 @@
+# Shared lab inventory: what exists, where, and whether it can be used now. One file for the whole project,
+# at docs/reports/resources.yaml. Never report-specific beaker numbers or run labels (those go in a report's log.md).
+# id: stable, kebab-case, never reused or renamed (procedures and logs point at it).
+# status: active | external_collab (another group's gear) | unavailable | planned
+# checked: the date you last confirmed the entry is still true. An old date makes the agent ask before it designs around it.
+# scripts/check_references.py checks the four lists below: unique ids, a valid status, a checked date, a location for instruments.
+schema_version: "1.0"
+
+instruments: []     # equipment, and software (kind: software), with what drives what
+  # - id: scope-1
+  #   name: <make and model>
+  #   kind: equipment | software | coupled
+  #   status: active
+  #   location: <room or lab, and who to ask>
+  #   checked: YYYY-MM-DD
+  #   software: <control or acquisition software and version>
+  #   does: <what it does here>
+  #   booking: <how to get time>
+  #   per_run: <time per run>
+  #   limits: <samples, cost, queue, compliance>
+
+materials: []       # tools and consumables
+  # - {id: ..., name: ..., spec: ..., supplier: ..., on_hand: ..., storage: ..., status: active, checked: YYYY-MM-DD, location: ...}
+
+chemicals: []       # kind: raw (as purchased) or stock (a standing solution made again and again)
+  # - {id: ..., name: ..., kind: raw, grade: ..., supplier: ..., lot: ..., on_hand: ..., storage: ..., expires: YYYY-MM-DD, status: active, checked: YYYY-MM-DD, location: ...}
+  # - {id: ..., name: ..., kind: stock, concentration: ..., solvent: ..., recipe: <mass or volume per volume>, shelf_life: ..., storage: ..., status: active, checked: YYYY-MM-DD, location: ...}
+
+substrates: []
+  # - {id: ..., name: ..., spec: ..., status: active, checked: YYYY-MM-DD, location: ...}
+
+techniques: []      # characterization menu, so a design can assign units to tiers (not checked by the script)
+  # - {id: ..., name: ..., tier: cheap | mid | expensive, answers: ..., sample_prep: ..., cost_or_queue: ..., raw_file_type: ..., instrument: <instrument id>}
+
+safety: []          # approvals, training, waste routes (free text, not checked)
+  # - "TODO: unknown"

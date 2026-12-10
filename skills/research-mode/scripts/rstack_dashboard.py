@@ -315,10 +315,562 @@ def _save_metadata(project: Path, device: str, junctions) -> str:
     return ""
 
 
-def _read_reports(project: Path, out_dir: Path) -> tuple[list, dict]:
-    """docs/reports/<name>/: markdown docs (text embedded), presentations, result figures. Read only."""
+_METHOD_RE = re.compile(r"\b((?:cv|ca|eis|iv|lsv|ocp|xrd|uvvis)\.[a-z0-9-]+)\b", re.I)
+_STEP_CODE_RE = re.compile(r"^(?:\d+\.\s*)?(?:(Step\s+\d+)|(E\d+[a-z]?))\b", re.I)
+_DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
+
+
+RES_LISTS = ("instruments", "materials", "chemicals", "substrates")
+
+
+def _front(path: Path) -> dict:
+    """YAML front matter of a markdown file; {} when there is none or it does not parse."""
+    try:
+        m = re.match(r"---\n(.*?)\n---\n", path.read_text(errors="ignore"), re.S)
+        d = yaml.safe_load(m.group(1)) if m and yaml else None
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _read_resources(project: Path) -> dict:
+    """{id: entry} from docs/reports/resources.yaml; {} when the file is absent."""
+    data = _load_yaml(project / "docs/reports/resources.yaml")
+    data = data if isinstance(data, dict) else {}
+    return {str(i["id"]): i for sect in RES_LISTS for i in (data.get(sect) or []) if isinstance(i, dict) and i.get("id")}
+
+
+def _extract_md_sections(text: str) -> list[dict]:
+    body_text = re.sub(r"^---\r?\n[\s\S]*?\r?\n---\r?\n", "", text)
+    parts = re.split(r"^##\s+", body_text, flags=re.M)
+    sections = []
+    for idx, chunk in enumerate(parts[1:]):
+        nl = chunk.find("\n")
+        raw_title = (chunk if nl < 0 else chunk[:nl]).strip()
+        sec_body = ("" if nl < 0 else chunk[nl + 1:]).strip()
+        clean_title = re.sub(r"[`*_]", "", raw_title).strip()
+        m_code = _STEP_CODE_RE.match(clean_title)
+        code = (m_code.group(1) or m_code.group(2)) if m_code else ""
+        sections.append({
+            "index": idx,
+            "code": code.upper() if code.lower().startswith("e") else code,
+            "title": clean_title,
+            "body": sec_body[:6000],
+        })
+    return sections
+
+
+def _resolve_analysis_refs(text: str, analysis_lookup: dict[str, str]) -> list[str]:
+    found = []
+    for m in re.finditer(r"analysis/([A-Za-z0-9_./-]+)", text):
+        raw_path = m.group(1).strip("`.,);:\"'")
+        parts = [p for p in raw_path.split("/") if p and not p.endswith(".md")]
+        aid = ""
+        for k in range(len(parts), 0, -1):
+            cand = "/".join(parts[:k])
+            if cand in analysis_lookup:
+                aid = analysis_lookup[cand]
+                break
+        if not aid and parts:
+            aid = analysis_lookup.get(parts[-1], "")
+        if aid and aid not in found:
+            found.append(aid)
+    return found
+
+
+def _extract_raw_dates(text: str, known_raw: set[str]) -> list[str]:
+    found = []
+    for m in re.finditer(r"data/raw/(\d{4}-\d{2}-\d{2})", text):
+        if m.group(1) not in found:
+            found.append(m.group(1))
+    for m in _DATE_RE.finditer(text):
+        dt = m.group(1)
+        if dt in known_raw and dt not in found:
+            found.append(dt)
+    return found
+
+
+def _extract_sample_refs(text: str, sample_ids: list[str]) -> list[str]:
+    low = text.lower()
+    found = []
+    for sid in sample_ids:
+        pat = r"(?<![a-z0-9_.-])" + re.escape(sid.lower()) + r"(?![a-z0-9_.-])"
+        if re.search(pat, low):
+            found.append(sid)
+    return found
+
+
+def _build_report_graph(
+    report_dir: Path,
+    project: Path,
+    report_name: str,
+    report_title: str,
+    docs: list[dict],
+    texts: dict[str, str],
+    analyses: list[dict],
+    runs: list[dict],
+    raw: list[dict],
+    devices: list[dict],
+    shared_samples: dict,
+) -> dict:
+    """Build normalized procedure/log/sample/raw/analysis links and flow graph for one report."""
+    analysis_lookup = {}
+    analysis_by_id = {}
+    for a in analyses:
+        analysis_by_id[a["id"]] = a
+        analysis_lookup[a["id"]] = a["id"]
+        analysis_lookup.setdefault(a["name"], a["id"])
+    raw_by_date = {r["date"]: r for r in raw}
+    known_raw = set(raw_by_date)
+    device_ids = {d["id"] for d in devices}
+
+    latest_run_by_ana = {}
+    run_count_by_ana = {}
+    for r in runs:
+        aid = r.get("analysis_rel") or ""
+        if not aid:
+            continue
+        run_count_by_ana[aid] = run_count_by_ana.get(aid, 0) + 1
+        latest_run_by_ana.setdefault(aid, r.get("status") or "")
+
+    # Load report samples.yaml and merge with shared docs/reports/samples.yaml
+    rep_samples_yaml = _load_yaml(report_dir / "samples.yaml")
+    default_proc_rel = ""
+    if isinstance(rep_samples_yaml, dict) and rep_samples_yaml.get("procedure_ref"):
+        cand = (report_dir / str(rep_samples_yaml["procedure_ref"])).resolve()
+        if project.resolve() in cand.parents and cand.is_file():
+            default_proc_rel = cand.relative_to(project.resolve()).as_posix()
+
+    remark_methods = set()
+    remark_analyses = []
+    remarks_list = []
+    if isinstance(rep_samples_yaml, dict) and isinstance(rep_samples_yaml.get("remarks"), dict):
+        for rk, rv in rep_samples_yaml["remarks"].items():
+            if not isinstance(rv, dict):
+                continue
+            meth = rk.replace("_", ".")
+            remark_methods.add(meth.lower())
+            ana_refs = _resolve_analysis_refs(str(rv.get("analysis") or ""), analysis_lookup)
+            for aid in ana_refs:
+                if aid not in remark_analyses:
+                    remark_analyses.append(aid)
+            remarks_list.append({
+                "key": rk,
+                "method": meth,
+                "pattern": str(rv.get("pattern") or ""),
+                "analysis": ana_refs[0] if ana_refs else "",
+            })
+
+    samples_map = {}
+    shared_devs = shared_samples.get("devices") if isinstance(shared_samples, dict) else {}
+    if isinstance(shared_devs, dict):
+        for sid, info in shared_devs.items():
+            if not isinstance(info, dict):
+                continue
+            used = info.get("used_in") or []
+            if report_name in used:
+                samples_map[sid] = {
+                    "id": sid,
+                    "name": str(info.get("name") or sid),
+                    "kind": str(info.get("kind") or "sample"),
+                    "state": str(info.get("state") or ""),
+                    "film": str(info.get("film") or ""),
+                    "in_devices": sid in device_ids,
+                }
+    all_candidate_sids = sorted(set(samples_map) | device_ids, key=len, reverse=True)
+
+    # Parse procedures (procedure/*.md and method/*.md)
+    proc_docs = [d for d in docs if d["group"] in ("procedure", "method")]
+    procedures = []
+    proc_by_rel = {}
+    proc_by_slug = {}
+    for d in proc_docs:
+        txt = texts.get(d["rel"], "")
+        slug = Path(d["rel"]).stem
+        secs = _extract_md_sections(txt)
+        methods = sorted({m.group(1).lower() for m in _METHOD_RE.finditer(txt)})
+        raw_dates = _extract_raw_dates(txt, known_raw)
+        ana_refs = _resolve_analysis_refs(txt, analysis_lookup)
+        s_refs = _extract_sample_refs(txt, all_candidate_sids)
+        step_codes = [s["code"] for s in secs if s["code"]]
+        proc = {
+            "id": f"proc:{d['rel']}",
+            "rel": d["rel"],
+            "slug": slug,
+            "title": d["title"],
+            "steps": [{"code": s["code"], "title": s["title"], "body": s["body"][:1600]} for s in secs],
+            "step_codes": step_codes,
+            "methods": methods,
+            "raw_dates": raw_dates,
+            "analyses": ana_refs,
+            "samples": s_refs,
+            "log_ids": [],
+        }
+        procedures.append(proc)
+        proc_by_rel[d["rel"]] = proc
+        proc_by_slug[slug.lower()] = d["rel"]
+
+    # Parse experimental log entries from log.md (or log-*.md in report root)
+    log_docs = [d for d in docs if d["group"] == "index" and (Path(d["rel"]).name.lower() == "log.md" or Path(d["rel"]).name.lower().startswith("log-"))]
+    log_entries = []
+    for d in log_docs:
+        txt = texts.get(d["rel"], "")
+        h1_date_m = _DATE_RE.search(d["title"])
+        h1_date = h1_date_m.group(1) if h1_date_m else ""
+        secs = _extract_md_sections(txt)
+        if not secs:
+            body_clean = re.sub(r"^---\r?\n[\s\S]*?\r?\n---\r?\n", "", txt).strip()
+            secs = [{"index": 0, "code": "", "title": d["title"], "body": body_clean[:6000]}]
+        for sec in secs:
+            combined = sec["title"] + "\n" + sec["body"]
+            dt_m = _DATE_RE.search(sec["title"])
+            raw_dates = _extract_raw_dates(combined, known_raw)
+            date = dt_m.group(1) if dt_m else (raw_dates[0] if raw_dates else h1_date)
+            methods = sorted({m.group(1).lower() for m in _METHOD_RE.finditer(combined)})
+            ana_refs = _resolve_analysis_refs(combined, analysis_lookup)
+            s_refs = _extract_sample_refs(combined, all_candidate_sids)
+            has_dev = bool(re.search(r"\bdeviat", combined, re.I)) and not bool(re.search(r"deviations?\*?\*?:\s*none\b", combined, re.I))
+            is_session = bool(re.match(r"^(?:session:|20\d{2}-\d{2}-\d{2})", sec["title"], re.I))
+
+            # Connect this log entry to specific procedure(s)
+            linked_procs = []
+            seen_p = set()
+
+            def _add_proc(prel: str, reason: str):
+                if prel in proc_by_rel and prel not in seen_p:
+                    seen_p.add(prel)
+                    linked_procs.append({"rel": prel, "reason": reason})
+
+            # 1. Explicit procedure filename or slug mention
+            low_c = combined.lower()
+            for slug, prel in proc_by_slug.items():
+                if f"{slug}.md" in low_c or f"procedure/{slug}" in low_c:
+                    _add_proc(prel, "mentions procedure")
+            # 2. Shared raw data date
+            for dt in raw_dates:
+                for p in procedures:
+                    if dt in p["raw_dates"]:
+                        _add_proc(p["rel"], f"date {dt}")
+            # 3. Default procedure_ref from samples.yaml when log uses remark methods or samples
+            if not linked_procs and default_proc_rel:
+                if (remark_methods & set(methods)) or (set(s_refs) & set(samples_map)) or sec["code"]:
+                    _add_proc(default_proc_rel, "via samples.yaml")
+            # 4. Step code or method overlap
+            if not linked_procs:
+                scored = []
+                for p in procedures:
+                    score = 0
+                    reason = ""
+                    if sec["code"] and sec["code"] in p["step_codes"]:
+                        score += 3
+                        reason = f"step {sec['code']}"
+                    overlap = set(methods) & set(p["methods"])
+                    if overlap:
+                        score += len(overlap)
+                        reason = reason or ", ".join(sorted(overlap)[:2])
+                    if score:
+                        scored.append((score, p["rel"], reason))
+                if scored:
+                    scored.sort(key=lambda x: x[0], reverse=True)
+                    top = scored[0][0]
+                    for sc, prel, rsn in scored:
+                        if sc == top:
+                            _add_proc(prel, rsn)
+            # 5. Fallback: single procedure or default procedure_ref
+            if not linked_procs:
+                if len(procedures) == 1:
+                    _add_proc(procedures[0]["rel"], "report procedure")
+                elif default_proc_rel:
+                    _add_proc(default_proc_rel, "procedure_ref")
+
+            lid = f"log:{d['rel']}#{sec['index']}"
+            for lp in linked_procs:
+                proc_by_rel[lp["rel"]]["log_ids"].append(lid)
+
+            log_entries.append({
+                "id": lid,
+                "rel": d["rel"],
+                "index": sec["index"],
+                "code": sec["code"],
+                "title": sec["title"],
+                "date": date,
+                "kind": "session" if is_session else ("step" if sec["code"] else "record"),
+                "has_deviation": has_dev,
+                "methods": methods,
+                "raw_dates": raw_dates,
+                "analyses": ana_refs,
+                "samples": s_refs,
+                "procedures": linked_procs,
+                "body": sec["body"],
+            })
+
+    # Include any project device explicitly referenced in procedures or logs
+    for p in procedures:
+        for sid in p["samples"]:
+            if sid not in samples_map:
+                dev = next((x for x in devices if x["id"] == sid), {})
+                samples_map[sid] = {"id": sid, "name": dev.get("name") or sid, "kind": "device", "state": "", "film": dev.get("film") or "", "in_devices": sid in device_ids}
+    for e in log_entries:
+        for sid in e["samples"]:
+            if sid not in samples_map:
+                dev = next((x for x in devices if x["id"] == sid), {})
+                samples_map[sid] = {"id": sid, "name": dev.get("name") or sid, "kind": "device", "state": "", "film": dev.get("film") or "", "in_devices": sid in device_ids}
+
+    # Build normalized graph {nodes, edges}
+    readme_rel = next((d["rel"] for d in docs if d["rel"].endswith("/README.md") and d["group"] == "index"), "")
+    readme_text = texts.get(readme_rel, "")
+    readme_analyses = _resolve_analysis_refs(readme_text, analysis_lookup)
+
+    nodes = []
+    edges = []
+    node_ids = set()
+    edge_keys = set()
+
+    def _add_node(node: dict):
+        if node["id"] not in node_ids:
+            node_ids.add(node["id"])
+            nodes.append(node)
+
+    def _add_edge(frm: str, to: str, label: str, kind: str):
+        if frm == to or frm not in node_ids or to not in node_ids:
+            return
+        ek = (frm, to, kind)
+        if ek not in edge_keys:
+            edge_keys.add(ek)
+            edges.append({"id": f"e{len(edges)}", "from": frm, "to": to, "label": label, "kind": kind})
+
+    # Lane 0: Report
+    _add_node({
+        "id": "report",
+        "kind": "report",
+        "lane": 0,
+        "label": report_title,
+        "sub": report_name,
+        "status": "",
+        "target_go": f"doc:{readme_rel}" if readme_rel else "",
+        "meta": f"{len(procedures)} procedures, {len(log_entries)} log entries",
+    })
+
+    # Lane 1: Procedures
+    for p in procedures:
+        step_lbl = f"{len(p['steps'])} sections" if p["steps"] else "SOP"
+        _add_node({
+            "id": p["id"],
+            "kind": "procedure",
+            "lane": 1,
+            "label": p["title"],
+            "sub": f"{p['slug']}.md",
+            "status": (f"{len(p['log_ids'])} log" + ("" if len(p["log_ids"]) == 1 else "s")) if p["log_ids"] else step_lbl,
+            "target_go": f"doc:{p['rel']}",
+            "ref_rel": p["rel"],
+            "meta": step_lbl + (f" · {', '.join(p['methods'][:3])}" if p["methods"] else ""),
+        })
+        _add_edge("report", p["id"], "procedure", "defines")
+
+    # Lane 2: Experimental Log entries
+    for e in log_entries:
+        _add_node({
+            "id": e["id"],
+            "kind": "log",
+            "lane": 2,
+            "label": e["title"],
+            "sub": e["date"] or "log.md",
+            "status": "deviation" if e["has_deviation"] else e["kind"],
+            "target_go": f"doc:{e['rel']}",
+            "ref_rel": e["rel"],
+            "meta": ("Deviation logged" if e["has_deviation"] else "Bench log") + (f" · {e['date']}" if e["date"] else ""),
+        })
+        if e["procedures"]:
+            for lp in e["procedures"]:
+                lbl = "deviation" if e["has_deviation"] else lp["reason"]
+                _add_edge(f"proc:{lp['rel']}", e["id"], lbl, "deviation" if e["has_deviation"] else "logs")
+        else:
+            _add_edge("report", e["id"], "bench log", "logs")
+
+    # Lane 3: Samples & Raw Data dates
+    for sid, sinfo in samples_map.items():
+        nid = f"sample:{sid}"
+        _add_node({
+            "id": nid,
+            "kind": "sample",
+            "lane": 3,
+            "label": sid,
+            "sub": sinfo["name"],
+            "status": sinfo["state"] or sinfo["kind"],
+            "target_go": f"device:{sid}" if sinfo["in_devices"] else "",
+            "meta": sinfo["film"] or sinfo["name"],
+        })
+        linked_any = False
+        for e in log_entries:
+            if sid in e["samples"]:
+                _add_edge(e["id"], nid, "sample", "uses")
+                linked_any = True
+        for p in procedures:
+            if sid in p["samples"]:
+                _add_edge(p["id"], nid, "sample", "uses")
+                linked_any = True
+        if not linked_any:
+            _add_edge(f"proc:{default_proc_rel}" if default_proc_rel in proc_by_rel else "report", nid, "samples.yaml", "uses")
+
+    all_raw_dates = sorted({dt for p in procedures for dt in p["raw_dates"]} | {dt for e in log_entries for dt in e["raw_dates"]})
+    for dt in all_raw_dates:
+        nid = f"raw:{dt}"
+        rf = raw_by_date.get(dt)
+        _add_node({
+            "id": nid,
+            "kind": "raw",
+            "lane": 3,
+            "label": f"raw/{dt}",
+            "sub": f"{len(rf['files'])} files" if rf else "planned",
+            "status": ("sealed" if rf["sealed"] else "unsealed") if rf else "pending",
+            "target_go": f"date:{dt}" if rf else "",
+            "meta": f"data/raw/{dt}/",
+        })
+        for e in log_entries:
+            if dt in e["raw_dates"]:
+                _add_edge(e["id"], nid, "raw data", "produces")
+        for p in procedures:
+            if dt in p["raw_dates"]:
+                _add_edge(p["id"], nid, "raw data", "produces")
+
+    # Lane 4: Analyses & Result docs
+    all_ana_ids = []
+    for aid in [a for p in procedures for a in p["analyses"]] + [a for e in log_entries for a in e["analyses"]] + remark_analyses + readme_analyses:
+        if aid in analysis_by_id and aid not in all_ana_ids:
+            all_ana_ids.append(aid)
+
+    for aid in all_ana_ids:
+        a = analysis_by_id[aid]
+        nid = f"analysis:{aid}"
+        rc = run_count_by_ana.get(aid, 0)
+        st = latest_run_by_ana.get(aid, "")
+        _add_node({
+            "id": nid,
+            "kind": "analysis",
+            "lane": 4,
+            "label": a["name"],
+            "sub": f"{rc} runs" if rc else "analysis",
+            "status": st or "planned",
+            "target_go": f"analysis:{aid}",
+            "meta": f"analysis/{aid}",
+        })
+        linked_src = False
+        for p in procedures:
+            if aid in p["analyses"]:
+                if p["raw_dates"]:
+                    for dt in p["raw_dates"]:
+                        _add_edge(f"raw:{dt}", nid, "feeds", "analyzes")
+                else:
+                    _add_edge(p["id"], nid, "analysis", "analyzes")
+                linked_src = True
+        for e in log_entries:
+            if aid in e["analyses"]:
+                _add_edge(e["id"], nid, "analysis", "analyzes")
+                linked_src = True
+        if not linked_src:
+            _add_edge("report", nid, "analysis", "analyzes")
+
+    result_docs = [d for d in docs if d["group"] == "results" and not (d["rel"].endswith("/results/README.md") and sum(1 for x in docs if x["group"] == "results") > 1)]
+    for d in result_docs:
+        nid = f"result:{d['rel']}"
+        _add_node({
+            "id": nid,
+            "kind": "result",
+            "lane": 4,
+            "label": d["title"],
+            "sub": Path(d["rel"]).name,
+            "status": "result",
+            "target_go": f"doc:{d['rel']}",
+            "ref_rel": d["rel"],
+            "meta": d["rel"],
+        })
+        res_anas = _resolve_analysis_refs(texts.get(d["rel"], ""), analysis_lookup)
+        if res_anas:
+            for aid in res_anas:
+                _add_edge(f"analysis:{aid}", nid, "results", "summarizes")
+        elif all_ana_ids:
+            _add_edge(f"analysis:{all_ana_ids[0]}", nid, "results", "summarizes")
+        else:
+            _add_edge("report", nid, "results", "summarizes")
+
+    # Links declared in front matter (procedure_id, instrument_ids, device_ids, procedure_ids) are explicit;
+    # everything the text heuristics found stays "inferred". Declared links add edges, never remove inferred ones.
+    for e in edges:
+        e["src"] = "explicit" if e["kind"] == "defines" else "inferred"
+    by_key = {(e["from"], e["to"], e["kind"]): e for e in edges}
+    resources = _read_resources(project)
+
+    def _declare(frm: str, to: str, label: str, kind: str):
+        if frm not in node_ids or to not in node_ids:
+            return
+        e = by_key.get((frm, to, kind))
+        if e is None:
+            _add_edge(frm, to, label, kind)
+            e = edges[-1] if edges and (edges[-1]["from"], edges[-1]["to"], edges[-1]["kind"]) == (frm, to, kind) else None
+            if e is not None:
+                by_key[(frm, to, kind)] = e
+        if e is not None:
+            e["src"] = "explicit"
+
+    def _ensure_sample(sid: str):
+        if f"sample:{sid}" in node_ids:
+            return
+        dev = next((x for x in devices if x["id"] == sid), {})
+        _add_node({"id": f"sample:{sid}", "kind": "sample", "lane": 3, "label": sid, "sub": dev.get("name") or sid, "status": "device",
+                   "target_go": f"device:{sid}" if sid in device_ids else "", "meta": dev.get("film") or dev.get("name") or sid})
+
+    def _ensure_instrument(iid: str) -> str:
+        nid = f"inst:{iid}"
+        if nid not in node_ids:
+            r = resources.get(iid)
+            _add_node({"id": nid, "kind": "instrument", "lane": 3, "label": iid, "sub": str((r or {}).get("name") or "not in resources.yaml"),
+                       "status": str(r.get("status")) if r else "unknown", "target_go": "",
+                       "meta": (f"{r.get('location') or 'location unknown'} · checked {r.get('checked') or 'never'}" if r else "id is not in docs/reports/resources.yaml")})
+        return nid
+
+    for p in procedures:
+        fm = _front(project / p["rel"])
+        if fm.get("kind") != "procedure":
+            continue
+        for iid in fm.get("instrument_ids") or []:
+            nid = _ensure_instrument(str(iid))
+            bad = (resources.get(str(iid)) or {}).get("status") == "unavailable" and fm.get("status") in ("planned", "frozen")
+            _declare(p["id"], nid, "unavailable" if bad else "instrument", "conflict" if bad else "uses")
+        for sid in fm.get("device_ids") or []:
+            _ensure_sample(str(sid))
+            _declare(p["id"], f"sample:{sid}", "device_ids", "uses")
+    lfm = _front(report_dir / "log.md")
+    if lfm.get("kind") == "log":
+        listed = [p for p in procedures if p["slug"] in [str(x) for x in lfm.get("procedure_ids") or []]]
+        for e in log_entries:
+            kind = "deviation" if e["has_deviation"] else "logs"
+            for lp in listed:
+                if len(listed) == 1 or (f"proc:{lp['rel']}", e["id"], kind) in by_key:
+                    _declare(f"proc:{lp['rel']}", e["id"], "deviation" if e["has_deviation"] else "front matter", kind)
+        for dt in lfm.get("raw_folders") or []:
+            dt = str(dt).rsplit("/", 1)[-1]
+            for e in log_entries:
+                if (e["id"], f"raw:{dt}", "produces") in by_key:
+                    by_key[(e["id"], f"raw:{dt}", "produces")]["src"] = "explicit"
+    for iid in sorted({str(i) for i in lfm.get("instrument_ids") or []}):
+        _ensure_instrument(iid)
+    n_explicit = sum(1 for e in edges if e["src"] == "explicit")
+
+    return {
+        "procedures": procedures,
+        "log_entries": log_entries,
+        "samples": list(samples_map.values()),
+        "remarks": remarks_list,
+        "analyses": all_ana_ids,
+        "graph": {"nodes": nodes, "edges": edges, "explicit": n_explicit},
+    }
+
+
+def _read_reports(project: Path, out_dir: Path, analyses: list[dict] = None, runs: list[dict] = None, raw: list[dict] = None, devices: list[dict] = None) -> tuple[list, dict]:
+    """docs/reports/<name>/: markdown docs (text embedded), presentations, result figures, procedure-log graph. Read only."""
     root = project / "docs/reports"
     reports, texts = [], {}
+    shared_samples = _load_yaml(root / "samples.yaml")
     for d in sorted(x for x in root.iterdir() if x.is_dir() and not x.name.startswith(".")) if root.is_dir() else []:
         docs = []
         for f in sorted(d.rglob("*.md")):
@@ -343,7 +895,21 @@ def _read_reports(project: Path, out_dir: Path) -> tuple[list, dict]:
             if f.is_file():
                 tgt = f.resolve()
                 figs.append({"name": f.stem, "key": tgt.relative_to(project.resolve()).as_posix() if project.resolve() in tgt.parents else "", "href": _asset(project, out_dir, f)})
-        reports.append({"name": d.name, "title": h1.group(1).replace("`", "").strip() if h1 else d.name, "state": st.group(1) if st else "", "updated": up.group(1) if up else "", "docs": docs, "presentations": pres, "figures": figs})
+        title = h1.group(1).replace("`", "").strip() if h1 else d.name
+        graph_data = _build_report_graph(
+            d, project, d.name, title, docs, texts,
+            analyses or [], runs or [], raw or [], devices or [], shared_samples,
+        )
+        reports.append({
+            "name": d.name,
+            "title": title,
+            "state": st.group(1) if st else "",
+            "updated": up.group(1) if up else "",
+            "docs": docs,
+            "presentations": pres,
+            "figures": figs,
+            **graph_data,
+        })
     return reports, texts
 
 
@@ -493,7 +1059,10 @@ def collect(project: Path, out_file: Path) -> dict:
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
     devices, dev_records, dev_meta = _read_devices(project)
-    reports, report_docs = _read_reports(project, out_dir)
+    runs = _read_runs(project, out_dir)
+    analyses = _read_analyses(project, out_dir)
+    raw = _read_raw(project)
+    reports, report_docs = _read_reports(project, out_dir, analyses=analyses, runs=runs, raw=raw, devices=devices)
     return {
         "project": project.name,
         "root": str(project.resolve()),
@@ -504,7 +1073,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "tasks": _read_tasks(project),
         "decisions": _read_decisions(project),
         "provenance_pages": prov_pages,
-        "runs": _read_runs(project, out_dir),
+        "runs": runs,
         "figures": _read_figures(project, out_dir, prov_map),
         "flags": flags,
         "devices": devices,
@@ -513,8 +1082,8 @@ def collect(project: Path, out_file: Path) -> dict:
         "dev_records": dev_records,
         "dev_meta": dev_meta,
         "custom_views": [v for v in _read_custom_views(project, out_file, out_dir) if not (devices and v["rel"] == "dashboard/index.html")],
-        "analyses": _read_analyses(project, out_dir),
-        "raw": _read_raw(project),
+        "analyses": analyses,
+        "raw": raw,
         "artifacts": {
             "reports": sorted(p.name for p in reports_dir.iterdir() if p.is_dir()) if reports_dir.is_dir() else [],
             "papers": sum(1 for p in papers_dir.iterdir() if p.is_dir()) if papers_dir.is_dir() else 0,
@@ -673,6 +1242,32 @@ def selftest():
         (proj / "analysis/grp/one/scripts").mkdir(parents=True)  # a group holds analyses
         got = {(a["id"], a["group"]) for a in _read_analyses(proj, proj / "dashboard")}
         assert got == {("eis", ""), ("flat", ""), ("grp/one", "grp")}, got
+        # Report procedure <-> log <-> sample <-> raw <-> analysis graph
+        rep = proj / "docs/reports/demo-q"
+        (rep / "procedure").mkdir(parents=True)
+        (proj / "docs/reports/samples.yaml").write_text("devices:\n  gce-pda:\n    name: PDA on GCE\n    kind: electrode\n    used_in: [demo-q]\n")
+        (rep / "README.md").write_text("---\nstate: analysis\nupdated: 2026-12-05\n---\n# Demo Question\n\n## Objective\nTest linkage to analysis/eis/.\n")
+        (rep / "samples.yaml").write_text("procedure_ref: ./procedure/main-sop.md\nremarks:\n  cv_characterization:\n    pattern: r.[<rate>]\n    analysis: analysis/eis/\n")
+        (rep / "procedure/main-sop.md").write_text("# Procedure: Main SOP\n\n## E1: Calibration\nRun `cv.calibration` on `gce-pda`.\n\n## E2: Measurement\nRecord `cv.characterization` into `data/raw/2026-12-05/`.\n")
+        (rep / "log.md").write_text("# Bench Log (2026-12-05)\n\n## Session: 2026-12-05 — Main run\n- Deviations from frozen SOP (`main-sop.md`): ran 15 cycles on `gce-pda`.\n- Raw data: `data/raw/2026-12-05/`.\n")
+        rep_data = collect(proj, proj / "dashboard/rstack.html")
+        r0 = rep_data["reports"][0]
+        assert len(r0["procedures"]) == 1 and len(r0["procedures"][0]["steps"]) == 2, r0["procedures"]
+        assert len(r0["log_entries"]) == 1 and r0["log_entries"][0]["has_deviation"], r0["log_entries"]
+        assert r0["log_entries"][0]["procedures"][0]["rel"] == "docs/reports/demo-q/procedure/main-sop.md", r0["log_entries"]
+        g_kinds = {n["kind"] for n in r0["graph"]["nodes"]}
+        assert {"report", "procedure", "log", "sample", "raw", "analysis"} <= g_kinds, g_kinds
+        assert any(e["from"].startswith("proc:") and e["to"].startswith("log:") and e["kind"] == "deviation" for e in r0["graph"]["edges"]), r0["graph"]["edges"]
+        # Front matter: declared links are explicit, an unavailable instrument in a planned procedure is a conflict
+        (proj / "docs/reports/resources.yaml").write_text("instruments:\n  - {id: keithley, name: Keithley 2400, status: unavailable, location: old lab, checked: 2026-12-01}\n  - {id: ps-1, name: Potentiostat, status: active, location: lab B, checked: 2026-12-01}\n")
+        (rep / "procedure/main-sop.md").write_text("---\nkind: procedure\nreport: demo-q\nprocedure_id: main-sop\nstatus: planned\ninstrument_ids: [keithley, ps-1, ghost]\ndevice_ids: [gce-pda]\n---\n" + (rep / "procedure/main-sop.md").read_text())
+        g = collect(proj, proj / "dashboard/rstack.html")["reports"][0]["graph"]
+        ins = {n["label"]: n["status"] for n in g["nodes"] if n["kind"] == "instrument"}
+        assert ins == {"keithley": "unavailable", "ps-1": "active", "ghost": "unknown"}, ins
+        by = {(e["to"], e["kind"]): e["src"] for e in g["edges"] if e["from"].startswith("proc:")}
+        assert by[("inst:keithley", "conflict")] == "explicit" and by[("inst:ps-1", "uses")] == "explicit", by
+        assert by[("sample:gce-pda", "uses")] == "explicit" and g["explicit"] >= 4, (by, g["explicit"])
+        assert any(e["src"] == "inferred" for e in g["edges"]) and not any("src" not in e for e in g["edges"]), g["edges"]
         demo = write_dashboard(proj, proj / "dashboard/demo.html", "../").read_text()
         assert str(proj.resolve()) not in demo and DEMO_ROOT in demo and '"demo": {"home": "../"}' in demo
     print("selftest ok")

@@ -30,6 +30,7 @@ The list for a research article. Paper preparation walks it and writes, for each
 | Results | negative and null results that belong to the question | `claims.yaml` |
 | Discussion | limitations | `limitations.md` |
 | Discussion | alternative explanations still open | `limitations.md` |
+| Discussion | per chosen claim: the value or assumption that would flip it, and by how much it must move | `limitations.md` |
 | Discussion | comparisons with the literature | `citations.yaml` |
 | Discussion | scope: what the claims do not cover | `limitations.md` |
 | Back matter | data, code, and reproducible package (`submission-crate/`) | `target.md`, `docs/writing/<piece>/submission-crate/` |

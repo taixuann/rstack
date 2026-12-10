@@ -23,7 +23,7 @@ WORKFLOW = {"research-mode", "setup-research", "research-help", "using-rstack", 
             "playbook-control", "arena", "swarm", "interrogate", "figure-it-out", "show-me-your-work",
             "reflect", "correct", "unslop", "init", "statechart"}
 # Backticked words in playbooks that are not skill names.
-IGNORE = {"state", "tick", "check", "critic", "show", "nature-single", "new", "replay", "load", "style", "tasks", "true", "false", "yaml", "unread", "snapshotted", "read", "candidate", "frozen",
+IGNORE = {"state", "tick", "check", "critic", "show", "nature-single", "new", "replay", "load", "style", "tasks", "true", "false", "yaml", "unread", "snapshotted", "read", "candidate", "frozen", "active", "checked", "location", "planned", "unavailable", "predecessors", "literature-knowledge",
           "supported", "rejected", "explore", "design", "analysis", "closed", "write",
           "todo", "model", "haiku", "main", "docs", "data", "raw", "wiki", "analysis", "unknown",
           "pele", "figures", "mermaid", "parts", "label", "legend", "path", "nature-open", "nature-heatmap", "nature-violin", "figrecipe", "why", "updated", "created", "kind", "voice", "paper", "parent", "depth", "status", "review", "pass", "repair", "blocked", "needs_review", "no_review", "manuscripts", "presentation",

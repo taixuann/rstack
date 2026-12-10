@@ -1,6 +1,7 @@
 ---
 state: explore
 updated: YYYY-MM-DD
+predecessors: []   # earlier project folders (qmd collection names) the Context pull may read, read-only
 ---
 
 # <Project title>

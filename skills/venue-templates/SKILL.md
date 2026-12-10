@@ -21,6 +21,10 @@ Before writing any limit, style-file name, required section or statement into `t
 3. Record the URL and the date checked in `target.md`.
 4. A rule you did not find on that page is `TODO: unknown`. Never fill it from memory, from another journal of the same publisher, or from an older year.
 
+## Article type first
+
+The rules depend on the article type, so settle it before the currency rule. Read `references/article-types.md`: ask the user which family they are writing (research, review, proposal, post-pub, other), then the venue's exact label for it. Record both in `target.md` as `article_family` and `article_type`. A type that the journal's page does not list is `TODO: unknown`, whatever other journals call it.
+
 ## What to record
 
 Length (words or pages, and what counts), abstract length and form, title limit, number of figures and tables, reference style and limit, required sections and their order, required statements (data availability, author contributions, competing interests, funding, AI-use disclosure), supporting-information rules, graphical abstract or table-of-contents entry if asked, file formats, and whether the first submission is format-free.
@@ -28,6 +32,8 @@ Length (words or pages, and what counts), abstract length and form, title limit,
 ## Scope: Nature and ACS
 
 This skill covers two publishers, Nature (Springer Nature) and ACS. Their official guideline values, each with a source URL and date, are in `references/specs/` (`nature.md`, `acs.md`, `README.md` lists the gaps). A value marked `not specified` there is `TODO: unknown` here. Another publisher: follow the currency rule above and record it in `target.md`.
+
+`references/article-types.md` lists which article types those specs cover. Review, perspective, proposal and correction types are not covered: read the journal's page.
 
 `references/nature_science_style.md` describes how Nature papers are structured; use it for the checklist and the scaffold questions, never to write text for the user.
 

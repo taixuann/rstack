@@ -118,13 +118,23 @@ Statements in `docs/literature-review/` carry a label and move up only through r
 
 **No is an acceptable answer.** Asked whether to run an extra analysis or add scope, give your real judgment. Say "this doesn't earn its place" when true. Candor over agreement.
 
+## Context pull
+
+Before brainstorming, **Report init**, **Experimental design** and **Experiment log**, pull what the project already holds. Do not rely on memory or on what the user happens to mention: that is how a design names an instrument the lab no longer has, or repeats a study that exists.
+
+Spawn a context scout (`references/context-scout.md`) with the topic, the project root and the note path. It reads the registries (`docs/reports/resources.yaml`, `samples.yaml`, each report's `README.md`; YAML, which `qmd` does not index), then queries `qmd` on the project, on `literature-knowledge` (always, not only for method work) and on each collection in `predecessors:` in the project `README.md` front matter. Predecessors are read-only, labelled `[prior-project]`, and the one exception to project scoping. It writes `docs/inputs/<date>_inquiry_<slug>.md` (`voice: assistant`, `confirmed: no`) and fills no gap.
+
+Then you read the note and put its **Ask the user** items to the user before designing around them: any registry entry the topic touches that is not `active`, or whose `checked` date is older than 90 days (default). Never propose an `unavailable` or `planned` item as available. A fact found nowhere on disk is a question, not a guess.
+
+Without a subagent, run the same steps yourself, as the scout brief lists them.
+
 ## Subagents
 
-Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. The chat that receives `/research-mode` runs the playbook. Never spawn a subagent to run the playbook itself. Routed workflow skills (`swarm`, `arena`, `interrogate`) set their own agents.
+Spawn subagents for playbook steps with the default agent type, or `critic` where a playbook names it. The context scout is a default-type subagent given `references/context-scout.md`. The chat that receives `/research-mode` runs the playbook. Never spawn a subagent to run the playbook itself. Routed workflow skills (`swarm`, `arena`, `interrogate`) set their own agents.
 
 Defaults for every spawn: run in the background, give file pointers instead of inlined data, and for other spawns pick the model per the `rstack-models.md` rule if it exists (see `setup-research`). Judgment, prose, and the hardest analysis go to your strongest model. Routine reading, scripting, and formatting go to a cheaper model. With no rule, omit `model`.
 
-You own every subagent's work. Review the output and write your own summary instead of passing through theirs. A second opinion is the same prompt against a different model. Agreement is high-signal.
+You own every subagent's work. Review the output and write your own summary instead of passing through theirs. A second opinion is the same prompt against a different model; it finds what the first missed. Models make correlated errors (Kim et al., ICML 2025), so agreement between them does not verify a claim. Check any claim the conclusion rests on against the original data, and trace a disagreement to its cause.
 
 Give new work to a fresh subagent with the consolidated brief: the question, every later directive, and the prior report and paths. Resume an agent only when the new work needs state that lives in it (a running job, uncommitted files).
 
@@ -146,7 +156,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 **Explore**
 
 - **Literature review.** Brainstorm and interrogate gaps into `d-inquiry/<date>_<inquiry-problems>.md`, run `/hyperresearch` on approval, file the report with metadata/backlinks, and feed candidates to Zotero.
-- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`fundamental/`, `procedure/`, `analysis/`, `results/` or `N/A`), run `Inquiry` (`qmd`) if needed, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
+- **Report init.** Interview (`interrogate` + `brainstorming`) to scope a report (`procedure/`, `analysis/`, `results/` or `N/A`) after the **Context pull**, open `docs/reports/<question>/`, and hand follow-up tasks to **Project admin**. Documents only; never `data/raw/` or `analysis/`.
 
 **Design**
 

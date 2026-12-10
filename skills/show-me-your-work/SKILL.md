@@ -27,7 +27,7 @@ Default `decisions.tsv` in the work folder (for research projects `docs/rstack/d
 Walk this run's rows against what actually happened: every row maps to a real action; each evidence pointer resolves and shows what the row claims; an unlogged fork or abandoned approach that shaped the work is a gap, so add it. Fix the log with superseding rows, never by rewriting.
 
 ## Independent review
-Before handing back, have a different model (or at minimum a fresh sub-agent) read the trail and flag: decisions with weak evidence, verification claimed without proof, choices risky in hindsight, gaps a skim would miss. End the reply with an "Attention" section: `reviewed by <model>`, then each flag pointing to specific rows. "No flags" is valid.
+Before handing back, have a different model (or at minimum a fresh sub-agent) read the trail and flag: decisions with weak evidence, verification claimed without proof, choices risky in hindsight, gaps a skim would miss. End the reply with an "Attention" section: `reviewed by <model>`, then each flag pointing to specific rows. "No flags" is valid. A reviewer that finds nothing has not confirmed the work, because models make correlated errors: verification claimed in the trail still needs its evidence pointer.
 
 ---
 Adapted from the pstack plugin (cursor/plugins, MIT License, (c) 2026 Lauren Tan), generalised for any domain and agent harness.
