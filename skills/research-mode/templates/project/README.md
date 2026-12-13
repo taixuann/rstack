@@ -10,39 +10,30 @@ predecessors: []   # earlier project folders (qmd collection names) the Context 
 >
 > **Current state: explore.** <One sentence on where the project stands.>
 
-## Goal & Context
+## Context & Objective
 
-<Goal, background, problem statement, scope, resources, and constraints. Anything not decided stays `TODO: unknown` with an owner.>
+<Background, problem statement, objective, scope, and constraints.>
 
 ## Aim & Milestones
 
 <Overall aim and key milestones with targets and dates.>
 
-## Understanding
+## Work packages
 
-| Level | Topics | Status / Notes |
-|---|---|---|
-| Basic | | |
-| Core | | |
-| Advanced | | |
+| Work package | Question | Status | Report |
+|---|---|---|---|
+| <Work package name> | <Research question, as a sentence> | explore | [report](docs/reports/<question>/README.md) |
 
-## <Work package name>
+## Folder index
 
-### <Research question, as a sentence>
-
-**Decision it supports:** <one sentence>
-
-| Hypothesis | Status | Design |
-|---|---|---|
-| <Falsifiable statement, as a sentence> | candidate | not yet |
-
-Status runs candidate → frozen (at design) → supported or rejected (during analysis).
-
-**Evidence**
-
-- Data: <device or origin, subjects or samples, rate, conditions; location in `data/raw/`>
-- Results: <accepted results only, each linking to `docs/reports/<question>/results/`>
-- Reproduce: <command that rebuilds the tables and figures>
+- Live inbox, phase gate, tasks, and decisions: [docs/rstack/README.md](docs/rstack/README.md)
+- Per-question reports, hypotheses, procedures, and results: [docs/reports/](docs/reports/)
+- Literature review and claims: [docs/literature-review/](docs/literature-review/)
+- User & supervisor inputs (immutable): [docs/inputs/](docs/inputs/)
+- Understanding notes: [docs/understanding/](docs/understanding/)
+- Analysis scripts, figures, and tables: [analysis/](analysis/)
+- Raw measurements (read-only): [data/raw/](data/raw/)
+- Project dashboard: [dashboard/rstack.html](dashboard/rstack.html)
 
 ## State history
 

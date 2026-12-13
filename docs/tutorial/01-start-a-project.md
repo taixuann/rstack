@@ -52,19 +52,18 @@ confirmed: user
 ---
 ```
 
-The root `README.md` then gets these sections.
+The root `README.md` is a clean landing page with these sections.
 
 ```text
 # <project title>
-## Goal & Context          <background, stakeholders, stack, constraints>
+## Context & Objective     <background, objective, scope, constraints>
 ## Aim & Milestones        <3 to 5 objectives, milestones with dates>
-## Understanding           <a table: Basic, Core, Advanced>
-## <work package, plain words>
-### <research question, as a sentence>
+## Work packages           <table linking to docs/reports/<question>/README.md>
+## Folder index            <links to docs/rstack/README.md, docs/reports/, analysis/, data/raw/, dashboard/rstack.html>
 ## State history
 ```
 
-`docs/rstack/README.md` holds the phase state and the checklist for leaving `explore`. `docs/rstack/tasks.md` is rewritten with tasks for your project.
+`docs/rstack/README.md` holds the phase state, the checklist for leaving `explore`, the computed inbox (`<!-- inbox:start -->`), and the synced task summary (`<!-- tasks:start -->`). `docs/rstack/tasks.md` is rewritten with tasks for your project.
 
 The first rows of `docs/rstack/decisions.tsv` look like this.
 

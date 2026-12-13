@@ -12,7 +12,6 @@ With --demo the page says it is a demo on example data and keeps changes in the 
 project's absolute path is replaced by DEMO_ROOT, so the page can be published.
 """
 import argparse
-import csv
 import http.server
 import json
 import os
@@ -30,6 +29,9 @@ try:
     import yaml
 except ImportError:
     yaml = None
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import inbox_collector  # noqa: E402
 
 TPL = Path(__file__).resolve().parent.parent / "templates/dashboard.html"
 
@@ -83,285 +85,7 @@ def _dump_flags_yaml(flags: dict) -> str:
 
 
 def _read_readme(project: Path) -> tuple[str, str]:
-    p = project / "README.md"
-    if not p.is_file():
-        return project.name, "unknown"
-    text = p.read_text(errors="ignore")
-    title = project.name
-    state = "unknown"
-    for line in text.splitlines():
-        if line.startswith("# ") and title == project.name:
-            title = line[2:].strip()
-        m = re.match(r"^(?:-\s*)?state:\s*([A-Za-z0-9_-]+)", line.strip())
-        if m:
-            state = m.group(1)
-    return title, state
-
-
-def _read_exit_gate(project: Path) -> list[dict]:
-    p = project / "docs/rstack/README.md"
-    if not p.is_file():
-        return []
-    out = []
-    for line in p.read_text(errors="ignore").splitlines():
-        if re.match(r"^##\s+Tasks\b", line):  # the task block mirrors tasks.md, not the gate
-            break
-        m = re.match(r"^\s*-\s*\[([ xX])\]\s+(.+)$", line)
-        if m:
-            out.append({"done": m.group(1).lower() == "x", "text": m.group(2).strip()})
-    return out
-
-
-def _read_tasks(project: Path) -> list[dict]:
-    p = project / "docs/rstack/tasks.md"
-    if not p.is_file():
-        return []
-    groups = []
-    phase = "general"
-    cur = None
-    for line in p.read_text(errors="ignore").splitlines():
-        if line.startswith("## Phase:"):
-            phase = line.split(":", 1)[1].strip()
-        elif line.startswith("### Goal:"):
-            cur = {"phase": phase, "goal": line.split(":", 1)[1].strip(), "items": []}
-            groups.append(cur)
-        else:
-            m = re.match(r"^\s*-\s*\[([ xX])\]\s+(.+)$", line)
-            if m:
-                if cur is None:
-                    cur = {"phase": phase, "goal": "Tasks", "items": []}
-                    groups.append(cur)
-                cur["items"].append({"done": m.group(1).lower() == "x", "text": m.group(2).strip()})
-    return groups
-
-
-def _read_decisions(project: Path) -> list[dict]:
-    p = project / "docs/rstack/decisions.tsv"
-    if not p.is_file():
-        return []
-    with p.open(newline="", encoding="utf-8", errors="ignore") as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
-    return list(reversed(rows))
-
-
-_TODO_UNKNOWN_RE = re.compile(r"TODO\s*:\s*unknown\b", re.I)
-_PENDING_DECISION_RE = re.compile(
-    r"\b(?:open|pending|awaiting\s+(?:user|approval|review|ok)|not\s+(?:yet\s+)?ticked|unconfirmed)\b|TODO\s*:\s*unknown",
-    re.I,
-)
-
-
-def _strip_front_matter(text: str) -> str:
-    return re.sub(r"^---\r?\n[\s\S]*?\r?\n---\r?\n?", "", text)
-
-
-def _clean_md(text: str) -> str:
-    s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
-    s = re.sub(r"\*\*([^*]+)\*\*", r"\1", s)
-    s = re.sub(r"__([^_]+)__", r"\1", s)
-    s = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", s)
-    s = s.replace("`", "")
-    return " ".join(s.split())
-
-
-def _truncate(text: str, limit: int) -> str:
-    if len(text) <= limit:
-        return text
-    return text[: max(1, limit - 3)].rstrip() + "..."
-
-
-def _is_unconfirmed(val) -> bool:
-    """True when an input front-matter `confirmed` value indicates pending user confirmation."""
-    if val is False:
-        return True
-    if val is None:
-        return False
-    return str(val).strip().lower() in ("no", "false", "pending", "unconfirmed")
-
-
-def _parse_shortlist(body: str) -> list[dict]:
-    """Extract numbered/bulleted shortlist ideas and concise experiment/kill details from ## Shortlist."""
-    m = re.search(r"^##\s+Shortlist\b[^\n]*\n([\s\S]*?)(?=^##\s+|\Z)", body, re.M | re.I)
-    if not m:
-        return []
-    items, cur, details = [], None, []
-
-    def _flush():
-        if cur is not None:
-            detail = " · ".join(details)
-            items.append({"title": cur, "detail": _truncate(detail, 260) if detail else ""})
-
-    for line in m.group(1).splitlines():
-        top = re.match(r"^(?:\d+\.|[-*])\s+(.+)$", line)
-        if top:
-            _flush()
-            raw = top.group(1).strip()
-            bold = re.match(r"^\*\*([^*]+)\*\*\s*(?:[—–:-]\s*(.+))?$", raw)
-            if bold:
-                cur = _clean_md(bold.group(1))
-                details = [_truncate(_clean_md(bold.group(2)), 130)] if bold.group(2) else []
-            else:
-                cur = _clean_md(raw)
-                details = []
-        elif cur is not None:
-            sub = re.match(r"^\s+[-*]\s+(.+)$", line)
-            if sub:
-                txt = _clean_md(sub.group(1))
-                if re.match(r"^(?:first experiment|killed if)\s*:", txt, re.I) or not details:
-                    details.append(_truncate(txt, 130))
-    _flush()
-    return items
-
-
-def _extract_input_summary(body: str) -> str:
-    lines = []
-    for ln in body.splitlines():
-        s = ln.strip()
-        if not s or s.startswith("#") or re.match(r"^[-*_]{3,}$", s) or s.startswith("|") or s.startswith("```"):
-            if lines:
-                break
-            continue
-        lines.append(re.sub(r"^(?:[-*+]|\d+\.)\s+", "", s))
-        if len(" ".join(lines)) >= 160:
-            break
-    return _truncate(_clean_md(" ".join(lines)), 160)
-
-
-def _read_inputs(project: Path) -> tuple[list[dict], dict[str, str]]:
-    """Parse docs/inputs/*.md front matter, summaries, and brainstorm shortlists. Newest first."""
-    root = project / "docs/inputs"
-    if not root.is_dir():
-        return [], {}
-    items, docs = [], {}
-    for p in sorted(root.glob("*.md")):
-        if not p.is_file() or p.name.startswith("."):
-            continue
-        text = p.read_text(errors="ignore")
-        fm = _front(p)
-        body = _strip_front_matter(text)
-        h1 = re.search(r"^#\s+(.+)$", body, re.M)
-        title = h1.group(1).replace("`", "").strip() if h1 else p.stem
-        rel = p.relative_to(project).as_posix()
-        kind = str(fm.get("kind") or "").strip()
-        rep_raw = str(fm.get("report") or "").strip()
-        report = "" if rep_raw.lower() in ("", "none") else rep_raw
-        unconfirmed = ("confirmed" in fm) and _is_unconfirmed(fm.get("confirmed"))
-        confirmed = "no" if unconfirmed else str(fm.get("confirmed") or "").strip()
-        is_brainstorm = kind == "brainstorm" or "_brainstorm_" in p.name
-        items.append({
-            "rel": rel,
-            "name": p.name,
-            "title": title,
-            "kind": kind,
-            "topic": str(fm.get("topic") or "").strip(),
-            "report": report,
-            "created": str(fm.get("created") or "").strip(),
-            "confirmed": confirmed,
-            "unconfirmed": unconfirmed,
-            "summary": _extract_input_summary(body),
-            "shortlist": _parse_shortlist(body) if is_brainstorm else [],
-        })
-        docs[rel] = text[:150000]
-    items.sort(key=lambda x: (x["created"], x["rel"]), reverse=True)
-    return items, docs
-
-
-def _excerpt_todo(raw_line: str, limit: int = 140) -> str:
-    s = raw_line.strip()
-    if s.startswith("|") and s.endswith("|"):
-        s = " | ".join(c.strip() for c in s.strip("|").split("|") if c.strip())
-    else:
-        s = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", s)
-    s = _clean_md(s)
-    if len(s) <= limit:
-        return s
-    m = _TODO_UNKNOWN_RE.search(s)
-    if not m or m.end() <= limit - 3:
-        return _truncate(s, limit)
-    head = s[:42].rstrip()
-    tail_start = max(len(head) + 5, m.start() - 36)
-    tail = s[tail_start:tail_start + (limit - len(head) - 5)].strip()
-    return _truncate(f"{head} ... {tail}", limit)
-
-
-def _read_resources_todos(res_path: Path) -> dict | None:
-    if not res_path.is_file():
-        return None
-    excerpts, section, cur_id = [], "", ""
-    for lineno, line in enumerate(res_path.read_text(errors="ignore").splitlines(), 1):
-        stripped = line.lstrip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        sec_m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*):\s*(?:#.*)?$", line)
-        if sec_m:
-            section = sec_m.group(1)
-            cur_id = ""
-            continue
-        id_m = re.match(r"^\s*-\s*id:\s*([^\s#]+)", line) or re.match(r"^\s*-\s*\{[^}]*\bid:\s*([^,}\s]+)", line)
-        if id_m:
-            cur_id = id_m.group(1).strip("'\"")
-        if not _TODO_UNKNOWN_RE.search(line):
-            continue
-        kv = re.match(r"^\s*(?:-\s*)?([A-Za-z0-9_-]+)\s*:\s*(.+)$", line)
-        if kv:
-            k, v = kv.group(1), kv.group(2).strip().strip("'\"")
-            txt = f"{cur_id} · {k}: {v}" if cur_id else (f"{section}: {k}: {v}" if section else f"{k}: {v}")
-        else:
-            li = re.match(r"^\s*-\s+(.+)$", line)
-            v = (li.group(1) if li else stripped).strip().strip("'\"")
-            txt = f"{cur_id} · {v}" if cur_id else (f"{section}: {v}" if section else v)
-        excerpts.append({"line": lineno, "text": _truncate(_clean_md(txt), 140)})
-    if not excerpts:
-        return None
-    return {
-        "rel": "docs/reports/resources.yaml",
-        "label": "resources.yaml",
-        "report": "",
-        "kind": "resources",
-        "count": len(excerpts),
-        "excerpts": excerpts,
-    }
-
-
-def _read_open_todos(project: Path, reports: list[dict]) -> list[dict]:
-    """Collect TODO: unknown entries from resources.yaml and active (non-closed) report procedures/logs."""
-    out = []
-    res_entry = _read_resources_todos(project / "docs/reports/resources.yaml")
-    if res_entry:
-        out.append(res_entry)
-    for rep in reports:
-        if (rep.get("state") or "").lower() == "closed":
-            continue
-        rname = rep["name"]
-        rdir = project / "docs/reports" / rname
-        targets = []
-        if (rdir / "procedure").is_dir():
-            targets.extend(("procedure", p) for p in sorted((rdir / "procedure").glob("*.md")))
-        if (rdir / "log.md").is_file():
-            targets.append(("log", rdir / "log.md"))
-        for kind, path in targets:
-            if not path.is_file() or path.name.startswith("."):
-                continue
-            excerpts = [
-                {"line": lineno, "text": _excerpt_todo(line, 140)}
-                for lineno, line in enumerate(path.read_text(errors="ignore").splitlines(), 1)
-                if _TODO_UNKNOWN_RE.search(line)
-            ]
-            if excerpts:
-                out.append({
-                    "rel": path.relative_to(project).as_posix(),
-                    "label": path.relative_to(project / "docs/reports").as_posix(),
-                    "report": rname,
-                    "kind": kind,
-                    "count": len(excerpts),
-                    "excerpts": excerpts,
-                })
-    return out
-
-
-def _is_pending_decision(row: dict) -> bool:
-    """True when a decisions.tsv row's result indicates open/pending-approval status."""
-    return bool(_PENDING_DECISION_RE.search(str(row.get("result") or "")))
+    return inbox_collector.read_readme(project)
 
 
 def _read_runs(project: Path, out_dir: Path) -> list[dict]:
@@ -1291,27 +1015,41 @@ def collect(project: Path, out_file: Path) -> dict:
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
     reports, report_docs = _read_reports(project, out_dir, analyses=analyses, runs=runs, raw=raw, devices=devices)
-    tasks = _read_tasks(project)
-    decisions = _read_decisions(project)
-    inputs, input_docs = _read_inputs(project)
-    res_path = project / "docs/reports/resources.yaml"
-    extra_docs = {
-        **input_docs,
-        **({"docs/reports/resources.yaml": res_path.read_text(errors="ignore")[:150000]} if res_path.is_file() else {}),
-    }
+    tasks = inbox_collector.read_tasks(project)
+    decisions = inbox_collector.read_decisions(project)
+    inputs, input_docs = inbox_collector.read_inputs(project)
+    exit_gate = inbox_collector.read_exit_gate(project)
+    inbox = inbox_collector.collect_inbox(
+        project,
+        state=state,
+        reports=reports,
+        inputs=inputs,
+        tasks=tasks,
+        runs=runs,
+        decisions=decisions,
+        exit_gate=exit_gate,
+    )
+    extra_docs = dict(input_docs)
+    for rel_yaml in ["docs/reports/resources.yaml", "docs/reports/samples.yaml"] + [
+        f"docs/reports/{rep['name']}/samples.yaml" for rep in reports
+    ]:
+        yp = project / rel_yaml
+        if yp.is_file():
+            extra_docs[rel_yaml] = yp.read_text(errors="ignore")[:150000]
     return {
         "project": project.name,
         "root": str(project.resolve()),
         "title": title,
         "state": state,
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "exit_gate": _read_exit_gate(project),
+        "exit_gate": exit_gate,
         "tasks": tasks,
         "decisions": decisions,
         "inputs": inputs,
         "extra_docs": extra_docs,
-        "open_todos": _read_open_todos(project, reports),
-        "pending_decisions": [idx for idx, d in enumerate(decisions) if _is_pending_decision(d)],
+        "open_todos": inbox["open_todos"],
+        "unticked_runs": inbox["unticked_runs"],
+        "pending_decisions": [idx for idx, d in enumerate(decisions) if inbox_collector.is_pending_decision(d)],
         "backlog": {
             "brainstorms": [x for x in inputs if x["kind"] == "brainstorm" or "_brainstorm_" in x["name"]],
             "goals": [
@@ -1559,6 +1297,11 @@ def selftest():
             "instruments:\n  - id: keithley-2400\n    software: \"TODO: unknown\"\n"
             "safety:\n  - \"TODO: unknown\"\n"
         )
+        (proj / "docs/reports/samples.yaml").write_text(
+            "devices:\n  gce-pda:\n    name: PDA on GCE\n    thickness: \"TODO: unknown\"\n"
+        )
+        (rep / "README.md").write_text("---\nstate: analysis\nupdated: 2026-12-05\n---\n# Demo Question\n\n- Owner: TODO: unknown\n")
+        (rep / "samples.yaml").write_text("remarks:\n  sweep:\n    notes: \"TODO: unknown\"\n")
         (rep / "procedure/main-sop.md").write_text(
             "---\nkind: procedure\n---\n# SOP\n\n- Plasma parameters: `TODO: unknown`\n"
         )
@@ -1575,8 +1318,13 @@ def selftest():
         assert len(unconf) == 1 and unconf[0]["name"] == "2026-12-10_brainstorm_extension.md" and unconf[0]["confirmed"] == "no", unconf
         assert unconf[0]["report"] == "" and len(unconf[0]["shortlist"]) == 2, unconf[0]
         assert "Humidity sweep" in unconf[0]["shortlist"][0]["title"] and "Killed if:" in unconf[0]["shortlist"][0]["detail"], unconf[0]["shortlist"]
-        assert "docs/inputs/2026-12-10_brainstorm_extension.md" in ov["extra_docs"] and "docs/reports/resources.yaml" in ov["extra_docs"]
+        assert "docs/inputs/2026-12-10_brainstorm_extension.md" in ov["extra_docs"]
+        assert "docs/reports/resources.yaml" in ov["extra_docs"]
+        assert "docs/reports/samples.yaml" in ov["extra_docs"]
+        assert "docs/reports/demo-q/samples.yaml" in ov["extra_docs"]
         assert "docs/inputs/2026-12-10_brainstorm_extension.md" not in ov["report_docs"]
+
+        assert [r["key"] for r in ov["unticked_runs"]] == ["eis|nyquist|20261205-120000"], ov["unticked_runs"]
 
         pending_decs = [ov["decisions"][i]["decision"] for i in ov["pending_decisions"]]
         assert pending_decs == ["Pending todo", "Awaiting ok", "Pending tick", "Pending open"], pending_decs
@@ -1586,17 +1334,46 @@ def selftest():
         todo_rels = {x["rel"]: x for x in ov["open_todos"]}
         assert set(todo_rels) == {
             "docs/reports/resources.yaml",
+            "docs/reports/samples.yaml",
+            "docs/reports/demo-q/README.md",
+            "docs/reports/demo-q/samples.yaml",
             "docs/reports/demo-q/procedure/main-sop.md",
             "docs/reports/demo-q/log.md",
         }, todo_rels
         assert todo_rels["docs/reports/resources.yaml"]["excerpts"][0]["text"] == "keithley-2400 · software: TODO: unknown"
         assert todo_rels["docs/reports/resources.yaml"]["excerpts"][1]["text"] == "safety: TODO: unknown"
+        assert todo_rels["docs/reports/samples.yaml"]["excerpts"][0]["text"] == "gce-pda · thickness: TODO: unknown"
+        assert todo_rels["docs/reports/demo-q/samples.yaml"]["excerpts"][0]["text"] == "sweep · notes: TODO: unknown"
         assert "TODO: unknown" in todo_rels["docs/reports/demo-q/procedure/main-sop.md"]["excerpts"][0]["text"]
         assert "`" not in todo_rels["docs/reports/demo-q/procedure/main-sop.md"]["excerpts"][0]["text"]
 
         ov_html = write_dashboard(proj, proj / "dashboard/rstack-ov.html").read_text()
-        for expected in ("Needs your input / approval", "Backlog / extension ideas", "pending_decisions", "open_todos"):
+        for expected in (
+            "Needs your input / approval",
+            "Verified runs awaiting approval",
+            "Open tasks",
+            "Backlog / extension ideas",
+            "pending_decisions",
+            "open_todos",
+            "unticked_runs",
+            "docs/reports/samples.yaml",
+            "demo-q/README.md",
+        ):
             assert expected in ov_html, expected
+
+        # Resolving TODOs and ticking run removes them from collect()
+        (proj / "docs/reports/resources.yaml").write_text("instruments:\n  - id: keithley-2400\n    software: LabVIEW\n")
+        (proj / "docs/reports/samples.yaml").write_text("devices:\n  gce-pda:\n    name: PDA on GCE\n    thickness: 12 nm\n")
+        (rep / "README.md").write_text("---\nstate: analysis\nupdated: 2026-12-05\n---\n# Demo Question\n\n- Owner: Tai\n")
+        (rep / "samples.yaml").write_text("remarks:\n  sweep:\n    notes: done\n")
+        (rep / "procedure/main-sop.md").write_text("---\nkind: procedure\n---\n# SOP\n\n- Plasma parameters: 30 W\n")
+        (rep / "log.md").write_text("# Log\n\n| 30 W | ok |\n")
+        (proj / ".rstack/provenance/eis_nyquist/20261205-120000/run.yaml").write_text(
+            "run_id: 20261205-120000\nanalysis: eis\nfigure: nyquist\nstage: main\nstatus: verified\nstarted: '2026-12-05T12:00:00'\napproved_by_user: '2026-12-05T13:00:00'\n"
+        )
+        ov_resolved = collect(proj, proj / "dashboard/rstack.html")
+        assert ov_resolved["open_todos"] == [], ov_resolved["open_todos"]
+        assert ov_resolved["unticked_runs"] == [], ov_resolved["unticked_runs"]
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import check_view
         assert not check_view.core_problems(ov_html), check_view.core_problems(ov_html)
