@@ -128,7 +128,7 @@ Measure each device once with a dual sweep from -1 V to 1 V ([procedure](procedu
 | file | holds | written by |
 |---|---|---|
 | `procedure/<slug>.md` | the procedure, including the list of analyses to build | Experimental design |
-| `../resources.md` | the lab inventory (shared); not filled in for the example | Experimental design |
+| `../resources.yaml` | the lab inventory (shared); not filled in for the example | Experimental design |
 
 ## Analyses, papers and talks
 
@@ -155,9 +155,9 @@ Measure each device once with a dual sweep from -1 V to 1 V ([procedure](procedu
         "- **Hazards and PPE:** None beyond the bench rules: the sweep stays within 1 V in either direction and no chemicals are used.")
     sub(proc, "- **Pre-checks and instrument calibration:** TODO (zeroing, reference standard, compliance limits, environmental conditions).",
         "- **Pre-checks and instrument calibration:** Not recorded for the example data. The check script instead tests the fit against the exact slope of an ideal 50 ohm resistor.")
-    sub(proc, "- **Materials / solutions / stocks:** TODO (reagents, grade, concentration, recipe, volume, overage from `resources.md`).",
+    sub(proc, "- **Materials / solutions / stocks:** TODO (reagents, grade, concentration, recipe, volume, overage from `docs/reports/resources.yaml`).",
         "- **Materials / solutions / stocks:** None.")
-    sub(proc, "- **Instrument setup:** TODO (equipment model, key settings, ranges, compliance/booking limits from `resources.md`).",
+    sub(proc, "- **Instrument setup:** TODO (equipment model, key settings, ranges, compliance/booking limits from `docs/reports/resources.yaml`).",
         "- **Instrument setup:** A Keithley 2400 source meter in dual-sweep mode, from -1 V to 1 V in 0.2 V steps (11 points per sweep), saved as one tab-separated text file per device.")
     sub(proc, "- **Specimen / unit specifications:** TODO (dimensions, substrate, cleaning, naming convention `<experiment>_<unit>_<technique>`).",
         "- **Specimen / unit specifications:** Three example devices named a.1, a.2 and a.3. File names follow the intake convention (time, instrument and mode, device, study).")

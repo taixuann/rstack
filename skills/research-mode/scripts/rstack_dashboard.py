@@ -273,15 +273,15 @@ def _read_custom_views(project: Path, out_file: Path, out_dir: Path) -> list[dic
 JSTATUS = ("untested", "ok", "short", "open", "noisy", "forming-only")
 
 
-def _read_devices(project: Path) -> tuple[list, list, dict]:
-    """Devices, per-file junction records and per-junction metadata (data/metadata/<device>.yaml). Read only."""
+def _read_devices(project: Path) -> tuple[list, list, dict, list]:
+    """Devices, per-file junction records, per-junction metadata, and full samples.yaml registry. Read only."""
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import device_browser
         d = device_browser.scan_project(project, preview=True)
     except Exception:
-        return [], [], {}
-    keys = ("id", "name", "film", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages")
+        return [], [], {}, []
+    keys = ("id", "name", "substrate", "pretreatment", "film", "used_in", "rows", "cols", "dates", "studies", "file_count", "device_wide_count", "junction_count", "cells", "cell_order", "stages")
     devs = [{k: x.get(k) for k in keys} for x in d.get("devices", [])]
     recs = []
     for r in d.get("records", []):
@@ -290,7 +290,8 @@ def _read_devices(project: Path) -> tuple[list, list, dict]:
                      r.get("remarks", ""), r.get("flags", ""), r.get("idx", ""), r["timestamp"][11:],
                      p.get("vRange", ""), p.get("step", ""), p.get("compliance", "")])
     meta = {k: (v.get("junctions") or {}) for k, v in (d.get("metadata") or {}).items()}
-    return devs, recs, meta
+    registry = d.get("registry") or []
+    return devs, recs, meta, registry
 
 
 def _save_metadata(project: Path, device: str, junctions) -> str:
@@ -1065,7 +1066,7 @@ def collect(project: Path, out_file: Path) -> dict:
     reports_dir = project / "docs/reports"
     papers_dir = project / "docs/literature-review/papers"
     inputs_dir = project / "docs/inputs"
-    devices, dev_records, dev_meta = _read_devices(project)
+    devices, dev_records, dev_meta, device_registry = _read_devices(project)
     runs = _read_runs(project, out_dir)
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
@@ -1084,6 +1085,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "figures": _read_figures(project, out_dir, prov_map),
         "flags": flags,
         "devices": devices,
+        "device_registry": device_registry,
         "reports": reports,
         "report_docs": report_docs,
         "dev_records": dev_records,
@@ -1258,6 +1260,7 @@ def selftest():
         (rep / "procedure/main-sop.md").write_text("# Procedure: Main SOP\n\n## E1: Calibration\nRun `cv.calibration` on `gce-pda`.\n\n## E2: Measurement\nRecord `cv.characterization` into `data/raw/2026-12-05/`.\n")
         (rep / "log.md").write_text("# Bench Log (2026-12-05)\n\n## Session: 2026-12-05 — Main run\n- Deviations from frozen SOP (`main-sop.md`): ran 15 cycles on `gce-pda`.\n- Raw data: `data/raw/2026-12-05/`.\n")
         rep_data = collect(proj, proj / "dashboard/rstack.html")
+        assert any(r["device_id"] == "gce-pda" and r["kind"] == "electrode" and r["used_in"] == ["demo-q"] for r in rep_data["device_registry"]), rep_data["device_registry"]
         r0 = rep_data["reports"][0]
         assert len(r0["procedures"]) == 1 and len(r0["procedures"][0]["steps"]) == 2, r0["procedures"]
         assert len(r0["log_entries"]) == 1 and r0["log_entries"][0]["has_deviation"], r0["log_entries"]

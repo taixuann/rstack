@@ -151,7 +151,7 @@ my-project/
 ```
 <!-- tree:end -->
 
-How an analysis runs: [analysis-runner](docs/guide/analysis-runner.md). The dashboard shows the logs, tasks, provenance links and a figure viewer with flags. Build it with `python3 skills/research-mode/scripts/rstack_dashboard.py <project>` (writes `dashboard/rstack.html`; add `--serve --open` to view it and save flags to `docs/rstack/flags.yaml`).
+How an analysis runs: [analysis-runner](docs/guide/analysis-runner.md). The dashboard shows the logs, tasks, decisions, provenance links, a linked report–procedure–log canvas (from front-matter IDs and `resources.yaml`), a full Devices & Making-Conditions table alongside the crossbar view, and a figure viewer with flags. Build it with `python3 skills/research-mode/scripts/rstack_dashboard.py <project>` (writes `dashboard/rstack.html`; add `--serve --open` to view it and save flags to `docs/rstack/flags.yaml`).
 
 ## Docs
 

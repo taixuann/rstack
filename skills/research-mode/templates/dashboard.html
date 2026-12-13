@@ -313,8 +313,9 @@ function renderLeft(){
   let h = `<button class="phead" data-go="home:" title="Overview">${ic("flask")}<span>${esc(D.title)}</span></button><div class="nav">
    <label class="srch">${ic("search")}<input id="q" type="search" placeholder="Search  ( / )" aria-label="Search" value="${esc(query)}"></label>
    ${item("home:","home","Overview",null,0,cur("home",""))}${item("figs:","image","All figures",FIGS.length,0,cur("figs",""))}${item("runs:","branch","Provenance runs",D.runs.length,0,cur("runs",""))}${item("decisions:","list","Decisions",D.decisions.length,0,cur("decisions",""))}`;
-  if(D.devices.length || D.custom_views.length){ h += `<div class="sec"><span>Custom views</span><span>${(D.devices.length?1:0)+D.custom_views.length}</span></div>`;
-    if(D.devices.length){ h += item("devices:","chip","Devices",D.devices.length,0,cur("devices",""));
+  const regLen = (D.device_registry || []).length, hasDevs = D.devices.length || regLen;
+  if(hasDevs || D.custom_views.length){ h += `<div class="sec"><span>Custom views</span><span>${(hasDevs?1:0)+D.custom_views.length}</span></div>`;
+    if(hasDevs){ h += item("devices:","chip","Devices",regLen || D.devices.length,0,cur("devices",""));
       if(route.kind==="devices"||route.kind==="device") for(const [k, v] of serList()){ const vs = v.filter(d => !q || d.id.toLowerCase().includes(q)); if(!vs.length) continue; const open = q || !closedS.has(k);
         h += `<button class="item" style="--d:1" data-ser="${esc(k)}"><span class="tw" style="transform:rotate(${open?90:0}deg)">${ic("chev")}</span><span class="lbl">${esc(k)} series</span><span class="n">${vs.length}</span></button>` + (open ? vs.map(d => item("device:"+d.id,"chip",d.id,d.file_count,2,cur("device",d.id))).join("") : ""); } }
     h += D.custom_views.map(v => item("view:"+v.href,"puzzle",v.name,null,0,cur("view",v.href))).join(""); }
@@ -394,13 +395,42 @@ function miniXB(d){ const R = d.rows||6, C = d.cols||6, cells = d.cells||{}, max
   let o = `<svg class="mini" viewBox="0 0 ${C*(s+g)-g} ${R*(s+g)-g}" aria-label="Crossbar ${R} by ${C}">`;
   for(let r=1;r<=R;r++) for(let c=1;c<=C;c++){ const k = `r${r}-c${c}`, n = cells[k]||0; o += `<rect data-gocell="${esc(d.id)}|${k}" x="${(c-1)*(s+g)}" y="${(r-1)*(s+g)}" width="${s}" height="${s}" rx="2" stroke="${n?"#8a8a85":"#d6d6d2"}" stroke-width=".8" style="fill:${n?(JCOL[jm(d.id,k).status]||`color-mix(in srgb,var(--ok) ${Math.round(18+62*n/max)}%,#fff)`):"#ececea"}"><title>${esc(d.id)} ${k}: ${n} files</title></rect>`; }
   return o + `</svg>`; }
+function regStatusCell(r){
+  const parts = [];
+  if(r.crossbar) parts.push(tag(r.crossbar, "purple"));
+  if(r.total_junctions && r.measured_junctions) parts.push(`<span class="mono">${r.measured_junctions}/${r.total_junctions} junc</span>`);
+  else if(r.file_count) parts.push(`<span class="mono">${r.file_count} file${r.file_count===1?"":"s"}</span>`);
+  else parts.push(tag("unmeasured", "gray"));
+  if(r.dates && r.dates.length) parts.push(`<span class="meta mono">${esc(r.dates.slice(-1)[0])}</span>`);
+  return parts.join(" ");
+}
+function regTable(reg){
+  if(!reg.length) return "";
+  const repIds = new Set((D.reports||[]).map(x => x.id));
+  return `<h2>Devices &amp; Making Conditions <small>${reg.length}</small></h2><div class="tbl"><table><thead><tr><th>Device ID</th><th>Kind</th><th>Substrate</th><th>Pretreatment</th><th>Film &amp; Condition</th><th>Parent</th><th>Used in</th><th>Crossbar / Status</th></tr></thead><tbody>${reg.map(r => {
+    const idHtml = r.in_devices ? `<a class="mono" data-go="device:${esc(r.device_key)}"><b>${esc(r.device_id)}</b></a>` : `<b class="mono">${esc(r.device_id)}</b>`;
+    const nameSub = r.name && r.name !== r.device_id ? `<div class="meta">${esc(r.name)}</div>` : "";
+    const kindTag = r.kind ? tag(r.kind, r.kind==="device" ? "blue" : "gray") : "—";
+    const filmMain = r.film ? esc(r.film) : `<span class="meta">—</span>`;
+    const condBits = [r.condition ? tag(r.condition, "yellow") : "", r.condition_details ? `<span class="meta">${esc(r.condition_details)}</span>` : "", r.state ? tag(r.state, "gray") : ""].filter(Boolean).join(" ");
+    const usedHtml = (r.used_in||[]).map(u => repIds.has(u) ? `<button class="chip" data-go="report:${esc(u)}">${esc(u)}</button>` : tag(u, "gray")).join(" ") || `<span class="meta">—</span>`;
+    return `<tr><td>${idHtml}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
 function vDevices(){ const q = query.toLowerCase(), all = serList(), cur = route.series||"";
-  const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")).toLowerCase().includes(q);
+  const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")+" "+(d.substrate||"")+" "+(d.pretreatment||"")).toLowerCase().includes(q);
   const groups = all.filter(([k]) => !cur || k===cur).map(([k,v]) => [k, v.filter(match)]).filter(([,v]) => v.length);
-  const n = groups.reduce((a,[,v]) => a+v.length, 0);
-  return bar(["Overview","home:"],"Devices") + `<div class="page">${head("chip","Devices",prop("hash","Devices",`${D.devices.length} devices in ${all.length} series, ${D.dev_records.length} files`)+prop("info","Source","Parsed from raw file names and docs/reports/samples.yaml. Read only. Each pad is a junction, darker means more files; click a pad to open that junction."))}
+  const regAll = D.device_registry || [];
+  const regMatch = r => {
+    if(cur && serOf({id:r.device_key}) !== cur) return false;
+    if(!q) return true;
+    return [r.device_id, r.name, r.kind, r.substrate, r.pretreatment, r.film, r.condition, r.condition_details, r.parent, ...(r.used_in||[])].join(" ").toLowerCase().includes(q);
+  };
+  const reg = regAll.filter(regMatch);
+  return bar(["Overview","home:"],"Devices") + `<div class="page">${head("chip","Devices",prop("hash","Devices",`${regAll.length} registered in samples.yaml, ${D.devices.length} measured in ${all.length} series (${D.dev_records.length} files)`)+prop("info","Source","Parsed from docs/reports/samples.yaml, per-report condition matrices, and data/raw/ file names. Read only. Each pad is a junction, darker means more files; click a pad to open that junction."))}
    <div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
-   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || `<p class="meta">No device matches.</p>`}</div>`; }
+   ${regTable(reg)}
+   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length ? "" : `<p class="meta">No device matches.</p>`)}</div>`; }
 function devRecs(d){ return D.dev_records.filter(r => r[1]===d.id && (!route.cell || ("r"+r[3]+"-c"+r[4])===route.cell) && (!route.study || r[5]===route.study) && (!route.scope || r[2]===route.scope)); }
 const devSel = d => { const recs = devRecs(d), have = (route.sel||[]).filter(p => recs.some(r => r[0]===p)); return have.length ? have : recs.slice(0,1).map(r => r[0]); };
 /* junction metadata: status, flags, note. Live: data/metadata/<device>.yaml through /api/metadata. Static: this browser. */
@@ -458,7 +488,11 @@ function vDevice(){ const d = devOf(route.id); if(!d) return notFound(); const s
   const sib = serList().find(([k]) => k===serOf(d))[1], dims = DEVST.group==="none" ? [] : DEVST.group.split(">").filter(x => !(sel && x==="scope"));
   return bar(["Overview","home:"],["Devices","devices:"],d.id) + `<div class="page"><div class="row sib">${sib.map(x=>`<button class="chip ${x.id===d.id?"on":""}" data-go="device:${esc(x.id)}" title="${esc(x.film||x.name||"")}">${esc(x.id)}${Object.keys(x.cells||{}).length?"":" ·"}</button>`).join("")}</div>
    ${head("chip", d.id,
-    prop("info","Name",esc(d.name||"")) + prop("flask","Film",esc(d.film||"none recorded")) +
+    prop("info","Name",esc(d.name||"")) +
+    (d.substrate ? prop("info","Substrate",esc(d.substrate)) : "") +
+    (d.pretreatment ? prop("info","Pretreatment",esc(d.pretreatment)) : "") +
+    prop("flask","Film",esc(d.film||"none recorded")) +
+    ((d.used_in||[]).length ? prop("doc","Used in",(d.used_in||[]).map(u=>`<a data-go="report:${esc(u)}">${esc(u)}</a>`).join(", ")) : "") +
     prop("hash","Files",`${d.file_count} (${d.device_wide_count} device wide, ${d.junction_count} on junctions)`) +
     prop("check","Junction status",statusSummary(d)) +
     prop("calendar","Dates",(d.dates||[]).map(x=>`<a data-go="date:${esc(x)}">${esc(x)}</a>`).join(", ")))}
