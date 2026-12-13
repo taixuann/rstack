@@ -310,7 +310,11 @@ let route = { kind:"home", id:"" }, query = "", fview = store.get("fview","galle
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
 function parseHash(){ selTask = null; if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
 addEventListener("hashchange", parseHash);
-document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if(!t) return; e.preventDefault(); const [k,...r]=t.dataset.go.split(":"); go(k, r.join(":")); });
+document.addEventListener("click", e => {
+  const sc = e.target.closest("[data-scroll]");
+  if(sc){ e.preventDefault(); document.getElementById(sc.dataset.scroll)?.scrollIntoView(); return; }
+  const t = e.target.closest("[data-go]"); if(!t) return; e.preventDefault(); const [k,...r]=t.dataset.go.split(":"); go(k, r.join(":"));
+});
 
 /* ---- panel 1: explorer ---- */
 const openM = new Set(store.get("openM", []));
@@ -381,13 +385,19 @@ const runRows = rows => !rows.length ? `<p class="meta">No runs recorded yet. A 
 /* ---- panel 2: views ---- */
 function ovNeedsInput(){
   const unconf = (D.inputs || []).filter(x => x.unconfirmed);
+  const unticked = D.unticked_runs || [];
   const pendingDecs = (D.pending_decisions || []).map(idx => D.decisions[idx]).filter(Boolean);
   const todos = D.open_todos || [];
   const openGate = D.exit_gate.map((g, gi) => ({g, gi})).filter(({g}) => !tdone(tkey("g","","",g.text), g.done));
   const todoCount = todos.reduce((s, f) => s + f.count, 0);
-  const total = unconf.length + pendingDecs.length + todoCount + openGate.length;
+  const normPhase = p => ({progressing:"analysis", "ready-for-publish":"write"}[p] || p);
+  const curPhase = normPhase(D.state);
+  const openTasksAll = (D.tasks || []).reduce((n, g) => n + g.items.filter(i => !tdone(tkey("t", g.phase, g.goal, i.text), i.done)).length, 0);
+  const openTasksCur = (D.tasks || []).filter(g => normPhase(g.phase) === curPhase).reduce((n, g) => n + g.items.filter(i => !tdone(tkey("t", g.phase, g.goal, i.text), i.done)).length, 0);
+  const openTasksOther = openTasksAll - openTasksCur;
+  const total = unconf.length + unticked.length + pendingDecs.length + todoCount + openGate.length;
   const hdr = `<h2>Needs your input / approval <small>${total ? pl(total,"item","items") : "clear"}</small></h2>`;
-  if(!total) return hdr + `<p class="meta">Nothing waiting for your input or approval.</p>`;
+  if(!total && !openTasksAll) return hdr + `<p class="meta">Nothing waiting for your input or approval.</p>`;
 
   const decRow = d => {
     const res = d.result || "open";
@@ -395,9 +405,12 @@ function ovNeedsInput(){
     return `<div class="ov-card"><div class="ov-meta"><span class="meta mono">${esc((d.ts||"").slice(0,10))}</span>${tag(d.phase, PHASE_COLOR[d.phase]||"gray")}${resHtml}</div><div><button class="lk" data-go="decisions:${d.i}">${esc(d.decision)}</button></div></div>`;
   };
 
-  let body = "";
+  let body = total ? "" : `<p class="meta">Nothing waiting for your input or approval.</p>`;
   if(unconf.length){
     body += `<h3 class="ov-sub">Unconfirmed inputs <small>${unconf.length}</small></h3><div class="ov-list">${unconf.map(x => `<div class="ov-card"><div class="ov-meta">${x.kind?tag(x.kind,"yellow"):""}${x.created?`<span class="meta mono">${esc(x.created)}</span>`:""}${x.report?`<button class="chip" data-go="report:${esc(x.report)}">${esc(x.report)}</button>`:""}</div><div><a data-go="doc:${esc(x.rel)}"><b>${esc(x.title)}</b></a></div>${x.summary?`<div class="meta" style="margin-top:3px">${esc(x.summary)}</div>`:""}</div>`).join("")}</div>`;
+  }
+  if(unticked.length){
+    body += `<h3 class="ov-sub">Verified runs awaiting approval <small>${unticked.length}</small></h3><div class="ov-list">${unticked.map(r => `<div class="ov-card"><div class="ov-meta">${r.stage?tag(r.stage,"gray"):""}<span class="meta mono">${esc(r.run_id)}</span>${tag("awaiting approval","yellow")}</div><div><a data-go="run:${esc(r.key)}"><b>${esc(r.analysis_rel)} / ${esc(r.figure)}</b></a></div><div class="meta mono" style="margin-top:3px">rstack_run.py tick ${esc(r.analysis_rel)} ${esc(r.figure)} --approved-by-user</div></div>`).join("")}</div>`;
   }
   if(pendingDecs.length){
     body += `<h3 class="ov-sub">Pending decisions <small>${pendingDecs.length} · <a data-go="decisions:">Open Decisions</a></small></h3><div class="ov-list">${pendingDecs.slice(0, 5).map(decRow).join("")}</div>`;
@@ -418,6 +431,12 @@ function ovNeedsInput(){
   if(openGate.length){
     body += `<h3 class="ov-sub">Unchecked exit gate <small>${openGate.length} of ${D.exit_gate.length}</small></h3>` +
       openGate.map(({g, gi}) => todoRow(`g:${gi}`, `g:${gi}:0`, false, g.text, selTask&&selTask.k==="g"&&selTask.a===gi)).join("");
+  }
+  if(openTasksAll){
+    const parts = [];
+    if(openTasksCur) parts.push(`${openTasksCur} in ${curPhase}`);
+    if(openTasksOther) parts.push(`${openTasksOther} in other phases`);
+    body += `<h3 class="ov-sub">Open tasks <small>${pl(openTasksAll,"task","tasks")} (${parts.join(", ")}) · <button class="lk" data-scroll="ov-tasks">See Tasks below</button></small></h3>`;
   }
   return hdr + body;
 }
@@ -452,7 +471,7 @@ function vHome(){
      : callout("check",`<b>Nothing needs attention.</b> Every latest run is verified and no figure is flagged.`)}
    ${ovNeedsInput()}
    ${ovBacklog()}
-   <h2>Tasks in ${esc(D.state)}</h2>
+   <h2 id="ov-tasks">Tasks in ${esc(D.state)}</h2>
    ${tasks.map(g=>{const d=g.items.filter(i=>tdone(tkey("t",g.phase,g.goal,i.text),i.done)).length; return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii)=>todoRow(`t:${D.tasks.indexOf(g)}:${ii}`, `t:${D.tasks.indexOf(g)}:${ii}`, tdone(tkey("t",g.phase,g.goal,i.text),i.done), i.text, selTask&&selTask.k==="t"&&selTask.a===D.tasks.indexOf(g)&&selTask.b===ii)).join("")}</div></details>`}).join("") || `<p class="meta">No tasks in docs/rstack/tasks.md.</p>`}
    <h2>Recent decisions <small><a data-go="decisions:">Open all ${D.decisions.length}</a></small></h2>${decTable(D.decisions.slice(0,5))}</div>`;
 }
@@ -1088,8 +1107,13 @@ function vDoc(){
     const meta = inp ? `<div class="row" style="margin-bottom:14px">${inp.kind?tag(inp.kind,"blue"):""}${inp.created?`<span class="meta mono">${esc(inp.created)}</span>`:""}${inp.unconfirmed?tag("unconfirmed","yellow"):(inp.confirmed?tag("confirmed: "+inp.confirmed,"green"):"")}${inp.report?`<button class="chip" data-go="report:${esc(inp.report)}">${esc(inp.report)}</button>`:""}</div>` : "";
     return bar(["Overview","home:"],"Inputs",title) + `<div class="page">${meta}${mdDoc(t, route.id)}</div>`;
   }
-  if(route.id === "docs/reports/resources.yaml"){
-    return bar(["Overview","home:"],["Reports","reports:"],"resources.yaml") + `<div class="page">${head("file","resources.yaml",prop("path","Path",`<span class="mono">docs/reports/resources.yaml</span>`), true)}<pre class="code">${esc(t)}</pre></div>`;
+  if(route.id === "docs/reports/resources.yaml" || route.id === "docs/reports/samples.yaml"){
+    const fname = route.id.split("/").pop();
+    return bar(["Overview","home:"],["Reports","reports:"],fname) + `<div class="page">${head("file",fname,prop("path","Path",`<span class="mono">${esc(route.id)}</span>`), true)}<pre class="code">${esc(t)}</pre></div>`;
+  }
+  if(route.id.endsWith("/samples.yaml")){
+    const r = reportOf(route.id);
+    return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],"samples.yaml") + `<div class="page">${head("file","samples.yaml",prop("path","Path",`<span class="mono">${esc(route.id)}</span>`), true)}<pre class="code">${esc(t)}</pre></div>`;
   }
   const r = reportOf(route.id), d = r && r.docs.find(x => x.rel===route.id);
   return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${docConnectionsBanner(r, route.id)}${mdDoc(t, route.id)}</div>`;
