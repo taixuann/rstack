@@ -5,6 +5,7 @@ Operating rules for agents in `<project>`. This file holds the project's rules. 
 ## State rules
 
 - Read `state` in the `README.md` front matter before any task.
+- Before brainstorming, Report init, Experimental design, or Experiment log, run the Context pull via the read-only context scout (`skills/research-mode/references/context-scout.md`): read `docs/reports/resources.yaml` and `docs/reports/samples.yaml`, and query `qmd` across the project, `literature-knowledge`, and any `predecessors:` listed in `README.md`. Never propose an `unavailable` instrument in a planned or frozen procedure.
 - Work must fit the state. Allowed in any state: Inquiry, Project admin, Custom view. explore → Literature review, Report init. design → Experimental design, Experiment log. analysis → Experiment log, Raw intake, Analysis plan, Analysis run, Analysis review, Analysis reconcile, Package results. write → Paper preparation, Paper writing, Paper critique, Paper reconcile, Paper package, Presentation, Peer review (the user writes every paragraph). closed → Reviewer response. If the request does not fit, say so and propose the state change.
 - Run the exit review (Project admin) before any state change. Advance the state only at an approved gate (below), and add a row to the README State history. Moving backwards is allowed. Log the reason.
 - `docs/rstack/tasks.md` (Phase > Goal > Task) is the source of truth for tasks. Edit it through the Project admin playbook (Tasks job), then run `scripts/sync_readme_tasks.py <project>` (in the `research-mode` skill folder) so the README task block matches.
@@ -22,7 +23,8 @@ Operating rules for agents in `<project>`. This file holds the project's rules. 
 | `docs/literature-review/references.yaml` | Which Zotero papers matter and why | Write; run `scripts/check_references.py` after |
 | `docs/rstack/` | The project's documents, flat, with `phase:` in front matter; `tasks.md` holds the tasks; `reviews/<phase>.md` holds exit reviews. Brainstorm and Inquiry notes are dated files in `docs/inputs/` (kinds `brainstorm`, `inquiry`); deep-research briefs go in `d-inquiry/`; never loose in `docs/rstack/` | Write |
 | `analysis/` | Scripts, figures, tables | Write |
-| `docs/rstack/writing/`, `docs/reports/`, `docs/writing/` | Control files, reports, manuscripts, slides inside each report (see `references/layout.md`) | Write only through the write-phase playbooks; the user writes all prose; numbers come from `analysis/` |
+| `docs/reports/` | Shared `resources.yaml` (lab inventory: `instruments`, `materials`, `chemicals`, `substrates` with `id`, `status`, `location`, `checked`) and `samples.yaml` (shared `devices` & `library_studies`); per-question folders (`README.md`, `procedure/<slug>.md` with front matter `procedure_id`, `status`, `instrument_ids`, `chemical_ids`, `device_ids`, report `samples.yaml`, `log.md` with front matter `procedure_ids`, `device_ids`, `instrument_ids`, `raw_folders`, `results/README.md`) | Write through `report-init`, `experimental-design`, `experiment-log`, `analysis-reconcile`; run `scripts/check_references.py` after edits |
+| `docs/rstack/writing/`, `docs/writing/` | Control files, manuscripts, and slides (see `references/layout.md`) | Write only through the write-phase playbooks; the user writes all prose; numbers come from `analysis/` |
 
 ## Zotero highlight colours
 
@@ -63,6 +65,7 @@ TODO: unknown. Environment setup, the one command that reruns the pipeline from 
 | A cited result was reviewed on its current run by someone who did not make it | `cited: true`; `check` needs a usable `review.md` in the run and `docs/review.md` covering it |
 | Figure style: no title, 3 to 5 ticks, decimal labels, SI units | `style.save_figure` raises on a violation; the runner does not re-check style |
 | A relative link or a backticked `docs/` path in a project document points at a file that exists (raw `inputs/` and `hyperresearch-reports/` are skipped) | `research-mode/scripts/check_references.py` (`check_links`) |
+| Procedure and log front-matter relational IDs (`procedure_id`, `procedure_ids`, `device_ids`, `instrument_ids`, `chemical_ids`, `raw_folders`) resolve to `resources.yaml`, `samples.yaml`, `procedure/`, and `data/raw/`, and planned/frozen procedures name no `unavailable` instrument | `research-mode/scripts/check_references.py` |
 
 ## Analysis conventions
 
