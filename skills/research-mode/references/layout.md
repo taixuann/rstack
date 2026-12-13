@@ -14,7 +14,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 | `docs/literature-review/hyperresearch-reports/` | HyperResearch and deep-research reports as `<date>_<tool>_<slug>.md`: leads, not read papers. Move the final report here from the vault; its `[[...]]` links still point at the vault | none | yes |
 | `docs/literature-review/claims.md` | One line per claim from the papers and from the reports, each with its source type (paper or report), cite and page, label and status. A report claim stays a lead until a paper the user read confirms it | inquiry | no |
 | `docs/literature-review/references.yaml` | Which Zotero papers matter and why | literature-review | no |
-| `docs/rstack/tasks.md`, `todoist-map.tsv` | The task list and its Todoist map | project-admin only | no |
+| `docs/rstack/tasks.md` | The task list | project-admin only | no |
 | `docs/rstack/requests.tsv` | Handoffs between role bots: date, from, to, kind, text, status (see `docs/bots/README.md`) | any bot appends; the recipient sets `status` | append only |
 | `docs/rstack/decisions.tsv` | Decision trail of long or unattended work | show-me-your-work | append only |
 | `docs/rstack/<NN>_<name>.md` | The project's own documents, flat, each with `phase:` in its front matter (01_context, 02_aims-and-milestones, 03 to 05 and, in analysis, `results.md`). Never brainstorm or inquiry files | the phase's playbooks | no |

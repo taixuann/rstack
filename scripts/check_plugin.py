@@ -31,6 +31,7 @@ IGNORE = {"state", "tick", "check", "critic", "show", "nature-single", "new", "r
           "claude-scientific-writer", "scientific-agent-skills", "experiment", "operator", "inputs", "mode", "question", "source", "critique-passed", "draft-ready", "report-approved", "progressing", "ready-for-publish", "annotations", "docx", "pdf", "pptx", "xlsx", "devices", "remarks"}
 # Old name -> what replaced it. Add a row in the same change as a rename or removal.
 RETIRED = {
+    r"todoist-map": "no map file; match Todoist tasks to tasks.md by their text",
     r"proposal-synthesis|report-bootstrap|Report bootstrap": "report-init",
     r"playbooks/prototype|\*\*Prototype\*\*": "dropped; a pilot is an experiment of type pilot",
     r"docs/rstack/p-(explore|design|analysis|write|closed)": "flat docs/rstack/ with phase: in front matter",
