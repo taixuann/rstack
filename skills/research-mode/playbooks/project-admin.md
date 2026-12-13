@@ -2,8 +2,12 @@
 
 Phase: any. Keeps a project's documents, tasks, Todoist mirror, decisions, and phase/aspect readiness in order, and gives a bot the brief for one phase. It is the only writer of `README.md`, `docs/rstack/README.md`, `AGENTS.md`, `CLAUDE.md`, and `docs/rstack/tasks.md` (templates live in `templates/project/`). Read `references/layout.md` first; it says where everything lives.
 
+**Root vs control split:**
+- Root `README.md` is a **clean landing page only**: `state:` front matter, Context & Objective, Aim & Milestones, Work packages linking to `docs/reports/<question>/README.md`, Folder index, and State history. Keep no `Understanding` table, no inline hypotheses/evidence blocks, no manual `TODO: unknown` inbox, and no task backlog there.
+- `docs/rstack/README.md` holds the Aspect Checklist, the phase exit gate, the computed inbox (`<!-- inbox:start -->` ... `<!-- inbox:end -->`), and the synced task block (`<!-- tasks:start -->` ... `<!-- tasks:end -->`), refreshed together by `scripts/sync_readme_tasks.py <project>`.
+
 **Two levels of work:**
-- **Routine record-keeping (default after any decision or playbook):** append decisions to `docs/rstack/decisions.tsv`, update `docs/reports/<question>/README.md` (`state:` and status), update `docs/rstack/README.md` (Aspect Checklist + report phase table), and update `docs/rstack/tasks.md` (plus Todoist when tasks change).
+- **Routine record-keeping (default after any decision or playbook):** append decisions to `docs/rstack/decisions.tsv`, update `docs/reports/<question>/README.md` (`state:` and status), update `docs/rstack/README.md` (Aspect Checklist + report phase table), update `docs/rstack/tasks.md` (plus Todoist when tasks change), and run `scripts/sync_readme_tasks.py <project>`.
 - **Milestone / Phase admin (when changing phase or project docs):** run `Exit review`, refresh `README.md` / `AGENTS.md` / `CLAUDE.md`, sync Todoist sections, and run `scripts/check_layout.py <project>`.
 
 Pick the job, then read the one reference it names:
@@ -26,7 +30,7 @@ Pick the job, then read the one reference it names:
 3. Set `state` and `updated` in `README.md` (old names `progressing` and `ready-for-publish` still read as `analysis` and `write`). Add the State history row.
 4. Give the phase's new documents `phase: <new-phase>` in their front matter; create `docs/rstack/reviews/` for the exit review when needed.
 5. Ask the Tasks job for the new `## Phase:` section, seeded from the phase file's starting tasks and tailored to the project. The old section stays as its record.
-6. Add the new phase's line to the README Contents and sync (`scripts/sync_readme_tasks.py`).
+6. Add the new phase's line to `docs/rstack/README.md` and sync both inbox and task blocks (`scripts/sync_readme_tasks.py <project>`).
 7. Run `scripts/check_layout.py <project>` and tell the user about any unknown folder. Never move one.
 
 **Keeping records.** Besides the tasks, project-admin keeps the records in step with the work: `docs/rstack/` documents and `reviews/`, `decisions.tsv` rows, the README state, task block and Contents, and each question's `docs/reports/<question>/README.md` (its status and its table of analyses, papers and talks). It records only what the user decided or what a file shows; its own judgment is shown first. A decision or interpretation the user states in chat also goes to `docs/inputs/` as `<date>_result-thought_<slug>.md` (`voice: user`, `source: chat`), and its `decisions.tsv` row cites that file in its evidence column.

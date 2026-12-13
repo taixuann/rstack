@@ -5,7 +5,7 @@ updated: YYYY-MM-DD
 
 # State & Admin Control (`docs/rstack/`)
 
-This folder tracks the project's **phase state, exit gates, tasks, folder index, and decisions** (`project-admin` and `show-me-your-work`). Project goals, context, milestones, understanding, and research results live in the root [README.md](../../README.md).
+This folder tracks the project's **phase state, exit gates, computed inbox, tasks, folder index, and decisions** (`project-admin` and `show-me-your-work`). Project context, objectives, milestones, work packages, and folder links live in the root [README.md](../../README.md); detailed questions, hypotheses, procedures, and results live in [reports/](../reports/).
 
 ## Project Readiness (Aspect Checklist)
 
@@ -27,6 +27,11 @@ Each report carries its own `state:` in `docs/reports/<question>/README.md` (`ex
   - [ ] Key literature read and verified (`references.yaml` / `claims.md`)
   - [ ] Scope, milestones, and supervisor open points settled
   - [ ] Exit review (`interrogate` + `Project admin`) passed and approved by the user
+
+## Needs your input / approval
+
+<!-- inbox:start -->
+<!-- inbox:end -->
 
 ## Tasks
 

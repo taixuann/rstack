@@ -95,7 +95,9 @@ def sync(project):
     p = Path(project)
     root_readme = p / "README.md"
     m_state = re.search(r"^state:\s*(\S+)", root_readme.read_text(), re.M)
-    state = inbox_collector.normalize_phase(m_state.group(1) if m_state else "explore")
+    if not m_state:
+        sys.exit(f"missing state: in {root_readme}")
+    state = inbox_collector.normalize_phase(m_state.group(1))
     tasks = p / "docs/rstack/tasks.md"
     if not tasks.exists():
         sys.exit(f"missing {tasks}")

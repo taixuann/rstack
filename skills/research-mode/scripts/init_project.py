@@ -46,10 +46,9 @@ def readme(title):
     t = (TPL / "README.md").read_text()
     t = t.replace("YYYY-MM-DD", date.today().isoformat()).replace("<Project title>", title)
     t = t.replace("<One sentence on where the project stands.>", "Just initialised. The project interview comes first.")
-    t = t.replace("<Goal, background, problem statement, scope, resources, and constraints. Anything not decided stays `TODO: unknown` with an owner.>", "TODO: unknown (run the project interview via `/rstack:init`).")
-    t = t.replace("<Overall aim and key milestones with targets and dates.>", "TODO: unknown (run the project interview via `/rstack:init`).")
-    # the per-question blocks are filled after the interview; drop the template placeholders
-    return re.sub(r"## <Work package name>.*?(?=## State history)", "", t, flags=re.S)
+    t = t.replace("<Background, problem statement, objective, scope, and constraints.>", "Pending project interview (run `/rstack:init`).")
+    t = t.replace("<Overall aim and key milestones with targets and dates.>", "Pending project interview (run `/rstack:init`).")
+    return t
 
 
 def init(project, title=None):
@@ -93,8 +92,11 @@ def selftest():
         assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md", "dashboard/rstack.html"} <= set(made), made
         r = (proj / "README.md").read_text()
         rr = (proj / "docs/rstack/README.md").read_text()
-        assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r and "<Work package name>" not in r
-        assert "Tasks (explore): 0/10 done" in rr, rr
+        assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r
+        assert "## Context & Objective" in r and "## Work packages" in r and "## Folder index" in r
+        assert "TODO: unknown" not in r and "## Understanding" not in r
+        assert "<!-- inbox:start -->" in rr and "Needs your input / approval:" in rr, rr
+        assert "<!-- tasks:start -->" in rr and "Tasks (explore): 0/10 done" in rr, rr
         assert "demo-device" in (proj / "AGENTS.md").read_text()
         for dead in ("00_interview.md", "references.yaml"):
             assert dead not in r, dead

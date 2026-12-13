@@ -15,7 +15,7 @@ Confirm the project folder (default: a new folder under `research-space/projects
 
 ## 2. Create the structure
 
-Run `../research-mode/scripts/init_project.py <project> [--title "<title>"]`. It creates the folders below with `.gitkeep`, then `README.md` (state `explore`), `AGENTS.md`, `CLAUDE.md` (a stub that imports `AGENTS.md`), `docs/rstack/README.md`, and `docs/rstack/tasks.md` (Phase > Goal > Task), syncs the task block, and builds the project dashboard `dashboard/rstack.html` (logs, tasks, decisions, figures, raw data, Devices, reports). It skips anything that exists and says so. If it reports the task block was not synced (an old `docs/rstack/README.md` without the markers), add the markers per `../research-mode/templates/project/rstack-README.md` and run `sync_readme_tasks.py`.
+Run `../research-mode/scripts/init_project.py <project> [--title "<title>"]`. It creates the folders below with `.gitkeep`, then `README.md` (state `explore`), `AGENTS.md`, `CLAUDE.md` (a stub that imports `AGENTS.md`), `docs/rstack/README.md`, and `docs/rstack/tasks.md` (Phase > Goal > Task), syncs the inbox and task blocks, and builds the project dashboard `dashboard/rstack.html` (logs, tasks, decisions, figures, raw data, Devices, reports). It skips anything that exists and says so. If it reports the blocks were not synced (an old `docs/rstack/README.md` without the markers), add the markers per `../research-mode/templates/project/rstack-README.md` and run `sync_readme_tasks.py`.
 
 ```
 data/raw/                              immutable source measurements; never edit, never regenerate
@@ -44,16 +44,16 @@ Do not invent devices, subject counts, rates, dates, or citations. Anything unan
 
 ## 4. Write the front docs
 
-From the answers write directly into the root `README.md` (Context, Aim & Milestones, work packages) and `docs/rstack/README.md` (phase state & explore exit-gate checklist):
+From the answers write directly into the root `README.md` (Context & Objective, Aim & Milestones, Work packages) and `docs/rstack/README.md` (phase state & explore exit-gate checklist):
 
 | Where | Holds |
 |---|---|
-| `README.md` | Project overview: `state:`, Context (background, stakeholders, stack, constraints), Aim & Milestones (3–5 objectives, work packages, milestones with dates), Tasks, Contents (`docs/`), State history |
-| `docs/rstack/README.md` | Current phase state, exit-gate checklist for advancing to `design`, and index of `tasks.md`, `decisions.tsv`, `d-inquiry/` |
+| `README.md` | Clean landing page only: `state:`, Context & Objective, Aim & Milestones, Work packages (table linking to `docs/reports/<question>/README.md`), Folder index, State history (no `Understanding` table, no manual `TODO: unknown` inbox, no task backlog) |
+| `docs/rstack/README.md` | Current phase state, exit-gate checklist for advancing to `design`, computed inbox (`<!-- inbox:start -->`), synced task block (`<!-- tasks:start -->`), and index of `tasks.md`, `decisions.tsv`, `d-inquiry/` |
 
 Name each work package in plain words ("Electrode fabrication", "Embedded acquisition"). No codes like WP1 or Q1.1. `research-grants` has useful section structure for aims and timelines.
 
-Then fill the project facts in `AGENTS.md` that the interview answered (data protection and ethics rules when people are recorded; environment and the rerun command stay `TODO: unknown` until known). Replace the generic goals and tasks in `tasks.md` with ones for this project (the **Project admin** (Tasks job) playbook owns the file from here on), and run `../research-mode/scripts/sync_readme_tasks.py <project>`. Link the new files in the README Contents.
+Then fill the project facts in `AGENTS.md` that the interview answered (data protection and ethics rules when people are recorded; environment and the rerun command stay `TODO: unknown` until known). Replace the generic goals and tasks in `tasks.md` with ones for this project (the **Project admin** (Tasks job) playbook owns the file from here on), and run `../research-mode/scripts/sync_readme_tasks.py <project>`. Link new work packages in root `README.md`.
 
 ## 5. Challenge the scope
 
