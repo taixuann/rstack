@@ -852,8 +852,15 @@ def _build_report_graph(
             for e in log_entries:
                 if (e["id"], f"raw:{dt}", "produces") in by_key:
                     by_key[(e["id"], f"raw:{dt}", "produces")]["src"] = "explicit"
+    # Gear named only in the log's front matter hangs off the report, so it is never an orphan node.
     for iid in sorted({str(i) for i in lfm.get("instrument_ids") or []}):
-        _ensure_instrument(iid)
+        nid = _ensure_instrument(iid)
+        if not any(e["to"] == nid for e in edges):
+            _declare("report", nid, "log front matter", "uses")
+    for sid in sorted({str(i) for i in lfm.get("device_ids") or []}):
+        _ensure_sample(sid)
+        if not any(e["to"] == f"sample:{sid}" for e in edges):
+            _declare("report", f"sample:{sid}", "log front matter", "uses")
     n_explicit = sum(1 for e in edges if e["src"] == "explicit")
 
     return {
@@ -1268,6 +1275,10 @@ def selftest():
         assert by[("inst:keithley", "conflict")] == "explicit" and by[("inst:ps-1", "uses")] == "explicit", by
         assert by[("sample:gce-pda", "uses")] == "explicit" and g["explicit"] >= 4, (by, g["explicit"])
         assert any(e["src"] == "inferred" for e in g["edges"]) and not any("src" not in e for e in g["edges"]), g["edges"]
+        (rep / "log.md").write_text("---\nkind: log\nreport: demo-q\nprocedure_ids: [main-sop]\ninstrument_ids: [only-in-log]\ndevice_ids: [gce-pda]\n---\n" + (rep / "log.md").read_text())
+        g = collect(proj, proj / "dashboard/rstack.html")["reports"][0]["graph"]
+        assert any(e["from"] == "report" and e["to"] == "inst:only-in-log" and e["src"] == "explicit" for e in g["edges"]), g["edges"]
+        assert not any(n["kind"] == "instrument" and not any(e["to"] == n["id"] for e in g["edges"]) for n in g["nodes"]), "orphan instrument node"
         demo = write_dashboard(proj, proj / "dashboard/demo.html", "../").read_text()
         assert str(proj.resolve()) not in demo and DEMO_ROOT in demo and '"demo": {"home": "../"}' in demo
     print("selftest ok")
