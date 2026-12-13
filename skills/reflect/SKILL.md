@@ -16,7 +16,7 @@ Find this session's transcript under `~/.claude/projects/<slug>/`, where `<slug>
 
 ## 2. Spawn three reviewers in parallel
 
-One message, three `Agent` calls, in the background. Use the prompts in [`references/reviewers.md`](references/reviewers.md) verbatim, with the transcript path or digest substituted. Reviewers return findings in their response. Use the models from `~/.claude/rules/rstack-models.md` (`judgment and prose`) if it exists, else omit `model`.
+One message, three `Agent` calls, in the background (or `delegate_task` on T3 Code). Use the prompts in [`references/reviewers.md`](references/reviewers.md) verbatim, with the transcript path or digest substituted. Reviewers return findings in their response. Use the models from `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set) on T3 Code or `~/.claude/rules/rstack-models.md` on non-T3 hosts (`judgment and prose`) if present, else the role default on T3 or omit `model` elsewhere.
 
 ## 3. Synthesize
 

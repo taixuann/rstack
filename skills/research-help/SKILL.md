@@ -14,7 +14,7 @@ Read the file you route to before you quote it. If the user's need is unclear, a
 
 State that changes the answer, mentioned only when it does:
 - No `research-profile.md` in the research-space root means `/setup-research` has not run.
-- No `~/.claude/rules/rstack-models.md` means every role uses the session model.
+- No `~/.config/rstack/models.md` on T3 Code (or `~/.claude/rules/rstack-models.md` on non-T3 hosts) means roles use skill defaults on T3 or the session model elsewhere.
 
 ## Get set up
 1. Install: `/plugin marketplace add <path to research-space>`, then `/plugin install rstack@research-space`.
