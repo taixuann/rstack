@@ -205,6 +205,13 @@ iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:#fff;displa
 details.hashes{margin-top:20px} details.hashes summary{cursor:pointer;font-weight:600;padding:4px 0}
 textarea{width:100%;min-height:76px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);padding:8px;resize:vertical}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:var(--ink2)} dd{margin:0;word-break:break-all;font-weight:500}
+.ov-sub{margin:16px 0 6px;font-size:14.5px;font-weight:700;color:var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ov-sub small{font-size:12.5px;font-weight:400;color:var(--ink2)}
+.ov-list{display:grid;gap:8px;margin:4px 0 12px}
+.ov-card{padding:10px 12px;border-radius:6px;background:var(--callout)}
+.ov-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.ov-ex{margin:2px 0 4px;padding-left:10px;border-left:1px solid var(--line);display:grid;gap:4px;font-size:13px}
+.ov-sl{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1000px){
@@ -217,7 +224,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tag.opt,.btn,.axsel select{min-height:44px} .btn.sm{height:44px}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
-  .pv a,.pv .clk,.lk{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
+  .pv a,.pv .clk,.lk,.ov-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
   .cb::after{inset:-14px} .todo.clk{align-items:center} .cb{margin-top:0}
   summary{min-height:44px} .rowlink{display:block;min-height:44px}
   td a:not(.rowlink){display:inline-block;padding:15px 0}
@@ -372,17 +379,79 @@ const decTable = rows => !rows.length ? `<p class="meta">No decisions to show. T
 const runRows = rows => !rows.length ? `<p class="meta">No runs recorded yet. A run is recorded in .rstack/provenance/ when a figure script runs.</p>` : `<div class="tbl rt"><table><thead><tr><th>Run</th><th class="hid1">Analysis</th><th>Figure</th><th class="hid1">Stage</th><th>Status</th><th class="hid2">Approved</th></tr></thead>${rows.map(r=>`<tr class="click" data-go="run:${esc(runKey(r))}"><td class="mono">${esc(r.run_id)}</td><td class="hid1">${esc(r.analysis_rel)}</td><td class="title">${esc(r.figure)}<div class="sub1">${esc(r.analysis_rel)} · ${esc(r.stage)}</div></td><td class="hid1">${tag(r.stage,"gray")}</td><td>${status(r.status)}<div class="sub2">Approved: ${r.approved?"Yes":"No"}</div></td><td class="hid2">${r.approved?"Yes":"No"}</td></tr>`).join("")}</table></div>`;
 
 /* ---- panel 2: views ---- */
+function ovNeedsInput(){
+  const unconf = (D.inputs || []).filter(x => x.unconfirmed);
+  const pendingDecs = (D.pending_decisions || []).map(idx => D.decisions[idx]).filter(Boolean);
+  const todos = D.open_todos || [];
+  const openGate = D.exit_gate.map((g, gi) => ({g, gi})).filter(({g}) => !tdone(tkey("g","","",g.text), g.done));
+  const todoCount = todos.reduce((s, f) => s + f.count, 0);
+  const total = unconf.length + pendingDecs.length + todoCount + openGate.length;
+  const hdr = `<h2>Needs your input / approval <small>${total ? pl(total,"item","items") : "clear"}</small></h2>`;
+  if(!total) return hdr + `<p class="meta">Nothing waiting for your input or approval.</p>`;
+
+  const decRow = d => {
+    const res = d.result || "open";
+    const resHtml = res.length <= 24 ? tag(res, "yellow") : `${tag("pending", "yellow")}<span class="meta">${esc(res)}</span>`;
+    return `<div class="ov-card"><div class="ov-meta"><span class="meta mono">${esc((d.ts||"").slice(0,10))}</span>${tag(d.phase, PHASE_COLOR[d.phase]||"gray")}${resHtml}</div><div><button class="lk" data-go="decisions:${d.i}">${esc(d.decision)}</button></div></div>`;
+  };
+
+  let body = "";
+  if(unconf.length){
+    body += `<h3 class="ov-sub">Unconfirmed inputs <small>${unconf.length}</small></h3><div class="ov-list">${unconf.map(x => `<div class="ov-card"><div class="ov-meta">${x.kind?tag(x.kind,"yellow"):""}${x.created?`<span class="meta mono">${esc(x.created)}</span>`:""}${x.report?`<button class="chip" data-go="report:${esc(x.report)}">${esc(x.report)}</button>`:""}</div><div><a data-go="doc:${esc(x.rel)}"><b>${esc(x.title)}</b></a></div>${x.summary?`<div class="meta" style="margin-top:3px">${esc(x.summary)}</div>`:""}</div>`).join("")}</div>`;
+  }
+  if(pendingDecs.length){
+    body += `<h3 class="ov-sub">Pending decisions <small>${pendingDecs.length} · <a data-go="decisions:">Open Decisions</a></small></h3><div class="ov-list">${pendingDecs.slice(0, 5).map(decRow).join("")}</div>`;
+    if(pendingDecs.length > 5){
+      body += `<details><summary>${ic("chev").replace('class="i"','class="i chev"')}Show ${pendingDecs.length - 5} more pending</summary><div class="kids"><div class="ov-list">${pendingDecs.slice(5).map(decRow).join("")}</div></div></details>`;
+    }
+  }
+  if(todos.length){
+    body += `<h3 class="ov-sub">Open TODO: unknown <small>${todoCount} in ${pl(todos.length,"file","files")}</small></h3>`;
+    body += todos.map(f => {
+      const hasDoc = D.report_docs[f.rel] != null || D.extra_docs?.[f.rel] != null;
+      const lbl = hasDoc ? `<a data-go="doc:${esc(f.rel)}">${esc(f.label)}</a>` : esc(f.label);
+      const exRow = e => `<div><span class="meta mono">L${e.line}</span> ${esc(e.text)}</div>`;
+      const rest = f.excerpts.length > 3 ? `<details><summary>${ic("chev").replace('class="i"','class="i chev"')}${f.excerpts.length - 3} more</summary><div class="kids"><div class="ov-ex">${f.excerpts.slice(3).map(exRow).join("")}</div></div></details>` : "";
+      return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${lbl} ${f.report?tag(f.report,"gray"):tag(f.kind,"gray")} ${tag(String(f.count),"yellow")}</summary><div class="kids"><div class="ov-ex">${f.excerpts.slice(0,3).map(exRow).join("")}</div>${rest}</div></details>`;
+    }).join("");
+  }
+  if(openGate.length){
+    body += `<h3 class="ov-sub">Unchecked exit gate <small>${openGate.length} of ${D.exit_gate.length}</small></h3>` +
+      openGate.map(({g, gi}) => todoRow(`g:${gi}`, `g:${gi}:0`, false, g.text, selTask&&selTask.k==="g"&&selTask.a===gi)).join("");
+  }
+  return hdr + body;
+}
+function ovBacklog(){
+  const bs = D.backlog?.brainstorms || [], bgoals = D.backlog?.goals || [];
+  const metaBits = [bs.length ? pl(bs.length,"brainstorm","brainstorms") : "", bgoals.length ? pl(bgoals.length,"goal","goals") : ""].filter(Boolean).join(" · ");
+  const hdr = `<h2>Backlog / extension ideas${metaBits ? ` <small>${metaBits}</small>` : ""}</h2>`;
+  if(!bs.length && !bgoals.length) return hdr + `<p class="meta">No brainstorm notes or backlog goals recorded yet.</p>`;
+  const bsHtml = bs.length ? `<div class="ov-list">${bs.map(b => {
+    const stTag = b.unconfirmed ? tag("unconfirmed", "yellow") : (b.confirmed ? tag("confirmed: "+b.confirmed, "green") : "");
+    const sl = (b.shortlist || []).length
+      ? `<ol class="ov-sl">${b.shortlist.map(it => `<li><b>${esc(it.title)}</b>${it.detail?`<div class="meta">${esc(it.detail)}</div>`:""}</li>`).join("")}</ol>`
+      : (b.summary ? `<div class="meta" style="margin-top:4px">${esc(b.summary)}</div>` : "");
+    return `<div class="ov-card"><div class="ov-meta">${b.created?`<span class="meta mono">${esc(b.created)}</span>`:""}${b.topic?`<code>${esc(b.topic)}</code>`:""}${stTag}</div><div><a data-go="doc:${esc(b.rel)}"><b>${esc(b.title)}</b></a></div>${sl}</div>`;
+  }).join("")}</div>` : "";
+  const gHtml = bgoals.map(g => {
+    const d = g.items.filter(i => tdone(tkey("t", g.phase, g.goal, i.text), i.done)).length;
+    return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} ${tag(g.phase, PHASE_COLOR[g.phase]||"gray")} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii) => todoRow(`t:${g.task_idx}:${ii}`, `t:${g.task_idx}:${ii}`, tdone(tkey("t", g.phase, g.goal, i.text), i.done), i.text, selTask&&selTask.k==="t"&&selTask.a===g.task_idx&&selTask.b===ii)).join("")}</div></details>`;
+  }).join("");
+  return hdr + bsHtml + gHtml;
+}
 function vHome(){
   const LR = Object.values(latestRun), ver = LR.filter(r=>r.status==="verified").length, sealed = D.raw.filter(d=>d.sealed).length;
   const attn = [...LR.filter(r=>r.status!=="verified"||r.n_problems).slice(0,8).map(r=>({t:`${r.analysis_rel} / ${r.figure}`, s:r.status, go:"run:"+runKey(r)})),
                 ...FIGS.filter(f=>["needs-fix","reject"].includes(FLAGS[f.key]?.status)).map(f=>({t:f.name, s:FLAGS[f.key].status, go:"fig:"+f.key}))];
-  const tasks = D.tasks.filter(g => g.phase===D.state || !D.tasks.some(x=>x.phase===D.state));
+  const tasks = D.tasks.filter(g => !/^backlog\b/i.test(g.goal) && (g.phase===D.state || !D.tasks.some(x=>!/^backlog\b/i.test(x.goal) && x.phase===D.state)));
   const phases = PHASES.map(p => `<span class="tag ${p===D.state?"t-"+PHASE_COLOR[p]:"t-gray"}" style="${p===D.state?"":"opacity:.6"}">${p}</span>`).join(`<span class="muted">→</span>`);
   return bar("Overview") + `<div class="page">${head("flask", D.title,
     prop("state","State",phases) + prop("clock","Generated",esc(D.generated_at)) + prop("chart","Analyses",pl(D.analyses.length,"analysis","analyses")) +
     prop("image","Figures",`<a data-go="figs:">${pl(FIGS.length,"figure","figures")}</a>`) + prop("branch","Latest runs",`<a data-go="runs:">${ver} of ${LR.length} verified</a>`) + prop("lock","Raw folders",`${sealed} of ${D.raw.length} sealed`))}
    ${attn.length ? callout("alert",`<b>${attn.length} item${attn.length>1?"s":""} need attention</b><ul>${attn.map(a=>`<li><a data-go="${esc(a.go)}">${esc(a.t)}</a> ${status(a.s)}</li>`).join("")}</ul>`)
      : callout("check",`<b>Nothing needs attention.</b> Every latest run is verified and no figure is flagged.`)}
+   ${ovNeedsInput()}
+   ${ovBacklog()}
    <h2>Tasks in ${esc(D.state)}</h2>
    ${tasks.map(g=>{const d=g.items.filter(i=>tdone(tkey("t",g.phase,g.goal,i.text),i.done)).length; return `<details open><summary>${ic("chev").replace('class="i"','class="i chev"')}${esc(g.goal)} <span class="meta mono">${d}/${g.items.length}</span></summary><div class="kids"><div class="bar2"><i style="width:${g.items.length?100*d/g.items.length:0}%"></i></div>${g.items.map((i,ii)=>todoRow(`t:${D.tasks.indexOf(g)}:${ii}`, `t:${D.tasks.indexOf(g)}:${ii}`, tdone(tkey("t",g.phase,g.goal,i.text),i.done), i.text, selTask&&selTask.k==="t"&&selTask.a===D.tasks.indexOf(g)&&selTask.b===ii)).join("")}</div></details>`}).join("") || `<p class="meta">No tasks in docs/rstack/tasks.md.</p>`}
    <h2>Recent decisions <small><a data-go="decisions:">Open all ${D.decisions.length}</a></small></h2>${decTable(D.decisions.slice(0,5))}</div>`;
@@ -538,7 +607,7 @@ document.addEventListener("click", e => { const t = e.target.closest("[data-dd]"
 addEventListener("keydown", e => { if(e.key==="Escape" && DEVST.dd){ DEVST.dd = ""; renderCenter(); } });
 /* ---- reports: render docs/reports markdown ---- */
 const mdRel = (base, href) => { const parts = base.split("/").slice(0,-1); for(const p of href.split("#")[0].split("/")){ if(p==="."||p==="") continue; if(p==="..") parts.pop(); else parts.push(p); } return parts.join("/"); };
-const mdInline = (t, base) => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,h) => { if(/^https?:/.test(h)) return `<a href="${h}" target="_blank" rel="noopener">${a}</a>`; const t = mdRel(base, h.replace(/&amp;/g,"&")); return D.report_docs[t] ? `<a data-go="doc:${esc(t)}">${a}</a>` : a; });
+const mdInline = (t, base) => esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,h) => { if(/^https?:/.test(h)) return `<a href="${h}" target="_blank" rel="noopener">${a}</a>`; const t = mdRel(base, h.replace(/&amp;/g,"&")); return (D.report_docs[t] || D.extra_docs?.[t]) ? `<a data-go="doc:${esc(t)}">${a}</a>` : a; });
 function mdDoc(text, base){ const L = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,"").split(/\r?\n/), I = t => mdInline(t, base); let o = "", i = 0;
   while(i < L.length){ const ln = L[i]; let m;
     if(/^\s*```/.test(ln)){ const b = []; i++; while(i < L.length && !/^\s*```/.test(L[i])) b.push(L[i++]); i++; o += `<pre class="code">${esc(b.join("\n"))}</pre>`; continue; }
@@ -1010,8 +1079,21 @@ function docConnectionsBanner(r, rel){
   }
   return "";
 }
-function vDoc(){ const t = D.report_docs[route.id]; if(t==null) return notFound(); const r = reportOf(route.id), d = r && r.docs.find(x => x.rel===route.id);
-  return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${docConnectionsBanner(r, route.id)}${mdDoc(t, route.id)}</div>`; }
+function vDoc(){
+  const t = D.report_docs[route.id] ?? D.extra_docs?.[route.id];
+  if(t==null) return notFound();
+  if(route.id.startsWith("docs/inputs/")){
+    const inp = (D.inputs || []).find(x => x.rel === route.id);
+    const title = inp ? inp.title : route.id.split("/").pop();
+    const meta = inp ? `<div class="row" style="margin-bottom:14px">${inp.kind?tag(inp.kind,"blue"):""}${inp.created?`<span class="meta mono">${esc(inp.created)}</span>`:""}${inp.unconfirmed?tag("unconfirmed","yellow"):(inp.confirmed?tag("confirmed: "+inp.confirmed,"green"):"")}${inp.report?`<button class="chip" data-go="report:${esc(inp.report)}">${esc(inp.report)}</button>`:""}</div>` : "";
+    return bar(["Overview","home:"],"Inputs",title) + `<div class="page">${meta}${mdDoc(t, route.id)}</div>`;
+  }
+  if(route.id === "docs/reports/resources.yaml"){
+    return bar(["Overview","home:"],["Reports","reports:"],"resources.yaml") + `<div class="page">${head("file","resources.yaml",prop("path","Path",`<span class="mono">docs/reports/resources.yaml</span>`), true)}<pre class="code">${esc(t)}</pre></div>`;
+  }
+  const r = reportOf(route.id), d = r && r.docs.find(x => x.rel===route.id);
+  return bar(["Overview","home:"],["Reports","reports:"],[r?r.name:"Report", r?"report:"+r.name:""],d?d.title:route.id.split("/").pop()) + `<div class="page">${docConnectionsBanner(r, route.id)}${mdDoc(t, route.id)}</div>`;
+}
 document.addEventListener("click", async e => { const b = e.target.closest("[data-pa]"); if(!b || route.kind!=="report") return; const r = D.reports.find(x => x.name===route.id), x = r && r.presentations[+b.dataset.i]; if(!x) return;
   if(b.dataset.pa==="abs") toast(await copyText(x.abs) ? "Copied "+x.abs : "Copy failed"); else revealFile({rel:x.rel, abs:x.abs}); });
 function vDecisions(){ const q=query.toLowerCase(), one = route.id!=="" ? D.decisions[+route.id] : null; const rows = one ? [one] : D.decisions.filter(d=>!q||Object.values(d).join(" ").toLowerCase().includes(q));
