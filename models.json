@@ -2,6 +2,7 @@
   "tiers": {
     "default": "claudeAgent/claude-opus-5-5 effort=xhigh",
     "fast": "claudeAgent/claude-opus-5-5 effort=high",
+    "routine": "claudeAgent/claude-sonnet-5-5 effort=medium",
     "panel": [
       "claudeAgent/claude-fable-5-2 effort=high",
       "claudeAgent/claude-opus-5-5 effort=high",
@@ -18,6 +19,7 @@
     { "role": "judgment and prose", "tier": "default", "skill": "research-mode" },
     { "role": "critics", "tier": "default", "skill": "research-mode" },
     { "role": "literature workers", "tier": "fast", "skill": "research-mode" },
+    { "role": "routine", "tier": "routine", "skill": "research-mode" },
     { "role": "swarm workers", "tier": "fast", "skill": "swarm" },
     { "role": "arena runners", "tier": "panel", "skill": "arena" },
     { "role": "arena cross-judge pool", "tier": "judges", "skill": "arena" },

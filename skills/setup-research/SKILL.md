@@ -40,7 +40,7 @@ Write `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set
    - `medium - high reasoning`
    - `small - medium reasoning`
 4. **Apply the ladder.** Adjust each role's target reasoning level on the ladder `xhigh` > `high` > `medium` > `low`: `large` keeps the role's default effort, `medium` lowers it one step, and `small` lowers it two steps (never above `xhigh`, floor at `low`). Keep user-changed roles by provider, family, list, or alias (`inherit-parent`, `auto`), updating concrete entries to the role's target (or the provider's highest supported value at or below it). Never write `fastMode` on Opus 5.5 or Fable 5.2.
-5. **Confirm all 9 roles and session hook.** Show all 9 roles (`analysis and code`, `hardest analysis`, `judgment and prose`, `critics`, `literature workers`, `swarm workers`, `arena runners`, `arena cross-judge pool`, `interrogate reviewers`), marking any entry absent from `orchestrator_capabilities` as needing a choice, and let the user accept or change roles. Panel roles (`arena runners`, `interrogate reviewers`) spawn one subagent per entry and, along with `arena cross-judge pool`, require at least two model families among concrete targets (`claude-fable-*` counts as its own family `claude-fable`; `inherit-parent` and `auto` do not count toward family diversity). `arena cross-judge pool` picks one judge from a vendor other than the parent's in list order (Fable and other Claude models share one vendor; `inherit-parent`/`auto` never judges). Ask whether rstack's SessionStart hook should inject T3 routing context and the model sheet into new T3 chats (`session hook: on` or `session hook: off`).
+5. **Confirm all 10 roles and session hook.** Show all 10 roles (`analysis and code`, `hardest analysis`, `judgment and prose`, `critics`, `literature workers`, `routine`, `swarm workers`, `arena runners`, `arena cross-judge pool`, `interrogate reviewers`), marking any entry absent from `orchestrator_capabilities` as needing a choice, and let the user accept or change roles. `routine` covers smaller, faster execution for mechanical, formatting, bulk-reading, raw-intake, doc-sync, and context-scout tasks (including automatic parallel fan-out when a playbook step has more than 2 independent works). Panel roles (`arena runners`, `interrogate reviewers`) spawn one subagent per entry and, along with `arena cross-judge pool`, require at least two model families among concrete targets (`claude-fable-*` counts as its own family `claude-fable`; `inherit-parent` and `auto` do not count toward family diversity). `arena cross-judge pool` picks one judge from a vendor other than the parent's in list order (Fable and other Claude models share one vendor; `inherit-parent`/`auto` never judges). Ask whether rstack's SessionStart hook should inject T3 routing context and the model sheet into new T3 chats (`session hook: on` or `session hook: off`).
 6. **Validate and write.** Write the candidate to a temp file and save `orchestrator_capabilities` (adding any omitted candidate or default models returned by `search`) as `{"providers": [...]}` to `<catalog.json>`. Run `node <plugin root>/skills/setup-research/scripts/t3-sheet.mjs <candidate> <catalog.json>` and fix every problem it reports (if `node` is unavailable, verify manually against the catalog and say so). Overwrite `~/.config/rstack/models.md` (`$XDG_CONFIG_HOME/rstack/models.md` when set), creating its directory and resolving symlinks with `realpath`. Canonical sheet with defaults:
 
 ```markdown
@@ -53,6 +53,7 @@ hardest analysis: claudeAgent/claude-opus-5-5 effort=xhigh
 judgment and prose: claudeAgent/claude-opus-5-5 effort=xhigh
 critics: claudeAgent/claude-opus-5-5 effort=xhigh
 literature workers: claudeAgent/claude-opus-5-5 effort=high
+routine: claudeAgent/claude-sonnet-5-5 effort=medium
 swarm workers: claudeAgent/claude-opus-5-5 effort=high
 arena runners: claudeAgent/claude-fable-5-2 effort=high, claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
 arena cross-judge pool: claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
@@ -74,6 +75,7 @@ hardest analysis: opus xhigh
 judgment and prose: opus xhigh
 critics: opus xhigh
 literature workers: sonnet xhigh
+routine: haiku high
 swarm workers: sonnet xhigh
 arena runners: opus xhigh, sonnet xhigh
 arena cross-judge pool: opus xhigh, sonnet xhigh

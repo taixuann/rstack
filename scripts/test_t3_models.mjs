@@ -57,6 +57,7 @@ hardest analysis: claudeAgent/claude-opus-5-5 effort=xhigh
 judgment and prose: claudeAgent/claude-opus-5-5 effort=xhigh
 critics: claudeAgent/claude-opus-5-5 effort=xhigh
 literature workers: claudeAgent/claude-opus-5-5 effort=high
+routine: claudeAgent/claude-sonnet-5-5 effort=medium
 swarm workers: claudeAgent/claude-opus-5-5 effort=high
 arena runners: claudeAgent/claude-fable-5-2 effort=high, claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
 arena cross-judge pool: claudeAgent/claude-opus-5-5 effort=high, antigravity/gemini-4-neon thought_level=xhigh
@@ -101,6 +102,7 @@ test("models.json structure and self-consistency with t3-sheet.mjs", () => {
       "judgment and prose",
       "critics",
       "literature workers",
+      "routine",
       "swarm workers",
       "arena runners",
       "arena cross-judge pool",
@@ -295,7 +297,9 @@ test("hooks/session-start.sh handles non-T3, T3 runtimes, off flag, and sheet pr
     const agJson = JSON.parse(agOut.stdout);
     const agMsg = agJson.injectSteps[0].systemMessage.systemMessage;
     assert.ok(agMsg.includes("You have `rstack` on T3 Code."));
+    assert.ok(agMsg.includes("more than 2 independent works"));
     assert.ok(agMsg.includes(`Model sheet (${xdgSheet}):`));
+    assert.ok(agMsg.includes("routine: claudeAgent/claude-sonnet-5-5 effort=medium"));
     assert.ok(agMsg.includes("critics: claudeAgent/claude-opus-5-5 effort=xhigh"));
 
     // Devin returns valid JSON with hookSpecificOutput.additionalContext.
