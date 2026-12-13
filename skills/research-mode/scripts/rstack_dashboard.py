@@ -12,7 +12,6 @@ With --demo the page says it is a demo on example data and keeps changes in the 
 project's absolute path is replaced by DEMO_ROOT, so the page can be published.
 """
 import argparse
-import csv
 import http.server
 import json
 import os

@@ -395,9 +395,9 @@ function ovNeedsInput(){
   const openTasksAll = (D.tasks || []).reduce((n, g) => n + g.items.filter(i => !tdone(tkey("t", g.phase, g.goal, i.text), i.done)).length, 0);
   const openTasksCur = (D.tasks || []).filter(g => normPhase(g.phase) === curPhase).reduce((n, g) => n + g.items.filter(i => !tdone(tkey("t", g.phase, g.goal, i.text), i.done)).length, 0);
   const openTasksOther = openTasksAll - openTasksCur;
-  const total = unconf.length + unticked.length + pendingDecs.length + todoCount + openGate.length;
+  const total = unconf.length + unticked.length + pendingDecs.length + todoCount + openGate.length + openTasksAll;
   const hdr = `<h2>Needs your input / approval <small>${total ? pl(total,"item","items") : "clear"}</small></h2>`;
-  if(!total && !openTasksAll) return hdr + `<p class="meta">Nothing waiting for your input or approval.</p>`;
+  if(!total) return hdr + `<p class="meta">Nothing waiting for your input or approval.</p>`;
 
   const decRow = d => {
     const res = d.result || "open";
@@ -405,12 +405,12 @@ function ovNeedsInput(){
     return `<div class="ov-card"><div class="ov-meta"><span class="meta mono">${esc((d.ts||"").slice(0,10))}</span>${tag(d.phase, PHASE_COLOR[d.phase]||"gray")}${resHtml}</div><div><button class="lk" data-go="decisions:${d.i}">${esc(d.decision)}</button></div></div>`;
   };
 
-  let body = total ? "" : `<p class="meta">Nothing waiting for your input or approval.</p>`;
+  let body = "";
   if(unconf.length){
     body += `<h3 class="ov-sub">Unconfirmed inputs <small>${unconf.length}</small></h3><div class="ov-list">${unconf.map(x => `<div class="ov-card"><div class="ov-meta">${x.kind?tag(x.kind,"yellow"):""}${x.created?`<span class="meta mono">${esc(x.created)}</span>`:""}${x.report?`<button class="chip" data-go="report:${esc(x.report)}">${esc(x.report)}</button>`:""}</div><div><a data-go="doc:${esc(x.rel)}"><b>${esc(x.title)}</b></a></div>${x.summary?`<div class="meta" style="margin-top:3px">${esc(x.summary)}</div>`:""}</div>`).join("")}</div>`;
   }
   if(unticked.length){
-    body += `<h3 class="ov-sub">Verified runs awaiting approval <small>${unticked.length}</small></h3><div class="ov-list">${unticked.map(r => `<div class="ov-card"><div class="ov-meta">${r.stage?tag(r.stage,"gray"):""}<span class="meta mono">${esc(r.run_id)}</span>${tag("awaiting approval","yellow")}</div><div><a data-go="run:${esc(r.key)}"><b>${esc(r.analysis_rel)} / ${esc(r.figure)}</b></a></div><div class="meta mono" style="margin-top:3px">rstack_run.py tick ${esc(r.analysis_rel)} ${esc(r.figure)} --approved-by-user</div></div>`).join("")}</div>`;
+    body += `<h3 class="ov-sub">Verified runs awaiting approval <small>${unticked.length}</small></h3><div class="ov-list">${unticked.map(r => `<div class="ov-card"><div class="ov-meta">${r.stage?tag(r.stage,"gray"):""}<span class="meta mono">${esc(r.run_id)}</span>${tag("awaiting approval","yellow")}</div><div><a data-go="run:${esc(r.key)}"><b>${esc(r.analysis_rel)} / ${esc(r.figure)}</b></a></div><div class="meta mono" style="margin-top:3px">rstack_run.py tick analysis/${esc(r.analysis_rel)} --figure ${esc(r.figure)} --approved-by-user</div></div>`).join("")}</div>`;
   }
   if(pendingDecs.length){
     body += `<h3 class="ov-sub">Pending decisions <small>${pendingDecs.length} · <a data-go="decisions:">Open Decisions</a></small></h3><div class="ov-list">${pendingDecs.slice(0, 5).map(decRow).join("")}</div>`;
