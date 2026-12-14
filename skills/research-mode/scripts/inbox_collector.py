@@ -197,10 +197,62 @@ def _excerpt_todo(raw_line: str, limit: int = 140) -> str:
     return _truncate(f"{head} ... {tail}", limit)
 
 
-def read_readme(project: Path) -> tuple[str, str]:
+_AIM_HEADINGS = (
+    "aim",
+    "aim & milestones",
+    "context & objective",
+    "goal & context",
+)
+
+
+def _extract_readme_aim(text: str) -> str:
+    """Extract concise prose (up to ~420 chars) from ## Aim or fallback headings."""
+    body = _strip_front_matter(text)
+    sections = re.split(r"^##\s+", body, flags=re.M)
+    by_heading: dict[str, str] = {}
+    for chunk in sections[1:]:
+        nl = chunk.find("\n")
+        heading = (chunk if nl < 0 else chunk[:nl]).strip()
+        sec_body = "" if nl < 0 else chunk[nl + 1:]
+        key = _clean_md(heading).lower()
+        if key and key not in by_heading:
+            by_heading[key] = re.sub(r"<!--[\s\S]*?-->", "", sec_body)
+
+    chosen = ""
+    for candidate in _AIM_HEADINGS:
+        if candidate in by_heading and by_heading[candidate].strip():
+            chosen = by_heading[candidate]
+            break
+    if not chosen:
+        return ""
+
+    in_code = False
+    lines = []
+    for raw in chosen.splitlines():
+        s = raw.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not s:
+            continue
+        if s.startswith("#") or s.startswith("|"):
+            if lines:
+                break
+            continue
+        if s.startswith(">") or re.match(r"^[-*_]{3,}$", s):
+            continue
+        cleaned_line = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", s)
+        if cleaned_line:
+            lines.append(cleaned_line)
+        if len(" ".join(lines)) >= 450:
+            break
+    return _truncate(_clean_md(" ".join(lines)), 420) if lines else ""
+
+
+def read_readme_meta(project: Path) -> dict:
     p = project / "README.md"
     if not p.is_file():
-        return project.name, "unknown"
+        return {"title": project.name, "state": "unknown", "aim": ""}
     text = p.read_text(errors="ignore")
     title = project.name
     state = "unknown"
@@ -210,7 +262,12 @@ def read_readme(project: Path) -> tuple[str, str]:
         m = re.match(r"^(?:-\s*)?state:\s*([A-Za-z0-9_-]+)", line.strip())
         if m:
             state = m.group(1)
-    return title, state
+    return {"title": title, "state": state, "aim": _extract_readme_aim(text)}
+
+
+def read_readme(project: Path) -> tuple[str, str]:
+    meta = read_readme_meta(project)
+    return meta["title"], meta["state"]
 
 
 def read_inputs(project: Path) -> tuple[list[dict], dict[str, str]]:
@@ -666,6 +723,26 @@ def selftest() -> None:
         (p / ".rstack/provenance/a1_fig_exp/r2b").mkdir(parents=True)
         (p / ".rstack/provenance/a1_fig2/r3").mkdir(parents=True)
 
+        (p / "README.md").write_text(
+            "---\nstate: progressing\n---\n# Demo\n\n"
+            "## Context & Objective\nFallback context.\n\n"
+            "## Aim\n> Note ignored.\n\nQuantify **proton transport** in `PDA` junctions.\n\n"
+            "| Milestone | Target |\n|---|---|\n| M1 | Done |\n"
+        )
+        meta = read_readme_meta(p)
+        assert meta == {
+            "title": "Demo",
+            "state": "progressing",
+            "aim": "Quantify proton transport in PDA junctions.",
+        }, meta
+        assert read_readme(p) == ("Demo", "progressing")
+        (p / "README.md").write_text(
+            "---\nstate: design\n---\n# Demo 2\n\n## Goal & Context\n"
+            + ("Long aim prose sentence. " * 25)
+        )
+        meta2 = read_readme_meta(p)
+        assert meta2["title"] == "Demo 2" and meta2["state"] == "design"
+        assert len(meta2["aim"]) <= 420 and meta2["aim"].endswith("..."), len(meta2["aim"])
         (p / "README.md").write_text("---\nstate: progressing\n---\n# Demo\n")
         (p / "docs/rstack/README.md").write_text("- [x] Done gate\n- [ ] Open gate\n\n## Tasks\n- [ ] Mirror\n")
         (p / "docs/rstack/tasks.md").write_text(
