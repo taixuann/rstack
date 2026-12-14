@@ -908,8 +908,9 @@ def _extract_report_hypotheses(readme: str) -> list[dict]:
         def _col(names, idx):
             if header_cols:
                 for i, h in enumerate(header_cols):
-                    if any(nm in h for nm in names) and i < len(cells):
+                    if any(re.search(rf"\b{re.escape(nm)}", h) for nm in names) and i < len(cells):
                         return cells[i]
+                return ""
             return cells[idx] if idx < len(cells) else ""
 
         hid = _col(("id",), 0)
@@ -1376,6 +1377,9 @@ def selftest():
         assert rep_data["aim"] == "Measure proton transport in PDA junctions.", rep_data["aim"]
         assert r0["objective"] == "Test linkage to analysis/eis/.", r0["objective"]
         assert r0["hypotheses"] == [{"id": "H1", "hypothesis": "Protonic conduction dominates", "refutes": "Invariant V_th under D2O", "status": "frozen"}], r0["hypotheses"]
+        # Table with Evidence column and no id column must not misclassify Evidence as id
+        ev_hyps = _extract_report_hypotheses("## Hypotheses\n\n| Hypothesis | Evidence | Status |\n|---|---|---|\n| Protonic | EIS fit | supported |\n")
+        assert ev_hyps == [{"id": "", "hypothesis": "Protonic", "refutes": "", "status": "supported"}], ev_hyps
         assert set(rep_data["resources"]) == set(ALL_RES_SECTIONS), rep_data["resources"]
         assert len(r0["procedures"]) == 1 and len(r0["procedures"][0]["steps"]) == 2, r0["procedures"]
         assert len(r0["log_entries"]) == 1 and r0["log_entries"][0]["has_deviation"], r0["log_entries"]
