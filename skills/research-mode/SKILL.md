@@ -172,7 +172,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 
 - **Raw intake.** Check and correct raw filenames, date folders and quarantine, with a dry run and the user's approval before any change.
 - **Analysis plan.** Interview, hypotheses, method, a short README plus `docs/`, checks before figures, and scripts from templates, before anything runs.
-- **Analysis run.** Run it through `rstack_run.py`: one provenance folder per figure, checks, replay, tick after the user sees it.
+- **Analysis run.** Run it through `rstack_run.py`: one provenance folder per figure, checks, replay; `--stage check` tasks tick automatically when `<figure>.checks.py` passes, `main`/`verify` tick after the user sees them.
 - **Analysis review.** Called, not routine. Re-run (compare two runs), or challenge (swarm, arena or interrogate by the question) before a result is cited.
 - **Analysis reconcile.** Reconcile accepted runs into `analysis/<name>/docs/results/`, update `docs/reports/<question>/results/README.md` and hypothesis statuses, and pass `rstack_run.py check`.
 - **Package results.** Build `analysis/<name>/package/` from the accepted runs: figures named by run id, code, inputs, a `reproduce.py` that needs no rstack, and a README made from files.

@@ -12,7 +12,7 @@ rstack has 21 playbooks in `skills/research-mode/playbooks/`. `research-mode` pi
 | experiment-log | design | what was done as run, against the frozen design; deviations in one line each |
 | raw-intake | analysis | checking and correcting raw filenames and date folders, dry run first, sealed by `.intake.log` |
 | analysis-plan | analysis | README, inputs menu and provenance-ready scripts for one analysis |
-| analysis-run | analysis | run through `rstack_run.py`: one provenance folder per figure, checks, replay, tick after the user sees it |
+| analysis-run | analysis | run through `rstack_run.py`: one provenance folder per figure, checks, replay; auto-tick verified `check` tasks, tick `main`/`verify` after user sees them |
 | analysis-review | analysis | changed run (compare, accept one) or challenge (independent critic on a run, then the whole analysis); `check` gates cited results |
 | analysis-reconcile | analysis | reconcile accepted runs into final `docs/results/` claims, update `docs/reports/<question>/results/README.md` & hypotheses, and pass `check` |
 | package-results | analysis | build a self-contained `package/` from the accepted runs; the user confirms every claim, nothing is guessed |

@@ -48,7 +48,7 @@ TODO: unknown. Environment setup, the one command that reruns the pipeline from 
 | One run makes one figure; it writes only `figures/<figure>/` and `tables/<figure>*` | Runner marks the run `rejected` |
 | Figures are saved with figrecipe (`<figure>.yaml`, `<figure>_data/`) through `analysis/lib/style.py` | Runner marks the run `rejected` |
 | A result has an executable check | No `<figure>.checks.py` leaves the run `completed`; `tick` refuses |
-| A task is ticked only after the user saw the figure | `rstack_run.py tick` needs `--approved-by-user` (a declaration, not a proof) |
+| Diagnostic `--stage check` tasks verify automatically; `main`/`verify` tasks tick only after the user sees the figure | `rstack_run.py tick` auto-accepts verified `check` runs via `<figure>.checks.py` and requires `--approved-by-user` for `main` and `verify` |
 | A result can be reproduced | `rstack_run.py replay` compares `<figure>_data/` and tables, with the run's snapshot of `analysis/lib/` |
 | A figure's preset is chosen per figure and snapshotted; a style override is recorded | `style.new_figure(preset)` copies the preset into the run; `save_figure` writes `style_overrides.json`; the runner warns |
 | Small derived inputs are kept with the run | Runner copies derived inputs up to 5 MB into `inputs/`; raw files are hashed |
