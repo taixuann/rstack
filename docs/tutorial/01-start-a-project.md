@@ -52,18 +52,17 @@ confirmed: user
 ---
 ```
 
-The root `README.md` is a clean landing page with these sections.
+The root `README.md` is a clean 1-screen cover sheet with `state:` front matter and these sections:
 
 ```text
 # <project title>
-## Context & Objective     <background, objective, scope, constraints>
-## Aim & Milestones        <3 to 5 objectives, milestones with dates>
-## Work packages           <table linking to docs/reports/<question>/README.md>
-## Folder index            <links to docs/rstack/README.md, docs/reports/, analysis/, data/raw/, dashboard/rstack.html>
-## State history
+## Aim                     <two to three sentences stating aim, scope, and key context>
+## Active Reports          <table linking to docs/reports/<question>/README.md>
+## Quick Links             <links to dashboard/rstack.html, docs/rstack/{tasks.md,README.md,decisions.tsv}, lab registries>
+## State History
 ```
 
-`docs/rstack/README.md` holds the phase state, the checklist for leaving `explore`, the computed inbox (`<!-- inbox:start -->`), and the synced task summary (`<!-- tasks:start -->`). `docs/rstack/tasks.md` is rewritten with tasks for your project.
+All phase exit-gate checklists stay strictly inside `docs/rstack/README.md`, which holds the phase state, the checklist for leaving `explore`, the computed inbox (`<!-- inbox:start -->`), and the synced task summary (`<!-- tasks:start -->`). `docs/rstack/tasks.md` is rewritten with tasks for your project.
 
 The first rows of `docs/rstack/decisions.tsv` look like this.
 

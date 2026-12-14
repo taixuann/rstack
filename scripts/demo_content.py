@@ -51,40 +51,30 @@ def after_tick(project, today, run_id):
     (project / "README.md").write_text(f"""---
 state: analysis
 updated: {today}
+predecessors: []
 ---
 
 # Example project
 
-> explore → design → analysis → write → closed
->
-> **Current state: analysis.** The example iv sweep is run and checked. Nothing is written up yet. This is {NOTE}.
+> **State:** `analysis` (`explore → design → analysis → write → closed`) — The example iv sweep is run and checked; nothing is written up yet ({NOTE}).
 
-## Goal & Context
+## Aim
 
-Example: a bench group has three test devices (a.1, a.2 and a.3) and wants to know whether they behave as plain resistors before
-comparing anything else about them. Each device was measured once with a dual voltage sweep on a source meter.
+Example: a bench group has three test devices (a.1, a.2 and a.3) and wants to know whether they behave as plain resistors before comparing anything else about them. Each device was measured once with a dual voltage sweep on a source meter, fitting one resistance per device.
 
-## Aim & Milestones
+## Active Reports
 
-Example aim: show current against voltage for the three devices and report one resistance per device.
+| Report | State | Core question | Link |
+|---|---|---|---|
+| `example-iv-sweep` | `analysis` | Example: are the three example devices ohmic, and do their resistances agree? | [README](docs/reports/example-iv-sweep/README.md) |
 
-| Milestone | State |
-|---|---|
-| Question and hypotheses written | done |
-| Procedure frozen | done |
-| Raw files sealed and one figure run with its checks | done |
-| Review of the whole analysis | open |
-| Write-up | not started |
+## Quick Links
 
-## Understanding
+- **Dashboard:** [dashboard/rstack.html](dashboard/rstack.html)
+- **Tasks & Phase Control:** [docs/rstack/tasks.md](docs/rstack/tasks.md) · [docs/rstack/README.md](docs/rstack/README.md) · [docs/rstack/decisions.tsv](docs/rstack/decisions.tsv)
+- **Lab Registries:** [docs/reports/resources.yaml](docs/reports/resources.yaml) · [docs/reports/samples.yaml](docs/reports/samples.yaml)
 
-| Level | Topics | Status / Notes |
-|---|---|---|
-| Basic | | |
-| Core | | |
-| Advanced | | |
-
-## State history
+## State History
 
 | Date | From → To | Approved | Evidence |
 |---|---|---|---|
@@ -194,7 +184,7 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 ## Phase: explore
 
 ### Goal: Proposal intake
-- [x] Write the context and aim of the example project in the root README
+- [x] Write the aim and active report of the example project in the root README
 - [x] Write the question and its two hypotheses in the report of the example iv sweep
 
 ## Phase: design

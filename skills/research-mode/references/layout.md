@@ -4,7 +4,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 
 | Path | Holds | Written by | Read-only? |
 |---|---|---|---|
-| `README.md`, `AGENTS.md`, `CLAUDE.md` | Clean landing page only (`state:`, Context & Objective, Aim & Milestones, Work packages linking to `docs/reports/<question>/README.md`, Folder index, State history — no manual `TODO: unknown` inbox or task backlog), operating contract, import stub | project-admin | no |
+| `README.md`, `AGENTS.md`, `CLAUDE.md` | Clean 1-screen cover sheet only (`state:`, Aim, Active Reports linking to `docs/reports/<question>/README.md`, Quick Links, State History — no manual `TODO: unknown` inbox, no task backlog, and no exit-gate checklists), operating contract, import stub | project-admin | no |
 | `data/raw/` | Measurements as received, one dated folder per intake | raw-intake | yes, after the intake log seals it |
 | `data/metadata/` | Per-device junction status flags and lab notes (`<device>.yaml`) | `rstack_dashboard.py --serve` (or the downloaded `<device>.yaml`) | no |
 | `docs/inputs/` | The user's own words, dated: `<date>_<kind>_<slug>.md`, kind one of understanding, learning, supervisor, result-thought, interview, inquiry, brainstorm (the last two are assistant-written working notes: `voice: assistant`, `source: assistant`, `confirmed: no`). Front matter: `created`, `kind`, `voice`, `source`, `topic`, `report`, `confirmed` | the user, or inquiry on their behalf | the body yes; the front matter may grow |
@@ -14,7 +14,7 @@ Every folder a project may have, who writes it, and whether it is read-only. A p
 | `docs/literature-review/hyperresearch-reports/` | HyperResearch and deep-research reports as `<date>_<tool>_<slug>.md`: leads, not read papers. Move the final report here from the vault; its `[[...]]` links still point at the vault | none | yes |
 | `docs/literature-review/claims.md` | One line per claim from the papers and from the reports, each with its source type (paper or report), cite and page, label and status. A report claim stays a lead until a paper the user read confirms it | inquiry | no |
 | `docs/literature-review/references.yaml` | Which Zotero papers matter and why | literature-review | no |
-| `docs/rstack/README.md` | Phase control board, aspect readiness, exit gate, computed inbox (`<!-- inbox:start -->`), and synced task block (`<!-- tasks:start -->`) via `sync_readme_tasks.py` | project-admin | no |
+| `docs/rstack/README.md` | Phase control board, aspect readiness, all phase exit-gate checklists (kept strictly here, never in root `README.md`), computed inbox (`<!-- inbox:start -->`), and synced task block (`<!-- tasks:start -->`) via `sync_readme_tasks.py` | project-admin | no |
 | `docs/rstack/tasks.md` | The task list | project-admin only | no |
 | `docs/rstack/requests.tsv` | Handoffs between role bots: date, from, to, kind, text, status (see `docs/bots/README.md`) | any bot appends; the recipient sets `status` | append only |
 | `docs/rstack/decisions.tsv` | Decision trail of long or unattended work | show-me-your-work | append only |
