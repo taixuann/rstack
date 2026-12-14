@@ -26,6 +26,28 @@ _PENDING_DECISION_RE = re.compile(
     r"\b(?:open|pending|awaiting\s+(?:user|approval|review|ok)|not\s+(?:yet\s+)?ticked|unconfirmed)\b|TODO\s*:\s*unknown",
     re.I,
 )
+_NOT_TICKED_RE = re.compile(r"\bnot\s+(?:yet\s+)?ticked\b", re.I)
+_HARD_GATE_RE = re.compile(
+    r"(?:\braw[- ]intake\b|data/raw/|\.intake\.log|\bquarantine\b|"
+    r"\bphase[- ]gate\b|\bexit[- ]gate\b|\bexit[- ]review\b|\bphase[- ]change\b|\bstate[- ]change\b|"
+    r"\breport-approved\b|\bdraft-ready\b|\bcritique-passed\b)",
+    re.I,
+)
+_HIGH_SIGNAL_GATE_RE = re.compile(
+    r"(?:\braw[- ]intake\b|data/raw/|\.intake\.log|\bquarantine\b|"
+    r"\bphase[- ]gate\b|\bexit[- ]gate\b|\bexit[- ]review\b|\bphase[- ]change\b|\bstate[- ]change\b|"
+    r"\breport-approved\b|\bdraft-ready\b|\bcritique-passed\b|\breconciled\b|\bpackaged\b|"
+    r"\bplan\s+approval\b|\bapprove\s+plan\b|\bchallenge\s+review\b|"
+    r"\bcited\s*[:=]\s*true\b|\bcited\s+(?:result|figure|claim|for\s+manuscript)\b|\bmanuscript\b|\bfinal\s+report\b)",
+    re.I,
+)
+_ROUTINE_CHECK_RE = re.compile(
+    r"(?:scripts/check/|--stage\s+check\b|\bstage\s*[:=]\s*check\b|"
+    r"\b(?:fit|data|qc|quality|sanity|diagnostic|routine|exploratory)[-\s]+check\b|"
+    r"\b(?:analysis[-\s]+check|check[-\s]+stage|check\s+task|check\s+run|diagnostic\s+run|exploratory\s+run)\b|"
+    r"\bexploratory\b)",
+    re.I,
+)
 
 
 def normalize_phase(phase: str) -> str:
@@ -91,6 +113,14 @@ def _is_unconfirmed(val) -> bool:
     if val is None:
         return False
     return str(val).strip().lower() in ("no", "false", "pending", "unconfirmed")
+
+
+def _is_truthy(val) -> bool:
+    if isinstance(val, bool):
+        return val
+    if val is None:
+        return False
+    return str(val).strip().lower() in ("true", "yes", "1")
 
 
 def _is_approved(val) -> bool:
@@ -380,8 +410,37 @@ def read_open_todos(project: Path, reports: list[dict] | None = None) -> list[di
     return out
 
 
+def _read_result_docs(project: Path) -> dict[tuple[str, str], dict]:
+    """Read analysis/**/docs/results/*.md front matter keyed by (analysis_rel, figure)."""
+    ana_root = project / "analysis"
+    if not ana_root.is_dir():
+        return {}
+    out: dict[tuple[str, str], dict] = {}
+    for p in sorted(ana_root.rglob("docs/results/*.md")):
+        if not p.is_file() or p.name.startswith("."):
+            continue
+        rel_parts = p.relative_to(ana_root).parts
+        if ".rstack" in rel_parts or "package" in rel_parts:
+            continue
+        if len(rel_parts) < 4 or rel_parts[-3] != "docs" or rel_parts[-2] != "results":
+            continue
+        ana_rel = "/".join(rel_parts[:-3])
+        fm = _front(p)
+        out[(ana_rel, p.stem)] = {
+            "cited": _is_truthy(fm.get("cited")),
+            "run": str(fm.get("run") or ""),
+            "accepted": fm.get("accepted"),
+            "rel": p.relative_to(project).as_posix(),
+        }
+    return out
+
+
 def read_unticked_runs(project: Path, runs: list[dict] | None = None) -> list[dict]:
-    """Latest run per (analysis_rel, figure) that is verified and not yet approved by user."""
+    """Latest verified, unapproved runs for final report/manuscript `cited: true` figures.
+
+    Diagnostic `--stage check` runs and uncited/exploratory runs are omitted so routine
+    analysis checks do not clutter Needs Your Input / Approval.
+    """
     if runs is None:
         prov = project / ".rstack/provenance"
         if not prov.is_dir():
@@ -411,23 +470,33 @@ def read_unticked_runs(project: Path, runs: list[dict] | None = None) -> list[di
         if pair not in latest:
             latest[pair] = r
 
+    result_docs = _read_result_docs(project)
     out = []
     for r in latest.values():
+        stage = str(r.get("stage") or "").strip().lower()
+        if stage == "check":
+            continue
         approved = r["approved"] if "approved" in r else _is_approved(r.get("approved_by_user"))
-        if str(r.get("status") or "") == "verified" and not approved:
-            ana_rel = str(r.get("analysis_rel") or "")
-            fig = str(r.get("figure") or "")
-            rid = str(r.get("run_id") or "")
-            out.append({
-                "run_id": rid,
-                "analysis": str(r.get("analysis") or ""),
-                "analysis_rel": ana_rel,
-                "figure": fig,
-                "stage": str(r.get("stage") or ""),
-                "status": str(r.get("status") or ""),
-                "started": str(r.get("started") or ""),
-                "key": f"{ana_rel}|{fig}|{rid}",
-            })
+        if str(r.get("status") or "") != "verified" or approved:
+            continue
+        ana_rel = str(r.get("analysis_rel") or "")
+        fig = str(r.get("figure") or "")
+        res = result_docs.get((ana_rel, fig)) or result_docs.get((str(r.get("analysis") or ""), fig)) or {}
+        cited = _is_truthy(r.get("cited")) or bool(res.get("cited"))
+        if not cited:
+            continue
+        rid = str(r.get("run_id") or "")
+        out.append({
+            "run_id": rid,
+            "analysis": str(r.get("analysis") or ""),
+            "analysis_rel": ana_rel,
+            "figure": fig,
+            "stage": str(r.get("stage") or ""),
+            "status": str(r.get("status") or ""),
+            "started": str(r.get("started") or ""),
+            "cited": True,
+            "key": f"{ana_rel}|{fig}|{rid}",
+        })
     return out
 
 
@@ -497,8 +566,32 @@ def read_exit_gate(project: Path) -> list[dict]:
 
 
 def is_pending_decision(row: dict) -> bool:
-    """True when a decisions.tsv row's result indicates open/pending-approval status."""
-    return bool(_PENDING_DECISION_RE.search(str(row.get("result") or "")))
+    """True when a decisions.tsv row represents a high-signal human blocker.
+
+    Suppresses routine/exploratory `open` analysis-check rows and `not yet ticked`
+    diagnostic rows unless they carry `TODO: unknown`, a pending raw-intake/phase gate,
+    or a `cited: true` / final report acceptance.
+    """
+    result = str(row.get("result") or "").strip()
+    if not result:
+        return False
+    if _TODO_UNKNOWN_RE.search(result):
+        return True
+    if not _PENDING_DECISION_RE.search(result):
+        return False
+    phase = normalize_phase(str(row.get("phase") or "").strip().lower())
+    hay = " ".join(str(row.get(k) or "") for k in ("decision", "why", "evidence", "result"))
+    if _HARD_GATE_RE.search(hay):
+        return True
+    if _ROUTINE_CHECK_RE.search(hay):
+        return False
+    if _HIGH_SIGNAL_GATE_RE.search(hay):
+        return True
+    if _NOT_TICKED_RE.search(result):
+        return False
+    if phase == "analysis":
+        return False
+    return True
 
 
 def read_decisions(project: Path) -> list[dict]:
@@ -566,8 +659,11 @@ def selftest() -> None:
         (p / "docs/inputs").mkdir(parents=True)
         (p / "docs/reports/q1/procedure").mkdir(parents=True)
         (p / "docs/reports/q2").mkdir(parents=True)
+        (p / "analysis/a1/docs/results").mkdir(parents=True)
+        (p / ".rstack/provenance/a1_chk1/r0").mkdir(parents=True)
         (p / ".rstack/provenance/a1_fig1/r1").mkdir(parents=True)
         (p / ".rstack/provenance/a1_fig1/r2").mkdir(parents=True)
+        (p / ".rstack/provenance/a1_fig_exp/r2b").mkdir(parents=True)
         (p / ".rstack/provenance/a1_fig2/r3").mkdir(parents=True)
 
         (p / "README.md").write_text("---\nstate: progressing\n---\n# Demo\n")
@@ -579,7 +675,9 @@ def selftest() -> None:
         (p / "docs/rstack/decisions.tsv").write_text(
             "ts\tphase\tdecision\twhy\tevidence\tresult\n"
             "2026-12-01\tanalysis\tD1\tW\tE\tverified\n"
-            "2026-12-02\tanalysis\tD2\tW\tE\tawaiting user ok\n"
+            "2026-12-02\tanalysis\tFit check\tDiagnostic check\tanalysis/a1/scripts/check/chk1.py\topen\n"
+            "2026-12-02\tanalysis\tExploratory plot\tCheck trend\tanalysis/a1/figures/fig_exp\tverified; not yet ticked\n"
+            "2026-12-02\tanalysis\tD2\tRaw intake seal\tdata/raw/2026-12-02\tawaiting user ok\n"
         )
         (p / "docs/inputs/2026-12-01_brainstorm_ext.md").write_text(
             "---\ncreated: 2026-12-01\nkind: brainstorm\ntopic: t\nreport: q1\nconfirmed: no\n---\n# Ext\n\nIdea\n"
@@ -597,17 +695,28 @@ def selftest() -> None:
         (p / "docs/reports/q2/README.md").write_text("---\nstate: closed\n---\n# Q2\n\nIgnored TODO: unknown\n")
         (p / "docs/reports/q2/samples.yaml").write_text("devices:\n  x:\n    field: \"TODO: unknown\"\n")
 
-        # fig1: r1 unticked, r2 (newer) ticked -> NOT unticked
+        # chk1: stage check verified & unticked -> NOT surfaced (auto-verified)
+        (p / ".rstack/provenance/a1_chk1/r0/run.yaml").write_text(
+            "run_id: r0\nanalysis: a1\nanalysis_rel: a1\nfigure: chk1\nstage: check\nstatus: verified\nstarted: '2026-12-01T09:00:00'\napproved_by_user: null\n"
+        )
+        # fig1: r1 unticked, r2 (newer) ticked, cited: true -> NOT unticked
         (p / ".rstack/provenance/a1_fig1/r1/run.yaml").write_text(
             "run_id: r1\nanalysis: a1\nanalysis_rel: a1\nfigure: fig1\nstage: main\nstatus: verified\nstarted: '2026-12-01T10:00:00'\napproved_by_user: null\n"
         )
         (p / ".rstack/provenance/a1_fig1/r2/run.yaml").write_text(
             "run_id: r2\nanalysis: a1\nanalysis_rel: a1\nfigure: fig1\nstage: main\nstatus: verified\nstarted: '2026-12-02T10:00:00'\napproved_by_user: '2026-12-02T11:00:00'\n"
         )
-        # fig2: r3 verified and unticked -> unticked!
+        (p / "analysis/a1/docs/results/fig1.md").write_text("---\nfigure: fig1\nrun: r2\ncited: true\n---\n\nClaim.\n")
+        # fig_exp: uncited exploratory run -> NOT surfaced
+        (p / ".rstack/provenance/a1_fig_exp/r2b/run.yaml").write_text(
+            "run_id: r2b\nanalysis: a1\nanalysis_rel: a1\nfigure: fig_exp\nstage: main\nstatus: verified\nstarted: '2026-12-02T12:00:00'\napproved_by_user: null\n"
+        )
+        (p / "analysis/a1/docs/results/fig_exp.md").write_text("---\nfigure: fig_exp\nrun: r2b\ncited: false\n---\n\nExploratory.\n")
+        # fig2: cited: true and latest verified run r3 is unapproved -> surfaced!
         (p / ".rstack/provenance/a1_fig2/r3/run.yaml").write_text(
             "run_id: r3\nanalysis: a1\nanalysis_rel: a1\nfigure: fig2\nstage: verify\nstatus: verified\nstarted: '2026-12-03T10:00:00'\napproved_by_user: null\n"
         )
+        (p / "analysis/a1/docs/results/fig2.md").write_text("---\nfigure: fig2\nrun: r3\ncited: true\n---\n\nCited claim.\n")
 
         ib = collect_inbox(p)
         assert ib["state"] == "analysis", ib

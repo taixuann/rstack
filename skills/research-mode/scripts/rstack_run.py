@@ -7,7 +7,7 @@ Usage:
   rstack_run.py new PROJECT_DIR NAME [--figure stage:name ...]
   rstack_run.py diff RUN_DIR_A RUN_DIR_B
   rstack_run.py lib PROJECT_DIR
-  rstack_run.py tick ANALYSIS_DIR --figure NAME --approved-by-user [--run RUN_ID]
+  rstack_run.py tick ANALYSIS_DIR --figure NAME [--approved-by-user] [--run RUN_ID]
   rstack_run.py check ANALYSIS_DIR
   rstack_run.py show ANALYSIS_DIR
   rstack_run.py package ANALYSIS_DIR [--out DIR] [--figures FIG,FIG] [--replace] [--max-raw-mb N] [--exclude-raw ID,ID] [--python PY]
@@ -40,7 +40,8 @@ scripts/<figure>.checks.py, if present, runs after the script with RSTACK_OUTPUT
 outputs/; exit 0 means pass. Status: failed (script error), rejected (wrong outputs), check-failed,
 completed (no checks script), verified. Only a verified run gets figures/<figure>/run.txt.
 tick ticks the figure's task in the README, adds a row to its Runs table and writes docs/results/<figure>.md; it needs
-a verified run and --approved-by-user, which the user gives after seeing the figure and checks.txt. On a task that is
+a verified run. Main and verify runs require --approved-by-user, which the user gives after seeing the figure and checks.txt;
+diagnostic --stage check runs verify automatically via <figure>.checks.py and tick without --approved-by-user. On a task that is
 already ticked it records a re-run: the old run is listed as superseded in the results file.
 show writes ANALYSIS_DIR/provenance.html: one card per figure (objective, why, runs, inputs, checks, code, log, environment), read
 from what is already stored; it runs nothing. The page comes from templates/provenance.html, which gets the data from collect().
@@ -617,7 +618,8 @@ def write_result(analysis, figure, ry):
         old = yaml.safe_load(head)
         superseded = [r for r in old.get("superseded", []) + [old["run"]] if r != ry["run_id"]]
         claim, claim_for, cited = body.strip(), old.get("claim_for", old["run"]), bool(old.get("cited"))
-    head = {"figure": figure, "run": ry["run_id"], "accepted": ry["approved_by_user"], "stage": ry["stage"],
+    accepted = ry.get("approved_by_user") or ("auto-verified (check)" if ry.get("stage") == "check" else None)
+    head = {"figure": figure, "run": ry["run_id"], "accepted": accepted, "stage": ry["stage"],
             "inputs": ry["selected_ids"], "path": f"figures/{figure}/{figure}.png", "claim_for": claim_for, "cited": cited,
             "objective": figure_notes(analysis).get(figure, {}).get("objective", "")}
     if superseded:
@@ -627,8 +629,6 @@ def write_result(analysis, figure, ry):
 
 
 def tick(analysis, figure, approved, run_id=None):
-    if not approved:
-        sys.exit("refused: show the user the figure and checks.txt first, then pass --approved-by-user")
     root, name = project_of(analysis), key(analysis, figure)
     runs = sorted((root / ".rstack/provenance" / name).glob("*/run.yaml"), key=lambda p: p.parent.name)
     if not runs:
@@ -640,10 +640,12 @@ def tick(analysis, figure, approved, run_id=None):
     ry = yaml.safe_load(runs[-1].read_text())
     if ry["status"] != "verified":
         sys.exit(f"refused: run {ry['run_id']} is {ry['status']}, not verified")
+    if ry.get("stage") != "check" and not approved:
+        sys.exit("refused: show the user the figure and checks.txt first, then pass --approved-by-user")
     has_docs = (analysis / "docs").is_dir() or (analysis / "docs/method.md").is_file()
     if has_docs and front(analysis / "docs/results" / f"{figure}.md").get("run") == ry["run_id"]:
         sys.exit(f"refused: run {ry['run_id']} was already approved and is the accepted result; run the figure again for a new result")
-    if not has_docs and ry.get("approved_by_user"):
+    if not has_docs and (ry.get("approved_by_user") or ry.get("ticked")):
         sys.exit(f"refused: run {ry['run_id']} was already approved; run the figure again for a new result")
     if run_id:  # accepting an earlier run: put its files back
         for rel, digest in ry["outputs"].items():
@@ -665,7 +667,10 @@ def tick(analysis, figure, approved, run_id=None):
     done, task = mine[0]
     if not done:
         text = re.sub(rf"^(\s*- \[) (\] {re.escape(task)})$", r"\1x\2", text, count=1, flags=re.M)
-    ry["approved_by_user"] = ry.get("approved_by_user") or datetime.now().isoformat()
+    now = datetime.now().isoformat()
+    if approved:
+        ry["approved_by_user"] = ry.get("approved_by_user") or now
+    ry["ticked"] = ry.get("ticked") or now
     replaced = write_result(analysis, figure, ry) if has_docs else None
     note = f"re-run, replaces {replaced}" if done and replaced else ("re-run" if done else (ry["note"] or figure))
     row = f"| {ry['run_id']} | {','.join(ry['selected_ids']) or 'all'} | {note} | verified |\n"
@@ -978,16 +983,16 @@ def selftest():
         (a / "figures/f1/f1.png").write_text("tampered")
         assert check(a) == 1
 
-        # tick needs the user's ok, a verified run, and moves the README
-        refused(lambda: tick(a, "f1", False), "approved-by-user")
+        # check-stage tick succeeds without --approved-by-user once verified; main/verify still require it
         (a / "figures/f1/f1.png").write_text("x")
-        tick(a, "f1", True)
+        tick(a, "f1", False)
         t = (a / "README.md").read_text()
         assert "- [x] `f1` per-device" in t and run.name in t and "- [ ] `f2`" in t, t
-        assert yaml.safe_load((run / "run.yaml").read_text())["approved_by_user"]
-        refused(lambda: tick(a, "f1", True), "already approved")
+        ry1 = yaml.safe_load((run / "run.yaml").read_text())
+        assert ry1["ticked"] and ry1["approved_by_user"] is None, ry1
+        refused(lambda: tick(a, "f1", False), "already approved")
         res = (a / "docs/results/f1.md").read_text()
-        assert "run: " + run.name in res and "TODO: the claim" in res and "superseded" not in res, res
+        assert "run: " + run.name in res and "accepted: auto-verified (check)" in res and "TODO: the claim" in res and "superseded" not in res, res
         gate(a, "main", "f2")  # check group now done
         # a re-run of a ticked figure is recorded: the claim stays, the old run is superseded
         (a / "docs/results/f1.md").write_text(res.replace("TODO: the claim this figure supports, with n and what the spread is.", "Current rises with voltage (n = 2)."))
@@ -1195,7 +1200,9 @@ def selftest():
         c_m1 = collect(a4)
         m1_runs = next(f for f in c_m1["figures"] if f["figure"] == "m1")["runs"]
         assert [im["name"] for im in m1_runs[0]["images"]] == ["a.png", "b.png"], m1_runs[0]["images"]
+        refused(lambda: tick(a4, "m1", False), "approved-by-user")
         tick(a4, "m1", True)
+        assert yaml.safe_load((r_m1 / "run.yaml").read_text())["approved_by_user"]
         ex_m1 = export(a4, "m1", out=Path(d) / "exp_m1")
         assert sorted(p.name for p in ex_m1) == [f"{r_m1.name}_m1_a.png", f"{r_m1.name}_m1_b.png"], ex_m1
         (a4 / "scripts/m1.py").write_text(
@@ -1217,9 +1224,10 @@ def selftest():
         objective_gate(a5, "nd1")
         r_nd, st_nd = execute(a5, "nd1", "check", ["d"], a5 / "scripts", sys.executable, "", "selftest")
         assert st_nd == "verified"
-        tick(a5, "nd1", True)
+        tick(a5, "nd1", False)
         assert not (a5 / "docs").exists(), "tick created docs/ on a docs/-free analysis"
         assert "- [x] `nd1` check" in (a5 / "README.md").read_text() and r_nd.name in (a5 / "README.md").read_text()
+        refused(lambda: tick(a5, "nd1", False), "already approved")
         assert check(a5) == 0
         # bundled presets fallback when workspace has no tools/figrecipe/presets/, and workspace override + bundled fallback
         proj3 = Path(d) / "p3"

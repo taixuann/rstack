@@ -1189,6 +1189,17 @@ def selftest():
         (proj / ".rstack/provenance/eis_nyquist/20261205-120000/run.yaml").write_text(
             "run_id: 20261205-120000\nanalysis: eis\nfigure: nyquist\nstage: main\nstatus: verified\nstarted: '2026-12-05T12:00:00'\n"
         )
+        (proj / ".rstack/provenance/eis_fit_check/20261205-110000").mkdir(parents=True)
+        (proj / ".rstack/provenance/eis_fit_check/20261205-110000/run.yaml").write_text(
+            "run_id: 20261205-110000\nanalysis: eis\nfigure: fit_check\nstage: check\nstatus: verified\nstarted: '2026-12-05T11:00:00'\napproved_by_user: null\n"
+        )
+        (proj / ".rstack/provenance/eis_explore/20261205-113000").mkdir(parents=True)
+        (proj / ".rstack/provenance/eis_explore/20261205-113000/run.yaml").write_text(
+            "run_id: 20261205-113000\nanalysis: eis\nfigure: explore\nstage: main\nstatus: verified\nstarted: '2026-12-05T11:30:00'\napproved_by_user: null\n"
+        )
+        (proj / "analysis/eis/docs/results").mkdir(parents=True)
+        (proj / "analysis/eis/docs/results/nyquist.md").write_text("---\nfigure: nyquist\nrun: 20261205-120000\ncited: true\n---\n\nMain Nyquist claim.\n")
+        (proj / "analysis/eis/docs/results/explore.md").write_text("---\nfigure: explore\nrun: 20261205-113000\ncited: false\n---\n\nExploratory.\n")
         (proj / "analysis/eis/figures/nyquist").mkdir(parents=True)
         (proj / "analysis/eis/figures/nyquist/nyquist.png").write_bytes(b"PNG")
         (proj / "analysis/eis/provenance.html").write_text("<html></html>")
@@ -1289,8 +1300,11 @@ def selftest():
             "2026-12-01\tdesign\tOld docx\tDraft\tmanuscript.docx\tdocx renders; not opened in Word\n"
             "2026-12-02\tdesign\tAccepted fig\tChecked\tfig1\tverified, ticked\n"
             "2026-12-03\tdesign\tPending open\tNeeds ok\tlog\topen\n"
+            "2026-12-04\tanalysis\tRoutine check\tDiagnostic check\tanalysis/eis/scripts/check/fit_check.py\topen\n"
             "2026-12-04\tdesign\tPending tick\tReview\tfig2\truns verified; not yet ticked\n"
-            "2026-12-05\tanalysis\tAwaiting ok\tCheck\tfig3\tmain figures awaiting user ok\n"
+            "2026-12-04\tanalysis\tExploratory run\tCheck trend\tanalysis/eis/figures/explore\tverified; not yet ticked\n"
+            "2026-12-05\tanalysis\tRaw intake gate\tSeal batch\tdata/raw/2026-12-05\tawaiting user approval\n"
+            "2026-12-05\tanalysis\tAwaiting ok\tManuscript figure\tanalysis/eis/docs/results/nyquist.md (cited: true)\tawaiting user ok\n"
             "2026-12-06\tanalysis\tPending todo\tGap\tlog\textraction is TODO: unknown\n"
         )
         (proj / "docs/reports/resources.yaml").write_text(
@@ -1327,7 +1341,7 @@ def selftest():
         assert [r["key"] for r in ov["unticked_runs"]] == ["eis|nyquist|20261205-120000"], ov["unticked_runs"]
 
         pending_decs = [ov["decisions"][i]["decision"] for i in ov["pending_decisions"]]
-        assert pending_decs == ["Pending todo", "Awaiting ok", "Pending tick", "Pending open"], pending_decs
+        assert pending_decs == ["Pending todo", "Awaiting ok", "Raw intake gate", "Pending open"], pending_decs
         assert len(ov["backlog"]["brainstorms"]) == 1 and len(ov["backlog"]["goals"]) == 1
         assert ov["backlog"]["goals"][0]["phase"] == "analysis" and ov["backlog"]["goals"][0]["items"][0]["text"] == "Cross-phase backlog task"
 

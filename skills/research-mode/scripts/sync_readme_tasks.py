@@ -58,8 +58,9 @@ def inbox_block(project, state=None):
 
     for r in ib["unticked_runs"]:
         stage = r["stage"] or "run"
+        cited_lbl = ", cited" if r.get("cited") else ""
         lines.append(
-            f"- Verified run awaiting approval: {r['analysis_rel']} / {r['figure']} ({stage}, run {r['run_id']})"
+            f"- Verified run awaiting approval: {r['analysis_rel']} / {r['figure']} ({stage}{cited_lbl}, run {r['run_id']})"
         )
 
     for f in ib["open_todos"]:
@@ -132,6 +133,8 @@ def selftest():
         (p / "docs/rstack").mkdir(parents=True)
         (p / "docs/inputs").mkdir(parents=True)
         (p / "docs/reports/q1/procedure").mkdir(parents=True)
+        (p / "analysis/a1/docs/results").mkdir(parents=True)
+        (p / ".rstack/provenance/a1_chk1/r0").mkdir(parents=True)
         (p / ".rstack/provenance/a1_fig1/r1").mkdir(parents=True)
 
         (p / "README.md").write_text("---\nstate: analysis\n---\n# Demo\n")
@@ -141,7 +144,11 @@ def selftest():
             f"## Tasks\n\n{START}\n{END}\n"
         )
         (p / "docs/rstack/tasks.md").write_text("## Phase: analysis\n### Goal: Run\n- [ ] Fit curve\n")
-        (p / "docs/rstack/decisions.tsv").write_text("ts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-01\tanalysis\tD1\tW\tE\topen\n")
+        (p / "docs/rstack/decisions.tsv").write_text(
+            "ts\tphase\tdecision\twhy\tevidence\tresult\n"
+            "2026-12-01\tanalysis\tRoutine check\tDiagnostic\tanalysis/a1/scripts/check/chk1.py\topen\n"
+            "2026-12-01\tanalysis\tD1\tPhase gate\tdocs/rstack/reviews/analysis.md\topen\n"
+        )
         (p / "docs/inputs/2026-12-01_brainstorm_ext.md").write_text(
             "---\ncreated: 2026-12-01\nkind: brainstorm\ntopic: t\nreport: q1\nconfirmed: no\n---\n# Ext Idea\n\nDetails\n"
         )
@@ -156,9 +163,13 @@ def selftest():
         (p / "docs/reports/q1/samples.yaml").write_text("remarks:\n  sweep:\n    note: \"TODO: unknown\"\n")
         (p / "docs/reports/q1/procedure/p1.md").write_text("# P1\n\n- Gas: TODO: unknown\n")
         (p / "docs/reports/q1/log.md").write_text("# Log\n\n- Batch: TODO: unknown\n")
+        (p / ".rstack/provenance/a1_chk1/r0/run.yaml").write_text(
+            "run_id: r0\nanalysis: a1\nanalysis_rel: a1\nfigure: chk1\nstage: check\nstatus: verified\nstarted: '2026-12-01T09:00:00'\napproved_by_user: null\n"
+        )
         (p / ".rstack/provenance/a1_fig1/r1/run.yaml").write_text(
             "run_id: r1\nanalysis: a1\nanalysis_rel: a1\nfigure: fig1\nstage: main\nstatus: verified\nstarted: '2026-12-01T10:00:00'\napproved_by_user: null\n"
         )
+        (p / "analysis/a1/docs/results/fig1.md").write_text("---\nfigure: fig1\nrun: r1\ncited: true\n---\n\nClaim.\n")
 
         sync(p)
         rr = (p / "docs/rstack/README.md").read_text()
@@ -166,7 +177,7 @@ def selftest():
         for expected in (
             "Needs your input / approval: 13 items.",
             "[Ext Idea](../inputs/2026-12-01_brainstorm_ext.md)",
-            "Verified run awaiting approval: a1 / fig1 (main, run r1)",
+            "Verified run awaiting approval: a1 / fig1 (main, cited, run r1)",
             "`resources.yaml` (4 `TODO: unknown`): [file](../reports/resources.yaml)",
             "+1 more",
             "`samples.yaml` (1 `TODO: unknown`): [file](../reports/samples.yaml)",
