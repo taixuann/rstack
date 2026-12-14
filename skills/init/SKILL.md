@@ -44,16 +44,16 @@ Do not invent devices, subject counts, rates, dates, or citations. Anything unan
 
 ## 4. Write the front docs
 
-From the answers write directly into the root `README.md` (Context & Objective, Aim & Milestones, Work packages) and `docs/rstack/README.md` (phase state & explore exit-gate checklist):
+From the answers write directly into the root `README.md` (Aim and Active Reports) and `docs/rstack/README.md` (phase state & explore exit-gate checklist):
 
 | Where | Holds |
 |---|---|
-| `README.md` | Clean landing page only: `state:`, Context & Objective, Aim & Milestones, Work packages (table linking to `docs/reports/<question>/README.md`), Folder index, State history (no `Understanding` table, no manual `TODO: unknown` inbox, no task backlog) |
-| `docs/rstack/README.md` | Current phase state, exit-gate checklist for advancing to `design`, computed inbox (`<!-- inbox:start -->`), synced task block (`<!-- tasks:start -->`), and index of `tasks.md`, `decisions.tsv`, `d-inquiry/` |
+| `README.md` | Clean 1-screen cover sheet only: `state:`, Aim, Active Reports (table linking to `docs/reports/<question>/README.md`), Quick Links, State History (no `Understanding` table, no manual `TODO: unknown` inbox, no task backlog, and no exit-gate checklists — all phase exit-gate checklists stay strictly inside `docs/rstack/README.md`) |
+| `docs/rstack/README.md` | Current phase state, all phase exit-gate checklists (starting with `explore` → `design`), computed inbox (`<!-- inbox:start -->`), synced task block (`<!-- tasks:start -->`), and index of `tasks.md`, `decisions.tsv`, `d-inquiry/` |
 
-Name each work package in plain words ("Electrode fabrication", "Embedded acquisition"). No codes like WP1 or Q1.1. `research-grants` has useful section structure for aims and timelines.
+Name each report in plain words ("Electrode fabrication", "Embedded acquisition"). No codes like WP1 or Q1.1. `research-grants` has useful section structure for aims and timelines.
 
-Then fill the project facts in `AGENTS.md` that the interview answered (data protection and ethics rules when people are recorded; environment and the rerun command stay `TODO: unknown` until known). Replace the generic goals and tasks in `tasks.md` with ones for this project (the **Project admin** (Tasks job) playbook owns the file from here on), and run `../research-mode/scripts/sync_readme_tasks.py <project>`. Link new work packages in root `README.md`.
+Then fill the project facts in `AGENTS.md` that the interview answered (data protection and ethics rules when people are recorded; environment and the rerun command stay `TODO: unknown` until known). Replace the generic goals and tasks in `tasks.md` with ones for this project (the **Project admin** (Tasks job) playbook owns the file from here on), and run `../research-mode/scripts/sync_readme_tasks.py <project>`. Link new active reports in root `README.md`.
 
 ## 5. Challenge the scope
 

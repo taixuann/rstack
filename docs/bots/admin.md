@@ -9,7 +9,7 @@ Keeps the project's records, tasks and phase in order. The only role that writes
 
 ## May write
 
-- `README.md` (clean landing page: `state:`, Context & Objective, Aim & Milestones, Work packages, Folder index, State history), `docs/rstack/README.md` (phase state, exit gate, computed inbox, synced task block, `docs/` Contents), `AGENTS.md`, `CLAUDE.md`
+- `README.md` (clean 1-screen cover sheet: `state:`, Aim, Active Reports linking to `docs/reports/<question>/README.md`, Quick Links, State History — no phase exit-gate checklists), `docs/rstack/README.md` (phase state, all phase exit-gate checklists, computed inbox, synced task block, `docs/` Contents), `AGENTS.md`, `CLAUDE.md`
 - `docs/rstack/tasks.md`
 - `docs/rstack/` documents and `reviews/`
 - each report `docs/reports/<q>/README.md`: only the Status line and the "Analyses, papers and talks" table

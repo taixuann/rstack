@@ -6,36 +6,25 @@ predecessors: []   # earlier project folders (qmd collection names) the Context 
 
 # <Project title>
 
-> explore → design → analysis → write → closed
->
-> **Current state: explore.** <One sentence on where the project stands.>
+> **State:** `explore` (`explore → design → analysis → write → closed`)
 
-## Context & Objective
+## Aim
 
-<Background, problem statement, objective, scope, and constraints.>
+<Two to three sentences stating the scientific aim, scope, and key context.>
 
-## Aim & Milestones
+## Active Reports
 
-<Overall aim and key milestones with targets and dates.>
-
-## Work packages
-
-| Work package | Question | Status | Report |
+| Report | State | Core question | Link |
 |---|---|---|---|
-| <Work package name> | <Research question, as a sentence> | explore | [report](docs/reports/<question>/README.md) |
+| `<question>` | `explore` | <Research question, as a sentence> | [README](docs/reports/<question>/README.md) |
 
-## Folder index
+## Quick Links
 
-- Live inbox, phase gate, tasks, and decisions: [docs/rstack/README.md](docs/rstack/README.md)
-- Per-question reports, hypotheses, procedures, and results: [docs/reports/](docs/reports/)
-- Literature review and claims: [docs/literature-review/](docs/literature-review/)
-- User & supervisor inputs (immutable): [docs/inputs/](docs/inputs/)
-- Understanding notes: [docs/understanding/](docs/understanding/)
-- Analysis scripts, figures, and tables: [analysis/](analysis/)
-- Raw measurements (read-only): [data/raw/](data/raw/)
-- Project dashboard: [dashboard/rstack.html](dashboard/rstack.html)
+- **Dashboard:** [dashboard/rstack.html](dashboard/rstack.html)
+- **Tasks & Phase Control:** [docs/rstack/tasks.md](docs/rstack/tasks.md) · [docs/rstack/README.md](docs/rstack/README.md) · [docs/rstack/decisions.tsv](docs/rstack/decisions.tsv)
+- **Lab Registries:** [docs/reports/resources.yaml](docs/reports/resources.yaml) · [docs/reports/samples.yaml](docs/reports/samples.yaml)
 
-## State history
+## State History
 
 | Date | From → To | Approved | Evidence |
 |---|---|---|---|

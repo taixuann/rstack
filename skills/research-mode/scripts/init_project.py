@@ -24,7 +24,7 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 
 ### Goal: Proposal intake
 - [ ] Run the project interview
-- [ ] Fill Context, Aim, and Milestones in `README.md`
+- [ ] Fill Aim and Active Reports in `README.md`
 - [ ] Confirm the open points with the supervisor
 
 ### Goal: Scope
@@ -45,9 +45,7 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 def readme(title):
     t = (TPL / "README.md").read_text()
     t = t.replace("YYYY-MM-DD", date.today().isoformat()).replace("<Project title>", title)
-    t = t.replace("<One sentence on where the project stands.>", "Just initialised. The project interview comes first.")
-    t = t.replace("<Background, problem statement, objective, scope, and constraints.>", "Pending project interview (run `/rstack:init`).")
-    t = t.replace("<Overall aim and key milestones with targets and dates.>", "Pending project interview (run `/rstack:init`).")
+    t = t.replace("<Two to three sentences stating the scientific aim, scope, and key context.>", "Pending project interview (run `/rstack:init`).")
     return t
 
 
@@ -93,10 +91,12 @@ def selftest():
         r = (proj / "README.md").read_text()
         rr = (proj / "docs/rstack/README.md").read_text()
         assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r
-        assert "## Context & Objective" in r and "## Work packages" in r and "## Folder index" in r
-        assert "TODO: unknown" not in r and "## Understanding" not in r
+        assert "## Aim" in r and "## Active Reports" in r and "## Quick Links" in r and "## State History" in r
+        assert "docs/rstack/README.md" in r and "dashboard/rstack.html" in r
+        assert "- [ ]" not in r and "TODO: unknown" not in r and "## Understanding" not in r
         assert "<!-- inbox:start -->" in rr and "Needs your input / approval:" in rr, rr
         assert "<!-- tasks:start -->" in rr and "Tasks (explore): 0/10 done" in rr, rr
+        assert "## Current Phase & Exit Gate" in rr and "- [ ]" in rr, rr
         assert "demo-device" in (proj / "AGENTS.md").read_text()
         for dead in ("00_interview.md", "references.yaml"):
             assert dead not in r, dead
