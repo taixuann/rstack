@@ -266,6 +266,17 @@ _DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
 
 
 RES_LISTS = ("instruments", "materials", "chemicals", "substrates")
+ALL_RES_SECTIONS = ("instruments", "materials", "chemicals", "substrates", "techniques", "safety")
+
+
+def _json_safe(val):
+    if val is None or isinstance(val, (bool, int, float, str)):
+        return val
+    if isinstance(val, list):
+        return [_json_safe(x) for x in val]
+    if isinstance(val, dict):
+        return {str(k): _json_safe(v) for k, v in val.items()}
+    return str(val)
 
 
 def _front(path: Path) -> dict:
@@ -283,6 +294,20 @@ def _read_resources(project: Path) -> dict:
     data = _load_yaml(project / "docs/reports/resources.yaml")
     data = data if isinstance(data, dict) else {}
     return {str(i["id"]): i for sect in RES_LISTS for i in (data.get(sect) or []) if isinstance(i, dict) and i.get("id")}
+
+
+def _read_resources_full(project: Path) -> dict:
+    """Parse docs/reports/resources.yaml into JSON-safe lists for all resource sections."""
+    data = _load_yaml(project / "docs/reports/resources.yaml")
+    data = data if isinstance(data, dict) else {}
+    out = {}
+    for sect in ALL_RES_SECTIONS:
+        raw_items = data.get(sect)
+        if not isinstance(raw_items, list):
+            out[sect] = []
+            continue
+        out[sect] = [_json_safe(item) for item in raw_items if item is not None]
+    return out
 
 
 def _extract_md_sections(text: str) -> list[dict]:
@@ -818,6 +843,90 @@ def _build_report_graph(
     }
 
 
+def _extract_report_objective(readme: str) -> str:
+    body = inbox_collector._strip_front_matter(readme)
+    m = re.search(r"^##\s+Objective\b[^\n]*\n([\s\S]*?)(?=^##\s+|\Z)", body, re.M | re.I)
+    if not m:
+        return ""
+    sec = re.sub(r"<!--[\s\S]*?-->", "", m.group(1))
+    in_code = False
+    lines = []
+    for raw in sec.splitlines():
+        s = raw.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not s:
+            continue
+        if s.startswith("#") or s.startswith("|"):
+            if lines:
+                break
+            continue
+        if s.startswith(">") or re.match(r"^[-*_]{3,}$", s):
+            continue
+        cleaned_line = re.sub(r"^(?:[-*+]|\d+\.)\s+", "", s)
+        if cleaned_line:
+            lines.append(cleaned_line)
+        if len(" ".join(lines)) >= 320:
+            break
+    cleaned = inbox_collector._clean_md(" ".join(lines))
+    if not cleaned:
+        return ""
+    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+    if len(sentences) > 2:
+        two = " ".join(sentences[:2])
+        if len(two) <= 280:
+            return two
+    return inbox_collector._truncate(cleaned, 280)
+
+
+def _extract_report_hypotheses(readme: str) -> list[dict]:
+    body = inbox_collector._strip_front_matter(readme)
+    m = re.search(r"^##\s+Hypotheses\b[^\n]*\n([\s\S]*?)(?=^##\s+|\Z)", body, re.M | re.I)
+    if not m:
+        return []
+    rows = []
+    header_cols = None
+    for raw in m.group(1).splitlines():
+        s = raw.strip()
+        if not s.startswith("|"):
+            if rows or header_cols is not None:
+                break
+            continue
+        if re.match(r"^\|\s*[-:]+(?:\s*\|\s*[-:]+)*\s*\|?$", s):
+            continue
+        cells = [inbox_collector._clean_md(c) for c in s.strip("|").split("|")]
+        if header_cols is None:
+            low = [c.lower() for c in cells]
+            if (low and any(k in low[0] for k in ("id", "hypothesis"))) or any("hypothesis" in c for c in low):
+                header_cols = low
+                continue
+            header_cols = []
+        if not any(cells):
+            continue
+
+        def _col(names, idx):
+            if header_cols:
+                for i, h in enumerate(header_cols):
+                    if any(nm in h for nm in names) and i < len(cells):
+                        return cells[i]
+            return cells[idx] if idx < len(cells) else ""
+
+        hid = _col(("id",), 0)
+        hyp = _col(("hypothes",), 1)
+        ref = _col(("refut",), 2)
+        st = _col(("status",), 3)
+        if not (hid or hyp):
+            continue
+        rows.append({
+            "id": hid,
+            "hypothesis": hyp,
+            "refutes": ref,
+            "status": st,
+        })
+    return rows
+
+
 def _read_reports(project: Path, out_dir: Path, analyses: list[dict] = None, runs: list[dict] = None, raw: list[dict] = None, devices: list[dict] = None) -> tuple[list, dict]:
     """docs/reports/<name>/: markdown docs (text embedded), presentations, result figures, procedure-log graph. Read only."""
     root = project / "docs/reports"
@@ -857,6 +966,8 @@ def _read_reports(project: Path, out_dir: Path, analyses: list[dict] = None, run
             "title": title,
             "state": st.group(1) if st else "",
             "updated": up.group(1) if up else "",
+            "objective": _extract_report_objective(readme),
+            "hypotheses": _extract_report_hypotheses(readme),
             "docs": docs,
             "presentations": pres,
             "figures": figs,
@@ -1003,7 +1114,8 @@ def _write_previews(project: Path, out_dir: Path, data: dict) -> None:
 
 def collect(project: Path, out_file: Path) -> dict:
     out_dir = out_file.parent
-    title, state = _read_readme(project)
+    meta = inbox_collector.read_readme_meta(project)
+    title, state = meta["title"], meta["state"]
     prov_pages, prov_map = _read_provenance_pages(project, out_dir)
     flags_raw = _load_yaml(project / "docs/rstack/flags.yaml")
     flags = flags_raw.get("figures", {}) if isinstance(flags_raw.get("figures"), dict) else {}
@@ -1041,6 +1153,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "root": str(project.resolve()),
         "title": title,
         "state": state,
+        "aim": meta["aim"],
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "exit_gate": exit_gate,
         "tasks": tasks,
@@ -1066,6 +1179,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "device_registry": device_registry,
         "reports": reports,
         "report_docs": report_docs,
+        "resources": _read_resources_full(project),
         "dev_records": dev_records,
         "dev_meta": dev_meta,
         "custom_views": [v for v in _read_custom_views(project, out_file, out_dir) if not (devices and v["rel"] == "dashboard/index.html")],
@@ -1181,7 +1295,7 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         proj = Path(d) / "demo-project"
         (proj / "docs/rstack").mkdir(parents=True)
-        (proj / "README.md").write_text("# Demo Project\n\nstate: design\n")
+        (proj / "README.md").write_text("# Demo Project\n\nstate: design\n\n## Aim\n\nMeasure proton transport in PDA junctions.\n")
         (proj / "docs/rstack/README.md").write_text("- [x] Scope checked\n- [ ] Design locked\n")
         (proj / "docs/rstack/tasks.md").write_text("## Phase: design\n\n### Goal: Setup\n- [x] First task\n- [ ] Second task\n")
         (proj / "docs/rstack/decisions.tsv").write_text("ts\tphase\tdecision\twhy\tevidence\tresult\n2026-12-05\tdesign\tUse EIS\tDirect\tlog\topen\n")
@@ -1244,13 +1358,25 @@ def selftest():
         rep = proj / "docs/reports/demo-q"
         (rep / "procedure").mkdir(parents=True)
         (proj / "docs/reports/samples.yaml").write_text("devices:\n  gce-pda:\n    name: PDA on GCE\n    kind: electrode\n    used_in: [demo-q]\n")
-        (rep / "README.md").write_text("---\nstate: analysis\nupdated: 2026-12-05\n---\n# Demo Question\n\n## Objective\nTest linkage to analysis/eis/.\n")
+        (rep / "README.md").write_text(
+            "---\nstate: analysis\nupdated: 2026-12-05\n---\n# Demo Question\n\n"
+            "## Objective\nTest linkage to `analysis/eis/`.\n\n"
+            "## Hypotheses\n\n"
+            "| id | hypothesis | what would refute it | status |\n"
+            "|---|---|---|---|\n"
+            "| H1 | Protonic conduction dominates | Invariant `V_th` under `D2O` | frozen |\n"
+            "| | | | |\n"
+        )
         (rep / "samples.yaml").write_text("procedure_ref: ./procedure/main-sop.md\nremarks:\n  cv_characterization:\n    pattern: r.[<rate>]\n    analysis: analysis/eis/\n")
         (rep / "procedure/main-sop.md").write_text("# Procedure: Main SOP\n\n## E1: Calibration\nRun `cv.calibration` on `gce-pda`.\n\n## E2: Measurement\nRecord `cv.characterization` into `data/raw/2026-12-05/`.\n")
         (rep / "log.md").write_text("# Bench Log (2026-12-05)\n\n## Session: 2026-12-05 — Main run\n- Deviations from frozen SOP (`main-sop.md`): ran 15 cycles on `gce-pda`.\n- Raw data: `data/raw/2026-12-05/`.\n")
         rep_data = collect(proj, proj / "dashboard/rstack.html")
         assert any(r["device_id"] == "gce-pda" and r["kind"] == "electrode" and r["used_in"] == ["demo-q"] for r in rep_data["device_registry"]), rep_data["device_registry"]
         r0 = rep_data["reports"][0]
+        assert rep_data["aim"] == "Measure proton transport in PDA junctions.", rep_data["aim"]
+        assert r0["objective"] == "Test linkage to analysis/eis/.", r0["objective"]
+        assert r0["hypotheses"] == [{"id": "H1", "hypothesis": "Protonic conduction dominates", "refutes": "Invariant V_th under D2O", "status": "frozen"}], r0["hypotheses"]
+        assert set(rep_data["resources"]) == set(ALL_RES_SECTIONS), rep_data["resources"]
         assert len(r0["procedures"]) == 1 and len(r0["procedures"][0]["steps"]) == 2, r0["procedures"]
         assert len(r0["log_entries"]) == 1 and r0["log_entries"][0]["has_deviation"], r0["log_entries"]
         assert r0["log_entries"][0]["procedures"][0]["rel"] == "docs/reports/demo-q/procedure/main-sop.md", r0["log_entries"]
@@ -1258,9 +1384,20 @@ def selftest():
         assert {"report", "procedure", "log", "sample", "raw", "analysis"} <= g_kinds, g_kinds
         assert any(e["from"].startswith("proc:") and e["to"].startswith("log:") and e["kind"] == "deviation" for e in r0["graph"]["edges"]), r0["graph"]["edges"]
         # Front matter: declared links are explicit, an unavailable instrument in a planned procedure is a conflict
-        (proj / "docs/reports/resources.yaml").write_text("instruments:\n  - {id: keithley, name: Keithley 2400, status: unavailable, location: old lab, checked: 2026-12-01}\n  - {id: ps-1, name: Potentiostat, status: active, location: lab B, checked: 2026-12-01}\n")
+        (proj / "docs/reports/resources.yaml").write_text(
+            "instruments:\n  - {id: keithley, name: Keithley 2400, status: unavailable, location: old lab, checked: 2026-12-01}\n  - {id: ps-1, name: Potentiostat, status: active, location: lab B, checked: 2026-12-01}\n"
+            "materials:\n  - {id: wafer, name: Si/SiO2, status: active, checked: 2026-12-01}\n"
+            "chemicals:\n  - {id: da, name: Dopamine, kind: raw, status: active, expires: 2027-01-01}\n"
+            "substrates:\n  - {id: gce, name: Glassy carbon, status: active}\n"
+            "techniques:\n  - {id: cv, name: Cyclic voltammetry, tier: cheap, instrument: ps-1}\n"
+            "safety:\n  - PPE required\n"
+        )
         (rep / "procedure/main-sop.md").write_text("---\nkind: procedure\nreport: demo-q\nprocedure_id: main-sop\nstatus: planned\ninstrument_ids: [keithley, ps-1, ghost]\ndevice_ids: [gce-pda]\n---\n" + (rep / "procedure/main-sop.md").read_text())
-        g = collect(proj, proj / "dashboard/rstack.html")["reports"][0]["graph"]
+        rep_full = collect(proj, proj / "dashboard/rstack.html")
+        assert len(rep_full["resources"]["instruments"]) == 2
+        assert rep_full["resources"]["instruments"][0]["checked"] == "2026-12-01", rep_full["resources"]["instruments"]
+        assert rep_full["resources"]["safety"] == ["PPE required"]
+        g = rep_full["reports"][0]["graph"]
         ins = {n["label"]: n["status"] for n in g["nodes"] if n["kind"] == "instrument"}
         assert ins == {"keithley": "unavailable", "ps-1": "active", "ghost": "unknown"}, ins
         by = {(e["to"], e["kind"]): e["src"] for e in g["edges"] if e["from"].startswith("proc:")}
@@ -1363,15 +1500,19 @@ def selftest():
 
         ov_html = write_dashboard(proj, proj / "dashboard/rstack-ov.html").read_text()
         for expected in (
-            "Needs your input / approval",
+            "Review in Tasks → Needs You",
             "Verified runs awaiting approval",
-            "Open tasks",
-            "Backlog / extension ideas",
+            "Active Tasks",
+            "Extension Backlog",
+            "Devices & Conditions",
+            "Provenance",
             "pending_decisions",
             "open_todos",
             "unticked_runs",
             "docs/reports/samples.yaml",
             "demo-q/README.md",
+            '"aim":',
+            '"resources":',
         ):
             assert expected in ov_html, expected
 
@@ -1393,7 +1534,7 @@ def selftest():
         assert not check_view.core_problems(ov_html), check_view.core_problems(ov_html)
         ov_errs = []
         for hdr, body in check_view._parse_tokens(check_view._strip_non_css(ov_html)[0])[2]:
-            if ".ov-" in hdr:
+            if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-")):
                 check_view._check_decls(check_view._split_decls(body), hdr, ov_errs)
         assert not ov_errs, ov_errs
     print("selftest ok")
