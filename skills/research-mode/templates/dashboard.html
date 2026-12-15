@@ -229,6 +229,17 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .idea-hyp-row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font-size:13.5px}
 .res-sec{margin:18px 0 10px}
 .res-list{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px}
+.wr-ov-item{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;margin-right:8px}
+.wr-list{display:grid;gap:14px;margin:8px 0 20px}
+.wr-card{padding:14px 16px;border-radius:6px;background:var(--bg);box-shadow:var(--ring);display:grid;gap:10px}
+.wr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wr-title{font-size:16px;font-weight:700;color:var(--ink)}
+.wr-work{font-size:15px;font-weight:600;color:var(--ink)}
+.wr-meta{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:13.5px;color:var(--ink2)}
+.wr-gates{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wr-gate{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:1px 8px;font-size:12.5px;line-height:20px;background:var(--callout);color:var(--ink2);border:1px solid var(--line)}
+.wr-gate.ok{background:var(--green);color:var(--ink);border-color:var(--line)}
+.wr-gate .i{width:13px;height:13px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1000px){
@@ -241,7 +252,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select{min-height:44px} .btn.sm{height:44px}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
-  .pv a,.pv .clk,.lk,.ov-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
+  .pv a,.pv .clk,.lk,.ov-card a[data-go],.wr-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
   .cb::after{inset:-14px} .todo.clk{align-items:center} .cb{margin-top:0}
   summary{min-height:44px} .rowlink{display:block;min-height:44px}
   td a:not(.rowlink){display:inline-block;padding:15px 0}
@@ -288,6 +299,7 @@ const ICONS = {
   clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', link:'<path d="M10 14L20 4M14 4h6v6M18 14v6H4V6h6"/>',
   term:'<path d="M4 6l6 6-6 6M12 19h8"/>', grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>', book:'<path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', slides:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/>', log:'<path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/>', chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', back:'<path d="M15 6l-6 6 6 6"/>', rows:'<path d="M4 6h16M4 12h16M4 18h16"/>', path:'<path d="M9 3L7 21M17 3l-2 18"/>', puzzle:'<path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-3a2 2 0 1 1 0-4z"/>',
+  pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -308,6 +320,16 @@ function statColor(s){ s=(s||"").toLowerCase();
   return "gray"; }
 const tag = (text, color) => `<span class="tag t-${color}">${esc(text)}</span>`;
 const status = s => `<span class="tag dot t-${statColor(s)}">${esc(s || "no run")}</span>`;
+const WRITING_STATUS_COLOR = {
+  preparing:"gray", drafting:"blue", critique:"orange", submitted:"purple",
+  "under-review":"blue", "major-revision":"yellow", "minor-revision":"yellow",
+  accepted:"green", published:"green", rejected:"red", withdrawn:"gray",
+};
+function writingStatusTag(s){
+  const k = String(s || "").toLowerCase();
+  const c = WRITING_STATUS_COLOR[k] || statColor(k);
+  return `<span class="tag dot t-${c}">${esc(s || "untracked")}</span>`;
+}
 
 /* ---- derived indexes ---- */
 const FIGS = D.figures.slice().sort((a,b)=>a.key.localeCompare(b.key));
@@ -444,6 +466,7 @@ function renderLeft(){
 
   const curTasks = route.kind === "tasks" ? ' aria-current="true"' : "";
   const curIdeas = route.kind === "ideas" ? ' aria-current="true"' : "";
+  const curWriting = (route.kind === "writing" && !route.id) ? ' aria-current="true"' : "";
   const curReports = route.kind === "reports" ? ' aria-current="true"' : "";
   const curLabDev = (route.kind === "devices" || (route.kind === "lab" && (!route.id || route.id === "devices"))) ? ' aria-current="true"' : "";
   const curLabRes = (route.kind === "lab" && route.id === "resources") ? ' aria-current="true"' : "";
@@ -456,7 +479,12 @@ function renderLeft(){
    <label class="srch">${ic("search")}<input id="q" type="search" placeholder="Search  ( / )" aria-label="Search" value="${esc(query)}"></label>
    ${item("home:","home","Overview",null,0,cur("home",""))}
    ${item("tasks:","check","Tasks",tasksN,0,curTasks)}
-   ${item("ideas:","info","Ideas",ideasN,0,curIdeas)}`;
+   ${item("ideas:","info","Ideas",ideasN,0,curIdeas)}
+   ${item("writing:","pen","Writing",(D.writing||[]).length,0,curWriting)}`;
+  if(route.kind === "writing" || q){
+    const ws = (D.writing || []).filter(w => !q || (w.piece + " " + w.folder + " " + w.title + " " + w.current_venue + " " + w.status).toLowerCase().includes(q));
+    h += ws.map(w => item("writing:"+w.folder,"file",w.piece,w.rounds.length||null,1,cur("writing",w.folder))).join("");
+  }
 
   h += `<button class="sec" data-go="reports:"${curReports}><span>Reports</span><span>${D.reports.length}</span></button>`;
   h += D.reports.map(r => item("report:"+r.name,"book",r.name,r.docs.length,0,cur("report",r.name))).join("");
@@ -518,7 +546,7 @@ function renderLeft(){
   if(keep){ const i = $("#q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
 $("#left").addEventListener("click", e => { const m = e.target.closest("[data-m]"); if(m){ const k = m.dataset.m; openM.has(k) ? openM.delete(k) : openM.add(k); store.set("openM",[...openM]); renderLeft(); return; } const g = e.target.closest("[data-g]"); if(!g) return; const k=g.dataset.g; if(openG.has(k) && route.kind==="group" && route.id===k) openG.delete(k); else openG.add(k); store.set("open",[...openG]); renderLeft(); });
-$("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["tasks","ideas","reports","lab","provenance","decisions","date","figs","runs","analyses","group","rawlist","devices","device"].includes(route.kind)) renderCenter(); });
+$("#left").addEventListener("input", e => { if(e.target.id!=="q") return; query = e.target.value.trim(); renderLeft(); if(["tasks","ideas","writing","reports","lab","provenance","decisions","date","figs","runs","analyses","group","rawlist","devices","device"].includes(route.kind)) renderCenter(); });
 
 /* ---- panel 2: building blocks ---- */
 const bar = (...parts) => `<div class="phead"><button class="ghost" id="tgL" aria-label="Explorer" aria-controls="left" aria-expanded="${!document.body.classList.contains("no-left")}">${ic("left")}</button><button class="ghost" id="back" aria-label="Go back" title="Back">${ic("back")}</button>${parts.map((p,i)=>{const [label,to]=Array.isArray(p)?p:[p,""], far = i < parts.length-2 ? " far" : ""; return (i?`<span class="sep${i<=parts.length-2?" far":""}" aria-hidden="true">/</span>`:"")+(to?`<button class="crumb${far}" data-go="${esc(to)}" title="${esc(label)}">${esc(label)}</button>`:`<span class="crumb cur" aria-current="page" title="${esc(label)}">${esc(label)}</span>`)}).join("")}<span class="grow"></span><span class="clk" data-go="home:" title="Project state">${tag(D.state, PHASE_COLOR[D.state]||"gray")}</span><button class="ghost" id="tgR" aria-label="Details" aria-controls="right" aria-expanded="${!document.body.classList.contains("no-right")}">${ic("right")}</button></div>`;
@@ -599,12 +627,21 @@ function vHome(){
     ? `<div class="ov-list">${actItems.map(it => `<a class="ov-row" data-go="${esc(it.go)}"><div class="ov-row-main"><span class="ov-row-title">${esc(it.title)}</span><span class="ov-row-sub">${esc(it.sub)}</span></div><div class="ov-row-meta">${tag(it.kind, it.kColor)}<span class="meta mono">${esc(it.when)}</span></div></a>`).join("")}</div>`
     : `<p class="meta">No recent decisions or runs recorded yet.</p>`;
 
+  const writings = D.writing || [];
+  const wrHtml = writings.length
+    ? writings.slice(0, 3).map(w => {
+        const sub = [w.article_type, w.current_venue].filter(Boolean).join(" · ");
+        return `<span class="wr-ov-item"><a data-go="writing:${esc(w.folder)}">${esc(w.piece)}</a>${writingStatusTag(w.status)}${sub ? `<span class="meta">${esc(sub)}</span>` : ""}</span>`;
+      }).join("") + (writings.length > 3 ? `<a class="meta" data-go="writing:">+${writings.length - 3} more</a>` : "")
+    : `<a data-go="writing:">none yet</a>`;
+
   return bar("Overview") + `<div class="page">${head("flask", D.title,
     prop("state","State",phases) +
     prop("chart","Analyses",`<a data-go="provenance:analyses">${pl(D.analyses.length,"analysis","analyses")}</a>`) +
     prop("image","Figures",`<a data-go="figs:">${pl(FIGS.length,"figure","figures")}</a>`) +
     prop("branch","Runs",`<a data-go="provenance:runs">${ver} of ${LR.length} verified</a>`) +
-    prop("lock","Raw folders",`<a data-go="lab:raw">${sealed} of ${D.raw.length} sealed</a>`))}
+    prop("lock","Raw folders",`<a data-go="lab:raw">${sealed} of ${D.raw.length} sealed</a>`) +
+    prop("pen","Manuscripts",wrHtml))}
    ${D.aim ? `<p class="ov-aim">${esc(D.aim)}</p>` : ""}
    ${nyStrip}
    <h2>Active Reports ${repLink ? `<small>${repLink}</small>` : ""}</h2>
@@ -759,6 +796,121 @@ function vIdeas(){
     ${closedReps.length ? `<details style="margin-top:10px"><summary>${ic("chev").replace('class="i"','class="i chev"')}Closed reports <span class="meta mono">${closedReps.length}</span></summary><div class="kids"><div class="ov-list">${closedReps.map(renderRepCard).join("")}</div></div></details>` : ""}
     <h2>Extension Backlog <small>${bs.length ? pl(bs.length,"brainstorm","brainstorms") : ""}${bs.length && bgoals.length ? " · " : ""}${bgoals.length ? pl(bgoals.length,"goal","goals") : ""}</small></h2>
     ${(bs.length || bgoals.length) ? bsHtml + gHtml : `<p class="meta">No brainstorm notes or backlog goals recorded yet.</p>`}</div>`;
+}
+
+function writingGatesHtml(w){
+  const g = w.gates || {};
+  const list = [
+    ["report-approved", g.report_approved],
+    ...(g.draft_ready ? [["draft-ready", g.draft_ready]] : []),
+    ["critique-passed", g.critique_passed],
+    ["reconcile-passed", g.reconcile_passed],
+    ...(g.packaged ? [["packaged", g.packaged]] : []),
+  ];
+  const anyGate = list.some(([, v]) => Boolean(v));
+  if(!w.has_target && !anyGate){
+    return `<p class="meta">No writing gates recorded yet.</p>`;
+  }
+  return `<div class="wr-gates">${list.map(([label, val]) =>
+    val
+      ? `<span class="wr-gate ok">${ic("check")}<span>${esc(label)}</span><span class="mono">${esc(val)}</span></span>`
+      : `<span class="wr-gate"><span>${esc(label)}</span></span>`
+  ).join("")}</div>`;
+}
+
+function writingRoundsHtml(w){
+  const rounds = w.rounds || [];
+  if(!rounds.length) return `<p class="meta">No submission rounds recorded yet.</p>`;
+  return `<div class="tbl rt"><table><thead><tr><th>Round</th><th>Venue</th><th class="hid1">Manuscript ID</th><th class="hid1">Submitted</th><th class="hid2">Decision</th><th>Outcome</th><th class="hid2">Crate</th><th class="hid2">Notes</th></tr></thead><tbody>${rounds.map((r, idx) => {
+    const sub1Bits = [r.manuscript_id ? `<span class="mono">${esc(r.manuscript_id)}</span>` : "", r.submitted ? `<span class="mono">${esc(r.submitted)}</span>` : ""].filter(Boolean);
+    const sub2Bits = [
+      r.decision_date ? `Decision: <span class="mono">${esc(r.decision_date)}</span>` : "",
+      r.crate ? `Crate: <span class="mono">${esc(r.crate)}</span>` : "",
+      r.notes ? esc(r.notes) : "",
+    ].filter(Boolean);
+    return `<tr><td class="num">${idx + 1}</td><td class="title">${esc(r.venue || "—")}${sub1Bits.length ? `<div class="sub1">${sub1Bits.join(" · ")}</div>` : ""}${sub2Bits.length ? `<div class="sub2">${sub2Bits.join(" · ")}</div>` : ""}</td><td class="mono hid1">${esc(r.manuscript_id || "—")}</td><td class="mono hid1">${esc(r.submitted || "—")}</td><td class="mono hid2">${esc(r.decision_date || "—")}</td><td>${r.outcome ? writingStatusTag(r.outcome) : `<span class="meta">—</span>`}</td><td class="mono hid2">${esc(r.crate || "—")}</td><td class="muted hid2">${esc(r.notes || "—")}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function writingPieceHtml(w, focused){
+  const hasRep = w.report && D.reports.some(r => r.name === w.report);
+  const repHtml = w.report ? (hasRep ? `<a data-go="report:${esc(w.report)}">${esc(w.report)}</a>` : esc(w.report)) : "";
+  const docLinks = [
+    w.submissions_rel && D.extra_docs?.[w.submissions_rel] != null ? `<a data-go="doc:${esc(w.submissions_rel)}">submissions.yaml</a>` : "",
+    w.target_rel && D.extra_docs?.[w.target_rel] != null ? `<a data-go="doc:${esc(w.target_rel)}">target.md</a>` : "",
+  ].filter(Boolean);
+  const badges = [
+    w.has_sources_lock ? tag("sources.lock.yaml", "green") : "",
+    w.has_crate ? tag("RO-Crate", "green") : "",
+  ].filter(Boolean).join(" ");
+  const f = w.findings || {};
+  const fTotal = (f.open || 0) + (f.fixed || 0) + (f.rejected || 0);
+  const fHtml = fTotal
+    ? `<div class="wr-meta"><span>Findings: <b>${f.open || 0}</b> open${f.blocks ? ` (${f.blocks} blocking)` : ""} · ${f.fixed || 0} fixed · ${f.rejected || 0} rejected</span></div>`
+    : "";
+  const metaBits = [
+    `<span class="mono">docs/writing/${esc(w.folder)}/</span>`,
+    repHtml ? `Report: ${repHtml}` : "",
+    docLinks.length ? docLinks.join(" · ") : "",
+  ].filter(Boolean);
+  if(focused){
+    return (w.key_message ? `<p class="lead">${esc(w.key_message)}</p>` : "") +
+      (badges ? `<div class="row" style="margin:8px 0">${badges}</div>` : "") +
+      fHtml +
+      `<h2>Writing gates</h2>${writingGatesHtml(w)}` +
+      `<h2>Submission rounds <small>${(w.rounds || []).length}</small></h2>${writingRoundsHtml(w)}`;
+  }
+  return `<div class="wr-card">
+    <div class="wr-head">
+      <a class="wr-title" data-go="writing:${esc(w.folder)}">${esc(w.piece)}</a>
+      ${writingStatusTag(w.status)}
+      ${w.article_type ? tag(w.article_type, "blue") : ""}
+      ${w.current_venue ? `<span class="meta">${esc(w.current_venue)}</span>` : ""}
+      ${w.legacy_folder ? tag("legacy folder", "yellow") : ""}
+      ${badges}
+    </div>
+    ${w.title ? `<div class="wr-work">${esc(w.title)}</div>` : ""}
+    <div class="wr-meta">${metaBits.map(b => `<span>${b}</span>`).join("")}</div>
+    ${fHtml}
+    ${writingGatesHtml(w)}
+    ${writingRoundsHtml(w)}
+  </div>`;
+}
+
+function vWriting(){
+  const all = D.writing || [];
+  if(route.id){
+    const w = all.find(x => x.folder === route.id || x.piece === route.id);
+    if(!w) return notFound();
+    const hasRep = w.report && D.reports.some(r => r.name === w.report);
+    const repVal = w.report ? (hasRep ? `<a data-go="report:${esc(w.report)}">${esc(w.report)}</a>` : esc(w.report)) : `<span class="meta">—</span>`;
+    const docLinks = [
+      w.submissions_rel && D.extra_docs?.[w.submissions_rel] != null ? `<a data-go="doc:${esc(w.submissions_rel)}">submissions.yaml</a>` : "",
+      w.target_rel && D.extra_docs?.[w.target_rel] != null ? `<a data-go="doc:${esc(w.target_rel)}">target.md</a>` : "",
+    ].filter(Boolean).join(" · ");
+    const props =
+      prop("state", "Status", `${writingStatusTag(w.status)}${w.legacy_folder ? " " + tag("legacy folder", "yellow") : ""}`) +
+      (w.article_type ? prop("info", "Article type", tag(w.article_type, "blue")) : "") +
+      (w.current_venue ? prop("book", "Current venue", esc(w.current_venue)) : "") +
+      (w.title ? prop("file", "Working title", esc(w.title)) : "") +
+      prop("path", "Folder", `<span class="mono">docs/writing/${esc(w.folder)}/</span>`) +
+      prop("book", "Report", repVal) +
+      (docLinks ? prop("link", "Files", docLinks) : "");
+    return bar(["Overview","home:"], ["Writing","writing:"], w.piece) +
+      `<div class="page"><div class="row" style="margin-bottom:10px"><button class="btn" data-go="writing:">${ic("back")}All pieces</button></div>${head("pen", w.piece, props)}${writingPieceHtml(w, true)}</div>`;
+  }
+  const q = query.toLowerCase();
+  const rows = all.filter(w => !q || [w.piece, w.folder, w.title, w.current_venue, w.article_type, w.status, w.report, w.key_message, ...(w.rounds||[]).map(r => r.venue + " " + r.manuscript_id + " " + r.outcome)].join(" ").toLowerCase().includes(q));
+  const totalRounds = all.reduce((n, w) => n + (w.rounds || []).length, 0);
+  const body = rows.length
+    ? `<div class="wr-list">${rows.map(w => writingPieceHtml(w, false)).join("")}</div>`
+    : `<p class="meta">${q ? "No manuscripts match your search." : "No manuscripts in docs/writing/ yet."}</p>`;
+  return bar(["Overview","home:"], "Writing") +
+    `<div class="page">${head("pen", "Writing",
+      prop("hash", "Pieces", `${rows.length} of ${all.length} (${pl(totalRounds, "submission round", "submission rounds")})`) +
+      prop("info", "Source", "docs/writing/ and docs/rstack/writing/"))}
+      <h2>Manuscripts <small>${rows.length}</small></h2>
+      ${body}</div>`;
 }
 
 /* ---- devices (native custom view) ---- */
@@ -1491,6 +1643,16 @@ function vDoc(){
     const meta = inp ? `<div class="row" style="margin-bottom:14px">${inp.kind?tag(inp.kind,"blue"):""}${inp.created?`<span class="meta mono">${esc(inp.created)}</span>`:""}${inp.unconfirmed?tag("unconfirmed","yellow"):(inp.confirmed?tag("confirmed: "+inp.confirmed,"green"):"")}${inp.report?`<button class="chip" data-go="report:${esc(inp.report)}">${esc(inp.report)}</button>`:""}</div>` : "";
     return bar(["Overview","home:"], isBs ? ["Ideas","ideas:"] : ["Tasks","tasks:needs"], title) + `<div class="page">${meta}${mdDoc(t, route.id)}</div>`;
   }
+  if(route.id.startsWith("docs/writing/") || route.id.startsWith("docs/rstack/writing/")){
+    const fname = route.id.split("/").pop();
+    const w = (D.writing || []).find(x =>
+      x.submissions_rel === route.id || x.target_rel === route.id ||
+      route.id.startsWith("docs/writing/" + x.folder + "/") ||
+      (x.ctl_folder && route.id.startsWith("docs/rstack/writing/" + x.ctl_folder + "/"))
+    );
+    const crumbs = w ? [["Overview","home:"], ["Writing","writing:"], [w.piece,"writing:"+w.folder], fname] : [["Overview","home:"], ["Writing","writing:"], fname];
+    return bar(...crumbs) + `<div class="page">${head("file",fname,prop("path","Path",`<span class="mono">${esc(route.id)}</span>`) + (w ? prop("pen","Piece",`<a data-go="writing:${esc(w.folder)}">${esc(w.piece)}</a>`) : ""), true)}<pre class="code">${esc(t)}</pre></div>`;
+  }
   if(route.id === "docs/reports/resources.yaml" || route.id === "docs/reports/samples.yaml"){
     const fname = route.id.split("/").pop();
     const parent = route.id === "docs/reports/resources.yaml" ? ["Lab","lab:resources"] : ["Lab","lab:devices"];
@@ -1763,6 +1925,30 @@ function renderRight(){
     h = (need.length ? `<p class="meta">Loading preview…</p>` : paths.length ? plotHTML(items, {log:/_iv\./i.test(paths[0]), hi: hv && base.includes(hv) && base.length>1 ? hv : ""}) : `<p class="meta">No file selected.</p>`) +
       `<h3>Device</h3><dl>${kv("Id",esc(d.id))}${kv("Junctions with data",`${Object.keys(d.cells||{}).length} of ${d.rows*d.cols}`)}${kv("Overlaid",`${base.length} file${base.length===1?"":"s"}`)}</dl>` +
       (paths.length ? `<div class="stack"><button class="btn" data-go="raw:${esc(paths[0])}">${ic("file")}Open file page</button><button class="btn" data-cp="${esc(paths[0])}">${ic("copy")}Copy project path</button></div>` : ""); } }
+  else if(route.kind==="writing" || (route.kind==="doc" && (route.id.startsWith("docs/writing/") || route.id.startsWith("docs/rstack/writing/")))){
+    const ws = D.writing || [];
+    const w = route.kind==="writing"
+      ? ws.find(x => x.folder === route.id || x.piece === route.id)
+      : ws.find(x => x.submissions_rel === route.id || x.target_rel === route.id || route.id.startsWith("docs/writing/" + x.folder + "/") || (x.ctl_folder && route.id.startsWith("docs/rstack/writing/" + x.ctl_folder + "/")));
+    if(w){
+      title = "Manuscript";
+      const g = w.gates || {};
+      const hasRep = w.report && D.reports.some(r => r.name === w.report);
+      const repVal = w.report ? (hasRep ? `<button class="lk" data-go="report:${esc(w.report)}">${esc(w.report)}</button>` : esc(w.report)) : `<span class="muted">none</span>`;
+      const f = w.findings || {};
+      h = `<h3>${esc(w.piece)}</h3><dl>${kv("Status",writingStatusTag(w.status))}${kv("Venue",esc(w.current_venue||"—"))}${kv("Type",esc(w.article_type||"—"))}${kv("Stage",w.stage?tag(w.stage,"gray"):"—")}${kv("Report",repVal)}${kv("Rounds",String((w.rounds||[]).length))}</dl>` +
+        `<h3>Gates</h3><dl>${kv("report-approved",esc(g.report_approved||"pending"))}${kv("draft-ready",esc(g.draft_ready||"pending"))}${kv("critique-passed",esc(g.critique_passed||"pending"))}${kv("reconcile-passed",esc(g.reconcile_passed||"pending"))}${kv("packaged",esc(g.packaged||"pending"))}</dl>` +
+        ((f.open || f.fixed || f.rejected) ? `<h3>Findings</h3><dl>${kv("Open",`${f.open||0}${f.blocks?` (${f.blocks} block)`:""}`)}${kv("Fixed",String(f.fixed||0))}${kv("Rejected",String(f.rejected||0))}</dl>` : "") +
+        `<h3>Files</h3><div class="stack">${w.submissions_rel?`<button class="lk" data-go="doc:${esc(w.submissions_rel)}">submissions.yaml</button>`:""}${w.target_rel?`<button class="lk" data-go="doc:${esc(w.target_rel)}">target.md</button>`:""}${w.has_sources_lock?tag("sources.lock.yaml","green"):""}${w.has_crate?tag("RO-Crate","green"):""}</div>`;
+    } else {
+      title = "Writing";
+      const totalRounds = ws.reduce((n, x) => n + (x.rounds || []).length, 0);
+      const legCount = ws.filter(x => x.legacy_folder).length;
+      const pkgCount = ws.filter(x => x.has_crate || x.gates?.packaged).length;
+      h = `<h3>Manuscripts</h3><dl>${kv("Pieces",String(ws.length))}${kv("Rounds",String(totalRounds))}${kv("Packaged",String(pkgCount))}${legCount?kv("Legacy folders",String(legCount)):""}</dl>` +
+        (ws.length ? `<h3>Pieces</h3><div class="stack">${ws.map(x => `<div><button class="lk" data-go="writing:${esc(x.folder)}">${esc(x.piece)}</button> ${writingStatusTag(x.status)}</div>`).join("")}</div>` : `<p class="meta">No manuscripts in docs/writing/ yet.</p>`);
+    }
+  }
   else h = selTask ? taskHTML(taskOf(selTask)) : gateHTML();
   h = h.replace(/<(\/?)h3>/g, "<$1h2>");
   $("#right").innerHTML = `<div class="phead"><span class="grow">${esc(title)}</span><button class="ghost" id="tgR2" aria-label="Collapse details" aria-controls="right" title="Collapse details">${ic("right")}</button></div><div class="rbody">${h}</div>`;
@@ -1788,6 +1974,7 @@ function renderCenter(){
     home:vHome,
     tasks:vTasks,
     ideas:vIdeas,
+    writing:vWriting,
     reports:vReports,
     report:vReport,
     lab:()=>vLab(),

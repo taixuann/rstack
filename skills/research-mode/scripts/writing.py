@@ -75,6 +75,14 @@ def init(project, piece, kind):
         tpl = Path(__file__).resolve().parents[1] / "templates/writing/target.md"
         t.write_text(tpl.read_text())
         set_keys(t, piece=f'"{piece}"', kind=kind)
+    if kind == "paper":
+        sub = text / "submissions.yaml"
+        if not sub.exists():
+            tpl_sub = Path(__file__).resolve().parents[1] / "templates/writing/submissions.yaml"
+            raw = tpl_sub.read_text()
+            raw = re.sub(r'^(piece:\s*)"[^"]*"', lambda m: f'{m.group(1)}"{piece}"', raw, count=1, flags=re.M)
+            raw = re.sub(r'^(status:\s*)"[^"]*"', lambda m: f'{m.group(1)}"preparing"', raw, count=1, flags=re.M)
+            sub.write_text(raw)
     return f"created {ctl} and {text}; report: set `report` in target.md to the folder under docs/reports/"
 
 
@@ -270,6 +278,16 @@ def selftest():
         assert "CHANGED since approval" in status(p, "demo-paper")[1]
         gate(p, "demo-paper", "back-to-prepare", True)
         assert nc.front(t)["stage"] == "prepare" and "report_hashes" not in nc.front(t)
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "p"
+        p.mkdir()
+        init(p, "volatile-pda-comm", "paper")
+        sub = p / "docs/writing/volatile-pda-comm/submissions.yaml"
+        assert sub.is_file(), "paper init must seed submissions.yaml"
+        loaded = nc.yaml.safe_load(sub.read_text())
+        assert loaded["piece"] == "volatile-pda-comm" and loaded["status"] == "preparing", loaded
+        init(p, "demo-slides", "slides")
+        assert not (p / "docs/reports/demo-slides/presentation/demo-slides/submissions.yaml").exists()
     print("selftest ok")
 
 
