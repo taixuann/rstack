@@ -100,7 +100,7 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .dot.t-green::before{background:var(--ok)}.dot.t-yellow::before{background:var(--warn)}.dot.t-red::before{background:var(--bad)}
 .btn{border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:0 10px;height:30px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:7px}
 .btn:hover{background:var(--hover)} .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.chip{border:1px solid var(--line);border-radius:6px;padding:0 10px;height:26px;font-size:13px;background:var(--bg);display:inline-flex;align-items:center} .chip:hover{background:var(--hover)} .chip.on{background:var(--sel);color:var(--ink);border-color:var(--line2);font-weight:650}
+.chip{border:1px solid var(--line);border-radius:6px;padding:0 10px;height:26px;font-size:13px;background:var(--bg);display:inline-flex;align-items:center;gap:6px} .chip:hover{background:var(--hover)} .chip.on{background:var(--sel);color:var(--ink);border-color:var(--line2);font-weight:650}
 .opt{cursor:pointer;border:0;font:inherit;font-size:13px;font-weight:500} .opt.on{box-shadow:0 0 0 2px var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
@@ -114,9 +114,9 @@ h3{margin:20px 0 6px;font-size:15px;font-weight:700}
 .cb::after{content:"";position:absolute;inset:-4px}
 .tt{border:0;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .todo.clk{cursor:pointer;border-radius:4px;padding:3px 6px;margin:0 -6px} .todo.clk:hover,.todo.sel{background:var(--hover)}
-.fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:270px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink)} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto 26px;align-items:center;gap:8px;min-height:32px;padding:0 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{border-color:transparent;background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{border-color:var(--line2);background:var(--bg);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} .jcard{margin:14px 0 8px;padding:8px 12px} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:16px 0 10px;padding:14px;border-radius:8px;background:#fafaf8} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:#000} .fld{width:100%;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;background:#fff;color:#000} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:#000} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:#fafaf8;cursor:pointer} .dcard:hover{background:#f1f1ee} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:#000;stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0} .dtxt b{color:#000;font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:#000;stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:#000;stroke-width:2.8}
+.fbtn{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 8px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:13px;color:var(--ink)} .fbtn:hover{background:var(--hover)} .fbtn b{font-weight:650} .fbtn .dn{width:13px;height:13px;transform:rotate(90deg);opacity:.6} .dd{position:relative} .ddm{position:absolute;z-index:20;top:30px;left:0;min-width:270px;padding:4px;background:var(--bg);border:1px solid var(--line2);border-radius:8px;box-shadow:var(--ring)} .ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;font-size:13.5px;color:var(--ink)} .ddi:hover{background:var(--hover)} .ddi.on{font-weight:650} .ddi .ck{width:16px;height:16px;display:inline-flex} .ddi .ck .i{width:14px;height:14px} .fk{min-width:44px} .frows{display:flex;flex-direction:column;margin:0 0 6px} .frow{display:grid;grid-template-columns:48px 112px 62px minmax(0,1fr) auto 26px;align-items:center;gap:8px;min-height:32px;padding:0 6px;border-radius:5px;cursor:pointer;font-size:13.5px} .frow:hover{background:var(--hover)} .frow.on{background:var(--sel)} .frow .fck{display:inline-flex;align-items:center;gap:5px} .frow .cb{width:16px;height:16px;margin:0;border-width:1.4px;border-radius:4px} .frow .cb .i{width:12px;height:12px} .frow .sw{margin:0;width:8px;height:8px} .frow .fc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .frow .fr{display:inline-flex;gap:4px} .frow .fo{opacity:.35} .frow:hover .fo{opacity:1} .grp{margin:2px 0} .grp>summary{gap:8px;padding:5px 4px;font-weight:600;border-radius:5px} .grp>summary:hover{background:var(--hover)} .grp .gt{font-size:14px;font-weight:650;color:var(--ink)} .grp .gn{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums} .grp>summary .i.chev{width:14px;height:14px;opacity:.6} .grp .kids{margin:0 0 4px 9px;padding-left:10px;border-left:1px solid var(--line)} .grp>.frows{margin-left:9px;padding-left:10px;border-left:1px solid var(--line)} .ovb{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap} .ovb:hover{background:var(--hover)} .ovb .i{width:14px;height:14px} .grp>summary .ovb{margin-left:auto} .ovb.quiet{border-color:transparent;background:transparent;color:var(--ink2);height:24px;font-size:12.5px;padding:0 8px} .grp>summary:hover .ovb.quiet,.ovb.quiet:hover,.ovb.quiet:focus-visible{border-color:var(--line2);background:var(--bg);color:var(--ink)} .ovstate{display:inline-flex;align-items:center;gap:3px;margin-right:6px} .ovstate .sw{margin:0 1px 0 0} .xsec>summary,.jcard>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:6px 2px;list-style:none} .xsec>summary::-webkit-details-marker,.jcard>summary::-webkit-details-marker{display:none} .xsec>summary .gt{font-weight:650;font-size:17px;color:var(--ink)} .jcard>summary .gt{font-weight:650;font-size:14px;color:var(--ink)} .jcard{margin:14px 0 8px;padding:8px 12px} details[open]>summary .chev{transform:rotate(90deg)} .xsec{margin:10px 0 18px} .xtop{margin-top:8px} .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline} .legend2{margin-top:8px;gap:12px;font-size:12px;color:var(--ink2)} .jcard{margin:16px 0 10px;padding:14px;border-radius:8px;background:var(--callout)} .fl{display:block;margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--ink)} .fld{width:100%;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;background:var(--bg);color:var(--ink)} .fld.sm{width:auto;padding:4px 8px} .fbar{margin:8px 0;align-items:center} .grp{margin:6px 0} .grp>summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 2px;list-style:none} .grp>summary::-webkit-details-marker{display:none} .grp .gt{font-weight:600;color:var(--ink)} .grp .kids{margin-left:14px} .btn.sm{padding:2px 10px;height:24px;font-size:12px;margin-left:auto} .grow{flex:1} .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:8px 0 22px} .dcard{display:flex;gap:14px;align-items:center;padding:12px;border-radius:8px;background:var(--callout);cursor:pointer} .dcard:hover{background:var(--hover)} .dcard.sel{box-shadow:0 0 0 2px var(--ink)} .dmini{flex:none;width:74px} .mini{width:100%;height:auto;display:block} .mini rect{cursor:pointer} .mini rect:hover{stroke:var(--ink);stroke-width:1.5} .dtxt{display:flex;flex-direction:column;gap:2px;min-width:0} .dtxt b{color:var(--ink);font-size:15px} .sib{margin:0 0 14px;flex-wrap:wrap} .xtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:start;margin:4px 0 30px} .xb{width:100%;max-width:340px;height:auto;display:block} .xcell{cursor:pointer} .xcell:hover rect{stroke:var(--ink);stroke-width:2} .xcell:focus{outline:none} .xcell:focus rect{stroke:var(--ink);stroke-width:2.8}
 .xbar{display:grid;gap:5px;margin:12px 0;max-width:520px} .cell{height:40px;border-radius:4px;border:0;background:var(--hover);font-size:12px;color:var(--ink)} .cell:hover{border-color:var(--ink)} .cell.sel{outline:2px solid var(--ink);outline-offset:1px}
-.scrolled>.phead{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.scrolled>.phead{box-shadow:var(--ring)}
 .plot{margin-top:6px} .plot svg{width:100%;height:auto;display:block;background:#fff;border-radius:4px;font-family:Arial,Helvetica,sans-serif}
 .axsel{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--ink2)} .axsel label{display:flex;align-items:center;gap:6px} .axsel select{min-width:0;max-width:100%;border:1px solid var(--line2);background:var(--bg);border-radius:4px;padding:2px 4px}
 .legend{display:grid;gap:3px;margin-top:8px;font-size:12px;color:var(--ink2)} .legend i{display:inline-block;width:14px;height:2px;margin-right:6px;vertical-align:middle}
@@ -125,11 +125,19 @@ tr.selrow td{background:var(--sel)}
 .doc p{margin:8px 0;line-height:1.6} .doc .li{margin:3px 0;line-height:1.55} .doc .bul{display:inline-block;width:18px;margin-left:-18px;color:var(--ink2)} .doc blockquote{margin:10px 0;padding:2px 14px;background:var(--callout);border-radius:6px}
 .doc .tbl{max-height:none;margin:10px 0} .doc th{white-space:normal;vertical-align:bottom} .doc code{font-family:var(--mono);font-size:.9em;background:var(--hover);border-radius:3px;padding:0 4px}
 .rcw{border:1px solid var(--line2);border-radius:6px;background:var(--bg);margin:12px 0 18px;overflow:hidden}
+.rcw.expanded{position:fixed;inset:16px;z-index:40;margin:0;border:1px solid var(--ink);display:flex;flex-direction:column;background:var(--bg)}
+.rcw.expanded .rcstage{flex:1;min-height:0;height:auto!important}
+.rcw.expanded .rc-resize{display:none}
+.rcw.expanded .rcinsp{max-height:36vh;overflow:auto}
 .rcbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--side);border-bottom:1px solid var(--line)}
 .rcstage{position:relative;width:100%;height:420px;background:var(--bg);touch-action:none}
 .rcstage canvas{display:block;width:100%;height:100%;cursor:grab}
 .rcstage canvas.grabbing{cursor:grabbing}
 .rcstage canvas.ptr{cursor:pointer}
+.rc-resize{height:10px;background:var(--side);border-top:1px solid var(--line);cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none}
+.rc-resize::after{content:"";width:36px;height:2px;border-radius:99px;background:var(--line2)}
+.rc-resize:hover,.rc-resize.drag{background:var(--hover)}
+.rc-resize:hover::after,.rc-resize.drag::after{background:var(--ink)}
 .rcleg{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);background:var(--side);font-size:12px;color:var(--ink2)}
 .rcdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid var(--line2)}
 .rcinsp{padding:12px 14px;border-top:1px solid var(--line2);background:var(--bg)}
@@ -143,8 +151,8 @@ tr.selrow td{background:var(--sel)}
 .rckb .row{margin-top:6px}
 .rclinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .rclinks .chip{height:auto;min-height:26px;padding:3px 10px;text-align:left;line-height:1.35}
-@media (min-width:1001px){body:not(.no-right) .rcinsp{display:none}}
-@media (max-width:1000px){.rcstage{height:340px}}
+@media (min-width:1001px){body:not(.no-right) .rcinsp{display:none}.rcw.expanded .rcinsp:not([hidden]){display:block}}
+@media (max-width:1000px){.rcstage{height:340px}.rcw.expanded{inset:0;border-radius:0}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:80vw} #toast.on{opacity:1}
 .todo.done .tt{color:var(--ink2);text-decoration:line-through}
 details{margin:2px 0} summary{cursor:pointer;padding:5px 4px;border-radius:4px;list-style:none;font-weight:650;display:flex;align-items:center;gap:6px} summary::-webkit-details-marker{display:none}
@@ -158,10 +166,7 @@ pre.code{margin:0;padding:12px 14px;background:var(--callout);border-radius:6px;
 .tabs{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 .vtab,.tab{border:0;background:none;padding:7px 10px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;font-size:14px;font-weight:500;display:inline-flex;gap:7px;align-items:center;white-space:nowrap} .vtab.on,.tab.on{color:var(--ink);border-color:var(--ink);font-weight:650} .vtab:hover,.tab:hover{background:var(--hover)}
 .tab-panel{min-width:0}
-.tbl{overflow:auto;max-height:64vh;border-radius:6px;
-  /* a table that still scrolls sideways shows a shade on the edge that has more; the cover layers hide a shade once you reach that edge */
-  background:linear-gradient(to right,var(--bg),var(--bg)) left center/28px 100% no-repeat local,linear-gradient(to left,var(--bg),var(--bg)) right center/28px 100% no-repeat local,
-    linear-gradient(to right,var(--shade),transparent) left center/12px 100% no-repeat scroll,linear-gradient(to left,var(--shade),transparent) right center/12px 100% no-repeat scroll}
+.tbl{overflow:auto;max-height:64vh;border-radius:6px}
 .tbl:focus-visible{outline-offset:-2px}
 /* Tables with a few key columns fit the page instead of scrolling: the minor columns fold into the first cell as small lines, in two steps as the page narrows. */
 .sub1,.sub2{display:none}
@@ -179,13 +184,13 @@ td.title{font-weight:600}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .card{display:block;width:100%;text-align:left;padding:0;border:0;background:var(--bg);border-radius:6px;box-shadow:var(--ring);overflow:hidden;color:inherit}
 .card:hover{background:var(--row);box-shadow:0 0 0 2px var(--ink)}
-.card .cv{height:140px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px}
+.card .cv{height:140px;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:6px}
 .card .cv img{max-width:100%;max-height:100%;object-fit:contain}
 .card .cb2{padding:9px 11px;display:grid;gap:5px;font-size:14px;font-weight:650}
 .card .cb2 .meta{font-weight:400}
-.fv{border-radius:6px;box-shadow:var(--ring);background:#fff;padding:12px;text-align:center;overflow:auto;max-height:78vh;margin-top:12px}
+.fv{border-radius:6px;box-shadow:var(--ring);background:var(--bg);padding:12px;text-align:center;overflow:auto;max-height:78vh;margin-top:12px}
 .fv img{max-width:100%;cursor:zoom-in} .fv.zoom img{max-width:none;cursor:zoom-out}
-iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:#fff;display:block}
+iframe.view{width:100%;height:calc(100vh - 46px);border:0;background:var(--bg);display:block}
 .chart{border-radius:6px;box-shadow:var(--ring);padding:10px 12px;background:var(--bg);margin-top:10px}
 .chart svg{width:100%;height:auto;display:block}
 .chart text{fill:var(--ink2);font:11px var(--sans)} .chart .ax{stroke:var(--line)} .chart .ln{stroke:var(--ink);fill:none;stroke-width:1.5}
@@ -240,6 +245,23 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
 .wr-gate{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:1px 8px;font-size:12.5px;line-height:20px;background:var(--callout);color:var(--ink2);border:1px solid var(--line)}
 .wr-gate.ok{background:var(--green);color:var(--ink);border-color:var(--line)}
 .wr-gate .i{width:13px;height:13px}
+.proc-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.proc-head-main{flex:1;min-width:200px;display:grid;gap:4px}
+.proc-head-title{font-size:21px;line-height:1.25;font-weight:750;letter-spacing:-.01em;margin:0}
+.proc-head-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.proc-badges{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;align-items:center}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none}
+.sdot.s-green{background:var(--ok)}.sdot.s-yellow{background:var(--warn)}.sdot.s-red{background:var(--bad)}
+.proc-sop{margin:14px 0 22px}
+.proc-list{display:grid;gap:12px;margin:8px 0 18px}
+.proc-card{padding:14px 16px;border-radius:6px;background:var(--bg);box-shadow:var(--ring);display:grid;gap:10px}
+.proc-card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.proc-sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:8px 0 18px}
+.proc-sample{display:grid;gap:4px;padding:10px 12px;border-radius:6px;background:var(--bg);box-shadow:var(--ring);text-align:left;color:var(--ink);border:0;width:100%}
+.proc-sample:hover{background:var(--row);box-shadow:0 0 0 2px var(--ink)}
+.proc-ana{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:6px;background:var(--bg);box-shadow:var(--ring)}
+.proc-res-sum{padding:2px 0;font-size:15px;font-weight:650;gap:8px}
+.proc-res-body{padding-top:10px;border-top:1px solid var(--line);display:grid;gap:10px}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:1000px){
@@ -249,7 +271,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   .phead .far{display:none} .phead .crumb.cur{flex:1 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis}
 }
 @media (max-width:1000px),(pointer:coarse){
-  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select{min-height:44px} .btn.sm{height:44px}
+  .item,.todo.clk,.srch,.chip,.fbtn,.ovb,.vtab,.tab,.ov-row,.tag.opt,.btn,.axsel select,.proc-sample,.rc-resize{min-height:44px} .btn.sm{height:44px}
   .demo a{display:inline-block;padding:14px 0;margin:-14px 0} /* a 44px target that leaves the one-line banner as tall as before */
   .ghost,.crumb{min-width:44px;min-height:44px;justify-content:center;align-items:center}
   .pv a,.pv .clk,.lk,.ov-card a[data-go],.wr-card a[data-go]{display:inline-flex;align-items:center;min-height:44px} button.sec{min-height:44px}
@@ -258,7 +280,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px} dt{color:v
   td a:not(.rowlink){display:inline-block;padding:15px 0}
   .tt{display:block;flex:1;min-height:44px;padding:10px 0} .phead .clk{display:inline-flex;align-items:center;min-height:44px} .crumb.cur{line-height:44px} .pv a,.chip{min-width:44px;justify-content:center}
 }
-@media (max-width:600px){.phead .clk{display:none} .center .phead{gap:4px;padding:0 8px} .ov-row{flex-wrap:wrap} .idea-hyp-row{grid-template-columns:1fr;gap:4px}} /* the state is on the Overview; the crumbs need the room */
+@media (max-width:600px){.phead .clk{display:none} .center .phead{gap:4px;padding:0 8px} .ov-row{flex-wrap:wrap} .idea-hyp-row{grid-template-columns:1fr;gap:4px} .proc-head{flex-direction:column;align-items:flex-start} .proc-sgrid{grid-template-columns:1fr}} /* the state is on the Overview; the crumbs need the room */
 </style>
 </head>
 <body>
@@ -300,6 +322,8 @@ const ICONS = {
   term:'<path d="M4 6l6 6-6 6M12 19h8"/>', grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>', ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>', book:'<path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/>', slides:'<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M12 16v4M8 20h8"/>', log:'<path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 16h6"/>', chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>', back:'<path d="M15 6l-6 6 6 6"/>', rows:'<path d="M4 6h16M4 12h16M4 18h16"/>', path:'<path d="M9 3L7 21M17 3l-2 18"/>', puzzle:'<path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-3a2 2 0 1 1 0-4z"/>',
   pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  compress:'<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 
@@ -352,13 +376,15 @@ const openG = new Set(store.get("open", [groups[0]]));
 function parseReportRoute(id){
   const raw = String(id || "");
   if(D.reports.some(r => r.name === raw)) return { name: raw, tab: "summary" };
-  const m = raw.match(/^(.*):(summary|canvas|results)$/);
+  let m = raw.match(/^(.*):(summary|canvas|results)$/);
   if(m && D.reports.some(r => r.name === m[1])) return { name: m[1], tab: m[2] };
+  m = raw.match(/^(.*):proc[:-](.+)$/);
+  if(m && D.reports.some(r => r.name === m[1])) return { name: m[1], tab: "proc-" + m[2] };
   return { name: raw, tab: "summary" };
 }
 const reportForRoute = () => route.kind === "report" ? D.reports.find(x => x.name === parseReportRoute(route.id).name) : null;
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
-function parseHash(){ selTask = null; if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
+function parseHash(){ selTask = null; RCANVAS.expanded = false; if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
 addEventListener("hashchange", parseHash);
 document.addEventListener("click", e => {
   const sc = e.target.closest("[data-scroll]");
@@ -378,13 +404,17 @@ function tabPanel(groupId, activeId, bodyHtml){
 }
 function activateTab(groupId, tabId, restoreFocus){
   let targetHash = "";
+  let normTab = tabId;
   if(groupId === "tasks") targetHash = hashOf("tasks:" + tabId);
   else if(groupId === "lab") targetHash = hashOf("lab:" + tabId);
   else if(groupId === "provenance") targetHash = hashOf("provenance:" + tabId);
-  else if(groupId.startsWith("report-")) targetHash = hashOf("report:" + groupId.slice(7) + ":" + tabId);
+  else if(groupId.startsWith("report-")){
+    normTab = tabId.startsWith("proc:") ? "proc-" + tabId.slice(5) : tabId;
+    targetHash = hashOf("report:" + groupId.slice(7) + ":" + normTab);
+  }
   if(!targetHash) return;
   if(location.hash === targetHash) return;
-  if(restoreFocus) pendingTabFocus = { groupId, tabId };
+  if(restoreFocus) pendingTabFocus = { groupId, tabId: normTab };
   location.hash = targetHash;
 }
 document.addEventListener("click", e => {
@@ -468,7 +498,7 @@ function renderLeft(){
   const curIdeas = route.kind === "ideas" ? ' aria-current="true"' : "";
   const curWriting = (route.kind === "writing" && !route.id) ? ' aria-current="true"' : "";
   const curReports = route.kind === "reports" ? ' aria-current="true"' : "";
-  const curLabDev = (route.kind === "devices" || (route.kind === "lab" && (!route.id || route.id === "devices"))) ? ' aria-current="true"' : "";
+  const curLabDev = (route.kind === "devices" || (route.kind === "lab" && (!route.id || route.id === "devices" || route.id.startsWith("devices:")))) ? ' aria-current="true"' : "";
   const curLabRes = (route.kind === "lab" && route.id === "resources") ? ' aria-current="true"' : "";
   const curLabRaw = (route.kind === "rawlist" || (route.kind === "lab" && route.id === "raw")) ? ' aria-current="true"' : "";
   const curProvAna = (route.kind === "analyses" || (route.kind === "provenance" && (!route.id || route.id === "analyses"))) ? ' aria-current="true"' : "";
@@ -930,20 +960,21 @@ function regStatusCell(r){
   if(r.dates && r.dates.length) parts.push(`<span class="meta mono">${esc(r.dates.slice(-1)[0])}</span>`);
   return parts.join(" ");
 }
-function regTable(reg){
+function regTable(reg, focusDev){
   if(!reg.length) return "";
   const repIds = new Set((D.reports||[]).map(x => x.name));
   return `<h2>Devices &amp; Making Conditions <small>${reg.length}</small></h2><div class="tbl"><table><thead><tr><th>Device ID</th><th>Kind</th><th>Substrate</th><th>Pretreatment</th><th>Film &amp; Condition</th><th>Parent</th><th>Used in</th><th>Crossbar / Status</th></tr></thead><tbody>${reg.map(r => {
+    const isFocus = focusDev && (r.device_id === focusDev || r.device_key === focusDev);
     const idHtml = r.in_devices ? `<a class="mono" data-go="device:${esc(r.device_key)}"><b>${esc(r.device_id)}</b></a>` : `<b class="mono">${esc(r.device_id)}</b>`;
     const nameSub = r.name && r.name !== r.device_id ? `<div class="meta">${esc(r.name)}</div>` : "";
     const kindTag = r.kind ? tag(r.kind, r.kind==="device" ? "blue" : "gray") : "—";
     const filmMain = r.film ? esc(r.film) : `<span class="meta">—</span>`;
     const condBits = [r.condition ? tag(r.condition, "yellow") : "", r.condition_details ? `<span class="meta">${esc(r.condition_details)}</span>` : "", r.state ? tag(r.state, "gray") : ""].filter(Boolean).join(" ");
     const usedHtml = (r.used_in||[]).map(u => repIds.has(u) ? `<button class="chip" data-go="report:${esc(u)}">${esc(u)}</button>` : tag(u, "gray")).join(" ") || `<span class="meta">—</span>`;
-    return `<tr><td>${idHtml}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
+    return `<tr${isFocus ? ` class="selrow" data-focus-dev="${esc(r.device_id)}"` : ""}><td>${idHtml}${isFocus ? ` ${tag("focused", "blue")}` : ""}${nameSub}</td><td>${kindTag}</td><td>${r.substrate?esc(r.substrate):`<span class="meta">—</span>`}</td><td>${r.pretreatment?esc(r.pretreatment):`<span class="meta">—</span>`}</td><td>${filmMain}${condBits?`<div style="margin-top:3px">${condBits}</div>`:""}</td><td class="mono">${r.parent?esc(r.parent):`<span class="meta">—</span>`}</td><td>${usedHtml}</td><td>${regStatusCell(r)}</td></tr>`;
   }).join("")}</tbody></table></div>`;
 }
-function labDevicesBody(){
+function labDevicesBody(focusDev){
   const q = query.toLowerCase(), all = serList(), cur = route.series||"";
   const match = d => !q || (d.id+" "+(d.name||"")+" "+(d.film||"")+" "+(d.substrate||"")+" "+(d.pretreatment||"")).toLowerCase().includes(q);
   const groups = all.filter(([k]) => !cur || k===cur).map(([k,v]) => [k, v.filter(match)]).filter(([,v]) => v.length);
@@ -954,9 +985,10 @@ function labDevicesBody(){
     return [r.device_id, r.name, r.kind, r.substrate, r.pretreatment, r.film, r.condition, r.condition_details, r.parent, ...(r.used_in||[])].join(" ").toLowerCase().includes(q);
   };
   const reg = regAll.filter(regMatch);
-  return `<div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
-   ${regTable(reg)}
-   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
+  const focusBanner = focusDev ? `<div class="row" style="margin-bottom:8px"><span class="meta">Focused device: <b class="mono">${esc(focusDev)}</b></span><button type="button" class="chip" data-go="lab:devices">Show all</button></div>` : "";
+  return `${focusBanner}<div class="row" style="margin-bottom:6px"><button class="chip ${cur?"":"on"}" data-series="">All ${D.devices.length}</button>${all.map(([k,v])=>`<button class="chip ${cur===k?"on":""}" data-series="${esc(k)}">${esc(k)} series ${v.length}</button>`).join("")}</div>
+   ${regTable(reg, focusDev)}
+   ${groups.map(([k,v])=>`<h2>${esc(k)} series <small>${v.length}</small></h2><div class="dgrid">${v.map(d=>`<div class="dcard clk${focusDev===d.id?" sel":""}" role="button" tabindex="0" data-go="device:${esc(d.id)}"><div class="dmini">${miniXB(d)}</div><div class="dtxt"><b>${esc(d.id)}</b><span class="meta">${esc(d.film||d.name||"No film recorded")}</span><span class="meta">${statusSummary(d)}</span><span class="meta mono">${d.file_count} files, ${Object.keys(d.cells||{}).length}/${(d.rows||6)*(d.cols||6)} junctions${(d.dates||[]).length?`, ${esc(d.dates.slice(-1)[0])}`:""}</span></div></div>`).join("")}</div>`).join("") || (reg.length ? "" : `<p class="meta">No devices recorded or matching search.</p>`)}`;
 }
 function labResourcesBody(){
   const q = query.toLowerCase(), res = D.resources || {};
@@ -1015,6 +1047,7 @@ function labRawBody(){
     : `<p class="meta">No raw data folders match.</p>`);
 }
 function vLab(forcedTab){
+  const focusDev = route.kind === "lab" && route.id.startsWith("devices:") ? route.id.slice(8) : "";
   const tab = forcedTab || (route.id === "resources" ? "resources" : route.id === "raw" ? "raw" : "devices");
   const regLen = (D.device_registry || []).length, rawCount = D.raw.reduce((n, d) => n + d.files.length, 0), resN = resourcesCount();
   const hasResDoc = D.extra_docs?.["docs/reports/resources.yaml"] != null;
@@ -1023,7 +1056,7 @@ function vLab(forcedTab){
     { id: "resources", label: "Resources", icon: "layers", count: resN },
     { id: "raw", label: "Raw Data", icon: "calendar", count: rawCount },
   ];
-  const body = tab === "resources" ? labResourcesBody() : tab === "raw" ? labRawBody() : labDevicesBody();
+  const body = tab === "resources" ? labResourcesBody() : tab === "raw" ? labRawBody() : labDevicesBody(focusDev);
   return bar(["Overview","home:"], "Lab") + `<div class="page">${head("flask", "Lab",
     prop("chip", "Devices", `${regLen} registered in samples.yaml, ${D.devices.length} measured (${D.dev_records.length} files)`) +
     prop("layers", "Resources", hasResDoc ? `<a data-go="doc:docs/reports/resources.yaml">${pl(resN, "entry", "entries")} in resources.yaml</a>` : `${pl(resN, "entry", "entries")}`) +
@@ -1156,8 +1189,8 @@ const reportOf = rel => D.reports.find(r => rel.startsWith("docs/reports/"+r.nam
 const kbs = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : Math.max(1,Math.round(n/1e3))+" kB";
 
 /* ---- report interactive flow canvas & procedure-log links ---- */
-const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null };
-const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples, gear & raw", "Analyses & results"];
+const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null, expanded:false, height:Math.max(240, Math.min(900, +store.get("rcH", 420) || 420)) };
+const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples & raw data", "Analyses", "Results"];
 const KIND_META = {
   report:    { label:"Report",    bg:"--callout", tag:"gray" },
   procedure: { label:"Procedure", bg:"--blue",    tag:"blue" },
@@ -1174,21 +1207,68 @@ function rcTokens(){
     callout:g("--callout"), blue:g("--blue"), orange:g("--orange"), purple:g("--purple"), green:g("--green"), yellow:g("--yellow"),
     red:g("--red"), gray:g("--gray"), ok:g("--ok"), warn:g("--warn"), bad:g("--bad"), sans:g("--sans"), mono:g("--mono") };
 }
+function rcAttachInstrumentBadges(r, rawNodes, rawEdges){
+  const byId = new Map(rawNodes.map(n => [n.id, n]));
+  const badgesByNode = new Map();
+  const addBadge = (nid, b) => {
+    if(!nid || !b || !b.id) return;
+    const list = badgesByNode.get(nid) || [];
+    if(!list.some(x => x.id === b.id)) list.push(b);
+    badgesByNode.set(nid, list);
+  };
+  rawNodes.forEach(n => {
+    if(Array.isArray(n.instruments)) n.instruments.forEach(b => addBadge(n.id, b));
+  });
+  (r.procedures || []).forEach(p => {
+    if(Array.isArray(p.instruments)) p.instruments.forEach(b => addBadge(p.id, b));
+  });
+  rawEdges.forEach(e => {
+    const tn = byId.get(e.to);
+    if(tn && tn.kind === "instrument"){
+      addBadge(e.from, { id: tn.label, name: tn.sub, status: tn.status, location: tn.meta });
+    }
+  });
+  const nodes = rawNodes.filter(n => n.kind !== "instrument").map(n => ({ ...n, _badges: badgesByNode.get(n.id) || [] }));
+  const nodeIds = new Set(nodes.map(n => n.id));
+  const edges = rawEdges.filter(e => nodeIds.has(e.from) && nodeIds.has(e.to));
+  return { nodes, edges };
+}
 function rcFilterGraph(r, filter){
   const g = r.graph || { nodes:[], edges:[] };
-  if(filter==="all") return { nodes:g.nodes, edges:g.edges };
+  const { nodes: cleanNodes, edges: cleanEdges } = rcAttachInstrumentBadges(r, g.nodes || [], g.edges || []);
+  if(filter === "all") return { nodes: cleanNodes, edges: cleanEdges };
+  const byId = new Map(cleanNodes.map(n => [n.id, n]));
   let keep;
-  if(filter==="core"){
-    keep = new Set(g.nodes.filter(n => n.kind==="report" || n.kind==="procedure" || n.kind==="log").map(n => n.id));
-  } else if(filter==="deviations"){
-    const devLogs = new Set(g.nodes.filter(n => n.kind==="log" && n.status==="deviation").map(n => n.id));
+  if(filter.startsWith("proc:")){
+    keep = new Set(["report"]);
+    if(byId.has(filter)){
+      keep.add(filter);
+      const q = [filter];
+      while(q.length){
+        const cur = q.shift();
+        for(const e of cleanEdges){
+          if(e.from === cur && !keep.has(e.to)){ keep.add(e.to); q.push(e.to); }
+        }
+      }
+    }
+  } else if(filter === "deviations"){
+    const devLogs = new Set(cleanNodes.filter(n => n.kind==="log" && n.status==="deviation").map(n => n.id));
     keep = new Set(["report", ...devLogs]);
-    g.edges.forEach(e => { if(devLogs.has(e.to)) keep.add(e.from); if(devLogs.has(e.from)) keep.add(e.to); });
+    const q = [...devLogs];
+    cleanEdges.forEach(e => { if(devLogs.has(e.to)) keep.add(e.from); });
+    while(q.length){
+      const cur = q.shift();
+      for(const e of cleanEdges){
+        if(e.from === cur && !keep.has(e.to)){ keep.add(e.to); q.push(e.to); }
+      }
+    }
+  } else if(filter === "core"){
+    keep = new Set(cleanNodes.filter(n => n.kind==="report" || n.kind==="procedure" || n.kind==="log").map(n => n.id));
   } else {
-    keep = new Set(g.nodes.filter(n => n.kind!=="report" && n.kind!=="result").map(n => n.id));
+    keep = new Set(cleanNodes.filter(n => n.kind!=="report" && n.kind!=="result").map(n => n.id));
   }
-  const nodes = g.nodes.filter(n => keep.has(n.id));
-  const edges = g.edges.filter(e => keep.has(e.from) && keep.has(e.to));
+  const nodes = cleanNodes.filter(n => keep.has(n.id));
+  const edges = cleanEdges.filter(e => keep.has(e.from) && keep.has(e.to));
   return { nodes, edges };
 }
 function rcLayout(r, filter){
@@ -1196,15 +1276,21 @@ function rcLayout(r, filter){
   const byLane = new Map();
   nodes.forEach(n => { const a = byLane.get(n.lane) || []; a.push(n); byLane.set(n.lane, a); });
   const lanes = [...byLane.keys()].sort((a,b) => a - b);
-  const COL_W = 212, COL_GAP = 54, NODE_H = 62, ROW_GAP = 16, PAD_X = 24, PAD_Y = 44;
-  const maxRows = Math.max(1, ...lanes.map(l => byLane.get(l).length));
-  const contentH = maxRows * NODE_H + (maxRows - 1) * ROW_GAP;
+  const COL_W = 224, COL_GAP = 48, ROW_GAP = 16, PAD_X = 24, PAD_Y = 44;
+  const nodeH = n => (n._badges && n._badges.length) ? 92 : 76;
+  const colH = list => list.reduce((s, n) => s + nodeH(n), 0) + Math.max(0, list.length - 1) * ROW_GAP;
+  const contentH = Math.max(76, ...lanes.map(l => colH(byLane.get(l))));
   const pos = {}, headers = [];
   lanes.forEach((lane, ci) => {
-    const list = byLane.get(lane), colH = list.length * NODE_H + (list.length - 1) * ROW_GAP;
-    const x = PAD_X + ci * (COL_W + COL_GAP), y0 = PAD_Y + (contentH - colH) / 2;
+    const list = byLane.get(lane), ch = colH(list);
+    const x = PAD_X + ci * (COL_W + COL_GAP);
+    let y = PAD_Y + (contentH - ch) / 2;
     headers.push({ x, y: PAD_Y - 18, lane, title: LANE_TITLES[lane] || ("Lane " + lane), count: list.length });
-    list.forEach((n, ri) => { pos[n.id] = { node:n, x, y: y0 + ri * (NODE_H + ROW_GAP), w: COL_W, h: NODE_H }; });
+    list.forEach(n => {
+      const h = nodeH(n);
+      pos[n.id] = { node:n, x, y, w: COL_W, h };
+      y += h + ROW_GAP;
+    });
   });
   const width = PAD_X * 2 + Math.max(1, lanes.length) * COL_W + Math.max(0, lanes.length - 1) * COL_GAP;
   const height = PAD_Y + contentH + 28;
@@ -1227,6 +1313,42 @@ function rcTrunc(ctx, text, maxW){
   let lo = 0, hi = s.length;
   while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(ctx.measureText(s.slice(0, mid) + "...").width <= maxW) lo = mid; else hi = mid - 1; }
   return s.slice(0, Math.max(1, lo)) + "...";
+}
+function rcWrap(ctx, text, maxW, maxLines = 2){
+  const s = String(text || "").trim();
+  if(!s) return [""];
+  if(ctx.measureText(s).width <= maxW) return [s];
+  const tokens = s.split(/(?<=[-/])|\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for(let i = 0; i < tokens.length; i++){
+    const tok = tokens[i];
+    const joiner = cur && !/[-/]$/.test(cur) ? " " : "";
+    const cand = cur + joiner + tok;
+    if(ctx.measureText(cand).width <= maxW){
+      cur = cand;
+    } else if(cur){
+      lines.push(cur);
+      if(lines.length === maxLines - 1){
+        const rest = [tok, ...tokens.slice(i + 1)].reduce((a, t) => a + (a && !/[-/]$/.test(a) ? " " : "") + t, "");
+        lines.push(rcTrunc(ctx, rest, maxW));
+        return lines;
+      }
+      cur = tok;
+    } else {
+      if(maxLines === 1 || lines.length === maxLines - 1){
+        const rest = [tok, ...tokens.slice(i + 1)].reduce((a, t) => a + (a && !/[-/]$/.test(a) ? " " : "") + t, "");
+        lines.push(rcTrunc(ctx, rest, maxW));
+        return lines;
+      }
+      let lo = 1, hi = tok.length;
+      while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(ctx.measureText(tok.slice(0, mid)).width <= maxW) lo = mid; else hi = mid - 1; }
+      lines.push(tok.slice(0, lo));
+      cur = tok.slice(lo);
+    }
+  }
+  if(cur) lines.push(rcTrunc(ctx, cur, maxW));
+  return lines.slice(0, maxLines);
 }
 function rcEdgeGeom(a, b){
   const sameCol = Math.abs(a.x - b.x) < 10;
@@ -1254,7 +1376,6 @@ function drawReportCanvas(){
   const ctx = canvas.getContext("2d"), T = rcTokens(), L = RCANVAS.layout;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.fillStyle = T.bg; ctx.fillRect(0, 0, rect.width, rect.height);
-  // Subtle dot grid in world coordinates
   const step = 24 * RCANVAS.scale;
   if(step >= 10){
     ctx.fillStyle = T.line;
@@ -1263,13 +1384,33 @@ function drawReportCanvas(){
   }
   ctx.save(); ctx.translate(RCANVAS.tx, RCANVAS.ty); ctx.scale(RCANVAS.scale, RCANVAS.scale);
 
-  // Active neighborhood for highlight
+  // Full causal ancestor (stopping expansion at report) + descendant path highlighting
   const activeN = RCANVAS.selNode || RCANVAS.hoverNode;
   const activeE = RCANVAS.selEdge || RCANVAS.hoverEdge;
   const hiNodes = new Set(), hiEdges = new Set();
   if(activeN){
     hiNodes.add(activeN);
-    L.edges.forEach(e => { if(e.from===activeN || e.to===activeN){ hiEdges.add(e.id); hiNodes.add(e.from); hiNodes.add(e.to); } });
+    const upSeen = new Set([activeN]), qUp = [activeN];
+    while(qUp.length){
+      const cur = qUp.shift();
+      if(cur === "report") continue;
+      for(const e of L.edges){
+        if(e.to === cur){
+          hiEdges.add(e.id); hiNodes.add(e.from);
+          if(e.from !== "report" && !upSeen.has(e.from)){ upSeen.add(e.from); qUp.push(e.from); }
+        }
+      }
+    }
+    const downSeen = new Set([activeN]), qDown = [activeN];
+    while(qDown.length){
+      const cur = qDown.shift();
+      for(const e of L.edges){
+        if(e.from === cur){
+          hiEdges.add(e.id); hiNodes.add(e.to);
+          if(!downSeen.has(e.to)){ downSeen.add(e.to); qDown.push(e.to); }
+        }
+      }
+    }
   } else if(activeE){
     const eo = L.edges.find(e => e.id===activeE);
     if(eo){ hiEdges.add(eo.id); hiNodes.add(eo.from); hiNodes.add(eo.to); }
@@ -1283,45 +1424,37 @@ function drawReportCanvas(){
   }
 
   // Edges
+  let activeEdgePill = null;
   for(const e of L.edges){
     const a = L.pos[e.from], b = L.pos[e.to]; if(!a || !b) continue;
-    const g = rcEdgeGeom(a, b), isHi = hiEdges.has(e.id), isSel = RCANVAS.selEdge===e.id, isDev = e.kind==="deviation", isBad = e.kind==="conflict", isInf = e.src==="inferred";
+    const g = rcEdgeGeom(a, b), isHi = hiEdges.has(e.id), isSel = RCANVAS.selEdge===e.id, isHov = RCANVAS.hoverEdge===e.id, isDev = e.kind==="deviation", isBad = e.kind==="conflict", isInf = e.src==="inferred";
     ctx.save();
-    ctx.globalAlpha = hasFocus ? (isHi ? 1 : 0.18) : 0.72;
+    ctx.globalAlpha = hasFocus ? (isHi ? 1 : 0.16) : 0.72;
     ctx.strokeStyle = isSel ? T.ink : isBad ? T.bad : isDev ? T.warn : isHi ? T.ink : T.line2;
     ctx.lineWidth = isSel ? 2.4 : isBad ? 2.2 : isHi ? 2 : 1.3;
     if(isDev) ctx.setLineDash([5, 4]); else if(isInf && !isBad) ctx.setLineDash([2, 3]);
     ctx.beginPath(); ctx.moveTo(g.x1, g.y1); ctx.bezierCurveTo(g.cx1, g.cy1, g.cx2, g.cy2, g.x2, g.y2); ctx.stroke();
     ctx.setLineDash([]);
-    // Arrowhead at target
     const [px, py] = rcBezierPt(g, 0.94), ang = Math.atan2(g.y2 - py, g.x2 - px), al = 6;
     ctx.fillStyle = ctx.strokeStyle;
     ctx.beginPath(); ctx.moveTo(g.x2, g.y2);
     ctx.lineTo(g.x2 - al*Math.cos(ang - 0.45), g.y2 - al*Math.sin(ang - 0.45));
     ctx.lineTo(g.x2 - al*Math.cos(ang + 0.45), g.y2 - al*Math.sin(ang + 0.45));
     ctx.closePath(); ctx.fill();
-    // Edge label pill when highlighted, selected, or deviation
-    if((isHi || isSel || isDev || isBad) && e.label){
-      const [mx, my] = rcBezierPt(g, 0.5);
-      ctx.font = "500 10.5px " + T.mono;
-      const tw = ctx.measureText(e.label).width + 10, th = 17;
-      rcRoundRect(ctx, mx - tw/2, my - th/2, tw, th, 4);
-      ctx.fillStyle = isBad ? T.bad : isDev ? T.yellow : T.bg; ctx.fill();
-      ctx.strokeStyle = isSel ? T.ink : T.line2; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.fillText(e.label, mx, my + 0.5); ctx.textAlign = "left";
-    }
+    if((isHov || isSel) && e.label) activeEdgePill = { e, g, isSel, isDev, isBad };
     ctx.restore();
   }
 
   // Nodes
   for(const n of L.nodes){
     const p = L.pos[n.id], isSel = RCANVAS.selNode===n.id, isHov = RCANVAS.hoverNode===n.id, isHi = hiNodes.has(n.id);
-    const isDev = n.status==="deviation", isOk = n.status==="verified" || n.status==="sealed", isBadN = n.kind==="instrument" && (n.status==="unavailable" || n.status==="unknown");
+    const badges = n._badges || [];
+    const hasBadBadge = badges.some(b => ["unavailable","unknown","failed","error"].includes(String(b.status||"").toLowerCase()));
+    const isDev = n.status==="deviation", isOk = n.status==="verified" || n.status==="sealed", isBadN = hasBadBadge;
     let fill = T.callout;
     if(n.kind==="procedure") fill = T.blue;
     else if(n.kind==="log") fill = isDev ? T.yellow : T.orange;
     else if(n.kind==="sample") fill = T.purple;
-    else if(n.kind==="instrument") fill = T.gray;
     else if(n.kind==="raw") fill = isOk ? T.green : T.gray;
     else if(n.kind==="analysis" || n.kind==="result") fill = T.green;
 
@@ -1332,27 +1465,72 @@ function drawReportCanvas(){
     ctx.lineWidth = isSel ? 2.2 : isHov ? 1.8 : 1;
     ctx.strokeStyle = (isSel || isHov) ? T.ink : T.line2;
     ctx.stroke();
-    // Left accent bar for deviation or verified/sealed
     if(isDev || isOk || isBadN){
       ctx.save(); ctx.beginPath(); rcRoundRect(ctx, p.x, p.y, p.w, p.h, 6); ctx.clip();
       ctx.fillStyle = isBadN ? T.bad : isDev ? T.warn : T.ok; ctx.fillRect(p.x, p.y, 4, p.h); ctx.restore();
     }
-    // Kind micro-label + status on top row
     const km = KIND_META[n.kind] || { label:n.kind };
     ctx.font = "600 10px " + T.mono; ctx.fillStyle = T.ink2; ctx.textBaseline = "top";
     ctx.fillText(km.label.toUpperCase(), p.x + 11, p.y + 7);
     if(n.status){
       ctx.textAlign = "right";
-      ctx.fillStyle = isBadN ? T.bad : isDev ? T.warn : isOk ? T.ok : T.ink2;
+      ctx.fillStyle = isDev ? T.warn : isOk ? T.ok : T.ink2;
       ctx.fillText(rcTrunc(ctx, n.status, 86), p.x + p.w - 10, p.y + 7);
       ctx.textAlign = "left";
     }
-    // Main label
     ctx.font = "650 12.5px " + T.sans; ctx.fillStyle = T.ink;
-    ctx.fillText(rcTrunc(ctx, n.label, p.w - 22), p.x + 11, p.y + 22);
-    // Subtitle
+    const titleLines = rcWrap(ctx, n.label, p.w - 22, 2);
+    titleLines.forEach((ln, li) => ctx.fillText(ln, p.x + 11, p.y + 22 + li * 15));
+    const subY = titleLines.length > 1 ? p.y + 54 : p.y + 41;
     ctx.font = "400 11px " + T.mono; ctx.fillStyle = T.ink2;
-    ctx.fillText(rcTrunc(ctx, n.sub || "", p.w - 22), p.x + 11, p.y + 41);
+    ctx.fillText(rcTrunc(ctx, n.sub || "", p.w - 22), p.x + 11, subY);
+
+    if(badges.length){
+      ctx.font = "500 9.5px " + T.mono;
+      let bx = p.x + 11;
+      const by = p.y + p.h - 21, bh = 15, maxBx = p.x + p.w - 10;
+      for(let bi = 0; bi < badges.length; bi++){
+        const b = badges[bi], bTxt = rcTrunc(ctx, b.id || b.name || "", 82);
+        const pw = Math.ceil(ctx.measureText(bTxt).width) + 16;
+        const rem = badges.length - bi;
+        const needMore = rem > 1 ? 26 : 0;
+        if(bx + pw + needMore > maxBx && bi > 0){
+          const moreTxt = "+" + rem;
+          const mw = Math.ceil(ctx.measureText(moreTxt).width) + 10;
+          if(bx + mw <= maxBx){
+            rcRoundRect(ctx, bx, by, mw, bh, 3);
+            ctx.fillStyle = T.bg; ctx.fill();
+            ctx.strokeStyle = T.line2; ctx.lineWidth = 0.9; ctx.stroke();
+            ctx.fillStyle = T.ink2; ctx.fillText(moreTxt, bx + 5, by + 2.5);
+          }
+          break;
+        }
+        if(bx + pw > maxBx) break;
+        const sc = statColor(b.status);
+        rcRoundRect(ctx, bx, by, pw, bh, 3);
+        ctx.fillStyle = sc === "red" ? T.red : sc === "yellow" ? T.yellow : T.bg; ctx.fill();
+        ctx.strokeStyle = T.line2; ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx + 6.5, by + bh/2, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = sc === "red" ? T.bad : sc === "yellow" ? T.warn : sc === "green" ? T.ok : T.ink3;
+        ctx.fill();
+        ctx.fillStyle = T.ink; ctx.fillText(bTxt, bx + 12, by + 2.5);
+        bx += pw + 4;
+      }
+    }
+    ctx.restore();
+  }
+
+  // Hover/selected edge label pill drawn on top so labels never clutter or get buried
+  if(activeEdgePill){
+    const { e, g, isSel, isDev, isBad } = activeEdgePill;
+    const [mx, my] = rcBezierPt(g, 0.5);
+    ctx.save();
+    ctx.font = "500 10.5px " + T.mono; ctx.textBaseline = "middle";
+    const tw = ctx.measureText(e.label).width + 10, th = 17;
+    rcRoundRect(ctx, mx - tw/2, my - th/2, tw, th, 4);
+    ctx.fillStyle = isBad ? T.red : isDev ? T.yellow : T.bg; ctx.fill();
+    ctx.strokeStyle = isSel ? T.ink : T.line2; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.fillText(e.label, mx, my + 0.5); ctx.textAlign = "left";
     ctx.restore();
   }
   ctx.restore();
@@ -1384,28 +1562,45 @@ function rcSelectNode(id){ RCANVAS.selNode = id; RCANVAS.selEdge = null; drawRep
 function rcSelectEdge(id){ RCANVAS.selEdge = id; RCANVAS.selNode = null; drawReportCanvas(); updateReportInspector(); renderRight(); }
 function rcClearSel(){ RCANVAS.selNode = null; RCANVAS.selEdge = null; drawReportCanvas(); updateReportInspector(); renderRight(); }
 
+function rcNodeOpenGo(r, n){
+  if(!n) return "";
+  if(n.kind === "procedure"){
+    const proc = (r.procedures || []).find(p => p.id === n.id);
+    if(proc) return `report:${r.name}:proc-${proc.slug}`;
+  }
+  return n.target_go || "";
+}
 function reportInspectorHTML(r, compact){
   const g = r.graph || { nodes:[], edges:[] };
   if(RCANVAS.selEdge){
     const e = rcEdgeById(r, RCANVAS.selEdge); if(!e) return "";
     const fn = rcNodeById(r, e.from), tn = rcNodeById(r, e.to);
-    return `<div class="rcinsp-h">${tag(e.kind, e.kind==="deviation"?"yellow":e.kind==="conflict"?"red":"gray")}<b>${esc(e.label||e.kind)}</b>${e.src?tag(e.src==="explicit"?"declared":"inferred","gray"):""}<span class="grow"></span><button class="chip" data-rcact="clear">Clear</button></div>
+    return `<div class="rcinsp-h">${tag(e.kind, e.kind==="deviation"?"yellow":e.kind==="conflict"?"red":"gray")}<b>${esc(e.label||e.kind)}</b>${e.src?tag(e.src==="explicit"?"declared":"inferred","gray"):""}<span class="grow"></span><button type="button" class="chip" data-rcact="clear">Clear</button></div>
       <div class="stack">
-        ${fn?`<div><span class="meta">From</span> <button class="lk" data-rcnode="${esc(fn.id)}">${esc(fn.label)}</button></div>`:""}
-        ${tn?`<div><span class="meta">To</span> <button class="lk" data-rcnode="${esc(tn.id)}">${esc(tn.label)}</button></div>`:""}
+        ${fn?`<div><span class="meta">From</span> <button type="button" class="lk" data-rcnode="${esc(fn.id)}">${esc(fn.label)}</button></div>`:""}
+        ${tn?`<div><span class="meta">To</span> <button type="button" class="lk" data-rcnode="${esc(tn.id)}">${esc(tn.label)}</button></div>`:""}
       </div>`;
   }
   if(!RCANVAS.selNode) return "";
   const n = rcNodeById(r, RCANVAS.selNode); if(!n) return "";
   const km = KIND_META[n.kind] || { label:n.kind, tag:"gray" };
-  const inc = g.edges.filter(e => e.to===n.id).map(e => ({ e, other: rcNodeById(r, e.from) })).filter(x => x.other);
-  const out = g.edges.filter(e => e.from===n.id).map(e => ({ e, other: rcNodeById(r, e.to) })).filter(x => x.other);
+  const visibleEdges = (RCANVAS.layout && RCANVAS.layout.edges) || g.edges;
+  const inc = visibleEdges.filter(e => e.to===n.id).map(e => ({ e, other: rcNodeById(r, e.from) })).filter(x => x.other);
+  const out = visibleEdges.filter(e => e.from===n.id).map(e => ({ e, other: rcNodeById(r, e.to) })).filter(x => x.other);
   let detail = "";
+  let openGo = rcNodeOpenGo(r, n);
+  let secondaryBtn = "";
   if(n.kind==="procedure"){
     const proc = (r.procedures || []).find(p => p.id===n.id);
     if(proc){
+      secondaryBtn = `<button type="button" class="btn" data-go="doc:${esc(proc.rel)}">${ic("file")}Raw SOP</button>`;
+      const ln = RCANVAS.layout && RCANVAS.layout.nodes.find(x => x.id === n.id);
+      const insts = (proc.instruments && proc.instruments.length ? proc.instruments : (ln && ln._badges) || []);
+      if(insts.length){
+        detail += `<h3>Instruments (${insts.length})</h3><div class="rclinks">${insts.map(b=>`<button type="button" class="chip" data-go="lab:resources"><span class="sdot s-${statColor(b.status)}"></span><span class="mono">${esc(b.id||b.name)}</span></button>`).join("")}</div>`;
+      }
       const logs = (r.log_entries || []).filter(e => e.procedures.some(lp => lp.rel===proc.rel));
-      detail += logs.length ? `<h3>Linked log entries (${logs.length})</h3><div class="rclinks">${logs.map(l=>`<button class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,44))}${l.has_deviation?" · deviation":""}</button>`).join("")}</div>` : `<p class="meta">No log entries linked to this procedure yet.</p>`;
+      detail += logs.length ? `<h3>Linked log entries (${logs.length})</h3><div class="rclinks">${logs.map(l=>`<button type="button" class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,44))}${l.has_deviation?" · deviation":""}</button>`).join("")}</div>` : `<p class="meta">No log entries linked to this procedure yet.</p>`;
       if(proc.steps && proc.steps.length){
         detail += `<h3>Procedure steps (${proc.steps.length})</h3><div class="rcsteps">${proc.steps.slice(0, compact ? 4 : 12).map(s=>`<details class="rcstep"><summary>${ic("chev").replace('class="i"','class="i chev"')}${s.code?tag(s.code,"blue"):""}<span>${esc(s.title)}</span></summary>${s.body?mdDoc(s.body, proc.rel):""}</details>`).join("")}</div>`;
       }
@@ -1415,7 +1610,7 @@ function reportInspectorHTML(r, compact){
     if(entry){
       const procs = entry.procedures.map(lp => ({ lp, p: (r.procedures || []).find(x => x.rel===lp.rel) })).filter(x => x.p);
       if(procs.length){
-        detail += `<h3>Linked procedures</h3><div class="rclinks">${procs.map(({lp,p})=>`<button class="chip" data-rcnode="${esc(p.id)}">${esc(p.slug)}.md · ${esc(lp.reason)}</button>`).join("")}</div>`;
+        detail += `<h3>Linked procedures</h3><div class="rclinks">${procs.map(({lp,p})=>`<button type="button" class="chip" data-rcnode="${esc(p.id)}">${esc(p.slug)}.md · ${esc(lp.reason)}</button>`).join("")}</div>`;
       }
       if(entry.body){
         detail += `<h3>Log entry</h3><div class="rcstep">${mdDoc(entry.body, entry.rel)}</div>`;
@@ -1423,10 +1618,10 @@ function reportInspectorHTML(r, compact){
     }
   } else {
     detail += `<p class="meta">${esc(n.meta || n.sub || "")}</p>`;
-    if(inc.length) detail += `<h3>Upstream (${inc.length})</h3><div class="rclinks">${inc.map(x=>`<button class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
-    if(out.length) detail += `<h3>Downstream (${out.length})</h3><div class="rclinks">${out.map(x=>`<button class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
+    if(inc.length) detail += `<h3>Upstream (${inc.length})</h3><div class="rclinks">${inc.map(x=>`<button type="button" class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
+    if(out.length) detail += `<h3>Downstream (${out.length})</h3><div class="rclinks">${out.map(x=>`<button type="button" class="chip" data-rcnode="${esc(x.other.id)}">${esc(x.other.label.slice(0,38))}</button>`).join("")}</div>`;
   }
-  return `<div class="rcinsp-h">${tag(km.label, n.status==="deviation"?"yellow":km.tag)}<b>${esc(n.label)}</b>${n.status?tag(n.status, n.status==="deviation"?"yellow":statColor(n.status)):""}<span class="grow"></span>${n.target_go?`<button class="btn" data-go="${esc(n.target_go)}">${ic("ext")}Open</button>`:""}<button class="chip" data-rcact="clear">Clear</button></div>${detail}`;
+  return `<div class="rcinsp-h">${tag(km.label, n.status==="deviation"?"yellow":km.tag)}<b>${esc(n.label)}</b>${n.status?tag(n.status, n.status==="deviation"?"yellow":statColor(n.status)):""}<span class="grow"></span>${openGo?`<button type="button" class="btn on" data-go="${esc(openGo)}">Open →</button>`:""}${secondaryBtn}<button type="button" class="chip" data-rcact="clear">Clear</button></div>${detail}`;
 }
 function updateReportInspector(){
   const box = document.getElementById("rcanvasInspect"); if(!box || route.kind!=="report") return;
@@ -1434,15 +1629,68 @@ function updateReportInspector(){
   const h = reportInspectorHTML(r, true);
   box.innerHTML = h; box.hidden = !h;
 }
+function rcSetHeight(h){
+  const nh = Math.max(240, Math.min(900, Math.round(h)));
+  RCANVAS.height = nh;
+  const stage = document.getElementById("rcStage"), rz = document.getElementById("rcResize"), c = document.getElementById("rcanvas");
+  if(stage && !RCANVAS.expanded) stage.style.height = nh + "px";
+  if(rz) rz.setAttribute("aria-valuenow", String(nh));
+  if(c){ rcFit(c); drawReportCanvas(); }
+}
+function rcToggleExpand(next){
+  RCANVAS.expanded = next == null ? !RCANVAS.expanded : Boolean(next);
+  const wrap = document.querySelector(".rcw"), btn = document.querySelector('[data-rcact="expand"]'), stage = document.getElementById("rcStage"), c = document.getElementById("rcanvas");
+  if(wrap) wrap.classList.toggle("expanded", RCANVAS.expanded);
+  if(stage) stage.style.height = RCANVAS.expanded ? "" : (RCANVAS.height + "px");
+  if(btn){
+    btn.setAttribute("aria-pressed", RCANVAS.expanded ? "true" : "false");
+    btn.setAttribute("aria-label", RCANVAS.expanded ? "Exit fullscreen" : "Expand flow map");
+    btn.innerHTML = `${ic(RCANVAS.expanded ? "compress" : "expand")}<span>${RCANVAS.expanded ? "Exit" : "Expand"}</span>`;
+  }
+  if(c) requestAnimationFrame(() => { rcFit(c); drawReportCanvas(); });
+}
 function initReportCanvas(){
   const canvas = document.getElementById("rcanvas"); if(!canvas || route.kind!=="report") return;
   const r = reportForRoute(); if(!r) return;
   const changed = RCANVAS.reportName !== r.name;
-  if(changed){ RCANVAS.reportName = r.name; RCANVAS.filter = "all"; RCANVAS.selNode = null; RCANVAS.selEdge = null; RCANVAS.hoverNode = null; RCANVAS.hoverEdge = null; }
+  if(changed){ RCANVAS.reportName = r.name; RCANVAS.filter = "all"; RCANVAS.selNode = null; RCANVAS.selEdge = null; RCANVAS.hoverNode = null; RCANVAS.hoverEdge = null; RCANVAS.expanded = false; }
   RCANVAS.layout = rcLayout(r, RCANVAS.filter);
   rcFit(canvas);
   drawReportCanvas();
   updateReportInspector();
+  const rz = document.getElementById("rcResize");
+  if(rz && !rz.dataset.bound){
+    rz.dataset.bound = "1";
+    let rdrag = null;
+    rz.addEventListener("pointerdown", e => {
+      if(RCANVAS.expanded) return;
+      e.preventDefault();
+      rdrag = { y0: e.clientY, h0: RCANVAS.height };
+      rz.classList.add("drag");
+      rz.setPointerCapture(e.pointerId);
+    });
+    rz.addEventListener("pointermove", e => {
+      if(!rdrag) return;
+      rcSetHeight(rdrag.h0 + (e.clientY - rdrag.y0));
+    });
+    const endRz = () => {
+      if(!rdrag) return;
+      rdrag = null;
+      rz.classList.remove("drag");
+      store.set("rcH", RCANVAS.height);
+    };
+    rz.addEventListener("pointerup", endRz);
+    rz.addEventListener("pointercancel", endRz);
+    rz.addEventListener("keydown", e => {
+      if(RCANVAS.expanded) return;
+      if(e.key === "ArrowUp" || e.key === "ArrowDown"){
+        e.preventDefault();
+        const step = (e.key === "ArrowDown" ? 1 : -1) * (e.shiftKey ? 48 : 20);
+        rcSetHeight(RCANVAS.height + step);
+        store.set("rcH", RCANVAS.height);
+      }
+    });
+  }
   if(canvas.dataset.bound) return;
   canvas.dataset.bound = "1";
   let drag = null;
@@ -1492,8 +1740,12 @@ function initReportCanvas(){
       rcSelectNode(ids[next]);
     } else if(e.key==="Enter" && RCANVAS.selNode){
       const n = L.nodes.find(x => x.id===RCANVAS.selNode);
-      if(n && n.target_go){ const [k,...rest] = n.target_go.split(":"); go(k, rest.join(":")); }
-    } else if(e.key==="Escape"){ rcClearSel(); }
+      const target = rcNodeOpenGo(r, n);
+      if(target){ const [k,...rest] = target.split(":"); go(k, rest.join(":")); }
+    } else if(e.key==="Escape"){
+      if(RCANVAS.selNode || RCANVAS.selEdge){ e.stopPropagation(); rcClearSel(); }
+      else if(RCANVAS.expanded){ e.stopPropagation(); rcToggleExpand(false); }
+    }
     else if(e.key==="+" || e.key==="="){ RCANVAS.scale = Math.min(2.2, RCANVAS.scale * 1.15); drawReportCanvas(); }
     else if(e.key==="-"){ RCANVAS.scale = Math.max(0.3, RCANVAS.scale * 0.85); drawReportCanvas(); }
     else if(e.key==="0"){ rcFit(canvas); drawReportCanvas(); }
@@ -1501,6 +1753,12 @@ function initReportCanvas(){
 }
 addEventListener("resize", () => { if(route.kind==="report" && document.getElementById("rcanvas")){ rcFit(document.getElementById("rcanvas")); drawReportCanvas(); } });
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", () => { if(route.kind==="report") drawReportCanvas(); });
+addEventListener("keydown", e => {
+  if(e.key === "Escape" && route.kind === "report" && RCANVAS.expanded){
+    if(RCANVAS.selNode || RCANVAS.selEdge) rcClearSel();
+    else rcToggleExpand(false);
+  }
+});
 document.addEventListener("click", e => {
   const flt = e.target.closest("[data-rcflt]");
   if(flt && route.kind==="report"){
@@ -1516,6 +1774,7 @@ document.addEventListener("click", e => {
     if(a==="fit"){ rcFit(c); drawReportCanvas(); }
     else if(a==="zin"){ RCANVAS.scale = Math.min(2.2, RCANVAS.scale * 1.18); drawReportCanvas(); }
     else if(a==="zout"){ RCANVAS.scale = Math.max(0.3, RCANVAS.scale * 0.84); drawReportCanvas(); }
+    else if(a==="expand"){ rcToggleExpand(); }
     else if(a==="clear"){ rcClearSel(); }
     return;
   }
@@ -1530,35 +1789,44 @@ function vReports(){
    <h2>All reports <small>${rows.length}</small></h2><div class="tbl"><table><thead><tr><th>Report</th><th>State</th><th>Procedures</th><th>Logs</th><th>Documents</th><th>Figures</th><th>Updated</th></tr></thead>${rows.map(r=>`<tr class="click" data-go="report:${esc(r.name)}"><td class="title">${esc(r.name)}<div class="muted" style="font-weight:400">${esc(r.title)}</div></td><td>${r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):""}</td><td class="num">${(r.procedures||[]).length}</td><td class="num">${(r.log_entries||[]).length}</td><td class="num">${r.docs.length}</td><td class="num">${r.figures.length}</td><td class="mono">${esc(r.updated)}</td></tr>`).join("")}</table></div></div>`;
 }
 function reportCanvasSection(r){
-  const g = r.graph || { nodes:[], edges:[] }; if(g.nodes.length < 2) return "";
-  const hasDev = g.nodes.some(n => n.status==="deviation");
+  const g = r.graph || { nodes:[], edges:[] };
+  const visibleNodes = (g.nodes || []).filter(n => n.kind !== "instrument");
+  if(visibleNodes.length < 2) return "";
+  const hasDev = visibleNodes.some(n => n.status==="deviation");
   const flt = RCANVAS.reportName===r.name ? RCANVAS.filter : "all";
-  return `<h2>Experiment flow <small>${g.nodes.length} nodes, ${g.edges.length} links${g.explicit?`, ${g.explicit} declared in front matter`:""}</small></h2>
-   <div class="rcw">
+  const procs = r.procedures || [];
+  const procPills = procs.map(p => {
+    const lbl = String(p.title || p.slug).replace(/^Procedure:\s*/i, "");
+    const val = "proc:" + p.rel;
+    return `<button type="button" class="chip ${flt===val?"on":""}" data-rcflt="${esc(val)}">${esc(lbl)}</button>`;
+  }).join("");
+  return `<h2>Experiment flow <small>${visibleNodes.length} nodes, ${g.edges.length} links${g.explicit?`, ${g.explicit} declared in front matter`:""}</small></h2>
+   <div class="rcw${RCANVAS.expanded?" expanded":""}">
      <div class="rcbar">
-       <button class="chip ${flt==="all"?"on":""}" data-rcflt="all">All</button>
-       <button class="chip ${flt==="core"?"on":""}" data-rcflt="core">Procedures &amp; logs</button>
-       ${hasDev?`<button class="chip ${flt==="deviations"?"on":""}" data-rcflt="deviations">Deviations</button>`:""}
-       <button class="chip ${flt==="data"?"on":""}" data-rcflt="data">Data lineage</button>
+       <button type="button" class="chip ${flt==="all"?"on":""}" data-rcflt="all">All</button>
+       ${procPills}
+       ${hasDev?`<button type="button" class="chip ${flt==="deviations"?"on":""}" data-rcflt="deviations">Deviations</button>`:""}
        <span class="grow"></span>
-       <button class="chip" data-rcact="zout" aria-label="Zoom out">-</button>
-       <button class="chip" data-rcact="zin" aria-label="Zoom in">+</button>
-       <button class="chip" data-rcact="fit">Fit</button>
+       <button type="button" class="chip" data-rcact="zout" aria-label="Zoom out">-</button>
+       <button type="button" class="chip" data-rcact="zin" aria-label="Zoom in">+</button>
+       <button type="button" class="chip" data-rcact="fit">Fit</button>
+       <button type="button" class="chip" data-rcact="expand" aria-pressed="${RCANVAS.expanded?"true":"false"}" aria-label="${RCANVAS.expanded?"Exit fullscreen":"Expand flow map"}">${ic(RCANVAS.expanded?"compress":"expand")}<span>${RCANVAS.expanded?"Exit":"Expand"}</span></button>
      </div>
-     <div class="rcstage"><canvas id="rcanvas" tabindex="0" role="img" aria-label="Interactive flow graph connecting report, procedures, experimental logs, samples, raw data and analyses. Use arrow keys to step through nodes, Enter to open."></canvas></div>
+     <div class="rcstage" id="rcStage" style="${RCANVAS.expanded?"":`height:${RCANVAS.height}px`}"><canvas id="rcanvas" tabindex="0" role="img" aria-label="Interactive flow graph connecting report, procedures, experimental logs, samples, raw data, analyses and results. Use arrow keys to step through nodes, Enter to open."></canvas></div>
+     <div class="rc-resize" id="rcResize" role="separator" aria-orientation="horizontal" aria-label="Resize flow map height" aria-valuemin="240" aria-valuemax="900" aria-valuenow="${RCANVAS.height}" tabindex="0" title="Drag or use Up/Down arrows to resize"></div>
      <div class="rcleg">
        <span><i class="rcdot" style="background:var(--blue)"></i>Procedure</span>
        <span><i class="rcdot" style="background:var(--orange)"></i>Log entry</span>
        <span><i class="rcdot" style="background:var(--yellow)"></i>Deviation</span>
        <span><i class="rcdot" style="background:var(--purple)"></i>Sample</span>
-       <span><i class="rcdot" style="background:var(--gray)"></i>Instrument</span>
+       <span><i class="rcdot" style="background:var(--gray)"></i>Raw data</span>
        <span><i class="rcdot" style="background:var(--green)"></i>Analysis / result</span>
-       <span>solid = declared · dotted = inferred · red = unavailable gear</span>
+       <span>badges = instruments · solid = declared · dotted = inferred</span>
        <span class="grow"></span>
        <span>Click a node or edge to inspect · Drag to pan</span>
      </div>
      <div class="rcinsp" id="rcanvasInspect" hidden></div>
-     <details class="rckb"><summary>${ic("chev").replace('class="i"','class="i chev"')}All nodes (${g.nodes.length})</summary><div class="row">${g.nodes.map(n=>`<button class="chip" data-rcnode="${esc(n.id)}">${esc(n.label.slice(0,36))}</button>`).join("")}</div></details>
+     <details class="rckb"><summary>${ic("chev").replace('class="i"','class="i chev"')}All nodes (${visibleNodes.length})</summary><div class="row">${visibleNodes.map(n=>`<button type="button" class="chip" data-rcnode="${esc(n.id)}">${esc(n.label.slice(0,36))}</button>`).join("")}</div></details>
    </div>`;
 }
 function reportLinksSection(r){
@@ -1568,12 +1836,130 @@ function reportLinksSection(r){
   if(procs.length){
     h += `<div class="tbl"><table><thead><tr><th>Procedure</th><th>Steps</th><th>Linked log entries</th><th>Samples / raw</th></tr></thead><tbody>${procs.map(p=>{
       const lgs = logs.filter(e => e.procedures.some(lp => lp.rel===p.rel));
-      const lgHtml = lgs.length ? lgs.map(l=>`<button class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,34))}${l.has_deviation?" (dev)":""}</button>`).join(" ") : `<span class="meta">none logged</span>`;
+      const lgHtml = lgs.length ? lgs.map(l=>`<button type="button" class="chip" data-rcnode="${esc(l.id)}">${esc(l.title.slice(0,34))}${l.has_deviation?" (dev)":""}</button>`).join(" ") : `<span class="meta">none logged</span>`;
       const srHtml = [...p.samples.map(s=>tag(s,"purple")), ...p.raw_dates.map(dt=>`<a data-go="date:${esc(dt)}">${tag("raw/"+dt,"gray")}</a>`)].join(" ");
-      return `<tr><td class="title"><a data-go="doc:${esc(p.rel)}">${esc(p.title)}</a><div class="mono muted" style="font-weight:400">${esc(p.slug)}.md</div></td><td class="num">${p.steps.length}</td><td><div class="row">${lgHtml}</div></td><td><div class="row">${srHtml || `<span class="meta">-</span>`}</div></td></tr>`;
+      return `<tr><td class="title"><a data-go="report:${esc(r.name)}:proc-${esc(p.slug)}">${esc(p.title)}</a><div class="mono muted" style="font-weight:400"><a data-go="doc:${esc(p.rel)}">${esc(p.slug)}.md</a></div></td><td class="num">${p.steps.length}</td><td><div class="row">${lgHtml}</div></td><td><div class="row">${srHtml || `<span class="meta">-</span>`}</div></td></tr>`;
     }).join("")}</tbody></table></div>`;
   }
   return h;
+}
+function renderProcedureWorkspace(r, p){
+  const title = String(p.title || p.slug).replace(/^Procedure:\s*/i, "");
+  const header = `<div class="proc-head">
+    <div class="proc-head-main">
+      <h2 class="proc-head-title">${esc(title)}</h2>
+      <div class="proc-head-meta">
+        ${p.status ? status(p.status) : ""}
+        <code>${esc(p.slug)}.md</code>
+        ${(p.methods || []).map(m => tag(m, techColor(m))).join("")}
+      </div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" data-go="doc:${esc(p.rel)}">${ic("file")}Open raw file →</button>
+      <button type="button" class="btn" data-go="report:${esc(r.name)}:canvas">${ic("branch")}View in flow →</button>
+    </div>
+  </div>`;
+
+  const insts = (p.instruments && p.instruments.length) ? p.instruments
+    : (r.graph?.edges || []).filter(e => e.from === p.id && e.to.startsWith("inst:"))
+        .map(e => (r.graph.nodes || []).find(n => n.id === e.to)).filter(Boolean)
+        .map(n => ({ id: n.label, name: n.sub, status: n.status, location: n.meta }));
+  const chems = p.chemicals || [];
+  const resBadges = (insts.length || chems.length) ? `<div class="proc-badges">
+    ${insts.map(inst => `<button type="button" class="chip" data-go="lab:resources" title="${esc([inst.name, inst.location, inst.status].filter(Boolean).join(" · "))}"><span class="sdot s-${statColor(inst.status)}"></span><span class="mono">${esc(inst.id || inst.name)}</span>${inst.name && inst.name !== inst.id ? `<span class="meta">${esc(inst.name)}</span>` : ""}</button>`).join("")}
+    ${chems.map(ch => `<button type="button" class="chip" data-go="lab:resources" title="${esc([ch.name, ch.kind, ch.status].filter(Boolean).join(" · "))}"><span class="sdot s-${statColor(ch.status)}"></span><span class="mono">${esc(ch.id || ch.name)}</span>${ch.name && ch.name !== ch.id ? `<span class="meta">${esc(ch.name)}</span>` : ""}</button>`).join("")}
+  </div>` : "";
+
+  const objHtml = p.objective ? callout("info", `<div><b>Objective</b><div>${esc(p.objective)}</div></div>`) : "";
+  const sopText = D.report_docs[p.rel] || "";
+  const sopHtml = `<div class="proc-sop">${sopText ? mdDoc(sopText, p.rel) : `<p class="meta">Procedure document not embedded.</p>`}</div>`;
+
+  const logs = (r.log_entries || []).filter(e => (e.procedures || []).some(lp => lp.rel === p.rel));
+  const logsHtml = `<h2>Experimental Log <small>${logs.length}</small></h2>` + (logs.length
+    ? `<div class="proc-list">${logs.map(e => {
+        const lp = (e.procedures || []).find(x => x.rel === p.rel);
+        return `<div class="proc-card">
+          <div class="proc-card-head">
+            <b>${esc(e.title)}</b>
+            ${e.date ? `<span class="meta mono">${esc(e.date)}</span>` : ""}
+            ${lp && lp.reason ? tag(lp.reason, "gray") : ""}
+            ${e.has_deviation ? tag("deviation", "yellow") : ""}
+            <button type="button" class="btn sm" data-go="doc:${esc(e.rel)}">${ic("file")}Open log →</button>
+          </div>
+          ${e.body ? mdDoc(e.body, e.rel) : `<p class="meta">No log body recorded.</p>`}
+        </div>`;
+      }).join("")}</div>`
+    : `<p class="meta">No experimental log entries linked to this procedure yet.</p>`);
+
+  const sids = p.samples || [];
+  const samplesHtml = `<h2>Sample IDs <small>${sids.length}</small></h2>` + (sids.length
+    ? `<div class="proc-sgrid">${sids.map(sid => {
+        const dev = devOf(sid);
+        const rSamp = (r.samples || []).find(x => x.id === sid);
+        const reg = (D.device_registry || []).find(x => x.device_id === sid || x.device_key === sid);
+        const sName = dev?.name || reg?.name || rSamp?.name || "";
+        const filmSub = [dev?.film || reg?.film || rSamp?.film, dev?.substrate || reg?.substrate].filter(Boolean).join(" · ");
+        const fCount = dev?.file_count ?? reg?.file_count ?? 0;
+        const target = dev ? `device:${sid}` : `lab:devices:${sid}`;
+        return `<button type="button" class="proc-sample" data-go="${esc(target)}">
+          <div><b class="mono">${esc(sid)}</b>${sName && sName !== sid ? ` <span class="meta">${esc(sName)}</span>` : ""}</div>
+          ${filmSub ? `<div class="meta">${esc(filmSub)}</div>` : ""}
+          <div class="meta mono">${fCount ? pl(fCount, "measured file", "measured files") : "registered / unmeasured"} · ${dev ? "Open device →" : "Focus in Lab →"}</div>
+        </button>`;
+      }).join("")}</div>`
+    : `<p class="meta">No samples referenced in this procedure.</p>`);
+
+  const dates = p.raw_dates || [];
+  const rawHtml = `<h2>Data Folders <small>${dates.length}</small></h2>` + (dates.length
+    ? `<div class="ov-list">${dates.map(dt => {
+        const rf = D.raw.find(d => d.date === dt);
+        const techs = {};
+        if(rf) rf.files.forEach(f => techs[f.t || "other"] = (techs[f.t || "other"] || 0) + 1);
+        const techTags = Object.entries(techs).map(([k, n]) => tag(`${k} ${n}`, techColor(k))).join("");
+        const sealTag = rf ? (rf.sealed ? tag("Sealed", "green") : tag("Not sealed", "yellow")) : tag("Pending", "gray");
+        return `<a class="ov-row" data-go="${rf ? `date:${esc(dt)}` : "lab:raw"}">
+          <div class="ov-row-main"><span class="ov-row-title mono">data/raw/${esc(dt)}/</span><span class="ov-row-sub">${rf ? esc(pl(rf.files.length, "file", "files")) : "Pending raw data folder"}</span></div>
+          <div class="ov-row-meta">${techTags}${sealTag}</div>
+        </a>`;
+      }).join("")}</div>`
+    : `<p class="meta">No raw data folders referenced in this procedure.</p>`);
+
+  const anaIds = p.analyses || [];
+  const anaHtml = `<h2>Linked Analyses <small>${anaIds.length} · <a data-go="provenance:analyses">All Analyses</a></small></h2>` + (anaIds.length
+    ? `<div class="proc-list">${anaIds.map(aid => {
+        const a = D.analyses.find(x => x.id === aid);
+        if(!a) return `<div class="ov-card"><span class="mono">${esc(aid)}</span> <span class="meta">(not indexed in analysis/)</span></div>`;
+        const nFigs = figsOf(a.id).length, nRuns = D.runs.filter(run => run.analysis_rel === a.id).length;
+        return `<div class="proc-ana">
+          <a data-go="analysis:${esc(a.id)}"><b>${esc(a.name)}</b></a>
+          ${a.group ? tag(a.group, techColor(a.group)) : ""}
+          <span class="meta mono">${pl(nFigs, "fig", "figs")} · ${pl(nRuns, "run", "runs")}</span>
+          ${status(anaStatus(a))}
+          <span class="grow"></span>
+          ${a.prov ? `<button type="button" class="btn sm" data-go="view:${esc(a.prov)}">${ic("term")}Provenance</button>` : ""}
+          <button type="button" class="btn sm" data-go="analysis:${esc(a.id)}">${ic("chart")}Open →</button>
+        </div>`;
+      }).join("")}</div>`
+    : `<p class="meta">No analyses linked to this procedure yet.</p>`);
+
+  const resList = p.results || [];
+  const resHtml = `<h2>Linked Results <small>${resList.length}</small></h2>` + (resList.length
+    ? `<div class="proc-list">${resList.map(resRel => {
+        const rd = (r.docs || []).find(d => d.rel === resRel);
+        const rTitle = rd ? rd.title : resRel.split("/").pop();
+        const rShort = resRel.split("/").slice(3).join("/") || resRel;
+        const rText = D.report_docs[resRel] || "";
+        return `<details class="proc-card" open>
+          <summary class="proc-res-sum">${ic("chev").replace('class="i"','class="i chev"')}<span>${esc(rTitle)}</span><span class="meta mono">${esc(rShort)}</span></summary>
+          <div class="proc-res-body">
+            <div class="row"><button type="button" class="btn sm" data-go="doc:${esc(resRel)}">${ic("file")}Open result →</button></div>
+            ${rText ? mdDoc(rText, resRel) : `<p class="meta">Result file content not embedded.</p>`}
+          </div>
+        </details>`;
+      }).join("")}</div>`
+    : `<p class="meta">No result documents linked to this procedure yet.</p>`);
+
+  return header + resBadges + objHtml + sopHtml + logsHtml + samplesHtml + rawHtml + anaHtml + resHtml;
 }
 function vReport(){
   const { name, tab } = parseReportRoute(route.id);
@@ -1582,16 +1968,27 @@ function vReport(){
   const order = ["index","fundamental","procedure","results"], docGroups = [...new Set([...order, ...r.docs.map(d=>d.group)])].filter(g => r.docs.some(d => d.group===g));
   const figs = r.figures.map(f => ({...f, fg: FIGS.find(x => x.key===f.key)}));
   const resDocs = r.docs.filter(d => d.group === "results");
+  const procs = r.procedures || [];
+  const activeProc = procs.find(p => "proc-" + p.slug === tab);
+  const activeTab = (tab === "canvas" || tab === "results" || activeProc) ? tab : "summary";
   const tabs = [
     { id: "summary", label: "Summary", icon: "book", count: r.docs.length },
-    { id: "canvas", label: "Procedure & Log Canvas", icon: "branch", count: (r.procedures||[]).length + (r.log_entries||[]).length },
+    { id: "canvas", label: "Experiment Flow", icon: "branch", count: procs.length + (r.log_entries||[]).length },
+    ...procs.map(p => ({
+      id: "proc-" + p.slug,
+      label: String(p.title || p.slug).replace(/^Procedure:\s*/i, ""),
+      icon: "file",
+      count: (p.steps || []).length,
+    })),
     { id: "results", label: "Results", icon: "image", count: figs.length + r.presentations.length + resDocs.length },
   ];
   let panelBody = "";
-  if(tab === "canvas"){
+  if(activeTab === "canvas"){
     const cv = reportCanvasSection(r), lk = reportLinksSection(r);
     panelBody = (cv || lk) ? cv + lk : `<p class="meta">No procedures or experimental logs recorded for this report yet.</p>`;
-  } else if(tab === "results"){
+  } else if(activeProc){
+    panelBody = renderProcedureWorkspace(r, activeProc);
+  } else if(activeTab === "results"){
     const figsHtml = figs.length ? `<h2>Results figures <small>${figs.length}</small></h2><div class="gal">${figs.map(f=>f.fg?figCard(f.fg):`<a class="card" href="${esc(f.href)}" target="_blank" rel="noopener"><div class="cv"><img src="${esc(f.href)}" alt="${esc(f.name)}"></div><div class="cb2">${esc(f.name)}</div></a>`).join("")}</div>` : "";
     const presHtml = r.presentations.length ? `<h2>Presentation <small>${r.presentations.length}</small></h2><div class="tbl"><table><thead><tr><th>File</th><th>Size</th><th>Open</th></tr></thead>${r.presentations.map((x,k)=>`<tr><td class="title">${ic("slides")} ${esc(x.name)}<div class="muted mono" style="font-weight:400">${esc(x.rel.split("/").slice(3).join("/"))}</div></td><td class="num">${kbs(x.size)}</td><td><div class="row">${x.href?`<a class="btn" href="${esc(x.href)}" target="_blank" rel="noopener">${ic("ext")}Open</a>`:""}<button class="btn" data-pa="reveal" data-i="${k}">${ic("folder")}Reveal</button><button class="btn" data-pa="abs" data-i="${k}">${ic("copy")}Path</button></div></td></tr>`).join("")}</table></div>` : "";
     const resDocsHtml = resDocs.length ? `<h2>Results documents <small>${resDocs.length}</small></h2><div class="tbl"><table><tbody>${resDocs.map(d=>`<tr class="click" data-go="doc:${esc(d.rel)}"><td class="title">${ic("file")} ${esc(d.title)}</td><td class="mono muted">${esc(d.rel.split("/").slice(3).join("/"))}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -1604,9 +2001,9 @@ function vReport(){
       `<h2>Documents <small>${r.docs.length}</small></h2>${docGroups.map(g=>`<h3>${esc(g==="index"?"Index":g[0].toUpperCase()+g.slice(1))}</h3><div class="tbl"><table><tbody>${r.docs.filter(d=>d.group===g).map(d=>`<tr class="click" data-go="doc:${esc(d.rel)}"><td class="title">${ic("file")} ${esc(d.title)}</td><td class="mono muted">${esc(d.rel.split("/").slice(3).join("/"))}</td></tr>`).join("")}</tbody></table></div>`).join("")}`;
   }
   return bar(["Overview","home:"],["Reports","reports:"],r.name) + `<div class="page">${head("book", r.title,
-    prop("state","State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"") + prop("clock","Updated",esc(r.updated)) + prop("hash","Contents",`${pl(r.docs.length,"document","documents")}, ${pl((r.procedures||[]).length,"procedure","procedures")}, ${pl((r.log_entries||[]).length,"log entry","log entries")}, ${pl(r.figures.length,"figure","figures")}`) + prop("path","Path",`<span class="mono">docs/reports/${esc(r.name)}</span>`), true)}
-   ${tabBar("report-" + r.name, tabs, tab)}
-   ${tabPanel("report-" + r.name, tab, panelBody)}</div>`;
+    prop("state","State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"") + prop("clock","Updated",esc(r.updated)) + prop("hash","Contents",`${pl(r.docs.length,"document","documents")}, ${pl(procs.length,"procedure","procedures")}, ${pl((r.log_entries||[]).length,"log entry","log entries")}, ${pl(r.figures.length,"figure","figures")}`) + prop("path","Path",`<span class="mono">docs/reports/${esc(r.name)}</span>`), true)}
+   ${tabBar("report-" + r.name, tabs, activeTab)}
+   ${tabPanel("report-" + r.name, activeTab, panelBody)}</div>`;
 }
 function docConnectionsBanner(r, rel){
   if(!r) return "";
@@ -1618,7 +2015,7 @@ function docConnectionsBanner(r, rel){
       proc.raw_dates.length ? `<div><b>Raw folders:</b> ${proc.raw_dates.map(dt=>`<a data-go="date:${esc(dt)}">data/raw/${esc(dt)}</a>`).join(", ")}</div>` : "",
       proc.analyses.length ? `<div><b>Analyses:</b> ${proc.analyses.map(a=>`<a data-go="analysis:${esc(a)}">${esc(a)}</a>`).join(", ")}</div>` : "",
     ].filter(Boolean);
-    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
+    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}:proc-${esc(proc.slug)}">Open procedure tab</a> · <a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
   }
   const lgs = (r.log_entries || []).filter(e => e.rel===rel);
   if(lgs.length){
@@ -1629,7 +2026,7 @@ function docConnectionsBanner(r, rel){
       procs.length ? `<div><b>Procedures:</b> ${procs.map(p=>`<a data-go="doc:${esc(p.rel)}">${esc(p.title)}</a>`).join(", ")}</div>` : "",
       dates.length ? `<div><b>Raw folders:</b> ${dates.map(dt=>`<a data-go="date:${esc(dt)}">data/raw/${esc(dt)}</a>`).join(", ")}</div>` : "",
     ].filter(Boolean);
-    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
+    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}:proc-${esc(proc.slug)}">Open procedure tab</a> · <a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
   }
   return "";
 }
@@ -1912,8 +2309,9 @@ function renderRight(){
     else {
       title = "Report";
       const procs = r.procedures || [], logs = r.log_entries || [], samps = r.samples || [];
+      const activeProcSlug = route.kind === "report" ? parseReportRoute(route.id).tab.replace(/^proc-/, "") : "";
       h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}${kv("Procedures",String(procs.length))}${kv("Log entries",String(logs.length))}</dl>` +
-        (procs.length?`<h3>Procedures</h3><div class="stack">${procs.map(p=>`<button class="lk" data-go="doc:${esc(p.rel)}"${route.id===p.rel?' aria-current="true"':""}>${esc(p.title)}</button>`).join("")}</div>`:"") +
+        (procs.length?`<h3>Procedures</h3><div class="stack">${procs.map(p=>`<button class="lk" data-go="${route.kind==="report"?`report:${esc(r.name)}:proc-${esc(p.slug)}`:`doc:${esc(p.rel)}`}"${(route.id===p.rel || activeProcSlug===p.slug)?' aria-current="true"':""}>${esc(p.title)}</button>`).join("")}</div>`:"") +
         (samps.length?`<h3>Samples</h3><div class="row">${samps.map(s=>s.in_devices?`<button class="chip" data-go="device:${esc(s.id)}">${esc(s.id)}</button>`:tag(s.id,"purple")).join("")}</div>`:"") +
         `<h3>Documents</h3><div class="stack">${r.docs.map(d=>`<button class="lk" data-go="doc:${esc(d.rel)}"${route.id===d.rel?' aria-current="true"':""}>${esc(d.title)}</button>`).join("")}</div>`;
     } } }
@@ -1996,6 +2394,7 @@ function renderCenter(){
   }[route.kind] || vHome;
   c.innerHTML = v(); c.scrollTop = top;
   if(route.kind==="report" && document.getElementById("rcanvas")) initReportCanvas();
+  if(route.kind==="lab" && route.id.startsWith("devices:")){ document.querySelector(".selrow, .dcard.sel")?.scrollIntoView({ block:"nearest" }); }
   if(pendingTabFocus){
     const { groupId, tabId } = pendingTabFocus;
     pendingTabFocus = null;
