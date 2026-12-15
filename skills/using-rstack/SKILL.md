@@ -24,6 +24,7 @@ Ask only what is missing:
 | Record reusable lab procedures, equipment setup, or protocols across projects | `wiki-mode` | Writes in `literature-knowledge/` (`protocol-wiki` + `doc-coauthoring`), refreshes `qmd -c literature-knowledge` |
 | Execute research work on a project (literature search, report init, design, log, analysis, writing) | `research-mode` | Picks the matching playbook for the project's `state` (or proposes a state change via `Project admin`) |
 | A page in the project dashboard for a view of my data the built-in views lack | `research-mode` | Runs the `custom-view` playbook: interview, dashboard style, `frontend-design` and `poteto-mode`, `check_view.py` |
+| Build a reusable site, script suite, analysis tool, dashboard view or package with nothing hardcoded | `research-mode` | Runs the `config-first-build` playbook: data shape first, category configs, strict validator, generated artefacts and no-hardcoding lint |
 | Design a bespoke workflow, fix a recurring mistake, upgrade/author skills, or model-check a state machine | `playbook-control` | Routes to `figure-it-out`, `correct`, `reflect`, `statechart`, or `skill-creator` |
 
 ## 3. Hand off
