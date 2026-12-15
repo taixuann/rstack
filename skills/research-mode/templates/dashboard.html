@@ -2026,7 +2026,8 @@ function docConnectionsBanner(r, rel){
       procs.length ? `<div><b>Procedures:</b> ${procs.map(p=>`<a data-go="doc:${esc(p.rel)}">${esc(p.title)}</a>`).join(", ")}</div>` : "",
       dates.length ? `<div><b>Raw folders:</b> ${dates.map(dt=>`<a data-go="date:${esc(dt)}">data/raw/${esc(dt)}</a>`).join(", ")}</div>` : "",
     ].filter(Boolean);
-    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px"><a data-go="report:${esc(r.name)}:proc-${esc(proc.slug)}">Open procedure tab</a> · <a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
+    const procTabLink = procs.length ? `<a data-go="report:${esc(r.name)}:proc-${esc(procs[0].slug)}">Open procedure tab</a> · ` : "";
+    return items.length ? callout("branch", `<b>Connected in ${esc(r.name)}</b>` + items.join("") + `<div style="margin-top:6px">${procTabLink}<a data-go="report:${esc(r.name)}:canvas">Open flow canvas</a></div>`) : "";
   }
   return "";
 }
@@ -2309,7 +2310,8 @@ function renderRight(){
     else {
       title = "Report";
       const procs = r.procedures || [], logs = r.log_entries || [], samps = r.samples || [];
-      const activeProcSlug = route.kind === "report" ? parseReportRoute(route.id).tab.replace(/^proc-/, "") : "";
+      const rtTab = route.kind === "report" ? parseReportRoute(route.id).tab : "";
+      const activeProcSlug = rtTab.startsWith("proc-") ? rtTab.slice(5) : "";
       h = `<h3>${esc(r.title)}</h3><dl>${kv("State",r.state?tag(r.state,PHASE_COLOR[r.state]||"gray"):"")}${kv("Updated",esc(r.updated))}${kv("Procedures",String(procs.length))}${kv("Log entries",String(logs.length))}</dl>` +
         (procs.length?`<h3>Procedures</h3><div class="stack">${procs.map(p=>`<button class="lk" data-go="${route.kind==="report"?`report:${esc(r.name)}:proc-${esc(p.slug)}`:`doc:${esc(p.rel)}`}"${(route.id===p.rel || activeProcSlug===p.slug)?' aria-current="true"':""}>${esc(p.title)}</button>`).join("")}</div>`:"") +
         (samps.length?`<h3>Samples</h3><div class="row">${samps.map(s=>s.in_devices?`<button class="chip" data-go="device:${esc(s.id)}">${esc(s.id)}</button>`:tag(s.id,"purple")).join("")}</div>`:"") +
