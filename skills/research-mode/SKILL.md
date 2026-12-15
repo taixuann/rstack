@@ -99,7 +99,7 @@ Each phase has a brief at `references/phases/<phase>.md`: entry check, playbooks
 | analysis | do the work | Experiment log (while experiments run), Raw intake, Analysis plan, Analysis run, Analysis review, Analysis reconcile, Package results |
 | write | the user writes; you prepare, guide, critique | Paper preparation, Paper writing, Paper critique, Paper reconcile, Paper package, Presentation, Peer review |
 | closed | done, with reason | Reviewer response |
-| any | | Inquiry, Project admin |
+| any | | Inquiry, Custom view, Config-first build, Project admin |
 
 Moving backwards is allowed. Log the reason. Each exit runs the exit review first (Project admin).
 
@@ -195,6 +195,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 
 - **Inquiry.** Cross-phase internal query (`qmd` on `-c <project>` and `-c literature-knowledge`), design-time experiment inquiry, and Zotero paper alignment/interrogation.
 - **Custom view.** A self-contained page in `dashboard/views/` for a view of the data that the built-in dashboard lacks. Interview, design with `frontend-design`, build with `poteto-mode`, `check_view.py`, log the decision.
+- **Config-first build.** Build any reusable site, script suite, analysis tool, dashboard view, or package with data shape first, category config files, strict validator, generated artefacts, and a no-hardcoding lint.
 - **Project admin.** Tasks (the only writer of `docs/rstack/tasks.md`, mirrored to Todoist), docs (README, AGENTS, CLAUDE), exit review, the phase brief, and the phase change.
 
 For project understanding notes use **learn-mode**; for cross-project lab wiki protocols use **wiki-mode**; for meta-workflow governance (`figure-it-out`, `correct`, `reflect`, `skill-creator`) use **playbook-control**. Notes the user reads and comments on in Obsidian use the **obsidian-notes** skill.
