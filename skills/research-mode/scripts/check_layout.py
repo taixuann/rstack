@@ -93,6 +93,9 @@ def check(project):
                 for f in sorted(fig_dir.iterdir()):
                     if f.is_symlink() and not f.exists():
                         out.append(f"BROKEN SYMLINK {f.relative_to(p)}: target missing (re-run analysis or fix symlink)")
+        for d in sorted(reports.glob("*/fundamental")):
+            if d.is_dir():
+                out.append(f"WARN {d.relative_to(p)}: legacy per-report understanding folder; move notes to docs/understanding/ (learn-mode) and link from the report README")
     return out + state_lag(p)
 
 
@@ -163,6 +166,15 @@ def selftest():
         assert all(l.startswith("WARN ") for l in warns), warns
         cli = subprocess.run([sys.executable, __file__, str(p)], capture_output=True, text=True)
         assert cli.returncode == 0 and "WARN docs/writing/jacs_volatile-pda:" in cli.stdout, (cli.returncode, cli.stdout, cli.stderr)
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        (p / "docs/reports/demo").mkdir(parents=True)
+        assert check(p) == [], check(p)
+        (p / "docs/reports/demo/fundamental").mkdir()
+        warns = check(p)
+        assert len(warns) == 1 and warns[0].startswith("WARN docs/reports/demo/fundamental:"), warns
+        cli = subprocess.run([sys.executable, __file__, str(p)], capture_output=True, text=True)
+        assert cli.returncode == 0 and "WARN docs/reports/demo/fundamental:" in cli.stdout, (cli.returncode, cli.stdout, cli.stderr)
     print("selftest ok")
 
 
