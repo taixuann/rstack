@@ -384,7 +384,7 @@ function parseReportRoute(id){
 }
 const reportForRoute = () => route.kind === "report" ? D.reports.find(x => x.name === parseReportRoute(route.id).name) : null;
 function go(kind, id){ location.hash = kind + ":" + encodeURIComponent(id||""); }
-function parseHash(){ selTask = null; RCANVAS.expanded = false; if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
+function parseHash(){ selTask = null; rcCleanupExpand(); if(narrow.matches) document.body.classList.add("no-left"); const m = location.hash.slice(1).match(/^(\w+):(.*)$/); route = m ? { kind:m[1], id:decodeURIComponent(m[2]) } : { kind:"home", id:"" }; if(window.__cell){ route.cell = window.__cell; window.__cell = ""; } render(); }
 addEventListener("hashchange", parseHash);
 document.addEventListener("click", e => {
   const sc = e.target.closest("[data-scroll]");
@@ -1189,7 +1189,7 @@ const reportOf = rel => D.reports.find(r => rel.startsWith("docs/reports/"+r.nam
 const kbs = n => n > 1e6 ? (n/1e6).toFixed(1)+" MB" : Math.max(1,Math.round(n/1e3))+" kB";
 
 /* ---- report interactive flow canvas & procedure-log links ---- */
-const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null, expanded:false, height:Math.max(240, Math.min(900, +store.get("rcH", 420) || 420)) };
+const RCANVAS = { reportName:"", filter:"all", selNode:null, selEdge:null, hoverNode:null, hoverEdge:null, tx:0, ty:0, scale:1, layout:null, expanded:false, slot:null, height:Math.max(240, Math.min(900, +store.get("rcH", 420) || 420)) };
 const LANE_TITLES = ["Report", "Procedures", "Experimental logs", "Samples & raw data", "Analyses", "Results"];
 const KIND_META = {
   report:    { label:"Report",    bg:"--callout", tag:"gray" },
@@ -1637,15 +1637,38 @@ function rcSetHeight(h){
   if(rz) rz.setAttribute("aria-valuenow", String(nh));
   if(c){ rcFit(c); drawReportCanvas(); }
 }
+function rcCleanupExpand(){
+  RCANVAS.expanded = false;
+  document.querySelector(".app")?.removeAttribute("inert");
+  document.querySelectorAll("body > .rcw").forEach(el => el.remove());
+  RCANVAS.slot = null;
+}
 function rcToggleExpand(next){
-  RCANVAS.expanded = next == null ? !RCANVAS.expanded : Boolean(next);
-  const wrap = document.querySelector(".rcw"), btn = document.querySelector('[data-rcact="expand"]'), stage = document.getElementById("rcStage"), c = document.getElementById("rcanvas");
-  if(wrap) wrap.classList.toggle("expanded", RCANVAS.expanded);
-  if(stage) stage.style.height = RCANVAS.expanded ? "" : (RCANVAS.height + "px");
+  const want = next == null ? !RCANVAS.expanded : Boolean(next);
+  const wrap = document.querySelector(".rcw"), btn = wrap?.querySelector('[data-rcact="expand"]'), stage = document.getElementById("rcStage"), c = document.getElementById("rcanvas");
+  if(want === RCANVAS.expanded) return;
+  RCANVAS.expanded = want;
+  if(wrap){
+    if(want){
+      if(!RCANVAS.slot && wrap.parentNode){
+        RCANVAS.slot = document.createComment("rcw-slot");
+        wrap.parentNode.insertBefore(RCANVAS.slot, wrap);
+      }
+      document.body.appendChild(wrap);
+      document.querySelector(".app")?.setAttribute("inert", "");
+    } else {
+      document.querySelector(".app")?.removeAttribute("inert");
+      if(RCANVAS.slot && RCANVAS.slot.parentNode) RCANVAS.slot.parentNode.replaceChild(wrap, RCANVAS.slot);
+      RCANVAS.slot = null;
+    }
+    wrap.classList.toggle("expanded", want);
+  }
+  if(stage) stage.style.height = want ? "" : (RCANVAS.height + "px");
   if(btn){
-    btn.setAttribute("aria-pressed", RCANVAS.expanded ? "true" : "false");
-    btn.setAttribute("aria-label", RCANVAS.expanded ? "Exit fullscreen" : "Expand flow map");
-    btn.innerHTML = `${ic(RCANVAS.expanded ? "compress" : "expand")}<span>${RCANVAS.expanded ? "Exit" : "Expand"}</span>`;
+    btn.setAttribute("aria-pressed", want ? "true" : "false");
+    btn.setAttribute("aria-label", want ? "Exit fullscreen" : "Expand flow map");
+    btn.innerHTML = `${ic(want ? "compress" : "expand")}<span>${want ? "Exit" : "Expand"}</span>`;
+    btn.focus();
   }
   if(c) requestAnimationFrame(() => { rcFit(c); drawReportCanvas(); });
 }
@@ -1653,7 +1676,7 @@ function initReportCanvas(){
   const canvas = document.getElementById("rcanvas"); if(!canvas || route.kind!=="report") return;
   const r = reportForRoute(); if(!r) return;
   const changed = RCANVAS.reportName !== r.name;
-  if(changed){ RCANVAS.reportName = r.name; RCANVAS.filter = "all"; RCANVAS.selNode = null; RCANVAS.selEdge = null; RCANVAS.hoverNode = null; RCANVAS.hoverEdge = null; RCANVAS.expanded = false; }
+  if(changed){ RCANVAS.reportName = r.name; RCANVAS.filter = "all"; RCANVAS.selNode = null; RCANVAS.selEdge = null; RCANVAS.hoverNode = null; RCANVAS.hoverEdge = null; rcCleanupExpand(); }
   RCANVAS.layout = rcLayout(r, RCANVAS.filter);
   rcFit(canvas);
   drawReportCanvas();
@@ -1910,7 +1933,7 @@ function renderProcedureWorkspace(r, p){
     : `<p class="meta">No samples referenced in this procedure.</p>`);
 
   const dates = p.raw_dates || [];
-  const rawHtml = `<h2>Data Folders <small>${dates.length}</small></h2>` + (dates.length
+  const rawHtml = `<h2>Data Folders <small>${dates.length} · <a data-go="lab:raw">All Raw Data</a></small></h2>` + (dates.length
     ? `<div class="ov-list">${dates.map(dt => {
         const rf = D.raw.find(d => d.date === dt);
         const techs = {};
