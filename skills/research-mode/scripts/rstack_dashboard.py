@@ -12,6 +12,7 @@ With --demo the page says it is a demo on example data and keeps changes in the 
 project's absolute path is replaced by DEMO_ROOT, so the page can be published.
 """
 import argparse
+import csv
 import http.server
 import json
 import os
@@ -31,6 +32,7 @@ except ImportError:
     yaml = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_layout  # noqa: E402
 import inbox_collector  # noqa: E402
 
 TPL = Path(__file__).resolve().parent.parent / "templates/dashboard.html"
@@ -69,6 +71,15 @@ def _load_yaml(path: Path) -> dict:
             k, v = line.split(":", 1)
             data[k.strip()] = v.strip().strip("'\"")
     return data
+
+
+def _safe_yaml(path: Path) -> dict:
+    """Load YAML safely, returning {} when missing, malformed, or non-mapping."""
+    try:
+        data = _load_yaml(path)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
 
 
 def _dump_flags_yaml(flags: dict) -> str:
@@ -977,6 +988,150 @@ def _read_reports(project: Path, out_dir: Path, analyses: list[dict] = None, run
     return reports, texts
 
 
+def _clean_writing_str(val, treat_todo: bool = True) -> str:
+    if val is None or isinstance(val, bool):
+        return ""
+    s = str(_json_safe(val)).strip()
+    if treat_todo and s.lower() == "todo: unknown":
+        return ""
+    return s
+
+
+def _gate_str(val) -> str:
+    if val is None or val is False:
+        return ""
+    if val is True:
+        return "yes"
+    return str(_json_safe(val)).strip()
+
+
+def _read_writing_findings(fpath: Path) -> dict[str, int]:
+    counts = {"open": 0, "blocks": 0, "fixed": 0, "rejected": 0}
+    if not fpath.is_file():
+        return counts
+    try:
+        with fpath.open(encoding="utf-8", errors="ignore", newline="") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                st = (row.get("status") or "").strip().lower()
+                if st == "open":
+                    counts["open"] += 1
+                    if (row.get("severity") or "").strip().lower() == "blocks":
+                        counts["blocks"] += 1
+                elif st == "fixed":
+                    counts["fixed"] += 1
+                elif st == "rejected":
+                    counts["rejected"] += 1
+    except Exception:
+        pass
+    return counts
+
+
+def _read_writing(project: Path) -> tuple[list[dict], dict[str, str]]:
+    """Scan docs/writing/* and matching docs/rstack/writing/* control folders. Read only."""
+    root = project / "docs/writing"
+    if not root.is_dir():
+        return [], {}
+    ctl_root = project / "docs/rstack/writing"
+    pieces, writing_docs = [], {}
+    for d in sorted(x for x in root.iterdir() if x.is_dir() and not x.name.startswith(".")):
+        sub_path = d / "submissions.yaml"
+        sub = _safe_yaml(sub_path)
+        pub = _safe_yaml(d / "publication/publication.yaml")
+        pub_target = pub.get("target") if isinstance(pub.get("target"), dict) else {}
+        pub_lifecycle = pub.get("lifecycle") if isinstance(pub.get("lifecycle"), dict) else {}
+        paper = _safe_yaml(d / "paper.yaml")
+
+        piece = _clean_writing_str(sub.get("piece")) or d.name
+        ctl_dir = None
+        for cand in (d.name, piece):
+            if cand and (ctl_root / cand).is_dir():
+                ctl_dir = ctl_root / cand
+                break
+
+        target_path = (ctl_dir / "target.md") if ctl_dir else None
+        has_target = bool(target_path and target_path.is_file())
+        fm = _front(target_path) if has_target else {}
+
+        report_ref = _clean_writing_str(fm.get("report"))
+        if report_ref.lower() == "none":
+            report_ref = ""
+
+        title = _clean_writing_str(sub.get("title"), treat_todo=False) or _clean_writing_str(pub_target.get("title"), treat_todo=False)
+        article_type = (
+            _clean_writing_str(sub.get("article_type"))
+            or _clean_writing_str(pub_target.get("article_type"))
+            or _clean_writing_str(fm.get("article_type"))
+        )
+        current_venue = (
+            _clean_writing_str(sub.get("current_venue"))
+            or _clean_writing_str(pub_target.get("journal_name"))
+            or _clean_writing_str(pub_target.get("journal"))
+            or _clean_writing_str(fm.get("venue"))
+        )
+        status = (
+            _clean_writing_str(sub.get("status"))
+            or _clean_writing_str(pub_lifecycle.get("state"))
+            or _clean_writing_str(paper.get("status"))
+        )
+
+        raw_rounds = sub.get("rounds")
+        rounds = []
+        if isinstance(raw_rounds, list):
+            for item in raw_rounds:
+                if not isinstance(item, dict):
+                    continue
+                rounds.append({
+                    "venue": "" if item.get("venue") is None else str(_json_safe(item.get("venue"))),
+                    "manuscript_id": "" if item.get("manuscript_id") is None else str(_json_safe(item.get("manuscript_id"))),
+                    "submitted": "" if item.get("submitted") is None else str(_json_safe(item.get("submitted"))),
+                    "decision_date": "" if item.get("decision_date") is None else str(_json_safe(item.get("decision_date"))),
+                    "outcome": "" if item.get("outcome") is None else str(_json_safe(item.get("outcome"))),
+                    "crate": "" if item.get("crate") is None else str(_json_safe(item.get("crate"))),
+                    "notes": "" if item.get("notes") is None else str(_json_safe(item.get("notes"))),
+                })
+
+        reconcile_raw = fm.get("reconciled") if fm.get("reconciled") is not None else fm.get("reconcile_passed")
+        gates = {
+            "report_approved": _gate_str(fm.get("report_approved")),
+            "draft_ready": _gate_str(fm.get("draft_ready")),
+            "critique_passed": _gate_str(fm.get("critique_passed")),
+            "reconcile_passed": _gate_str(reconcile_raw),
+            "packaged": _gate_str(fm.get("packaged")),
+        }
+
+        submissions_rel = ""
+        if sub_path.is_file():
+            submissions_rel = sub_path.relative_to(project).as_posix()
+            writing_docs[submissions_rel] = sub_path.read_text(errors="ignore")[:150000]
+        target_rel = ""
+        if has_target and target_path is not None:
+            target_rel = target_path.relative_to(project).as_posix()
+            writing_docs[target_rel] = target_path.read_text(errors="ignore")[:150000]
+
+        pieces.append({
+            "folder": d.name,
+            "ctl_folder": ctl_dir.name if ctl_dir else "",
+            "piece": piece,
+            "title": title,
+            "article_type": article_type,
+            "status": status,
+            "current_venue": current_venue,
+            "legacy_folder": check_layout.is_legacy_writing_name(d.name),
+            "report": report_ref,
+            "stage": _clean_writing_str(fm.get("stage")),
+            "key_message": _clean_writing_str(fm.get("key_message")),
+            "has_target": has_target,
+            "target_rel": target_rel,
+            "submissions_rel": submissions_rel,
+            "has_crate": (d / "submission-crate/ro-crate-metadata.json").is_file(),
+            "has_sources_lock": (d / "media/sources.lock.yaml").is_file(),
+            "gates": gates,
+            "findings": _read_writing_findings(ctl_dir / "findings.tsv") if ctl_dir else {"open": 0, "blocks": 0, "fixed": 0, "rejected": 0},
+            "rounds": rounds,
+        })
+    return pieces, writing_docs
+
+
 def _set_task(project: Path, kind: str, phase: str, goal: str, text: str, done: bool) -> str:
     """Tick or untick one checkbox in tasks.md (kind "t") or the README exit gate (kind "g"). Returns "" or an error."""
     path = project / ("docs/rstack/tasks.md" if kind == "t" else "docs/rstack/README.md")
@@ -1128,6 +1283,7 @@ def collect(project: Path, out_file: Path) -> dict:
     analyses = _read_analyses(project, out_dir)
     raw = _read_raw(project)
     reports, report_docs = _read_reports(project, out_dir, analyses=analyses, runs=runs, raw=raw, devices=devices)
+    writing, writing_docs = _read_writing(project)
     tasks = inbox_collector.read_tasks(project)
     decisions = inbox_collector.read_decisions(project)
     inputs, input_docs = inbox_collector.read_inputs(project)
@@ -1143,6 +1299,7 @@ def collect(project: Path, out_file: Path) -> dict:
         exit_gate=exit_gate,
     )
     extra_docs = dict(input_docs)
+    extra_docs.update(writing_docs)
     for rel_yaml in ["docs/reports/resources.yaml", "docs/reports/samples.yaml"] + [
         f"docs/reports/{rep['name']}/samples.yaml" for rep in reports
     ]:
@@ -1180,6 +1337,7 @@ def collect(project: Path, out_file: Path) -> dict:
         "device_registry": device_registry,
         "reports": reports,
         "report_docs": report_docs,
+        "writing": writing,
         "resources": _read_resources_full(project),
         "dev_records": dev_records,
         "dev_meta": dev_meta,
@@ -1533,12 +1691,96 @@ def selftest():
         ov_resolved = collect(proj, proj / "dashboard/rstack.html")
         assert ov_resolved["open_todos"] == [], ov_resolved["open_todos"]
         assert ov_resolved["unticked_runs"] == [], ov_resolved["unticked_runs"]
+
+        # Writing tab & Overview Manuscripts strip: venue-agnostic piece + legacy folder
+        wr_vp = proj / "docs/writing/volatile-pda-comm"
+        (wr_vp / "submission-crate").mkdir(parents=True)
+        (wr_vp / "media").mkdir(parents=True)
+        (wr_vp / "submission-crate/ro-crate-metadata.json").write_text("{}")
+        (wr_vp / "media/sources.lock.yaml").write_text("sources: {}\n")
+        (wr_vp / "submissions.yaml").write_text(
+            "schema_version: '1.0'\n"
+            "piece: volatile-pda-comm\n"
+            "title: Volatile Protonic PDA Communication\n"
+            "article_type: Communication\n"
+            "status: major-revision\n"
+            "current_venue: J. Am. Chem. Soc.\n"
+            "rounds:\n"
+            "  - venue: J. Am. Chem. Soc.\n"
+            "    manuscript_id: ja-2026-00001\n"
+            "    submitted: 2026-06-01\n"
+            "    decision_date: 2026-07-15\n"
+            "    outcome: major-revision\n"
+            "    crate: submission-crate/\n"
+            "    notes: Two referees requested stability control\n"
+        )
+        wr_ctl = proj / "docs/rstack/writing/volatile-pda-comm"
+        wr_ctl.mkdir(parents=True)
+        (wr_ctl / "target.md").write_text(
+            "---\n"
+            "piece: volatile-pda-comm\n"
+            "kind: paper\n"
+            "report: demo-q\n"
+            "venue: J. Am. Chem. Soc.\n"
+            "article_type: Communication\n"
+            "key_message: Protonic switching in volatile PDA.\n"
+            "stage: package\n"
+            "report_approved: 2026-05-01\n"
+            "critique_passed: 2026-05-20\n"
+            "reconciled: 2026-05-25\n"
+            "---\n# Target\n"
+        )
+        (wr_ctl / "findings.tsv").write_text(
+            "id\tround\tmode\tseverity\tlocation\tfinding\tstatus\treason\n"
+            "F001\t1\tevidence\tblocks\tsec1.qmd:10\tCheck baseline\tfixed\t\n"
+            "F002\t1\treader\tnote\tsec2.qmd:5\tClarify unit\topen\t\n"
+        )
+        wr_leg = proj / "docs/writing/jacs_legacy-demo"
+        (wr_leg / "publication").mkdir(parents=True)
+        (wr_leg / "publication/publication.yaml").write_text(
+            "target:\n  journal_name: JACS\n  title: Legacy PDA Draft\n  article_type: Article\n"
+            "lifecycle:\n  state: drafting\n"
+        )
+        (proj / "docs/writing/broken_yaml").mkdir(parents=True)
+        (proj / "docs/writing/broken_yaml/submissions.yaml").write_text(":::bad: [\n")
+        (proj / "docs/writing/broken_yaml/paper.yaml").write_text("status: preparing\n")
+
+        ov_wr = collect(proj, proj / "dashboard/rstack.html")
+        assert ov_wr["artifacts"]["papers"] == 0, ov_wr["artifacts"]
+        by_folder = {w["folder"]: w for w in ov_wr["writing"]}
+        assert set(by_folder) == {"broken_yaml", "jacs_legacy-demo", "volatile-pda-comm"}, by_folder
+        vp = by_folder["volatile-pda-comm"]
+        assert not vp["legacy_folder"] and vp["piece"] == "volatile-pda-comm" and vp["status"] == "major-revision", vp
+        assert vp["report"] == "demo-q" and vp["has_crate"] and vp["has_sources_lock"], vp
+        assert vp["gates"]["report_approved"] == "2026-05-01" and vp["gates"]["critique_passed"] == "2026-05-20" and vp["gates"]["reconcile_passed"] == "2026-05-25", vp["gates"]
+        assert vp["findings"] == {"open": 1, "blocks": 0, "fixed": 1, "rejected": 0}, vp["findings"]
+        assert len(vp["rounds"]) == 1 and vp["rounds"][0]["submitted"] == "2026-06-01" and vp["rounds"][0]["decision_date"] == "2026-07-15", vp["rounds"]
+        assert "docs/writing/volatile-pda-comm/submissions.yaml" in ov_wr["extra_docs"]
+        assert "docs/rstack/writing/volatile-pda-comm/target.md" in ov_wr["extra_docs"]
+        leg = by_folder["jacs_legacy-demo"]
+        assert leg["legacy_folder"] is True and leg["current_venue"] == "JACS" and leg["title"] == "Legacy PDA Draft" and leg["status"] == "drafting", leg
+        assert by_folder["broken_yaml"]["legacy_folder"] is True and by_folder["broken_yaml"]["status"] == "preparing", by_folder["broken_yaml"]
+
+        wr_html = write_dashboard(proj, proj / "dashboard/rstack-wr.html").read_text()
+        for expected in (
+            'prop("pen","Manuscripts"',
+            'item("writing:","pen","Writing"',
+            "function vWriting()",
+            "Volatile Protonic PDA Communication",
+            "ja-2026-00001",
+            "jacs_legacy-demo",
+            "legacy folder",
+            "reconcile-passed",
+        ):
+            assert expected in wr_html, expected
+
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import check_view
         assert not check_view.core_problems(ov_html), check_view.core_problems(ov_html)
+        assert not check_view.core_problems(wr_html), check_view.core_problems(wr_html)
         ov_errs = []
-        for hdr, body in check_view._parse_tokens(check_view._strip_non_css(ov_html)[0])[2]:
-            if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-")):
+        for hdr, body in check_view._parse_tokens(check_view._strip_non_css(wr_html)[0])[2]:
+            if any(tok in hdr for tok in (".ov-", ".tabs", ".tab", ".idea-", ".res-", ".wr-")):
                 check_view._check_decls(check_view._split_decls(body), hdr, ov_errs)
         assert not ov_errs, ov_errs
     print("selftest ok")
