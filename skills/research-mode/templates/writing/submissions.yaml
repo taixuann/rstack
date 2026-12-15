@@ -1,0 +1,16 @@
+schema_version: "1.0"
+piece: "<piece-slug>"            # venue-agnostic slug (e.g. volatile-pda-comm, never journal-prefixed)
+title: "<working title>"
+article_type: "Communication"    # e.g. Communication | Article | Letter | Review
+status: "preparing"              # preparing | drafting | critique | submitted | under-review | major-revision | minor-revision | accepted | rejected | withdrawn | published
+current_venue: "<journal name>"
+rounds: []
+# Example round entry:
+# rounds:
+#   - venue: "Journal of the American Chemical Society"
+#     manuscript_id: "ja-2026-00001"
+#     submitted: "2026-06-01"
+#     decision_date: "2026-07-15"
+#     outcome: "major-revision"
+#     crate: "submission-crate/"
+#     notes: "Two referees requested stability control"

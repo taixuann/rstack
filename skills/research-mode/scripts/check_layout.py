@@ -5,6 +5,7 @@ Usage: check_layout.py PROJECT_DIR      Exit 1 when an unknown folder is found.
 """
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -13,7 +14,14 @@ PHASES = ("explore", "design", "analysis", "write", "closed")
 OLD_NAMES = {"brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "d-brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "inquiry": "docs/rstack/d-inquiry/", **{x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}, **{"p-" + x: "docs/rstack/ itself (flat; put phase: in the front matter)" for x in PHASES}}  # names before the flat layout and the short-lived p- folders
 OLD_DOCS = {"presentation": "docs/reports/<question>/presentation/<piece>/"}  # docs/ folders that moved
 OK_DIRS = ("d-inquiry", "reviews", "writing")
+LEGACY_JOURNAL_PREFIXES = ("jacs-", "nature-", "nat-", "acs-", "science-", "cell-", "pnas-", "angew-", "adv-", "rsc-", "small-")
 ROOT_OK = {"data", "docs", "analysis", "dashboard", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
+
+
+def is_legacy_writing_name(name):
+    """Return True for legacy journal-prefixed piece names (underscores or known journal hyphen prefixes)."""
+    n = name.lower()
+    return "_" in n or n.startswith(LEGACY_JOURNAL_PREFIXES)
 
 
 def known_docs():
@@ -65,6 +73,11 @@ def check(project):
             home = "docs/inputs/ as <date>_brainstorm_<slug>.md" if f.name.startswith("brainstorm") else "docs/inputs/ as <date>_inquiry_<slug>.md" if f.name.startswith("inquiry") else "docs/literature-review/" if f.name.startswith("claims") else None
             if home:
                 out.append(f"STRAY docs/rstack/{f.name}: move it to {home}")
+    for label, wdir in (("docs/writing", docs / "writing"), ("docs/rstack/writing", st / "writing")):
+        if wdir.is_dir():
+            for d in sorted(x for x in wdir.iterdir() if x.is_dir() and not x.name.startswith(".")):
+                if is_legacy_writing_name(d.name):
+                    out.append(f"WARN {label}/{d.name}: legacy journal-prefixed folder name; name <piece> after the piece (e.g. volatile-pda-comm), not the venue, and track venues in submissions.yaml")
     for s in sorted(docs.glob("writing/*/slides")):
         for f in sorted(x for x in s.rglob("*") if x.is_file() and re.match(r"\d{4}-\d{2}-\d{2}_", x.name)):
             if f.parent.name != f.name[:10] or f.parent.parent != s:
@@ -135,6 +148,21 @@ def selftest():
         assert any(l.startswith("STATE") and "figure runs" in l for l in check(p)), "state behind runs not flagged"
         (p / "README.md").unlink()
         shutil.rmtree(p / ".rstack")
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td)
+        for d in ("docs/writing/volatile-pda-comm", "docs/writing/volatile-pda-full", "docs/rstack/writing/volatile-pda-comm"):
+            (p / d).mkdir(parents=True)
+        assert check(p) == [], f"venue-agnostic piece names should not warn: {check(p)}"
+        assert not is_legacy_writing_name("volatile-pda-comm") and not is_legacy_writing_name("volatile-pda-full")
+        assert is_legacy_writing_name("jacs_volatile-pda") and is_legacy_writing_name("nature-volatile-pda")
+        (p / "docs/writing/jacs_volatile-pda").mkdir()
+        (p / "docs/rstack/writing/nat-mater-pda").mkdir()
+        warns = check(p)
+        assert any(l.startswith("WARN docs/writing/jacs_volatile-pda:") for l in warns), warns
+        assert any(l.startswith("WARN docs/rstack/writing/nat-mater-pda:") for l in warns), warns
+        assert all(l.startswith("WARN ") for l in warns), warns
+        cli = subprocess.run([sys.executable, __file__, str(p)], capture_output=True, text=True)
+        assert cli.returncode == 0 and "WARN docs/writing/jacs_volatile-pda:" in cli.stdout, (cli.returncode, cli.stdout, cli.stderr)
     print("selftest ok")
 
 
@@ -144,6 +172,6 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2:
         r = check(sys.argv[1])
         print("\n".join(r) or "layout ok")
-        sys.exit(1 if r else 0)
+        sys.exit(1 if any(not l.startswith("WARN ") for l in r) else 0)
     else:
         sys.exit(__doc__)

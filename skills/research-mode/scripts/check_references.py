@@ -5,6 +5,7 @@ Usage: check_references.py REFERENCES_YAML   |   check_references.py --selftest
 Paths are relative to the project root (two levels above docs/rstack/).
 Exit 1 and print each problem when a check fails.
 """
+import datetime
 import re
 import shutil
 import subprocess, sys, tempfile
@@ -19,6 +20,10 @@ CONFIRMED = {"user", "supervisor", "no"}  # no: assistant-written, not yet confi
 INPUT_FIELDS = {"created", "kind", "voice", "source", "topic", "report", "confirmed"}  # the body is never edited; only this front matter grows
 DATED = r"\d{4}-\d{2}-\d{2}"
 USED_IN = {"01_context", "02_aims-and-milestones"}
+SUBMISSION_STATUS = {
+    "preparing", "drafting", "critique", "submitted", "under-review",
+    "major-revision", "minor-revision", "accepted", "rejected", "withdrawn", "published",
+}
 
 
 def check_raw(root):
@@ -238,6 +243,48 @@ def check_reports(root):
     return errs
 
 
+def check_writing(root):
+    """Validate docs/writing/<piece>/submissions.yaml when present; skip folders without it."""
+    errs = []
+    writing = root / "docs/writing"
+    if not writing.is_dir():
+        return errs
+    for d in sorted(p for p in writing.iterdir() if p.is_dir()):
+        sf = d / "submissions.yaml"
+        if not sf.is_file():
+            continue
+        rel = f"docs/writing/{d.name}/submissions.yaml"
+        try:
+            data = yaml.safe_load(sf.read_text())
+        except yaml.YAMLError as e:
+            errs.append(f"{rel}: not valid YAML ({str(e).splitlines()[0]})")
+            continue
+        if not isinstance(data, dict):
+            errs.append(f"{rel}: must be a YAML mapping")
+            continue
+        if data.get("status") not in SUBMISSION_STATUS:
+            errs.append(f"{rel}: status '{data.get('status')}' must be one of {sorted(SUBMISSION_STATUS)}")
+        venue = data.get("current_venue")
+        if not isinstance(venue, str) or not venue.strip():
+            errs.append(f"{rel}: current_venue must be a non-empty string")
+        rounds = data.get("rounds")
+        if not isinstance(rounds, list):
+            errs.append(f"{rel}: rounds must be a list")
+        else:
+            for i, r in enumerate(rounds, 1):
+                if not isinstance(r, dict):
+                    errs.append(f"{rel}: rounds[{i}] must be a mapping")
+                    continue
+                rv = r.get("venue")
+                if not isinstance(rv, str) or not rv.strip():
+                    errs.append(f"{rel}: rounds[{i}].venue must be a non-empty string")
+                for dk in ("submitted", "decision_date"):
+                    dv = r.get(dk)
+                    if dv is not None and not isinstance(dv, (datetime.date, str)):
+                        errs.append(f"{rel}: rounds[{i}].{dk} must be a date or string")
+    return errs
+
+
 def check(ref_file):
     ref_file = Path(ref_file)
     root = ref_file.resolve().parents[2]
@@ -269,7 +316,7 @@ def check(ref_file):
         for u in p.get("used_in") or []:
             if u not in USED_IN:
                 errs.append(f"{k}: unknown used_in {u}")
-    return errs + check_raw(root) + check_readmes(root) + check_notes(root) + check_links(root) + check_reports(root)
+    return errs + check_raw(root) + check_readmes(root) + check_notes(root) + check_links(root) + check_reports(root) + check_writing(root)
 
 
 def selftest():
@@ -346,6 +393,7 @@ def selftest():
             r.write_text(f"---\ninquiry: {ok}\n---\nx")
             assert "hyperresearch-reports" not in " ".join(check_raw(root))
     selftest_reports()
+    selftest_writing()
     print("selftest ok")
 
 
@@ -401,6 +449,46 @@ def selftest_reports():
         assert "duplicate id wgfmu" in " | ".join(check_reports(root))
         (rep / "resources.yaml").unlink()
         assert "does not exist" in " | ".join(check_reports(root)), "ids with no resources.yaml must fail, not pass silently"
+
+
+def selftest_writing():
+    """Validate docs/writing/<piece>/submissions.yaml checks and graceful skips."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        (root / "docs/rstack").mkdir(parents=True)
+        (root / "docs/literature-review").mkdir(parents=True)
+        rf = root / "docs/literature-review/references.yaml"
+        rf.write_text(yaml.safe_dump({"zotero": {"collection_key": "C"}, "papers": []}))
+        (root / "docs/writing/no-sub-yet").mkdir(parents=True)
+        piece = root / "docs/writing/volatile-pda-comm"
+        piece.mkdir(parents=True)
+        assert check(rf) == [], f"folder without submissions.yaml must not fail: {check(rf)}"
+        sf = piece / "submissions.yaml"
+        sf.write_text(
+            'schema_version: "1.0"\n'
+            'piece: "volatile-pda-comm"\n'
+            'status: "under-review"\n'
+            'current_venue: "JACS"\n'
+            'rounds:\n'
+            '  - venue: "JACS"\n'
+            '    submitted: 2026-06-01\n'
+            '    decision_date: "2026-07-15"\n'
+        )
+        assert check(rf) == [], f"valid submissions.yaml failed: {check(rf)}"
+        sf.write_text('status: "bogus"\ncurrent_venue: "JACS"\nrounds: []\n')
+        assert any("status 'bogus'" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: "preparing"\nrounds: []\n')
+        assert any("current_venue" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: "preparing"\ncurrent_venue: "  "\nrounds: []\n')
+        assert any("current_venue" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: "preparing"\ncurrent_venue: "JACS"\nrounds: "not-a-list"\n')
+        assert any("rounds must be a list" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: "preparing"\ncurrent_venue: "JACS"\nrounds:\n  - "bad-entry"\n')
+        assert any("rounds[1] must be a mapping" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: "preparing"\ncurrent_venue: "JACS"\nrounds:\n  - manuscript_id: "x"\n')
+        assert any("rounds[1].venue" in e for e in check_writing(root)), check_writing(root)
+        sf.write_text('status: [unclosed\n')
+        assert any("not valid YAML" in e for e in check_writing(root)), check_writing(root)
 
 
 if __name__ == "__main__":
