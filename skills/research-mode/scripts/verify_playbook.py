@@ -97,7 +97,7 @@ def hook():
 
 def selftest():
     """Each case: fresh project, `start`, one new decisions row, the given files, then `check`. Returns the misses."""
-    def case(playbook, files, args=None, old=()):
+    def case(playbook, files, args=None, old=(), body="x\n## 2026-01-01 E1\n"):
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             (Path(d) / "docs/rstack").mkdir(parents=True)
             start(playbook, d, args or {})
@@ -105,7 +105,7 @@ def selftest():
             for rel in files:
                 f = Path(d) / rel
                 f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text("x")
+                f.write_text(body)
                 if rel in old:
                     os.utime(f, (0, 0))
             miss = check(d)[1]
@@ -127,8 +127,9 @@ def selftest():
     assert not case("report-init", ["docs/reports/q/README.md", note], {"question": "q"}), "report-init with a context note must pass"
     assert case("report-init", ["docs/reports/q/README.md"], {"question": "q"}) == ["no new file since start: docs/inputs/*_inquiry_*.md"], "report-init needs the context pull note"
     assert not case("experiment-log", ["docs/reports/q/log.md"], {"question": "q"}), "root log.md must pass"
-    assert case("experiment-log", [], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "root log.md must be named"
-    assert case("experiment-log", ["docs/reports/q/method/log.md"], {"question": "q"}) == ["missing file: docs/reports/q/log.md"], "legacy method/log.md must not satisfy"
+    assert case("experiment-log", [], {"question": "q"})[:1] == ["missing file: docs/reports/q/log.md"], "root log.md must be named"
+    assert case("experiment-log", ["docs/reports/q/method/log.md"], {"question": "q"})[:1] == ["missing file: docs/reports/q/log.md"], "legacy method/log.md must not satisfy"
+    assert "command failed" in case("experiment-log", ["docs/reports/q/log.md"], {"question": "q"}, body="x")[0], "log without a dated section must fail"
     print("selftest ok")
 
 

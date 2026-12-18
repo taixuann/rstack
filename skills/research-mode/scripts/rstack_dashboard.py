@@ -2,7 +2,7 @@
 """Generate (and optionally serve) a read-only rstack Project Dashboard.
 
 Usage:
-  rstack_dashboard.py PROJECT_DIR [--out PATH] [--serve] [--port 8785] [--open] [--demo [HOME_URL]]
+  rstack_dashboard.py PROJECT_DIR [--out PATH] [--serve] [--port 8785] [--idle MIN] [--open] [--demo [HOME_URL]]
   rstack_dashboard.py --selftest
 
 Reads (never modifies data/raw/): README.md, docs/rstack/, .rstack/provenance/,
@@ -22,9 +22,12 @@ import socketserver
 import subprocess
 import sys
 import tempfile
+import time
 import webbrowser
 from datetime import datetime
+from html import escape as html_escape
 from pathlib import Path
+from urllib.parse import unquote
 
 try:
     import yaml
@@ -1636,14 +1639,85 @@ def _reveal(project: Path, rel: str) -> str:
     return ""
 
 
-def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool):
+VIEW_TIMEOUT = 60
+
+
+def _view_scripts(project: Path) -> list[Path]:
+    """dashboard/views/<name>.py that have a <name>.html output. Nothing outside that folder runs."""
+    vdir = (project / "dashboard/views").resolve()
+    return [p for p in sorted(vdir.glob("*.py")) if p.resolve().parent == vdir and p.with_suffix(".html").is_file()]
+
+
+def _run_view(project: Path, py: Path) -> str:
+    """Re-run one view script with the project as cwd. Returns an error string, or "" on success."""
+    try:
+        r = subprocess.run([sys.executable, str(py.relative_to(project))], cwd=project, capture_output=True, text=True, timeout=VIEW_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return f"{py.name}: timed out after {VIEW_TIMEOUT}s"
+    return "" if r.returncode == 0 else f"{py.name}: " + ((r.stderr.strip().splitlines() or [""])[-1] or f"exit {r.returncode}")
+
+
+def _with_banner(body: bytes, errors: list[str]) -> bytes:
+    """Show refresh errors on the page itself; the file on disk stays the last good one."""
+    bar = ('<div style="position:sticky;top:0;z-index:99999;background:#b00020;color:#fff;padding:6px 12px;font:13px monospace">'
+           "Refresh failed, showing last good data: " + html_escape("; ".join(errors)) + "</div>").encode()
+    return re.sub(rb"(<body[^>]*>)", lambda m: m.group(1) + bar, body, count=1) if b"<body" in body else bar + body
+
+
+def _with_update_button(body: bytes) -> bytes:
+    """Served pages only: one click reloads, and a reload rebuilds from the current files."""
+    btn = (b'<button onclick="location.reload()" title="Rebuild from the current files" style="position:fixed;top:8px;right:8px;z-index:99998;'
+           b'padding:4px 12px;font:13px system-ui;cursor:pointer;border:1px solid #888;border-radius:4px;background:#fff">Update</button>')
+    return re.sub(rb"(<body[^>]*>)", lambda m: m.group(1) + btn, body, count=1) if b"<body" in body else btn + body
+
+
+def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool, idle_minutes: float = 0):
+    last_request = [time.time()]
     flags_path = project / "docs/rstack/flags.yaml"
+    vdir = (project / "dashboard/views").resolve()
+
+    def refresh(target: Path):
+        """Rebuild what `target` shows from the current files. Returns errors, or None if target is not a generated page."""
+        if target == out_file.resolve():
+            errs = [e for e in (_run_view(project, py) for py in _view_scripts(project)) if e]  # views first: the dashboard lists them
+            try:
+                write_dashboard(project, out_file)
+            except Exception as exc:
+                errs.append(f"{out_file.name}: {exc}")
+            return errs
+        py = target.with_suffix(".py")
+        if target.parent == vdir and target.suffix == ".html" and py in _view_scripts(project):
+            return [e for e in (_run_view(project, py),) if e]
+        return None
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(project), **kwargs)
 
         def do_GET(self):
+            last_request[0] = time.time()
+            url = unquote(self.path.split("?")[0])
+            if url == "/":
+                self.send_response(302)
+                self.send_header("Location", "/" + _rel_href(out_file, project))
+                self.end_headers()
+                return
+            target = (project / url.lstrip("/")).resolve()
+            errs = refresh(target) if project.resolve() in target.parents else None
+            if errs is not None and target.is_file():
+                body = _with_update_button(target.read_bytes())
+                if errs:
+                    body = _with_banner(body, errs)
+                    print("refresh errors:", *errs, sep="\n  ", file=sys.stderr, flush=True)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                if errs:
+                    self.send_header("X-Rstack-Errors", " | ".join(errs).replace("\n", " ").encode("ascii", "replace").decode())
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if self.path == "/api/flags":
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -1653,6 +1727,7 @@ def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool
             super().do_GET()
 
         def do_POST(self):
+            last_request[0] = time.time()
             if self.path not in ("/api/flags", "/api/reveal", "/api/task", "/api/metadata"):
                 self.send_error(404)
                 return
@@ -1704,7 +1779,13 @@ def serve_dashboard(project: Path, out_file: Path, port: int, open_browser: bool
         print(f"Serving rstack dashboard at {url} (Ctrl+C to stop)", flush=True)
         if open_browser:
             webbrowser.open(url)
-        httpd.serve_forever()
+        if not idle_minutes:
+            httpd.serve_forever()
+        else:  # on-demand mode: stop by itself once nobody has used the page for idle_minutes
+            httpd.timeout = 15
+            while time.time() - last_request[0] < idle_minutes * 60:
+                httpd.handle_request()
+            print(f"No request for {idle_minutes:g} min, server stopped.", flush=True)
 
 
 def selftest():
@@ -2117,6 +2198,7 @@ if __name__ == "__main__":
         ap.add_argument("--serve", action="store_true", help="Serve project over HTTP so flags save live to docs/rstack/flags.yaml")
         ap.add_argument("--port", type=int, default=8785, help="Port for --serve (default: 8785)")
         ap.add_argument("--open", action="store_true", help="Open dashboard in default browser")
+        ap.add_argument("--idle", type=float, default=0, metavar="MIN", help="With --serve: stop after MIN minutes without a request (default 0 = run until stopped)")
         ap.add_argument("--demo", nargs="?", const="", metavar="HOME_URL", help="Mark the page as a demo on example data and hide the absolute project path; HOME_URL adds a link back")
         args = ap.parse_args()
         proj = Path(args.project).resolve()
@@ -2124,6 +2206,6 @@ if __name__ == "__main__":
         write_dashboard(proj, out_file, args.demo)
         print(f"wrote {out_file}")
         if args.serve:
-            serve_dashboard(proj, out_file, args.port, args.open)
+            serve_dashboard(proj, out_file, args.port, args.open, args.idle)
         elif args.open:
             webbrowser.open(out_file.as_uri())
