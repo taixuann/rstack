@@ -10,11 +10,22 @@ raw_folders: []                 # data/raw/<date> folders sealed by Raw intake
 
 # Log
 
-What was done, as run, against the frozen procedure (`procedure/<slug>.md`) or setup design (`method/design.md`). One section per session. Never fill a value from the design; a value not recorded is `TODO: unknown`. A deviation is one line: what changed, why, and what it may affect.
+What was done, as run, against the frozen procedure (`procedure/<slug>.md`) or setup design (`method/design.md`). One section per session, newest first. Never fill a value from the design; a value not recorded is `TODO: unknown`. Observations are the user's words, labelled `[user]`; a cause is never stated as fact.
+
+## Index (optional)
+
+One row per sample or device, linking to its sessions. The sections below hold the detail.
+
+| Sample / device | Sessions | Raw data |
+|---|---|---|
+| TODO: label | [<YYYY-MM-DD>](#<anchor>) | `data/raw/<date>/` |
 
 ## <YYYY-MM-DD> E1, <operator>
 
-- **Samples used:** TODO: labels as run
-- **Steps as run:** TODO: step, value, unit, instrument
-- **Deviations:** none
+- **Operator / run ID:** TODO: unknown
+- **Units:** TODO: samples or devices, and junctions or positions, in the order run
+- **Steps as run:** TODO: step, value, unit, instrument. Draft values come from `scripts/log_from_headers.py data/raw/<date>`; keep its "read from file" marks
+- **Consumables and solutions:** TODO: name, batch, prepared on (date), age at use
+- **Deviations:** none. Each one line: what changed, why, may affect
+- **Observations:** none. `[user]` words, dated, no asserted cause
 - **Raw data:** TODO: `data/raw/<date>/` once the intake has sealed it

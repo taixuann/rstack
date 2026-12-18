@@ -34,3 +34,20 @@ Every custom view must define the exact 27 light tokens in `:root` and 25 dark c
 `scripts/check_view.py <view.html>` enforces the mechanical rules: title, viewport, `color-scheme`, no network/`@import`, exact light and dark `:root` tokens matching `templates/dashboard.html`, no extra ad-hoc color tokens, no hardcoded colors in CSS or inline `style=""` (excluding `.plot svg` plot-paper rules, `<script>`, and `<svg>`), no gradients/blur/drop shadows, no foreign `font-family`, `prefers-reduced-motion`, and no emoji. It cannot judge the layout: inspect the page at 1280 px and 390 px.
 
 `rstack_dashboard.py --demo [HOME_URL]` writes a page that says it is a demo on example data and keeps changes in the browser, and replaces the absolute project path, so the page can be published. `scripts/build_demo.py` uses it for the site's `/demo/`.
+
+## Always-current dashboard
+
+`rstack_dashboard.py <project> --serve [--open] [--port 8785]` serves `http://127.0.0.1:8785/`. Every load of the main page rebuilds it and first re-runs every `dashboard/views/<name>.py` that has a `<name>.html` (cwd = project, 60 s timeout, nothing outside that folder); a view page reloads its own script. A view that fails keeps its last good page and shows a red banner (also the `X-Rstack-Errors` header). Nothing else is written except `docs/rstack/flags.yaml` through the page's own controls.
+
+To keep it running, bookmark the URL and save this as `~/Library/LaunchAgents/rstack.dashboard.plist` (not installed by rstack; replace the two paths), then `launchctl load ~/Library/LaunchAgents/rstack.dashboard.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+  <key>Label</key><string>rstack.dashboard</string>
+  <key>ProgramArguments</key><array><string>/usr/bin/python3</string><string>/ABS/PATH/rstack/skills/research-mode/scripts/rstack_dashboard.py</string><string>/ABS/PATH/projects/NAME</string><string>--serve</string></array>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+</dict></plist>
+```
+
+On-demand use, no background service: `--serve --open --idle 30` starts the server for one session and stops it after 30 minutes without a request. Served pages carry an Update button (a reload rebuilds from the current files). A project can keep two double-click launchers: one runs that command, the other rebuilds once and opens the file, with no button.

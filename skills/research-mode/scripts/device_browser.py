@@ -158,7 +158,19 @@ def downsample(xs, ys, max_pts=600):
     return [round(xs[i], 6) for i in idx], [float(f"{ys[i]:.4g}") for i in idx]
 
 
+_PREVIEWS = {}
+
+
 def extract_preview(path, study):
+    """Cached per (path, mtime, size): a long-running dashboard server re-scans on every page load."""
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size, study)
+    if key not in _PREVIEWS:
+        _PREVIEWS[key] = _extract_preview(path, study)
+    return _PREVIEWS[key]
+
+
+def _extract_preview(path, study):
     if path.suffix.lower() != ".txt":
         return None
     try:
