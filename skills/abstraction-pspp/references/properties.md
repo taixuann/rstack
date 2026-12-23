@@ -19,11 +19,18 @@ Pick the category the question needs. The tiers are a draft for the user to corr
 
 ## Device
 
-| Category | What it covers | Basic | Advanced |
-|---|---|---|---|
-| Static (DC) | I-V, rectification, threshold and hold voltage, hysteresis, current limit | I-V sweeps | conduction fits (ohmic, SCLC, Poole-Frenkel, Schottky, Fowler-Nordheim) |
-| Dynamic (pulse or AC) | rise and relaxation time, charge, plasticity, capacitance | pulses on a scope | EIS, C-V, pulse-train series |
-| Coupled and scaling | area, thickness, temperature, humidity, isotope | area and thickness series | activation energy, D2O and humidity tie-breakers |
+A device turns an input into an output (voltage to current, light to electricity, motion to electricity, substance to signal). Properties are how the output follows the input.
+
+| Type | Question it answers | Examples |
+|---|---|---|
+| Steady response | What output at each input? | I-V, transfer and output curves, J-V and quantum efficiency, calibration curve |
+| Response in time | How fast does it change and recover, and does it remember earlier inputs? | switching and relaxation, response and recovery, drift, bias stress |
+
+Name a measurement method (pulses, impedance, C-V) only when it is used; a method is not a type of property. Optical, mechanical or other responses count only when the device's job needs them.
+
+Mechanism is why the structure gives this response: at least two rivals. To separate them, change conditions, only those the question needs: input strength, frequency, load, area, thickness, temperature, humidity, isotope. These are conditions, not properties.
+
+Electrical tools for a memory or switching device: I-V sweeps and conduction fits (ohmic, SCLC, Poole-Frenkel, Schottky, Fowler-Nordheim); pulses on a scope.
 
 ## Circuit and application
 

@@ -4,10 +4,19 @@ What it can do, compared with others. One performance node per level. It depends
 
 A material has performance only when the question gives it a job; then it is how well it does that job under use conditions.
 
-| Kind | Typical measures |
-|---|---|
-| Memristor | switching voltage, on/off ratio, retention or relaxation time, endurance, yield, spread |
-| Sensor | sensitivity, selectivity, detection limit, response time, stability |
-| Other | ask what a user of this device would need |
+## Device
 
-Always with: number of samples, spread (cycle, device, sample, batch), test conditions, and what it is compared with. Reliability results can be evidence for a new mechanism, not only a score.
+First ask: what is this device's job, and compared with what? Then pick the two or three measures that show it. There is no fixed list.
+
+| Example device | Input to output | Typical measures |
+|---|---|---|
+| Memristor | voltage to current | switching voltage, speed, energy, on/off ratio, retention or relaxation, endurance |
+| Transistor | gate and drain voltage to current | mobility, on/off ratio, switching time |
+| Solar cell | light to electricity | efficiency, stability |
+| Energy harvester | motion to electricity | power density at a stated load |
+| Chemical sensor | substance to signal | sensitivity, selectivity, detection limit, response time |
+| Other | ask | ask what a user of this device would need |
+
+Every device also needs: yield, number of samples, spread (cycle, device, sample, batch), stability over time, stated test conditions, and what it is compared with. Reliability results can be evidence for a new mechanism, not only a score.
+
+A measured value such as transistor mobility belongs to that device, not to the material.

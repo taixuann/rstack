@@ -40,3 +40,11 @@ Practical trade-off (user's note): electropolymerization is good for electroacti
 Patterning can sit in any stage: bottom electrode (pre), channel or feature (main), top contact (post).
 
 The user works in electrochemistry. Treat other families as things to learn or ask about, not as known.
+
+## Device
+
+| Stage | What it covers | Procedure, not processing |
+|---|---|---|
+| Pre | electrode or channel pattern, plasma treatment, surface activation | cleaning, polishing |
+| Main | depositing the active layer, contacts, gate or electrolyte | mounting, loading |
+| Post | doping, protonation, cross-linking, annealing, encapsulation, electrical forming | drying, storage |
