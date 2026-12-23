@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Decision frames</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#fff; --side:#f6f6f4; --ink:#000; --ink2:rgba(0,0,0,.64); --ink3:rgba(0,0,0,.42);
+  --line:rgba(0,0,0,.1); --line2:rgba(0,0,0,.22); --hover:rgba(0,0,0,.055); --sel:rgba(0,0,0,.09); --row:rgba(0,0,0,.03);
+  --callout:#f3f3f1; --ring:0 0 0 1px rgba(0,0,0,.14); --shade:rgba(0,0,0,.2);
+  --gray:#e6e6e3; --green:#d9ecdc; --yellow:#fbecc4; --red:#fadbd5; --blue:#d6e6f2; --purple:#e8e0f0; --orange:#f9dfc8; --pink:#f6e0ea; --brown:#eadfd9;
+  --ok:#0b7a52; --warn:#a86a00; --bad:#c0392b;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141414; --side:#1b1b1b; --ink:#fff; --ink2:rgba(255,255,255,.68); --ink3:rgba(255,255,255,.42);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.24); --hover:rgba(255,255,255,.07); --sel:rgba(255,255,255,.11); --row:rgba(255,255,255,.035);
+  --callout:#222; --ring:0 0 0 1px rgba(255,255,255,.16); --shade:rgba(255,255,255,.26);
+  --gray:#3a3a3a; --green:#24493a; --yellow:#5a4a1c; --red:#5e2b27; --blue:#26405a; --purple:#3f3158; --orange:#5e3e1e; --pink:#58304a; --brown:#4a3a32;
+  --ok:#4fd1a5; --warn:#e6a23c; --bad:#ff7b6b;
+}}
+html[data-theme="light"]{
+  --bg:#fff; --side:#f6f6f4; --ink:#000; --ink2:rgba(0,0,0,.64); --ink3:rgba(0,0,0,.42);
+  --line:rgba(0,0,0,.1); --line2:rgba(0,0,0,.22); --hover:rgba(0,0,0,.055); --sel:rgba(0,0,0,.09); --row:rgba(0,0,0,.03);
+  --callout:#f3f3f1; --ring:0 0 0 1px rgba(0,0,0,.14); --shade:rgba(0,0,0,.2);
+  --gray:#e6e6e3; --green:#d9ecdc; --yellow:#fbecc4; --red:#fadbd5; --blue:#d6e6f2; --purple:#e8e0f0; --orange:#f9dfc8; --pink:#f6e0ea; --brown:#eadfd9;
+  --ok:#0b7a52; --warn:#a86a00; --bad:#c0392b;
+}
+html[data-theme="dark"]{
+  --bg:#141414; --side:#1b1b1b; --ink:#fff; --ink2:rgba(255,255,255,.68); --ink3:rgba(255,255,255,.42);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.24); --hover:rgba(255,255,255,.07); --sel:rgba(255,255,255,.11); --row:rgba(255,255,255,.035);
+  --callout:#222; --ring:0 0 0 1px rgba(255,255,255,.16); --shade:rgba(255,255,255,.26);
+  --gray:#3a3a3a; --green:#24493a; --yellow:#5a4a1c; --red:#5e2b27; --blue:#26405a; --purple:#3f3158; --orange:#5e3e1e; --pink:#58304a; --brown:#4a3a32;
+  --ok:#4fd1a5; --warn:#e6a23c; --bad:#ff7b6b;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px;overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,42%);height:100%}
+.left{display:flex;flex-direction:column;min-width:0;min-height:0}
+.canvas{flex:1;overflow:auto;padding:14px}
+.grid{display:grid;grid-template-columns:64px repeat(4,minmax(150px,1fr));gap:10px;min-width:720px}
+.col,.row{font-weight:700;border-radius:4px;padding:2px 8px;align-self:start}
+.row{background:var(--gray)}
+.cell{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.card{display:block;text-align:left;background:var(--side);border-radius:8px;padding:10px 12px;overflow-wrap:anywhere}
+.card:hover{background:var(--hover)}
+.card.on{background:var(--sel);outline:2px solid var(--ink)}
+.card b{display:block;margin:2px 0 6px}
+.card span{display:block;color:var(--ink2);font-size:13px}
+.id{font:12px var(--mono);color:var(--ink2)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:6px;padding:10px 14px;border-top:1px solid var(--line);overflow-x:auto}
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tab{background:none;border-radius:6px;padding:3px 10px;font-weight:700;font-size:13px;color:var(--ink2)}
+.tab.on{background:var(--sel);color:var(--ink)}
+.doc{flex:1;overflow:auto;padding:4px 18px 40px;overflow-wrap:anywhere}
+.doc h1{font-size:22px;line-height:1.25}
+.doc h2{font-size:17px;margin-top:24px}
+.doc h3{font-size:15px}
+.doc table{border-collapse:collapse;width:100%;font-size:13px}
+.doc th,.doc td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}
+.doc img{max-width:100%;background:var(--side);border-radius:8px}
+pre{font:12px var(--mono);white-space:pre-wrap}
+code{font:12.5px var(--mono);background:var(--hover);border-radius:3px;padding:1px 4px}
+.note{background:var(--yellow);border-radius:6px;padding:8px 10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media (max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:55% 45%}.side{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="left"><div class="canvas"><div class="grid" id="grid"></div></div><div class="strip" id="strip"></div></div>
+ <div class="side"><div class="tabs" id="tabs"></div><div class="doc" id="doc"></div></div>
+</div>
+<script>
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const join=(base,rel)=>{const p=base.split("/").slice(0,-1);for(const s of rel.split("#")[0].split("/")){if(s==="..")p.pop();else if(s&&s!==".")p.push(s)}return p.join("/")};
+function inline(s,path){
+  return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
+    .replace(/(!?)\[([^\]]*)\]\(([^)]+)\)/g,(m,img,label,url)=>{
+      const t=join(path,url), hit=D.files[t]!==undefined?t:(D.files[t+"/frame.md"]!==undefined?t+"/frame.md":null);
+      if(img&&hit)return `<img alt="${label}" src="${D.files[hit]}">`;
+      if(hit)return `<a href="#" data-open="${esc(hit)}">${label}</a>`;
+      return /^https?:/.test(url)?`<a href="${url}" target="_blank" rel="noopener">${label}</a>`:`${label} <code>${url}</code>`;
+    });
+}
+function md(text,path){
+  const L=text.replace(/^---\n[\s\S]*?\n---\n/,"").split("\n");let h="",i=0;
+  const row=l=>l.trim().replace(/^\||\|$/g,"").split("|");
+  while(i<L.length){
+    const l=L[i];let m;
+    if(l.startsWith("```")){let c="";i++;while(i<L.length&&!L[i].startsWith("```"))c+=L[i++]+"\n";i++;h+=`<pre>${esc(c)}</pre>`;continue}
+    if((m=l.match(/^(#{1,4}) (.*)/))){h+=`<h${m[1].length}>${inline(m[2],path)}</h${m[1].length}>`;i++;continue}
+    if(l.startsWith("|")&&/^\|[\s:|-]+\|\s*$/.test(L[i+1]||"")){
+      h+='<div class="wrap"><table><tr>'+row(l).map(c=>`<th>${inline(c.trim(),path)}</th>`).join("")+"</tr>";i+=2;
+      while(i<L.length&&L[i].startsWith("|"))h+="<tr>"+row(L[i++]).map(c=>`<td>${inline(c.trim(),path)}</td>`).join("")+"</tr>";
+      h+="</table></div>";continue}
+    if(/^\s*([-*]|\d+\.) /.test(l)){h+="<ul>";while(i<L.length&&/^\s*([-*]|\d+\.) /.test(L[i]))h+=`<li>${inline(L[i++].replace(/^\s*([-*]|\d+\.) /,""),path)}</li>`;h+="</ul>";continue}
+    if(l.trim())h+=`<p>${inline(l,path)}</p>`;i++;
+  }
+  return h;
+}
+let frame="F00",path=null,card=null;
+const dirOf=id=>(D.frames.find(f=>f.id===id)||{}).dir;
+const pre=id=>dirOf(id)?dirOf(id)+"/":"";
+const LIT="docs/literature-review/README.md";
+function show(p){path=p;card=null;const d=p.includes("/")?p.split("/")[0]:"";const f=D.frames.find(x=>x.dir===d);if(f)frame=f.id;render()}
+function render(){
+  const main=(D.frames.find(f=>f.id==="F00")||{}).main_layer||"L2";
+  const levels=[...new Set([main,...D.questions.map(q=>q.level)])];
+  const cols=["Processing","Structure","Properties","Performance"],tint=["orange","blue","purple","green"];
+  let h="<div></div>"+cols.map((c,i)=>`<div class="col" style="background:var(--${tint[i]})">${c}</div>`).join("");
+  for(const lv of levels){
+    h+=`<div class="row">${esc(lv)}${lv===main?'<br><span class="id">main</span>':""}</div>`;
+    for(const c of cols)h+='<div class="cell">'+D.questions.map((q,i)=>q.level===lv&&q.pspp===c?
+      `<button class="card${card===i?" on":""}" data-card="${i}"><span class="id">${esc(q.ID)}</span><b>${esc(q.Question)}</b><span>${inline(q.Hypothesis||"","x")}</span></button>`:"").join("")+"</div>";
+  }
+  $("grid").innerHTML=h;
+  $("strip").innerHTML=D.frames.map(f=>`<button class="card${f.id===frame?" on":""}" data-frame="${f.id}"><span class="id">${f.id} · ${esc(f.status||"")}${f.parent&&f.parent!=="none"?" · from "+esc(f.parent):""}</span><span>${esc(f.title.replace(/^F\d+ · /,""))}</span></button>`).join("");
+  const dir=pre(frame),own=Object.keys(D.files).filter(p=>p.startsWith(dir)&&p.endsWith(".md")&&!p.slice(dir.length).includes("/")&&!["log.md","resources.md","README.md"].includes(p))
+    .sort((a,b)=>(b.endsWith("frame.md")-a.endsWith("frame.md"))||a.localeCompare(b));
+  const figs=Object.keys(D.files).filter(p=>p.startsWith(dir+"results/")&&D.files[p].startsWith("data:"));
+  const tab=(id,label)=>`<button class="tab${path===id&&card===null?" on":""}" data-open="${esc(id)}">${esc(label)}</button>`;
+  $("tabs").innerHTML=own.map(p=>tab(p,p.slice(dir.length).replace(".md",""))).join("")+(figs.length?tab("figures:"+dir,"figures"):"")+
+    (D.files["log.md"]?tab("log.md","log"):"")+(D.files["resources.md"]?tab("resources.md","resources"):"")+(D.files["docs/understanding/README.md"]?tab("docs/understanding/README.md","understanding"):"")+(D.files[LIT]?tab(LIT,"literature"):"")+(D.missing.length?tab("missing",`missing (${D.missing.length})`):"");
+  let body;
+  if(card!==null){
+    const q=D.questions[card],link=(q.Frame||"").match(/F\d+/);
+    body=`<h1>${esc(q.ID)} · ${esc(q.Question)}</h1>`+Object.entries(q).filter(([k,v])=>v&&!["ID","Question","level","pspp","Frame"].includes(k))
+      .map(([k,v])=>`<h3>${esc(k)}</h3><p>${inline(v,"frame.md")}</p>`).join("")+
+      (link&&dirOf(link[0])!==undefined?`<p><a href="#" data-frame="${link[0]}">Open ${link[0]}</a></p>`:q.Frame?`<p>${inline(q.Frame,"x")}</p>`:"");
+  }else if(path==="missing")body="<h2>Still missing</h2><ul>"+D.missing.map(m=>`<li>${esc(m)}</li>`).join("")+"</ul>";
+  else if(path==="log.md"){const e=D.files[path].split(/^(?=## )/m).filter(x=>x.startsWith("## ")&&x.split("\n")[0].includes("· "+frame+" ·"));body=e.length?md(e.join(""),path):"<p>No entries for "+esc(frame)+".</p>"}
+    else if(path&&path.startsWith("figures:"))body=figs.map(p=>`<h3>${esc(p.slice(dir.length).split("/")[1])}</h3><img alt="${esc(p)}" src="${D.files[p]}">`).join("");
+  else body=md(D.files[path]||"No file.",path||"");
+  $("doc").innerHTML=body;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-card],[data-frame],[data-open]");if(!t)return;e.preventDefault();
+  if(t.dataset.card!==undefined){card=+t.dataset.card;render();$("doc").scrollTop=0;return}
+  if(t.dataset.frame){frame=t.dataset.frame;show(pre(frame)+"frame.md")}else{const p=t.dataset.open;if(p.includes(":")||p==="missing"||p==="log.md"||p==="resources.md"||p.startsWith("docs/")){path=p;card=null;render()}else show(p)}
+  $("doc").scrollTop=0;
+});
+if(D.frames.length)show(pre(D.frames[0].id)+"frame.md");
+</script>
+</body>
+</html>

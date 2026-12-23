@@ -15,7 +15,7 @@ OLD_NAMES = {"brainstorm": "docs/inputs/ (dated <date>_brainstorm_<slug>.md)", "
 OLD_DOCS = {"presentation": "docs/reports/<question>/presentation/<piece>/"}  # docs/ folders that moved
 OK_DIRS = ("d-inquiry", "reviews", "writing")
 LEGACY_JOURNAL_PREFIXES = ("jacs-", "nature-", "nat-", "acs-", "science-", "cell-", "pnas-", "angew-", "adv-", "rsc-", "small-")
-ROOT_OK = {"data", "docs", "analysis", "dashboard", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
+ROOT_OK = {"data", "docs", "analysis", "dashboard", "decision-frames", ".raw-viewer", ".rstack", ".git", ".gitignore", "README.md", "AGENTS.md", "CLAUDE.md", ".claude", ".obsidian", ".DS_Store"}
 
 
 def is_legacy_writing_name(name):

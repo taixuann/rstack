@@ -1,0 +1,40 @@
+# Properties
+
+How the system responds when you push it with voltage, current, light, force or heat, at a given frequency, time, temperature, size or pH. The mechanism lives here and is tested here. Each category is also a topic to understand.
+
+Pick the category the question needs. The tiers are a draft for the user to correct.
+
+## Material
+
+| Category | What it covers | Basic | Advanced |
+|---|---|---|---|
+| Electrochemical | redox, charge, impedance | CV, chronoamperometry, EIS | EQCM, SECM, scan-rate and frequency analysis |
+| Ionic | conductivity, activation energy, transference, isotope effect | EIS | temperature and humidity series, D2O isotope effect |
+| Electrical | conductivity, mobility, permittivity | I-V, four-point probe | temperature-dependent I-V, Hall, C-V |
+| Optical | absorption, transmission, emission | UV-Vis | ellipsometry, photoluminescence |
+| Mechanical | modulus, adhesion, hardness | scratch or tape test | nanoindentation, AFM force curves |
+| Thermal and environmental | response to heat, humidity, pH | repeat at set conditions | TGA, controlled-atmosphere series |
+
+## Device
+
+| Category | What it covers | Basic | Advanced |
+|---|---|---|---|
+| Static (DC) | I-V, rectification, threshold and hold voltage, hysteresis, current limit | I-V sweeps | conduction fits (ohmic, SCLC, Poole-Frenkel, Schottky, Fowler-Nordheim) |
+| Dynamic (pulse or AC) | rise and relaxation time, charge, plasticity, capacitance | pulses on a scope | EIS, C-V, pulse-train series |
+| Coupled and scaling | area, thickness, temperature, humidity, isotope | area and thickness series | activation energy, D2O and humidity tie-breakers |
+
+## Circuit and application
+
+Not defined yet. Add their categories when a project reaches them.
+
+## CV, CA and EIS: what each one gives
+
+> **One-line mental model:** **`CV`** shows *where* reactions happen & *how* current scales · **`CA`** shows *how much charge* moves at one bias & *how fast* it decays · **`EIS`** *separates* bulk, interface, and diffusion by frequency *without* driving a large reaction.
+
+| Technique | Stimulus & Mode | Distinct Properties Extracted | Key Symbols & Equations | Blind Spot *(Needs Partner)* |
+|---|---|---|---|---|
+| **CV** *(Cyclic Voltammetry)* | Swept potential `V(t)` at scan rate `v` *(large signal, dynamic)* | • **Redox energetics** (onset, formal potential)<br>• **Reversibility / kinetics**<br>• **Mechanism** (*surface/capacitive* vs. *diffusion*)<br>• **Permeability / blocking %** *(w/ redox probe)*<br>• **Charge capacity / ECSA** | `E_pa`, `E_pc`, `E⁰' = (E_pa+E_pc)/2`<br>`ΔE_p`, `I_pa/\|I_pc\|`<br>`I ∝ vᵇ` (`b ≈ 0.5` diff., `b ≈ 1` cap.)<br>Randles–Ševčík → `D`<br>`Q+`, `Q−`, `C_s`, `suppression %` | Cannot separate `R_s` vs. `R_ct` cleanly; mixes capacitive + faradaic current at one rate |
+| **CA** *(Chronoamperometry)* | Constant bias step `V = const.` vs. time `t` | • **Charge & charge density** (*dose metric*)<br>• **Equivalent moles reacted**<br>• **Diffusion kinetics** (`D` or `C`)<br>• **Steady-state leakage & relaxation timescale `τ`** | `Q_raw = ∫ I dt`, `Q_corr = ∫ (I − I_ss) dt`<br>`q = Q/A` (µC/cm²), `n_eq = Q/(nF)`<br>Cottrell: `I = k_C t⁻¹/² + I_ss` → `D`<br>`I_0`, `I_ss`, `τ` | Does **not** prove *which* reaction carried the charge (protonation vs. oxidation vs. side reaction) |
+| **EIS** *(Impedance Spectroscopy)* | Tiny AC sine `E_ac` (`~5–10 mV`) across frequency `f` *(linear, near-equilibrium)* | • **Separated resistances** (bulk vs. interface vs. film)<br>• **Interfacial capacitance & roughness/heterogeneity**<br>• **Ion diffusion impedance & regime**<br>• **Exchange current / rate constant**<br>• **Characteristic relaxation timescale** | `R_s`, **`R_ct`**, `R_f`<br>`C_dl`, CPE (`Q`, **`n`**), `C_eff`<br>Warburg (`A_W` / `σ_W`, **`γ`**) → `D`<br>`i₀ = RT/(nFR_ct)`, `k⁰`<br>`\|Z\|_lf`, `φ_max`, `f_apex` (`τ = 1/2πf`) | Model-dependent (ECM ambiguity); cannot tell *chemical* cause of `R_ct` jump (protonation vs. densification) |
+
+*(Other EC techniques to slot in later if needed: **`OCP`** resting potential / drift · **`LSV/Tafel`** onset & overpotential / slope `α, i₀` · **`DPV/SWV`** trace-level redox peak resolution · **`GCD`** charge/discharge capacitance & Coulombic efficiency.)*

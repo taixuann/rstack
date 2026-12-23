@@ -49,7 +49,28 @@ def readme(title):
     return t
 
 
-def init(project, title=None):
+FRAME_FILES = {"frame0.md": "decision-frames/frame.md", "literature.md": "docs/literature-review/README.md", "slides.md": "decision-frames/slides/outline.md"}
+MARKERS = "<!-- frames:start -->\n<!-- frames:end -->\n"
+
+
+def lay_frames(p, title, put):
+    """Frame 0 templates, the question file to fill, and the block in README.md that says what to finish."""
+    today = date.today().isoformat()
+    for src, dst in FRAME_FILES.items():
+        text = (HERE.parent / "templates/frame" / src).read_text().replace("YYYY-MM-DD", today)
+        put(dst, text.replace("<question>", title or p.name))
+    put("decision-frames/log.md", "# Log\n\nHeading: `## YYYY-MM-DD HH:MM:SS · frame · type`. Newest at the bottom; never rewrite old entries.\n")
+    put(f"docs/inputs/{today}_interview_frame0-questions.md", (HERE.parent / "templates/frame/questions.md").read_text().replace("YYYY-MM-DD", today))
+    put("decision-frames/resources.md", (HERE.parent / "templates/frame/resources.md").read_text())
+    put("docs/understanding/README.md", (HERE.parent / "templates/frame/understanding.md").read_text())
+    readme_path = p / "README.md"
+    text = readme_path.read_text()
+    if "<!-- frames:start -->" not in text:
+        head, sep, rest = text.partition("\n## ")
+        readme_path.write_text(head + "\n\n" + MARKERS + (sep + rest if sep else ""))
+
+
+def init(project, title=None, frames=False):
     p = Path(project).resolve()
     title = title or p.name.replace("res_", "").replace("-", " ").replace("_", " ").capitalize()
     made, skipped = [], []
@@ -77,6 +98,10 @@ def init(project, title=None):
     r = subprocess.run([sys.executable, str(HERE / "sync_readme_tasks.py"), str(p)], capture_output=True, text=True)
     if r.returncode:
         skipped.append("README task block not synced: " + (r.stderr or r.stdout).strip().splitlines()[-1])
+    if frames:
+        lay_frames(p, title, put)
+        import frames as frames_mod
+        frames_mod.build(p)  # fills the README block and the canvas
     if not (p / "dashboard/rstack.html").exists():  # generated; rebuild any time with rstack_dashboard.py
         r = subprocess.run([sys.executable, str(HERE / "rstack_dashboard.py"), str(p)], capture_output=True, text=True)
         (made if r.returncode == 0 else skipped).append("dashboard/rstack.html" if r.returncode == 0 else "dashboard not built: " + (r.stderr or r.stdout).strip().splitlines()[-1])
@@ -106,6 +131,12 @@ def selftest():
         made2, skipped2 = init(proj)
         assert (proj / "README.md").read_text() == "mine" and "README.md" in skipped2 and not made2, (made2, skipped2)
         assert any("not synced" in s for s in skipped2), skipped2
+    with tempfile.TemporaryDirectory() as tmp:
+        proj = Path(tmp) / "f"
+        made, _ = init(proj, "Demo", frames=True)
+        assert "decision-frames/frame.md" in made and (proj / "dashboard/views/decision-frames.html").is_file(), made
+        r = (proj / "README.md").read_text()
+        assert "Stage 1 of 7" in r and "## Aim" in r, r
     print("selftest ok")
 
 
@@ -116,7 +147,8 @@ if __name__ == "__main__":
         ap = argparse.ArgumentParser(description="Create the rstack project layout and front docs. Never overwrites.")
         ap.add_argument("project")
         ap.add_argument("--title")
+        ap.add_argument("--frames", action="store_true", help="Also lay Frame 0 and require it before other work")
         args = ap.parse_args()
-        made, skipped = init(args.project, args.title)
+        made, skipped = init(args.project, args.title, args.frames)
         print("created:", ", ".join(made) or "nothing")
         print("skipped (already exist):", ", ".join(skipped) or "nothing")
