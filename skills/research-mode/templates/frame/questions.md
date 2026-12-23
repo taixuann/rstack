@@ -30,7 +30,12 @@ Done when: section A of frame.md is filled.
 
 ## 2. What I have and what I know
 
-1. Which devices and software, raw chemicals and prepared solutions do we have?
+1. Resources, into `decision-frames/resources.md`; write `TODO: unknown` for what you do not know:
+   - Which equipment do we use with its own software, and what model?
+   - Which equipment has no software?
+   - Which materials, tools and consumables, and who supplies them?
+   - Which raw chemicals, with provider and grade?
+   - Which stock solutions and standard reagents, with concentration and preparation?
 2. For each layer and PSPP: what must I understand, how deeply, and where am I now?
 
 Done when: resources.md is listed and every understanding row has a depth and a status.
