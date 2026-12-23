@@ -12,18 +12,29 @@ docs/understanding/
 
 Organize by topic, not by frame: the knowledge carries over.
 
-## Four topics, in order
+## Three topics, in order
 
-Take one topic per round. Ask for the material and for the device.
+Take one topic per round, for each level the question uses (material, device, circuit).
 
-| Topic | Material | Device |
+| Topic | Main question | Mechanism inside it |
 |---|---|---|
-| 1. Basics | what it is, what it is for, its general properties | what it is, its proper function, what it must do |
-| 2. Processing | why this technique, and how does it work: how the material forms or deposits | why this build, how each layer and interface forms, and how well |
-| 3. Structure and properties | what differs between the comparison groups, and which characterization shows it | the same, for layers, interfaces and behaviour |
-| 4. Mechanism | why the structure gives these properties | why the device behaves so; how the layers act together |
+| 1. Basics | what is it, what is it for, what does it do? | what general behaviour does it have? |
+| 2. Processing | why this technique and setup? | how does the material, layer or circuit form or get built? |
+| 3. Structure and properties | what differs between the comparison groups, and how would you see it? | why does that difference change the behaviour? |
 
-Topic 1 stays light. Topics 3 and 4 follow the comparison groups (for example pristine against treated; each group may hold several conditions).
+Basics stays light. Each answer goes: from memory, say why, predict the difference, name a check.
+
+## Mechanism form
+
+Mechanism is not a separate topic. When a question asks how or why:
+
+1. What do I want to explain?
+2. What are the parts?
+3. What moves or changes (who), where, and what drives it?
+4. What else could explain it?
+5. What test would break my explanation?
+
+Build the list of possible mechanisms per question from these; never fix one here.
 
 ## Where the questions come from
 
