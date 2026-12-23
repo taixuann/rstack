@@ -27,6 +27,7 @@ Optional:
 
 ## B. Resources, understanding and literature review
 
+- Main comparison, from A: (yours)
 - Resources: [resources.md](resources.md)
 - Understanding: [docs/understanding/](../docs/understanding/README.md)
 - Literature review: [docs/literature-review/](../docs/literature-review/README.md)

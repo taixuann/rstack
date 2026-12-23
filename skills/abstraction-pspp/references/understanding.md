@@ -12,6 +12,19 @@ docs/understanding/
 
 Organize by topic, not by frame: the knowledge carries over.
 
+## Four topics, in order
+
+Take one topic per round. Ask for the material and for the device.
+
+| Topic | Material | Device |
+|---|---|---|
+| 1. Basics | what it is, what it is for, its general properties | what it is, its proper function, what it must do |
+| 2. Processing | why this technique, and how does it work: how the material forms or deposits | why this build, how each layer and interface forms, and how well |
+| 3. Structure and properties | what differs between the comparison groups, and which characterization shows it | the same, for layers, interfaces and behaviour |
+| 4. Mechanism | why the structure gives these properties | why the device behaves so; how the layers act together |
+
+Topic 1 stays light. Topics 3 and 4 follow the comparison groups (for example pristine against treated; each group may hold several conditions).
+
 ## Where the questions come from
 
 The objective is always both: explain and decide. Questions come from comparisons, not from the list of categories; the categories only check that nothing is missed.
