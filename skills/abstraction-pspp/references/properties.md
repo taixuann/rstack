@@ -40,9 +40,20 @@ Mechanism is why the structure gives this response: at least two rivals. To sepa
 
 Electrical tools for a memory or switching device: I-V sweeps and conduction fits (ohmic, SCLC, Poole-Frenkel, Schottky, Fowler-Nordheim); pulses on a scope.
 
-## Circuit and application
+## Circuit
 
-Not defined yet. Add their categories when a project reaches them.
+Input to output, as for a device.
+
+| Type | Examples |
+|---|---|
+| Static | transfer curve, noise margin, sneak current, read margin, static power |
+| Dynamic | delay, frequency response, oscillation, spiking |
+
+Conditions to vary: the input (amplitude, frequency, load), the circuit (array size, component sizes), the environment (temperature, supply voltage, noise).
+
+## Architecture, system and application
+
+Named and parked. Add their categories when a project reaches them.
 
 ## CV, CA and EIS: what each one gives
 

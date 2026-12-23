@@ -32,4 +32,16 @@ Ask where, then which type. An interface is a place, not a type: it has chemical
 | Interfaces | AFM before the top contact | TEM with EDS or EELS, XPS |
 | Energy | work function and levels from literature or UV-Vis, CV | UPS, KPFM |
 
+## Circuit
+
+A circuit has a logical side and a physical side. Chemistry and energy levels stay inside the devices.
+
+| Where | Logical | Physical |
+|---|---|---|
+| Each component | which one, its value or size | variation, position |
+| Each connection | netlist, feedback | line resistance, parasitic capacitance, contacts |
+| Whole circuit | architecture, array size, read scheme | area, layout, heat, package |
+
+Check: simulate, lay out, check the layout, then simulate again with the wiring effects.
+
 Many tools see more than one part: Raman shows bonds and disorder; TEM with EDS shows shape and composition.

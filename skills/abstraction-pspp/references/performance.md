@@ -20,3 +20,17 @@ First ask: what is this device's job, and compared with what? Then pick the two 
 Every device also needs: yield, number of samples, spread (cycle, device, sample, batch), stability over time, stated test conditions, and what it is compared with. Reliability results can be evidence for a new mechanism, not only a score.
 
 A measured value such as transistor mobility belongs to that device, not to the material.
+
+## Circuit
+
+| Example circuit | Input to output | Typical measures |
+|---|---|---|
+| Logic gate | voltage levels to logic level | delay, power, noise margin |
+| Amplifier | small signal to larger signal | gain, bandwidth, noise |
+| Memory array | address and voltage to stored value | read margin, size, energy per operation |
+| Oscillator or neuron | input current to spikes | frequency, energy per spike |
+| Power or harvesting circuit | source to usable power | conversion efficiency at a stated load |
+
+Every circuit: works as intended, power, speed, area, and yield despite device variation.
+
+A measured device behaviour becomes the circuit's device model.

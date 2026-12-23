@@ -48,3 +48,13 @@ The user works in electrochemistry. Treat other families as things to learn or a
 | Pre | electrode or channel pattern, plasma treatment, surface activation | cleaning, polishing |
 | Main | depositing the active layer, contacts, gate or electrolyte | mounting, loading |
 | Post | doping, protonation, cross-linking, annealing, encapsulation, electrical forming | drying, storage |
+
+## Circuit
+
+What the circuit must do is its job, so it belongs under performance, not processing.
+
+| Stage | What it covers | Procedure, not processing |
+|---|---|---|
+| Pre | which devices and device model, chip or board | setting up the simulator |
+| Main | topology, sizes or values, array size, layout, wiring or fabrication | simulation runs, layout rule checks, soldering |
+| Post | trimming, calibration, programming or forming, packaging | functional test |
