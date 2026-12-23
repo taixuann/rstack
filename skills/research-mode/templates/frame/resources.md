@@ -1,18 +1,37 @@
-# Resources
+# Shared Lab Resources
 
-What the project has, for every frame. `?` means unknown. Status: active, external_collab, unavailable, planned.
+What we have to make and measure the samples, for every frame. Fill what you know; write `TODO: unknown` for the rest.
 
-## Devices
+## 1. Equipment & Software
 
-| id | name | software | status | checked | location |
+### (a) Equipment + Software (Coupled)
+
+| Item | Specification / Model | Qty | Notes |
+|---|---|---|---|
+
+### (b) Equipment Only (Standalone)
+
+| Item | Specification / Model | Qty | Notes |
+|---|---|---|---|
+
+## 2. Materials, Tools & Consumables
+
+| Item | Specification / Details | Origin / Supplied by | Notes |
+|---|---|---|---|
+
+## 3. Raw Chemicals (as purchased)
+
+| Item | Form | Provider | Purity / Grade | CAS | Role |
 |---|---|---|---|---|---|
 
-## Raw chemicals
+## 4. Standing Stock Solutions & Standard Reagents
 
-| id | name | grade | supplier | status | checked |
-|---|---|---|---|---|---|
+### Standing Stocks
 
-## Prepared solutions
+| Stock Solution | Concentration | Preparation / Source | Role |
+|---|---|---|---|
 
-| id | name | concentration | solvent | status | checked |
-|---|---|---|---|---|---|
+### Standard Working Reagents
+
+| Reagent | Composition / Concentration | Notes |
+|---|---|---|
