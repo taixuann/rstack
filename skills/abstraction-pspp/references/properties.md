@@ -8,12 +8,14 @@ Pick the category the question needs. The tiers are a draft for the user to corr
 
 | Category | What it covers | Basic | Advanced |
 |---|---|---|---|
-| Electrochemical | redox, charge, impedance | CV, chronoamperometry, EIS | EQCM, SECM, scan-rate and frequency analysis |
-| Ionic | conductivity, activation energy, transference, isotope effect | EIS | temperature and humidity series, D2O isotope effect |
-| Electrical | conductivity, mobility, permittivity | I-V, four-point probe | temperature-dependent I-V, Hall, C-V |
-| Optical | absorption, transmission, emission | UV-Vis | ellipsometry, photoluminescence |
-| Mechanical | modulus, adhesion, hardness | scratch or tape test | nanoindentation, AFM force curves |
-| Thermal and environmental | response to heat, humidity, pH | repeat at set conditions | TGA, controlled-atmosphere series |
+| Electrochemical | redox reactions, charge transfer, blocking | CV, chronoamperometry, EIS | EQCM, SECM, scan-rate and frequency analysis |
+| Ionic | movement of ions and protons: conductivity, activation energy, transference | EIS | temperature and humidity series, D2O isotope effect |
+| Electrical | movement of electrons: conductivity, mobility, permittivity, insulation | I-V, four-point probe | temperature-dependent I-V, Hall, C-V |
+| Optical | interaction with light: absorption, transmission, emission, refractive index | UV-Vis | ellipsometry, photoluminescence |
+| Mechanical | response to force: stiffness, hardness, adhesion | scratch or tape test | nanoindentation, AFM force curves |
+| Thermal | response to heat: stability, heat capacity, conduction | repeat at set temperatures | TGA, DSC |
+| Magnetic | response to a magnetic field; only when the question needs it | none by default | VSM, SQUID |
+| Chemical stability | degradation in its environment: swelling, dissolution, oxidation | soak and re-measure | controlled-atmosphere and long-time series |
 
 ## Device
 

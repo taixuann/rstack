@@ -7,12 +7,22 @@ description: Turns a research question into the list of questions to think about
 
 Ask; do not answer. The user thinks and writes the directions, hypotheses and rivals. Never fill them in, and never state a mechanism or an expected result for them.
 
+## Processing and procedure
+
+| | Processing | Procedure |
+|---|---|---|
+| What it is | what you change on purpose to get a different material or device | how you carry it out so the result can be trusted |
+| In the research | a variable in the question | the same between samples |
+| Pre step or stage | patterning, plasma treatment, surface activation | cleaning, polishing, weighing, making buffers |
+
+Test: if changing it asks a new question about the material, it is processing. The same act can be either: plasma is processing when you vary it, procedure when it is a routine clean.
+
 ## Concepts
 
 | Component | Meaning |
 |---|---|
 | Objective | novelty, improve performance, or scale-up |
-| Level | material, device, circuit, application; one or more main, others supporting. Lower properties feed the next level's structure; higher performance targets limit the choices below |
+| Level | five: material, device, circuit, architecture, system and application. Work on the first three; four and five are named and parked. One or more main, others supporting. Lower properties feed the next level's structure; higher performance targets limit the choices below |
 | Processing | what is changed before testing: pre, main, post |
 | Structure | what was formed |
 | Properties | how it responds |
@@ -48,7 +58,7 @@ The basic order is processing, structure, properties, performance. You may measu
 
 ## Main and supporting layers
 
-The main layer has performance. A supporting layer usually has a readiness check instead: is this knob controlled well enough for the main layer to use? It has its own performance only if the question asks how good it is by itself.
+The main layer has performance. A supporting layer has performance only if the question gives it a job of its own. Checking that it can be made the same way again belongs to experimental design.
 
 ## Frames
 
