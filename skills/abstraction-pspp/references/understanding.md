@@ -6,7 +6,8 @@ What the user can explain. It goes with the literature review in every frame. On
 
 ```
 docs/understanding/
-  README.md        index: every question with topic, depth and status
+  README.md        table of contents only
+  questions.md     every question with topic, depth and status
   <topic>.md       one note per topic, such as xps.md or eis.md
 ```
 

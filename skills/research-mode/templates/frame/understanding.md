@@ -1,4 +1,4 @@
-# Understanding
+# Understanding questions
 
 What you can explain. The goal is always both: to explain and to decide. Rewrite these starting questions around your research question and samples; at most five per round.
 
