@@ -23,12 +23,20 @@ A device turns an input into an output (voltage to current, light to electricity
 
 | Type | Question it answers | Examples |
 |---|---|---|
-| Steady response | What output at each input? | I-V, transfer and output curves, J-V and quantum efficiency, calibration curve |
-| Response in time | How fast does it change and recover, and does it remember earlier inputs? | switching and relaxation, response and recovery, drift, bias stress |
+| Static | What output when the input is held, or changed slowly? | I-V, transfer and output curves, J-V and quantum efficiency, calibration curve |
+| Dynamic | How does the output change with time or frequency, and does it remember earlier inputs? | switching and relaxation, response and recovery, frequency response, drift, bias stress |
+
+A slow sweep with hysteresis is quasi-static: record the sweep rate. A pulse is a way of applying the input, not a third type.
 
 Name a measurement method (pulses, impedance, C-V) only when it is used; a method is not a type of property. Optical, mechanical or other responses count only when the device's job needs them.
 
-Mechanism is why the structure gives this response: at least two rivals. To separate them, change conditions, only those the question needs: input strength, frequency, load, area, thickness, temperature, humidity, isotope. These are conditions, not properties.
+Mechanism is why the structure gives this response: at least two rivals. To separate them, change conditions, only those the question needs. These are conditions, not properties.
+
+| What you change | Examples |
+|---|---|
+| The input | amplitude, speed or frequency, pulse width, load |
+| The sample | area, thickness |
+| The environment | temperature, humidity, isotope |
 
 Electrical tools for a memory or switching device: I-V sweeps and conduction fits (ohmic, SCLC, Poole-Frenkel, Schottky, Fowler-Nordheim); pulses on a scope.
 
