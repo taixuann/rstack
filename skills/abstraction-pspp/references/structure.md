@@ -18,10 +18,30 @@ Basic checks come first. Use an advanced one only for a named question. The tier
 
 ## Device
 
-| Part | What it covers | Basic | Advanced |
+Ask where, then which type. An interface is a place, not a type: it has chemical, physical and energy sides. An electrolyte, air gap or gate counts as a layer.
+
+| Where | Chemical | Physical | Energy |
 |---|---|---|---|
-| Layer stack and configuration | order, symmetry, terminals, role of each layer | fabrication log, optical microscopy | cross-section SEM or TEM |
-| Interfaces and contacts | ohmic, Schottky, tunnelling, band alignment, dipoles, adhesion, interdiffusion | AFM before the top contact | TEM with EDS or EELS, UPS, KPFM |
-| Geometry and scaling | measured area (not nominal), thickness, width and length, aspect ratio, pitch, encapsulation | optical microscopy, AFM step height | SEM, area and thickness scaling |
+| Each layer | composition, oxidation or protonation state, impurities | thickness, order, pores, defects | energy levels, work function, traps |
+| Each interface | bonds, surface groups, oxide, diffusion | roughness, pinholes, contact | alignment, barrier, dipole, band bending |
+| Whole device | | stack order, symmetry, measured area, layout, terminals, encapsulation | |
+
+| Check | Basic | Advanced |
+|---|---|---|
+| Stack and geometry | fabrication log, optical microscopy, AFM step height | cross-section SEM or TEM, area and thickness series |
+| Interfaces | AFM before the top contact | TEM with EDS or EELS, XPS |
+| Energy | work function and levels from literature or UV-Vis, CV | UPS, KPFM |
+
+## Circuit
+
+A circuit has a logical side and a physical side. Chemistry and energy levels stay inside the devices.
+
+| Where | Logical | Physical |
+|---|---|---|
+| Each component | which one, its value or size | variation, position |
+| Each connection | netlist, feedback | line resistance, parasitic capacitance, contacts |
+| Whole circuit | architecture, array size, read scheme | area, layout, heat, package |
+
+Check: simulate, lay out, check the layout, then simulate again with the wiring effects.
 
 Many tools see more than one part: Raman shows bonds and disorder; TEM with EDS shows shape and composition.

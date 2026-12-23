@@ -23,4 +23,4 @@ Check before running:
 - One thing changes between the samples compared.
 - The procedure makes the samples the characterization needs: substrate, size, number, order (destructive measurements last).
 - The record says what to write down during the run: real settings, events, observations, changes from the plan.
-- A supporting layer has its readiness check before the main layer depends on it.
+- A supporting layer is shown to be made the same way again before the main layer depends on it.
