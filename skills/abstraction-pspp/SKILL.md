@@ -78,6 +78,8 @@ Mechanism is an interaction: the structure and properties of the supporting and 
 
 1. **First talk about a new question** (no slides): give the short list in `references/questions.md`, "First meeting". Nothing longer.
 2. **Writing directions:** find the objective and layers, then walk the main layer: `references/processing.md`, `references/structure.md`, `references/properties.md`, `references/performance.md`. A supporting layer only where the main layer depends on it. A direction is one route; directions differ by their processing.
+For understanding questions, start from the sample list and its comparisons (`references/understanding.md`).
+
 3. **Before an experiment:** `references/experimental-design.md`.
 4. **After data:** `references/analysis.md`, then `references/arguments.md` for the next question.
 

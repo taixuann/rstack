@@ -62,7 +62,8 @@ def lay_frames(p, title, put):
     put("decision-frames/log.md", "# Log\n\nHeading: `## YYYY-MM-DD HH:MM:SS · frame · type`. Newest at the bottom; never rewrite old entries.\n")
     put(f"docs/inputs/{today}_interview_frame0-questions.md", (HERE.parent / "templates/frame/questions.md").read_text().replace("YYYY-MM-DD", today))
     put("decision-frames/resources.md", (HERE.parent / "templates/frame/resources.md").read_text())
-    put("docs/understanding/README.md", (HERE.parent / "templates/frame/understanding.md").read_text())
+    put("docs/understanding/README.md", (HERE.parent / "templates/frame/understanding-readme.md").read_text())
+    put("docs/understanding/questions.md", (HERE.parent / "templates/frame/understanding.md").read_text())
     readme_path = p / "README.md"
     text = readme_path.read_text()
     if "<!-- frames:start -->" not in text:

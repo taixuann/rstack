@@ -27,9 +27,18 @@ Optional:
 
 ## B. Resources, understanding and literature review
 
+- Main comparison, from A: (yours)
 - Resources: [resources.md](resources.md)
 - Understanding: [docs/understanding/](../docs/understanding/README.md)
 - Literature review: [docs/literature-review/](../docs/literature-review/README.md)
+
+| Section B question | Answer | When |
+|---|---|---|
+| After this frame, what do I want to explain and decide? | (yours) | now |
+| What do I already understand, and why do I believe it? | (yours) | now |
+| What am I missing? | (yours) | now |
+| What did I find that I did not expect? | (yours) | after literature |
+| Does anything in section A need to change? | (yours) | after literature |
 
 ## C. Hypotheses and direction
 

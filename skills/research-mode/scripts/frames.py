@@ -20,6 +20,7 @@ STEPS = ("Pre step", "Main step", "Post step")
 STATUSES = {"understand", "not sure", "don't understand", "not considered"}
 LOG_HEAD = re.compile(r"## \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} · F\d+ · (experiment|analysis|meeting|literature|decision|problem|change)$")
 LIT = "docs/literature-review/README.md"
+QUESTIONS = "docs/understanding/questions.md"
 IMG = {".svg": "image/svg+xml", ".png": "image/png"}
 
 
@@ -70,8 +71,8 @@ def load(project):
 
 
 def understanding(project):
-    """Rows of the question table in docs/understanding/README.md."""
-    return [r for head, rows in tables(read(project / "docs/understanding/README.md")) if "Depth" in head and "Status" in head for r in rows]
+    """Rows of the question tables in docs/understanding/questions.md."""
+    return [r for head, rows in tables(read(project / QUESTIONS)) if "Depth" in head and "Status" in head for r in rows]
 
 
 def check(project):
@@ -98,7 +99,7 @@ def check(project):
     bad += [f"F00: '{r['Item']}' is not answered" for rows in aim for r in rows if not r.get("Answer") or "(yours)" in r["Answer"]]
     under = understanding(project)
     if not under:
-        bad.append("no understanding table with a Status column in docs/understanding/README.md")
+        bad.append("no understanding table with a Status column in docs/understanding/questions.md")
     else:
         status = [r.get("Status", "").strip("* ").lower() for r in under]
         if n := sum(x not in STATUSES for x in status):
@@ -135,7 +136,7 @@ def check(project):
 
 STAGES = [
     ("Aim and resources", "answer section A in decision-frames/frame.md and list what you have in decision-frames/resources.md"),
-    ("First understanding", "give every question in docs/understanding/README.md a depth and a status"),
+    ("First understanding", "give every question in docs/understanding/questions.md a depth and a status"),
     ("Literature review", "review the literature, fill 'compare against' and 'new and important', then add a log entry 'F00 · literature'"),
     ("Supervisor slides", "fill slides/outline.md and send the deck"),
     ("Supervisor review", "record the comments in docs/inputs/ (kind: supervisor, frame: F00) and revise Frame 0"),
@@ -186,7 +187,7 @@ def progress(project):
         return ""
     head = f"| Layer | {' | '.join(cols)} | total |\n|{'---|' * (len(cols) + 2)}\n"
     rows = "".join(f"| {layer} | {' | '.join(str(n[c]) for c in cols)} | {sum(n.values())} |\n" for layer, n in sorted(count.items()))
-    return f"\n**Understanding** ([questions](docs/understanding/README.md))\n\n{head}{rows}"
+    return f"\n**Understanding** ([questions](docs/understanding/questions.md))\n\n{head}{rows}"
 
 
 def update_readme(project):
@@ -239,7 +240,7 @@ def selftest():
         (p / "docs/understanding").mkdir(parents=True)
         (p / LIT).parent.mkdir(parents=True)
         (d / "resources.md").write_text("| id | name |\n|---|---|\n| afm | AFM |\n")
-        u = p / "docs/understanding/README.md"
+        u = p / QUESTIONS
         good_u = "| ID | Layer | Depth | Status | What I know now |\n|---|---|---|---|---|\n| U1 | L2 | deep | not sure | s |\n"
         u.write_text(good_u)
         (p / LIT).write_text("## Beyond my understanding\n| Family | Applies |\n|---|---|\n| x | unknown |\n")
