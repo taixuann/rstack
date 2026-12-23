@@ -12,17 +12,21 @@ docs/understanding/
 
 Organize by topic, not by frame: the knowledge carries over.
 
-## Three topics, in order
+## Five topics, in order
 
-Take one topic per round, for each level the question uses (material, device, circuit).
+Every question starts from the research question. Take one topic per round, for each level it uses. Each topic has a **how** question and a **why** question, with mechanism inside them.
 
-| Topic | Main question | Mechanism inside it |
+| Topic | How | Why |
 |---|---|---|
-| 1. Basics | what is it, what is it for, what does it do? | what general behaviour does it have? |
-| 2. Processing | why this technique and setup? | how does the material, layer or circuit form or get built? |
-| 3. Structure and properties | what differs between the comparison groups, and how would you see it? | why does that difference change the behaviour? |
+| 1. Basics | what is it, and how does it generally behave? | why is it used for this question? |
+| 2. Processing | how is it made or built, and controlled? | why this technique and setup? |
+| 3. Structure | how is it arranged, what differs between the comparison groups, and how would you see it? | why does the processing give that difference? |
+| 4. Properties | how does it respond, and what differs? | why does the structure give that response? |
+| 5. Performance | how is its job measured, and against what? | why do those measures matter, and why should the change affect them? |
 
-Basics stays light. Each answer goes: from memory, say why, predict the difference, name a check.
+General behaviour depends on the level. Material: its electrical, chemical and other properties. Device: how its input becomes its output. Circuit: what function it performs.
+
+Performance only for a level with a job. Basics stays light. Each answer goes: from memory, say why, predict the difference, name a check.
 
 ## Mechanism form
 
