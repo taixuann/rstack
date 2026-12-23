@@ -12,6 +12,17 @@ docs/understanding/
 
 Organize by topic, not by frame: the knowledge carries over.
 
+## Where the questions come from
+
+The objective is always both: explain and decide. Questions come from comparisons, not from the list of categories; the categories only check that nothing is missed.
+
+1. **Research question** (section A).
+2. **Sample list**: `Sample | Pre | Main | Post | Differs from | In one thing`. Samples differ by processing, and only what the resources can make.
+3. **Comparisons**: each pair that differs in one thing.
+4. **Questions per comparison**, broad first: what differs in structure, which characterization shows it, which property changes, what that means for performance, and what else could have changed. Make them specific only where the user cannot answer the broad one.
+
+A good question names the user's sample, asks to predict or choose, and its answer changes what they would do. At most five per round. The user answers first, then one harder follow-up, without giving the answer. What they cannot answer goes to the literature review.
+
 ## A topic note
 
 | Part | What it answers |
