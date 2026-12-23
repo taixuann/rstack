@@ -1840,6 +1840,9 @@ def collect(project: Path, out_file: Path) -> dict:
 def write_dashboard(project: Path, out_file: Path, demo=None) -> Path:
     """demo: None for a normal dashboard; else the page's "back" link ("" for none)."""
     out_file.parent.mkdir(parents=True, exist_ok=True)
+    if (project / "decision-frames").is_dir():  # the canvas is rebuilt from the markdown; nothing to set up
+        import frames
+        frames.build(project)
     data = collect(project, out_file)
     _write_previews(project, out_file.parent, data)
     payload = json.dumps(data, ensure_ascii=False)

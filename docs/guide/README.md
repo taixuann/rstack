@@ -25,6 +25,7 @@ Run scripts inside `skills/research-mode/scripts/` from your project or workspac
 |---|---|---|
 | Setup & memory | `qmd collection add`, `qmd update && qmd embed` | Index `<project>` (excluding `**/data/**`) and `literature-knowledge/` for `Inquiry` |
 | Project init & layout | `init_project.py`, `check_layout.py <project>`, `sync_readme_tasks.py <project>` | Scaffold project, verify standard folders, sync `README.md` tasks |
+| Decision frames | `init_project.py --frames`, `frames.py check|build <project>` | Lay Frame 0, list what is missing, build the dashboard canvas |
 | Explore & Zotero | `zotero_snapshot.py`, `inquiry_extract.py <project>`, `check_references.py <refs.yaml>` | Snapshot Zotero highlights, extract questions, verify links & front matter |
 | Design & Freeze | `verify_playbook.py start <playbook> --project <dir>` | Track `Done when` gates across playbooks (`report-init`, `experimental-design`, `analysis-*`, `package-results`, `paper-*`, `presentation`, etc.) |
 | Analysis | `raw_intake.py`, `rstack_run.py` (`new`, `run`, `tick`, `replay`, `package`), `build_rocrate.py` | Standardize raw filenames, run provenance-tracked analyses, build RO-Crate 1.1 bundles ([details](./analysis-runner.md)) |
