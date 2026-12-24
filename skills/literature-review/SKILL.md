@@ -12,15 +12,15 @@ A project without `decision-frames/` uses the `literature-review` playbook of `r
 ## Inputs
 
 1. Section A of `decision-frames/frame.md`: the question and the comparison.
-2. `docs/understanding/questions/`: the status sets the job.
+2. `docs/understanding/questions/`: the two lists set the job.
 
-| Status | Job |
+| In the question file | Job |
 |---|---|
-| understand, not sure | check the user's claim |
-| don't understand | fill the gap, or say it stays open |
-| not considered, or not asked yet | look for what the user did not expect |
+| I can explain | check the claims that the question or the design rests on |
+| Open | fill the gap, or say it stays open |
+| both lists empty | look for what the user did not expect |
 
-3. Papers already known: `docs/literature-review/`, `references.yaml`, the Zotero library (`zotero-cli`).
+3. What is already known locally, searched with **qmd** in `-c knowledge-space -c <project>` only, then papers already known: `docs/literature-review/`, `references.yaml`, the Zotero library (`zotero-cli`).
 4. `decision-frames/resources.md`: what can be tested here.
 
 ## Two depths
@@ -41,11 +41,11 @@ Say which one and why; the user picks.
 5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.
 6. **Write back**, as in `abstraction-pspp` (`../abstraction-pspp/references/literature-review.md`):
    - `docs/literature-review/README.md`: each row names its question ID (`new` for one no question asks yet, updated once its file exists). Claims, gaps filled, explanations not thought of with the test that would separate them, others' performance with test conditions, disagreements.
-   - New questions as new files in `docs/understanding/questions/`, status `(yours)`.
+   - New questions as new files in `docs/understanding/questions/`, with both lists empty.
    - `frame.md`: ask what was unexpected and whether A changes (section B), then what to compare against and whether it is new and important (section C). The user answers.
    - `decision-frames/log.md`: a `literature` entry. A round's entry is `F00 · literature`.
 7. **Verify.** `../research-mode/scripts/frames.py build <project>`, and `check_references.py` when `references.yaml` exists.
 
-A paper never raises an understanding status.
+A paper never moves a line into `I can explain`; only the user saying it does.
 
 **Reply:** the depth, what each claim or gap now says and how far it was read, what waits for the user's check, and the new questions.

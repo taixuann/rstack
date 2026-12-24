@@ -11,14 +11,16 @@ Project-level knowledge building for `projects/<name>/`. Unlike `research-mode` 
 
 A project with `docs/understanding/questions/` works this way; the general flow below is only for a topic note afterwards.
 
-1. **Open one question.** The one the user names, or else the first without a status. Show only that one.
+0. **Read what the user already wrote** (`docs/writing/`, `docs/inputs/`) before asking, so they never retype it. Search with **qmd**, only in the `knowledge-space` collection (when registered) and the project's own: `-c knowledge-space -c <project>`. Never other projects. Put what it answers into the lists marked *(draft)*, and what it leaves unexplained under `Open` marked *(my question)*. Never edit their writing. Say where the draft disagrees with itself. Every line that is not the user's own ends with its source mark: *(draft)*, *(report)*, *(wiki)*, *(knowledge-space)*, *(my question)*, *(files disagree)*. Unmarked lines are their own words, and only those count as answered. Background from wikis or papers never becomes their understanding.
+1. **Open one question.** The one the user names, or else the first with both lists empty. Show only that one.
 2. **The user answers first**, from memory. Give no hint and no answer. "I don't know" is an answer.
-3. **Record** their words as in step 2 of the flow, then copy them under `My answer` in the question file, marked `[user]`. `What I know now` is their short summary, or stays blank.
-4. **One harder follow-up**, under `Follow-up`, without giving the answer.
-5. **The user sets** status and depth. Never set or raise them.
-6. **Explain** only when the user asks, after their answer. Write it under `Follow-up` marked `[assistant]`: general knowledge, not evidence. Then ask them to say it back.
-7. **Gap.** What they still cannot answer is left there as `Open:` for **literature-review**.
-8. Run `../research-mode/scripts/frames.py build <project>` and offer the next question or stop.
+3. **Record** their words as in step 2 of the flow, and copy them under `## Notes` in the question file, marked `[user]`. Speech dictation is often garbled and covers several questions: show a cleaned version of what you understood, say which question each part went to, and ask them to correct it.
+4. **Sort** what they said into two lists, in their words, shortened only: `## I can explain` and `## Open` (what they cannot answer yet, including "I don't know"). Say what you put where; they correct it. A list line is their meaning only; if something they said looks wrong, keep it and add the correction under `## Notes` marked `[assistant]`, to be checked. Never add your own content, and never ask them to rate a status or depth.
+5. **One harder follow-up**, under `## Notes`, without giving the answer. Sort their reply the same way.
+6. **Explain** only when the user asks, after their answer. Write it under `## Notes` marked `[assistant]`: general knowledge, not evidence. Then ask them to say it back; only what they say back moves into `I can explain`.
+7. Run `../research-mode/scripts/frames.py build <project>` and offer the next question or stop. `Open` is what **literature-review** fills.
+
+Never assume a sample, control or result the user does not have: `decision-frames/samples.md` holds their samples, and a suggested one is put to them as a question.
 
 A question that is too broad, too general or not tied to their samples gets rewritten with them before they answer it (`abstraction-pspp`, understanding).
 

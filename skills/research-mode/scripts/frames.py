@@ -17,7 +17,6 @@ TPL = HERE.parent / "templates" / "frames-view.html"
 Q_COLS = ("ID", "Level · PSPP", "Question", "Hypothesis", "Rival", "Wrong if")
 PLAN_COLS = ("Quantity", "Model or equation", "Verification", "Internal comparison", "External comparison", "Statistics")
 STEPS = ("Pre step", "Main step", "Post step")
-STATUSES = {"understand", "not sure", "don't understand", "not considered"}
 LOG_HEAD = re.compile(r"## \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} · F\d+ · (experiment|analysis|meeting|literature|decision|problem|change)$")
 LIT = "docs/literature-review/README.md"
 QUESTIONS = "docs/understanding/questions"  # one file per question
@@ -70,24 +69,28 @@ def load(project):
     return frames, questions
 
 
-def known(note):
-    """'What I know now' in one line; until it is written, the answer under the prompts of 'My answer'."""
-    section = lambda h: note.partition(f"## {h}")[2].partition("\n## ")[0]
-    now = " ".join(section("What I know now").split())
-    if now not in ("", "(yours)"):
-        return now
-    answer = re.sub(r"^(From memory|Why I think so|What should differ|How to check):", "", section("My answer"), flags=re.M)
-    answer = " ".join(answer.split())
-    return answer[:157] + "..." if len(answer) > 160 else answer or now
+def bullets(note, heading):
+    """The bullets (or lines) under '## heading'. '(yours)' counts as empty."""
+    body = note.partition(f"## {heading}\n")[2].partition("\n## ")[0]
+    items = [l.strip().removeprefix("- ").rstrip(".") for l in body.splitlines()]
+    return [i for i in items if i and i != "(yours)"]
+
+
+def lines(note, heading):
+    return "; ".join(bullets(note, heading))
+
+
+def said(note):
+    """True when a list holds at least one of the user's own lines, not only lines marked *(source)*."""
+    return any(not re.search(r"\*\([^)]*\)\*$", x) for h in ("I can explain", "Open") for x in bullets(note, h))
 
 
 def understanding(project):
-    """One row per question file: front matter, plus its 'What I know now' section."""
+    """One row per question file: layer and its two lists."""
     rows = []
     for p in sorted((project / QUESTIONS).glob("*.md")):
         text = read(p)
-        fm = front_matter(text)
-        rows.append({"Layer": fm.get("layer", ""), "Depth": fm.get("depth", ""), "Status": fm.get("status", ""), "What I know now": known(text)})
+        rows.append({"Layer": front_matter(text).get("layer", ""), "explain": lines(text, "I can explain"), "open": lines(text, "Open"), "said": said(text)})
     return rows
 
 
@@ -103,9 +106,9 @@ def update_contents(project):
         fm = front_matter(note)
         title = re.search(r"^# (?:U\d+\. )?(.+)$", note, re.M)
         cells = [f"[{fm.get('id', p.stem)}](questions/{p.name})", fm.get("layer", ""), title.group(1) if title else p.stem,
-                 fm.get("depth", ""), fm.get("status", ""), known(note)]
+                 lines(note, "I can explain"), lines(note, "Open")]
         topics.setdefault(fm.get("pspp", "Other"), []).append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
-    head = "| ID | Layer | Question | Depth | Status | What I know now |\n|---|---|---|---|---|---|\n"
+    head = "| ID | Layer | Question | I can explain | Open |\n|---|---|---|---|---|\n"
     block = "".join(f"\n## {i}. {t}\n\n{head}" + "\n".join(rows) + "\n" for i, (t, rows) in enumerate(topics.items(), 1))
     path.write_text(text[:text.index(start)] + start + "\n" + block + "\n" + text[text.index(end):], encoding="utf-8")
 
@@ -136,13 +139,8 @@ def check(project):
     if not under:
         bad.append("no question files in docs/understanding/questions/")
     else:
-        status = [r.get("Status", "").strip("* ").lower() for r in under]
-        if n := sum(x not in STATUSES for x in status):
-            bad.append(f"understanding: {n} questions have no status ({', '.join(sorted(STATUSES))})")
-        if n := sum(r.get("Depth", "").strip("* ").lower() not in DEPTHS for r in under):
-            bad.append(f"understanding: {n} questions need a depth (light, standard or deep)")
-        if n := sum(r.get("Status", "").lower() == "understand" and r.get("What I know now", "") in ("", "(yours)") for r in under):
-            bad.append(f"understanding: {n} questions marked understand say nothing")
+        if n := sum(not r["said"] for r in under):
+            bad.append(f"understanding: {n} questions are not answered yet")
     lit = read(project / LIT).partition("## Beyond my understanding")[2].partition("\n## ")[0]
     if not any(rows for _, rows in tables(lit)):
         bad.append(f"{LIT} has nothing under 'Beyond my understanding'")
@@ -171,13 +169,12 @@ def check(project):
 
 STAGES = [
     ("Aim and resources", "answer section A in decision-frames/frame.md and list what you have in decision-frames/resources.md"),
-    ("First understanding", "answer the questions in docs/understanding/ one at a time, each with a depth and a status"),
+    ("First understanding", "answer the questions in docs/understanding/ one at a time; \"I don't know\" goes under Open"),
     ("Literature review", "review the literature (literature-review), fill 'compare against' and 'new and important', then add a log entry 'F00 · literature'"),
     ("Hypotheses", "fill hypothesis, rival and 'wrong if'"),
     ("Choose a frame", "add a log entry 'F01 · decision' with the hypothesis and actions"),
 ]
 LATER = ("Compare against", "New and important?")  # after the literature review
-DEPTHS = {"light", "standard", "deep"}
 
 
 def stages_done(project):
@@ -196,7 +193,7 @@ def stages_done(project):
     aim = [v for k, v in answer.items() if k not in LATER and k != "First frame" and "with your supervisor" not in k]
     return [
         bool(aim) and all(map(filled, aim)) and any(rows for _, rows in tables(read(root / "resources.md"))),
-        bool(under) and all(r.get("Status", "").strip("* ").lower() in STATUSES and r.get("Depth", "").strip("* ").lower() in DEPTHS for r in under),
+        bool(under) and all(r["said"] for r in under),
         any(rows for _, rows in tables(lit)) and any(" · F00 · literature" in l for l in log)
         and all(filled(answer.get(k, "")) for k in LATER),
         bool(qs) and all(filled(r.get(c, "")) for r in qs for c in ("Hypothesis", "Rival", "Wrong if")),
@@ -204,17 +201,17 @@ def stages_done(project):
     ]
 
 def progress(project):
-    """Understanding questions counted by layer and status."""
-    cols = ("understand", "not sure", "don't understand", "not considered", "no status")
+    """Understanding questions counted by layer."""
+    cols = ("answered", "with open points", "not asked")
     count = {}
     for r in understanding(project):
-        s = r.get("Status", "").strip("* ").lower()
-        row = count.setdefault(r.get("Layer", "") or "?", dict.fromkeys(cols, 0))
-        row[s if s in STATUSES else "no status"] += 1
+        row = count.setdefault(r["Layer"] or "?", dict.fromkeys(cols, 0))
+        row["answered" if r["said"] else "not asked"] += 1
+        row["with open points"] += bool(r["open"])
     if not count:
         return ""
     head = f"| Layer | {' | '.join(cols)} | total |\n|{'---|' * (len(cols) + 2)}\n"
-    rows = "".join(f"| {layer} | {' | '.join(str(n[c]) for c in cols)} | {sum(n.values())} |\n" for layer, n in sorted(count.items()))
+    rows = "".join(f"| {layer} | {' | '.join(str(n[c]) for c in cols)} | {n['answered'] + n['not asked']} |\n" for layer, n in sorted(count.items()))
     return f"\n**Understanding** ([questions](docs/understanding/README.md))\n\n{head}{rows}"
 
 
@@ -270,7 +267,7 @@ def selftest():
         (p / LIT).parent.mkdir(parents=True)
         (d / "resources.md").write_text("| id | name |\n|---|---|\n| afm | AFM |\n")
         u = p / QUESTIONS / "U01.md"
-        good_u = "---\nlayer: L2\ndepth: deep\nstatus: not sure\n---\n## What I know now\ns\n## My answer\n"
+        good_u = "---\nlayer: L2\n---\n## I can explain\n- s\n\n## Open\n"
         u.write_text(good_u)
         (p / LIT).write_text("## Beyond my understanding\n| Family | Applies |\n|---|---|\n| x | unknown |\n")
         head = "---\nframe: F00\nmain_layer: L2\n---\n# F00 · q\n| Item | Answer |\n|---|---|\n| Question | q |\n\n| ID | Level · PSPP | Question | Hypothesis | Rival | Wrong if |\n|---|---|---|---|---|---|\n"
@@ -284,12 +281,12 @@ def selftest():
         (d / "frame.md").write_text(full.replace("| Question | q |", "| Question | q. Why it matters: (yours) |"))
         assert check(p) == ["F00: 'Question' is not answered"] and not stages_done(p)[0], check(p)
         (d / "frame.md").write_text(full)
-        u.write_text(good_u.replace("not sure", "maybe"))
-        assert "1 questions have no status" in check(p)[0], check(p)
-        u.write_text(good_u.replace("not sure", "understand").replace("\ns\n", "\n"))
-        assert "say nothing" in check(p)[0], check(p)
-        u.write_text(good_u.replace("not sure", "understand").replace("\ns\n", "\n(yours)\n") + "From memory: a film\nWhy I think so:\n")
-        assert check(p) == [] and understanding(p)[0]["What I know now"] == "a film", check(p)
+        u.write_text("---\nlayer: L2\n---\n## I can explain\n- from a paper; second half *(draft)*\n## Open\n- why *(my question)*\n")
+        assert check(p) == ["understanding: 1 questions are not answered yet"], check(p)
+        u.write_text("---\nlayer: L2\n---\n## I can explain\n(yours)\n## Open\n")
+        assert check(p) == ["understanding: 1 questions are not answered yet"] and not stages_done(p)[1], check(p)
+        u.write_text("---\nlayer: L2\n---\n## I can explain\n\n## Open\n- I do not know\n")
+        assert check(p) == [] and "| L2 | 1 | 1 | 0 | 1 |" in progress(p), (check(p), progress(p))
         u.write_text(good_u)
         (d / "log.md").write_text("## 2026-01-01 · F00 · meeting\n")
         assert "bad heading" in check(p)[0], check(p)
@@ -304,16 +301,16 @@ def selftest():
         assert stages_done(p)[2], stages_done(p)
         (d / "frame.md").write_text(full)
         (d / "log.md").write_text("## 2026-01-01 10:00:00 · F00 · meeting\n")
-        u.write_text("---\nid: U1\nlayer: L2\npspp: Basics\nstatus: not sure\n---\n# U1. why?\n## What I know now\na | b\n")
+        u.write_text("---\nid: U1\nlayer: L2\npspp: Basics\n---\n# U1. why?\n## I can explain\n- a | b\n- c\n## Open\n- d\n")
         (u.parent.parent / "README.md").write_text("<!-- questions:start -->\nold\n<!-- questions:end -->\nkeep\n")
         update_contents(p)
         c = (u.parent.parent / "README.md").read_text()
-        assert "## 1. Basics" in c and "| [U1](questions/U01.md) | L2 | why? |  | not sure | a \\| b |" in c and "old" not in c and c.endswith("keep\n"), c
+        assert "## 1. Basics" in c and "| [U1](questions/U01.md) | L2 | why? | a \\| b; c | d |" in c and "old" not in c and c.endswith("keep\n"), c
         u.write_text(good_u)
         (p / "README.md").write_text("# t\n<!-- frames:start -->\n<!-- frames:end -->\nkeep\n")
         update_readme(p)
         r = (p / "README.md").read_text()
-        assert "Stage 3 of 5" in r and "| L2 | 0 | 1 | 0 | 0 | 0 | 1 |" in r and r.endswith("keep\n"), r
+        assert "Stage 3 of 5" in r and "| L2 | 1 | 0 | 0 | 1 |" in r and r.endswith("keep\n"), r
         html = build(p).read_text(encoding="utf-8")
         assert "__DATA__" not in html and "can we?" in html
     print("ok")

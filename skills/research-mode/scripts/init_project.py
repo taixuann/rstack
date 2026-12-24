@@ -48,12 +48,11 @@ def split_questions(text):
     notes = {}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 7 and re.fullmatch(r"U\d+", cells[0]):
-            qid, layer, pspp, question, depth, status, now = cells
+        if len(cells) == 4 and re.fullmatch(r"U\d+", cells[0]):
+            qid, layer, pspp, question = cells
             name = f"U{int(qid[1:]):02d}-{layer.split()[0]}-{pspp.lower()}.md"
-            notes[name] = (f"---\nid: {qid}\nlayer: {layer}\npspp: {pspp}\ndepth: {depth}\nstatus: {status}\n---\n"
-                           f"# {qid}. {question}\n\n## What I know now\n\n{now}\n\n## My answer\n\n"
-                           "From memory:\n\nWhy I think so:\n\nWhat should differ:\n\nHow to check:\n\n## Follow-up\n")
+            notes[name] = (f"---\nid: {qid}\nlayer: {layer}\npspp: {pspp}\n---\n"
+                           f"# {qid}. {question}\n\n## I can explain\n\n## Open\n\n## Notes\n")
     return notes
 
 
@@ -77,6 +76,7 @@ def lay_frames(p, title, put):
     put("decision-frames/log.md", "# Log\n\nHeading: `## YYYY-MM-DD HH:MM:SS · frame · type`. Newest at the bottom; never rewrite old entries.\n")
     put(f"docs/inputs/{today}_interview_frame0-questions.md", (HERE.parent / "templates/frame/questions.md").read_text().replace("YYYY-MM-DD", today))
     put("decision-frames/resources.md", (HERE.parent / "templates/frame/resources.md").read_text())
+    put("decision-frames/samples.md", (HERE.parent / "templates/frame/samples.md").read_text())
     notes = split_questions((HERE.parent / "templates/frame/understanding.md").read_text())
     put("docs/understanding/README.md", (HERE.parent / "templates/frame/understanding-readme.md").read_text())
     for name, body in notes.items():
