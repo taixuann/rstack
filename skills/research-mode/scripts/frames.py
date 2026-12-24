@@ -70,14 +70,24 @@ def load(project):
     return frames, questions
 
 
+def known(note):
+    """'What I know now' in one line; until it is written, the answer under the prompts of 'My answer'."""
+    section = lambda h: note.partition(f"## {h}")[2].partition("\n## ")[0]
+    now = " ".join(section("What I know now").split())
+    if now not in ("", "(yours)"):
+        return now
+    answer = re.sub(r"^(From memory|Why I think so|What should differ|How to check):", "", section("My answer"), flags=re.M)
+    answer = " ".join(answer.split())
+    return answer[:157] + "..." if len(answer) > 160 else answer or now
+
+
 def understanding(project):
     """One row per question file: front matter, plus its 'What I know now' section."""
     rows = []
     for p in sorted((project / QUESTIONS).glob("*.md")):
         text = read(p)
         fm = front_matter(text)
-        now = text.partition("## What I know now")[2].partition("\n## ")[0].strip()
-        rows.append({"Layer": fm.get("layer", ""), "Depth": fm.get("depth", ""), "Status": fm.get("status", ""), "What I know now": now})
+        rows.append({"Layer": fm.get("layer", ""), "Depth": fm.get("depth", ""), "Status": fm.get("status", ""), "What I know now": known(text)})
     return rows
 
 
@@ -92,9 +102,8 @@ def update_contents(project):
         note = read(p)
         fm = front_matter(note)
         title = re.search(r"^# (?:U\d+\. )?(.+)$", note, re.M)
-        now = note.partition("## What I know now")[2].partition("\n## ")[0]
         cells = [f"[{fm.get('id', p.stem)}](questions/{p.name})", fm.get("layer", ""), title.group(1) if title else p.stem,
-                 fm.get("depth", ""), fm.get("status", ""), " ".join(now.split())]
+                 fm.get("depth", ""), fm.get("status", ""), known(note)]
         topics.setdefault(fm.get("pspp", "Other"), []).append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
     head = "| ID | Layer | Question | Depth | Status | What I know now |\n|---|---|---|---|---|---|\n"
     block = "".join(f"\n## {i}. {t}\n\n{head}" + "\n".join(rows) + "\n" for i, (t, rows) in enumerate(topics.items(), 1))
@@ -286,6 +295,8 @@ def selftest():
         assert "1 questions have no status" in check(p)[0], check(p)
         u.write_text(good_u.replace("not sure", "understand").replace("\ns\n", "\n"))
         assert "say nothing" in check(p)[0], check(p)
+        u.write_text(good_u.replace("not sure", "understand").replace("\ns\n", "\n(yours)\n") + "From memory: a film\nWhy I think so:\n")
+        assert check(p) == [] and understanding(p)[0]["What I know now"] == "a film", check(p)
         u.write_text(good_u)
         (d / "log.md").write_text("## 2026-01-01 · F00 · meeting\n")
         assert "bad heading" in check(p)[0], check(p)
