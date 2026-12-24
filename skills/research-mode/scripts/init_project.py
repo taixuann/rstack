@@ -7,6 +7,7 @@ Creates the standard folders (with .gitkeep), then README.md, AGENTS.md, CLAUDE.
 dashboard/views/ is for custom views).
 Anything that already exists is skipped and reported, so it also adds rstack to an existing project.
 """
+import re
 import argparse, re, subprocess, sys, tempfile
 from datetime import date
 from pathlib import Path
@@ -42,6 +43,20 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 """
 
 
+def split_questions(text):
+    """The seed tables -> {file name: question note}. One row is one file."""
+    notes = {}
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == 7 and re.fullmatch(r"U\d+", cells[0]):
+            qid, layer, pspp, question, depth, status, now = cells
+            name = f"U{int(qid[1:]):02d}-{layer.split()[0]}-{pspp.lower()}.md"
+            notes[name] = (f"---\nid: {qid}\nlayer: {layer}\npspp: {pspp}\ndepth: {depth}\nstatus: {status}\n---\n"
+                           f"# {qid}. {question}\n\n## What I know now\n\n{now}\n\n## My answer\n\n"
+                           "From memory:\n\nWhy I think so:\n\nWhat should differ:\n\nHow to check:\n\n## Follow-up\n")
+    return notes
+
+
 def readme(title):
     t = (TPL / "README.md").read_text()
     t = t.replace("YYYY-MM-DD", date.today().isoformat()).replace("<Project title>", title)
@@ -62,8 +77,10 @@ def lay_frames(p, title, put):
     put("decision-frames/log.md", "# Log\n\nHeading: `## YYYY-MM-DD HH:MM:SS · frame · type`. Newest at the bottom; never rewrite old entries.\n")
     put(f"docs/inputs/{today}_interview_frame0-questions.md", (HERE.parent / "templates/frame/questions.md").read_text().replace("YYYY-MM-DD", today))
     put("decision-frames/resources.md", (HERE.parent / "templates/frame/resources.md").read_text())
+    notes = split_questions((HERE.parent / "templates/frame/understanding.md").read_text())
     put("docs/understanding/README.md", (HERE.parent / "templates/frame/understanding-readme.md").read_text())
-    put("docs/understanding/questions.md", (HERE.parent / "templates/frame/understanding.md").read_text())
+    for name, body in notes.items():
+        put(f"docs/understanding/questions/{name}", body)
     readme_path = p / "README.md"
     text = readme_path.read_text()
     if "<!-- frames:start -->" not in text:

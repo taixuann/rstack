@@ -6,8 +6,8 @@ What the user can explain. It goes with the literature review in every frame. On
 
 ```
 docs/understanding/
-  README.md        table of contents only
-  questions.md     every question with topic, depth and status
+  README.md          table of contents, how to answer
+  questions/U01-….md one question per file: depth and status in front matter, the answer in the body
   <topic>.md       one note per topic, such as xps.md or eis.md
 ```
 
@@ -50,7 +50,7 @@ The objective is always both: explain and decide. Questions come from comparison
 3. **Comparisons**: each pair that differs in one thing.
 4. **Questions per comparison**, broad first: what differs in structure, which characterization shows it, which property changes, what that means for performance, and what else could have changed. Make them specific only where the user cannot answer the broad one.
 
-A good question names the user's sample, asks to predict or choose, and its answer changes what they would do. At most five per round. The user answers first, then one harder follow-up, without giving the answer. What they cannot answer goes to the literature review.
+A good question names the user's sample, asks to predict or choose, and its answer changes what they would do. Ask one question at a time; open the next only when this one is answered. The user answers first, then one harder follow-up, without giving the answer. What they cannot answer goes to the literature review.
 
 ## A topic note
 
