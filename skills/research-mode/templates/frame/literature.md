@@ -14,8 +14,8 @@ One document for all layers. Full report: (link the hyperresearch report). A fin
 
 ## Beyond my understanding
 
-| Level · PSPP | Family of explanation or approach | Source | Applies, ruled out or unknown | Evidence that would tell |
-|---|---|---|---|---|
+| ID | Level · PSPP | Family of explanation or approach | Source | Applies, ruled out or unknown | Evidence that would tell |
+|---|---|---|---|---|---|
 
 ## Performance by others
 

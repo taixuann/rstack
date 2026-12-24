@@ -40,7 +40,7 @@ Say which one and why; the user picks.
 4. **Quote.** For each finding: claim, source, page, the passage, and what was read (abstract, full text, one figure). A claim read only in an abstract stays open.
 5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.
 6. **Write back**, as in `abstraction-pspp` (`../abstraction-pspp/references/literature-review.md`):
-   - `docs/literature-review/README.md`: each row names its question ID. Claims, gaps filled, explanations not thought of with the test that would separate them, others' performance with test conditions, disagreements.
+   - `docs/literature-review/README.md`: each row names its question ID (`new` for one no question asks yet, updated once its file exists). Claims, gaps filled, explanations not thought of with the test that would separate them, others' performance with test conditions, disagreements.
    - New questions as new files in `docs/understanding/questions/`, status `(yours)`.
    - `frame.md`: ask what was unexpected and whether A changes (section B), then what to compare against and whether it is new and important (section C). The user answers.
    - `decision-frames/log.md`: a `literature` entry. A round's entry is `F00 · literature`.
