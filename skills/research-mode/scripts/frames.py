@@ -71,6 +71,8 @@ def load(project):
 
 def bullets(note, heading):
     """The bullets (or lines) under '## heading'. '(yours)' counts as empty."""
+    if heading == "I can explain" and f"## {heading}\n" not in note:
+        heading = "What I know now"  # question files written before the two lists
     body = note.partition(f"## {heading}\n")[2].partition("\n## ")[0]
     items = [l.strip().removeprefix("- ").rstrip(".") for l in body.splitlines()]
     return [i for i in items if i and i != "(yours)"]
@@ -287,6 +289,8 @@ def selftest():
         assert check(p) == ["understanding: 1 questions are not answered yet"] and not stages_done(p)[1], check(p)
         u.write_text("---\nlayer: L2\n---\n## I can explain\n\n## Open\n- I do not know\n")
         assert check(p) == [] and "| L2 | 1 | 1 | 0 | 1 |" in progress(p), (check(p), progress(p))
+        u.write_text("---\nlayer: L2\n---\n## What I know now\n\nan older answer\n\n## My answer\n")
+        assert check(p) == [] and understanding(p)[0]["explain"] == "an older answer", check(p)
         u.write_text(good_u)
         (d / "log.md").write_text("## 2026-01-01 · F00 · meeting\n")
         assert "bad heading" in check(p)[0], check(p)
