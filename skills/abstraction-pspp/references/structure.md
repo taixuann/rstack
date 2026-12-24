@@ -30,7 +30,7 @@ Ask where, then which type. An interface is a place, not a type: it has chemical
 |---|---|---|
 | Stack and geometry | fabrication log, optical microscopy, AFM step height | cross-section SEM or TEM, area and thickness series |
 | Interfaces | AFM before the top contact | TEM with EDS or EELS, XPS |
-| Energy | work function and levels from literature or UV-Vis, CV | UPS, KPFM |
+| Energy | levels from literature, UV-Vis or CV (not a work function measurement) | UPS, KPFM |
 
 ## Circuit
 

@@ -22,7 +22,7 @@ Test: if changing it asks a new question about the material, it is processing. T
 | Component | Meaning |
 |---|---|
 | Objective | novelty, improve performance, or scale-up |
-| Level | five: material, device, circuit, architecture, system and application. Work on the first three; four and five are named and parked. One or more main, others supporting. Lower properties feed the next level's structure; higher performance targets limit the choices below |
+| Level | five: material, device, circuit, architecture, system & application. Work on the first three; four and five are named and parked. One or more main, others supporting. Lower properties feed the next level's structure; higher performance targets limit the choices below |
 | Processing | what is changed before testing: pre, main, post |
 | Structure | what was formed |
 | Properties | how it responds; for a device, how the output follows the input |
