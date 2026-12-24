@@ -154,7 +154,7 @@ def selftest():
         made, _ = init(proj, "Demo", frames=True)
         assert "decision-frames/frame.md" in made and (proj / "dashboard/views/decision-frames.html").is_file(), made
         r = (proj / "README.md").read_text()
-        assert "Stage 1 of 7" in r and "## Aim" in r, r
+        assert "Stage 1 of 5" in r and "## Aim" in r, r
     print("selftest ok")
 
 

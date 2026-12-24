@@ -1,0 +1,51 @@
+---
+name: literature-review
+description: "Literature review for a decision-frame project: check one or a few claims, or run a full round with hyperresearch to fill the user's gaps and find what they did not expect. Takes section A, the understanding statuses and known papers; writes checked findings, gaps and new questions back. Use for /literature-review, 'check this claim', 'what do others say', or a literature round in a project with decision-frames/."
+---
+
+# Literature review
+
+What others say. A finding is a lead until the user has seen it on the paper's page. General AI knowledge may suggest where to search; it is never a source.
+
+A project without `decision-frames/` uses the `literature-review` playbook of `research-mode` instead.
+
+## Inputs
+
+1. Section A of `decision-frames/frame.md`: the question and the comparison.
+2. `docs/understanding/questions/`: the status sets the job.
+
+| Status | Job |
+|---|---|
+| understand, not sure | check the user's claim |
+| don't understand | fill the gap, or say it stays open |
+| not considered, or not asked yet | look for what the user did not expect |
+
+3. Papers already known: `docs/literature-review/`, `references.yaml`, the Zotero library (`zotero-cli`).
+4. `decision-frames/resources.md`: what can be tested here.
+
+## Two depths
+
+Say which one and why; the user picks.
+
+| Depth | For | Search |
+|---|---|---|
+| **check** | one to three claims that could change the question or the design | scholarly search and the user's library |
+| **round** | gaps, other explanations, what others reached | `hyperresearch` |
+
+## Steps
+
+1. **Brief.** Claims and gaps by question ID, what is already known, what a good answer must contain. For a round, save it as `docs/literature-review/rounds/<frame>-<topic>/brief.md`.
+2. **Approve.** Show the queries or the brief and wait for a yes: they leave this machine. Send the question, not unpublished data or results.
+3. **Search.** For a round, follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
+4. **Quote.** For each finding: claim, source, page, the passage, and what was read (abstract, full text, one figure). A claim read only in an abstract stays open.
+5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.
+6. **Write back**, as in `abstraction-pspp` (`../abstraction-pspp/references/literature-review.md`):
+   - `docs/literature-review/README.md`: each row names its question ID (`new` for one no question asks yet, updated once its file exists). Claims, gaps filled, explanations not thought of with the test that would separate them, others' performance with test conditions, disagreements.
+   - New questions as new files in `docs/understanding/questions/`, status `(yours)`.
+   - `frame.md`: ask what was unexpected and whether A changes (section B), then what to compare against and whether it is new and important (section C). The user answers.
+   - `decision-frames/log.md`: a `literature` entry. A round's entry is `F00 · literature`.
+7. **Verify.** `../research-mode/scripts/frames.py build <project>`, and `check_references.py` when `references.yaml` exists.
+
+A paper never raises an understanding status.
+
+**Reply:** the depth, what each claim or gap now says and how far it was read, what waits for the user's check, and the new questions.

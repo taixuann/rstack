@@ -172,9 +172,7 @@ def check(project):
 STAGES = [
     ("Aim and resources", "answer section A in decision-frames/frame.md and list what you have in decision-frames/resources.md"),
     ("First understanding", "answer the questions in docs/understanding/ one at a time, each with a depth and a status"),
-    ("Literature review", "review the literature, fill 'compare against' and 'new and important', then add a log entry 'F00 · literature'"),
-    ("Supervisor slides", "fill slides/outline.md and send the deck"),
-    ("Supervisor review", "record the comments in docs/inputs/ (kind: supervisor, frame: F00) and revise Frame 0"),
+    ("Literature review", "review the literature (literature-review), fill 'compare against' and 'new and important', then add a log entry 'F00 · literature'"),
     ("Hypotheses", "fill hypothesis, rival and 'wrong if'"),
     ("Choose a frame", "add a log entry 'F01 · decision' with the hypothesis and actions"),
 ]
@@ -194,18 +192,13 @@ def stages_done(project):
     qs = [r for h, rows in tabs if h[:2] == ["ID", "Level · PSPP"] for r in rows]
     log = [l for l in read(root / "log.md").splitlines() if LOG_HEAD.match(l)]
     lit = read(project / LIT).partition("## Beyond my understanding")[2].partition("\n## ")[0]
-    slides = read(root / "slides/outline.md")
-    review = any(front_matter(read(p)).get("frame") == "F00" for p in (project / "docs/inputs").glob("*_supervisor_*.md"))
     answer = {r["Item"]: r.get("Answer", "") for r in items}
-    supervisor = [v for k, v in answer.items() if "with your supervisor" in k]
     aim = [v for k, v in answer.items() if k not in LATER and k != "First frame" and "with your supervisor" not in k]
     return [
         bool(aim) and all(map(filled, aim)) and any(rows for _, rows in tables(read(root / "resources.md"))),
         bool(under) and all(r.get("Status", "").strip("* ").lower() in STATUSES and r.get("Depth", "").strip("* ").lower() in DEPTHS for r in under),
         any(rows for _, rows in tables(lit)) and any(" · F00 · literature" in l for l in log)
         and all(filled(answer.get(k, "")) for k in LATER),
-        bool(slides) and "(fill)" not in slides.partition("## 1.")[2],
-        review and all(map(filled, supervisor)),
         bool(qs) and all(filled(r.get(c, "")) for r in qs for c in ("Hypothesis", "Rival", "Wrong if")),
         any(re.search(r" · F(?!00)\d+ · decision$", l) for l in log),
     ]
@@ -234,7 +227,7 @@ def update_readme(project):
     done = stages_done(project)
     n = next((i for i, ok in enumerate(done) if not ok), None)
     head = "## Frame 0 is finished" if n is None else (
-        f"## Finish Frame 0 first\n\nStage {n + 1} of {len(STAGES)}, **{STAGES[n][0]}**: {STAGES[n][1]}.")
+        f"## Where the project is\n\nStage {n + 1} of {len(STAGES)}, **{STAGES[n][0]}**: {STAGES[n][1]}.")
     rows = "".join(f"| {i + 1}. {name} | {'yes' if ok else 'no'} |\n" for i, ((name, _), ok) in enumerate(zip(STAGES, done)))
     block = f"{start}\n{head}\n\n[Frame 0](decision-frames/frame.md)\n\n| Stage | Done |\n|---|---|\n{rows}{progress(project)}{end}"
     path.write_text(text[:text.index(start)] + block + text[text.index(end) + len(end):], encoding="utf-8")
@@ -303,7 +296,14 @@ def selftest():
         (d / "log.md").write_text("## 2026-01-01 10:00:00 · F00 · meeting\n")
         q = load(p)[1][0]
         assert (q["level"], q["pspp"]) == ("L2", "Processing")
-        assert stages_done(p)[:2] == [True, True] and not any(stages_done(p)[2:5]), stages_done(p)
+        assert stages_done(p)[:2] == [True, True] and not stages_done(p)[2], stages_done(p)
+        (p / LIT).write_text("## Beyond my understanding\n| Family | Applies |\n|---|---|\n| x | unknown |\n")
+        (d / "log.md").write_text("## 2026-01-01 10:00:00 · F00 · literature\n")
+        assert not stages_done(p)[2], stages_done(p)
+        (d / "frame.md").write_text(full + "\n| Item | Answer |\n|---|---|\n| Compare against | x |\n| New and important? | y |\n")
+        assert stages_done(p)[2], stages_done(p)
+        (d / "frame.md").write_text(full)
+        (d / "log.md").write_text("## 2026-01-01 10:00:00 · F00 · meeting\n")
         u.write_text("---\nid: U1\nlayer: L2\npspp: Basics\nstatus: not sure\n---\n# U1. why?\n## What I know now\na | b\n")
         (u.parent.parent / "README.md").write_text("<!-- questions:start -->\nold\n<!-- questions:end -->\nkeep\n")
         update_contents(p)
@@ -313,7 +313,7 @@ def selftest():
         (p / "README.md").write_text("# t\n<!-- frames:start -->\n<!-- frames:end -->\nkeep\n")
         update_readme(p)
         r = (p / "README.md").read_text()
-        assert "Stage 3 of 7" in r and "| L2 | 0 | 1 | 0 | 0 | 0 | 1 |" in r and r.endswith("keep\n"), r
+        assert "Stage 3 of 5" in r and "| L2 | 0 | 1 | 0 | 0 | 0 | 1 |" in r and r.endswith("keep\n"), r
         html = build(p).read_text(encoding="utf-8")
         assert "__DATA__" not in html and "can we?" in html
     print("ok")

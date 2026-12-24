@@ -2,6 +2,8 @@
 
 Start with a clear **intention**. Not sure which mode or playbook fits? Run `/rstack:using-rstack` — it interviews your intention, checks the active project's state, and routes you to the right mode:
 
+- `/rstack:frame-mode` — a project in `decision-frames/`: init, understanding, literature, direction, test, decide.
+- `/rstack:literature-review` — check a claim or run a literature round for a frame project.
 - `/rstack:learn-mode` — turn your raw reading into project understanding (`docs/inputs/` → `docs/understanding/`).
 - `/rstack:wiki-mode` — record reusable cross-project lab procedures in `literature-knowledge/`.
 - `/rstack:research-mode` — execute phase playbooks (`explore → design → analysis → write → closed`).
