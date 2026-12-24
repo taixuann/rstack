@@ -138,8 +138,8 @@ def check(project):
     if not any(rows for _, rows in tables(lit)):
         bad.append(f"{LIT} has nothing under 'Beyond my understanding'")
     qtables = [t for t in tables(text) if t[0][:2] == ["ID", "Level · PSPP"]]
-    if not qtables:
-        bad.append("F00: no question table")
+    if not any(rows for _, rows in qtables):
+        bad.append("F00: no question in a question table")
     for head, rows in qtables:
         bad += [f"F00: question table has no '{c}' column" for c in Q_COLS if c not in head]
         for r in rows:
@@ -277,6 +277,8 @@ def selftest():
         (d / "frame.md").write_text(head + "| Q1 | L2 · Processing | can we? | yes | no | no change |\n")
         assert check(p) == [], check(p)
         full = (d / "frame.md").read_text()
+        (d / "frame.md").write_text(head)
+        assert check(p) == ["F00: no question in a question table"], check(p)
         (d / "frame.md").write_text(full.replace("| Question | q |", "| Question | q. Why it matters: (yours) |"))
         assert check(p) == ["F00: 'Question' is not answered"] and not stages_done(p)[0], check(p)
         (d / "frame.md").write_text(full)

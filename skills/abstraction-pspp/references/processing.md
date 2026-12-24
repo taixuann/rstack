@@ -12,7 +12,7 @@ For each stage ask: target (thickness, geometry), knob, how it is checked, sprea
 | Plasma treatment | O2 or Ar plasma, UV-ozone |
 | Surface activation | creating or changing surface groups |
 
-Substrate cleaning and polishing are procedure, not processing.
+Substrate cleaning and polishing are procedure, unless one of them is what you are changing.
 
 ## Main processing: what builds the material or the device
 
