@@ -4,13 +4,13 @@ One document for all layers. Full report: (link the hyperresearch report). A fin
 
 ## Check what I understand
 
-| Level · PSPP | My claim | Source | Confirmed, corrected or disputed |
-|---|---|---|---|
+| ID | Level · PSPP | My claim | Source | Checked by me | Confirmed, corrected, disputed or open |
+|---|---|---|---|---|---|
 
 ## Fill what I do not understand
 
-| Level · PSPP | Question | Answer | Source, or still open |
-|---|---|---|---|
+| ID | Level · PSPP | Question | Answer | Source, or still open |
+|---|---|---|---|---|
 
 ## Beyond my understanding
 

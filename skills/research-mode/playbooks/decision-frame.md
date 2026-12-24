@@ -27,13 +27,13 @@ Ask a question only when the user can answer it: aim and resources first, then f
 
 | Stage | The user does | Move on when |
 |---|---|---|
-| 1. Aim and resources | answers A, lists devices, chemicals, solutions | A is answered |
-| 2. First understanding | sets each question's depth and status | every row has both |
-| 3. Literature review | reads and checks; says what to compare against and what is new | no important gap is unnamed and a new search round finds no new mechanism family; log `F00 · literature` |
-| 4. Supervisor slides | sends goal, gaps, literature investigated, **possible directions** and questions (`slides/outline.md`) | the outline is filled and sent |
-| 5. Supervisor review | records comments in `docs/inputs/` (kind supervisor, `frame: F00`); settles scope and samples | Frame 0 is revised |
-| 6. Hypotheses | writes them with rivals and "wrong if" | each can be tested with the resources |
-| 7. Choose | picks the first frame and its actions | log `F01 · decision` |
+| 1. Aim and resources | answers A, lists devices, chemicals, solutions (the **init** skill stops here) | A is answered |
+| 2. First understanding | answers one question at a time (**learn-mode**) | every question has a status and depth |
+| 3. Literature review | reads and checks (**literature-review**) | no important gap is unnamed and a new round finds no new mechanism family; log `F00 · literature` |
+| 4. Hypotheses | writes them with rivals and "wrong if" | each can be tested with the resources |
+| 5. Choose | picks the first frame and its actions | log `F01 · decision` |
+
+Stages 2 and 3 loop, and come back in every frame. Supervisor slides and comments can happen at any stage (`slides/outline.md`, `docs/inputs/` kind supervisor); nothing waits for them.
 
 A small, cheap test is allowed before Frame 0 is finished when it answers what reading cannot. "Good enough" is the user's call; the script only sees filled boxes.
 

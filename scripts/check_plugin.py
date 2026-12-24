@@ -19,7 +19,7 @@ sys.path.insert(0, str(SKILLS / "research-mode/scripts"))
 import tools_catalog  # noqa: E402
 MODE = SKILLS / "research-mode"
 PRINCIPLES = MODE / "principles"
-WORKFLOW = {"research-mode", "setup-research", "research-help", "using-rstack", "learn-mode", "wiki-mode",
+WORKFLOW = {"research-mode", "setup-research", "research-help", "using-rstack", "learn-mode", "wiki-mode", "frame-mode", "literature-review",
             "playbook-control", "arena", "swarm", "interrogate", "figure-it-out", "show-me-your-work",
             "reflect", "correct", "unslop", "init", "statechart"}
 # Backticked words in playbooks that are not skill names.

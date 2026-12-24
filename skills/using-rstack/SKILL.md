@@ -20,6 +20,7 @@ Ask only what is missing:
 
 | Intention | Route to | Why / Next step |
 |---|---|---|
+| Check a claim or review literature in a project with `decision-frames/` | `literature-review` | Two depths, a check or a round; the user marks each finding checked |
 | Learn a concept, capture your reading/notes into `docs/inputs/` and `docs/understanding/` | `learn-mode` | Shapes project understanding with `doc-coauthoring` + `obsidian-notes`, refreshes `qmd` |
 | Record reusable lab procedures, equipment setup, or protocols across projects | `wiki-mode` | Writes in `literature-knowledge/` (`protocol-wiki` + `doc-coauthoring`), refreshes `qmd -c literature-knowledge` |
 | Execute research work on a project (literature search, report init, design, log, analysis, writing) | `research-mode` | Picks the matching playbook for the project's `state` (or proposes a state change via `Project admin`) |

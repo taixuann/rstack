@@ -194,7 +194,7 @@ A large or cross-cutting effort, or work the user reviews after stepping away, r
 **Any phase**
 
 - **Inquiry.** Cross-phase internal query (`qmd` on `-c <project>` and `-c literature-knowledge`), design-time experiment inquiry, and Zotero paper alignment/interrogation.
-- **Decision frame.** A project that works in `decision-frames/`: Frame 0 (scope, position, resources, questions with what would prove each wrong), then one frame per decision (design, analysis plan, run, decide). The dashboard canvas is built from the markdown by `frames.py`.
+- **Decision frame.** A project that works in `decision-frames/`: Frame 0 (scope, position, resources, questions with what would prove each wrong), then one frame per decision (design, analysis plan, run, decide). The dashboard canvas is built from the markdown by `frames.py`. Its understanding and literature are done with **learn-mode** and **literature-review**.
 - **Custom view.** A self-contained page in `dashboard/views/` for a view of the data that the built-in dashboard lacks. Interview, design with `frontend-design`, build with `poteto-mode`, `check_view.py`, log the decision.
 - **Config-first build.** Build any reusable site, script suite, analysis tool, dashboard view, or package with data shape first, category config files, strict validator, generated artefacts, and a no-hardcoding lint.
 - **Project admin.** Tasks (the only writer of `docs/rstack/tasks.md`, mirrored to Todoist), docs (README, AGENTS, CLAUDE), exit review, the phase brief, and the phase change.

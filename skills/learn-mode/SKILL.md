@@ -7,6 +7,21 @@ description: "Build and organise project-level understanding notes in docs/under
 
 Project-level knowledge building for `projects/<name>/`. Unlike `research-mode` (which drives phase gates and experiments) and `wiki-mode` (which stores cross-project lab knowledge in `literature-knowledge/`), `learn-mode` turns what you understand into clean, searchable project notes.
 
+## Frame projects: one question at a time
+
+A project with `docs/understanding/questions/` works this way; the general flow below is only for a topic note afterwards.
+
+1. **Open one question.** The one the user names, or else the first without a status. Show only that one.
+2. **The user answers first**, from memory. Give no hint and no answer. "I don't know" is an answer.
+3. **Record** their words as in step 2 of the flow, then copy them under `My answer` in the question file, marked `[user]`. `What I know now` is their short summary, or stays blank.
+4. **One harder follow-up**, under `Follow-up`, without giving the answer.
+5. **The user sets** status and depth. Never set or raise them.
+6. **Explain** only when the user asks, after their answer. Write it under `Follow-up` marked `[assistant]`: general knowledge, not evidence. Then ask them to say it back.
+7. **Gap.** What they still cannot answer is left there as `Open:` for **literature-review**.
+8. Run `../research-mode/scripts/frames.py build <project>` and offer the next question or stop.
+
+A question that is too broad, too general or not tied to their samples gets rewritten with them before they answer it (`abstraction-pspp`, understanding).
+
 ## Flow
 
 1. **Check the index.** Read `docs/understanding/README.md`. If `qmd` is available, query `-c <project>` first to avoid duplicating an existing note.
