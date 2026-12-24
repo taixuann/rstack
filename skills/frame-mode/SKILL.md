@@ -20,8 +20,8 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 | Part | Use | Goes in | Comes out |
 |---|---|---|---|
 | Init | **init** skill, `--frames` | aim and resources | section A, `resources.md`, seed questions |
-| Understanding | **learn-mode** | one question | the user's answer and status |
-| Literature | **literature-review** | section A, statuses, gaps, known papers | checked claims, gaps, new questions |
+| Understanding | **learn-mode** | one question | what the user can explain and what is open |
+| Literature | **literature-review** | section A, open points, known papers | checked claims, gaps, new questions |
 | Direction | `frame.md` section C | what is understood and found | the user's hypotheses, rivals and "wrong if" |
 | Test (F01, F02, …) | **experimental-design**, then `experiment-log` | one hypothesis and the resources | design, as-run log |
 | Analyse | `raw-intake`, `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | checked figures and values, qualitative or quantitative |

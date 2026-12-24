@@ -12,15 +12,15 @@ A project without `decision-frames/` uses the `literature-review` playbook of `r
 ## Inputs
 
 1. Section A of `decision-frames/frame.md`: the question and the comparison.
-2. `docs/understanding/questions/`: the status sets the job.
+2. `docs/understanding/questions/`: the two lists set the job.
 
-| Status | Job |
+| In the question file | Job |
 |---|---|
-| understand, not sure | check the user's claim |
-| don't understand | fill the gap, or say it stays open |
-| not considered, or not asked yet | look for what the user did not expect |
+| I can explain | check the claims that the question or the design rests on |
+| Open | fill the gap, or say it stays open |
+| both lists empty | look for what the user did not expect |
 
-3. Papers already known: `docs/literature-review/`, `references.yaml`, the Zotero library (`zotero-cli`).
+3. What is already known locally, searched with **qmd** in `-c knowledge-space -c <project>` only, then papers already known: `docs/literature-review/`, `references.yaml`, the Zotero library (`zotero-cli`).
 4. `decision-frames/resources.md`: what can be tested here.
 
 ## Two depths
@@ -34,18 +34,18 @@ Say which one and why; the user picks.
 
 ## Steps
 
-1. **Brief.** Claims and gaps by question ID, what is already known, what a good answer must contain. For a round, save it as `docs/literature-review/rounds/<frame>-<topic>/brief.md`.
-2. **Approve.** Show the queries or the brief and wait for a yes: they leave this machine. Send the question, not unpublished data or results.
-3. **Search.** For a round, follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
+1. **Collect** everything local first: section A, both lists of every question, the literature folder and Zotero items not yet read, `samples.md` and `resources.md`. Read what can be read on this machine. Say what you collected.
+2. **Show the prompt** exactly as it will run: the queries for a check, or for a round the full `hyperresearch` prompt saved in `docs/literature-review/rounds/<frame>-<topic>/brief.md`, with claims and gaps as jobs, what is already read, and what a good answer contains. Send the question, not unpublished data, results or recipes; say what you left out.
+3. **Wait for a yes.** Nothing leaves this machine before it. Then search. A round runs in a **new thread** (on T3, `t3_thread_launch` where `hyperresearch` is installed, with the approved prompt and where to file the report); elsewhere, in this chat. Follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
 4. **Quote.** For each finding: claim, source, page, the passage, and what was read (abstract, full text, one figure). A claim read only in an abstract stays open.
 5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.
 6. **Write back**, as in `abstraction-pspp` (`../abstraction-pspp/references/literature-review.md`):
    - `docs/literature-review/README.md`: each row names its question ID (`new` for one no question asks yet, updated once its file exists). Claims, gaps filled, explanations not thought of with the test that would separate them, others' performance with test conditions, disagreements.
-   - New questions as new files in `docs/understanding/questions/`, status `(yours)`.
+   - New questions as new files in `docs/understanding/questions/`, with both lists empty.
    - `frame.md`: ask what was unexpected and whether A changes (section B), then what to compare against and whether it is new and important (section C). The user answers.
    - `decision-frames/log.md`: a `literature` entry. A round's entry is `F00 · literature`.
 7. **Verify.** `../research-mode/scripts/frames.py build <project>`, and `check_references.py` when `references.yaml` exists.
 
-A paper never raises an understanding status.
+A paper never moves a line into `I can explain`; only the user saying it does.
 
 **Reply:** the depth, what each claim or gap now says and how far it was read, what waits for the user's check, and the new questions.
