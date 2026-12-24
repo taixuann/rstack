@@ -34,9 +34,9 @@ Say which one and why; the user picks.
 
 ## Steps
 
-1. **Brief.** Claims and gaps by question ID, what is already known, what a good answer must contain. For a round, save it as `docs/literature-review/rounds/<frame>-<topic>/brief.md`.
-2. **Approve.** Show the queries or the brief and wait for a yes: they leave this machine. Send the question, not unpublished data or results.
-3. **Search.** For a round, follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
+1. **Collect** everything local first: section A, both lists of every question, the literature folder and Zotero items not yet read, `samples.md` and `resources.md`. Read what can be read on this machine. Say what you collected.
+2. **Show the prompt** exactly as it will run: the queries for a check, or for a round the full `hyperresearch` prompt saved in `docs/literature-review/rounds/<frame>-<topic>/brief.md`, with claims and gaps as jobs, what is already read, and what a good answer contains. Send the question, not unpublished data, results or recipes; say what you left out.
+3. **Wait for a yes.** Nothing leaves this machine before it. Then search. A round runs in a **new thread** (on T3, `t3_thread_launch` where `hyperresearch` is installed, with the approved prompt and where to file the report); elsewhere, in this chat. Follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
 4. **Quote.** For each finding: claim, source, page, the passage, and what was read (abstract, full text, one figure). A claim read only in an abstract stays open.
 5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.
 6. **Write back**, as in `abstraction-pspp` (`../abstraction-pspp/references/literature-review.md`):
