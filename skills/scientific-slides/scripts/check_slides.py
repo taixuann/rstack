@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Check a built deck (.pptx) against references/design.md and the page rules.
+"""Check a built deck (.pptx) against its theme and the page rules.
 Exit 1 on any failure; each failure names what to change.
 
-  check_slides.py <file.pptx> [--font Arial,Helvetica]"""
+  check_slides.py <file.pptx>
+
+Sizes and positions are read from the deck's theme (its themes/ folder, else the template's)."""
 import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "assets" / "quarto-slides"))
+from theme import front_matter, load_theme  # noqa: E402
 
 # a warning, not a failure: some are real science (Raman D1 band, vitamin B1)
 INTERNAL_ID = re.compile(r"\b(?:(?i:frame) ?\d+|F\d\d|[ABDL][1-5]|U\d\d?|PSPP)\b")
@@ -14,20 +19,20 @@ OUTLINE_TITLES = {"outline", "table of contents", "contents", "agenda"}
 BARE_CLOSING_TITLES = {"thank you", "thank you!", "thanks", "thanks!", "questions", "questions?", "q&a", "q & a"}
 
 
-def _check_pptx_runs(runs, slide_num, allowed_fonts, min_spec_pt, label, bad):
+def _check_pptx_runs(runs, slide_num, allowed_fonts, floor, min_spec_pt, label, bad):
     for r in runs:
         if not r.text.strip():
             continue
         snippet = r.text.strip()[:30]
         fname = r.font.name
         if fname is None or fname not in allowed_fonts:
-            bad.append(f"slide {slide_num}: disallowed font {fname!r} on '{snippet}' (allowed: {allowed_fonts}): set font in slides.qmd / postprocess.py")
+            bad.append(f"slide {slide_num}: disallowed font {fname!r} on '{snippet}' (allowed: {allowed_fonts}): set `font` in the theme or slides.qmd")
         if r.font.size is None:
             bad.append(f"slide {slide_num}: missing explicit font size on '{snippet}': postprocess.py must set Pt()")
         else:
             pt = r.font.size.pt
-            if pt < 10.5:
-                bad.append(f"slide {slide_num}: font size {pt:.1f} pt < 10.5 pt minimum floor on '{snippet}': split content instead of shrinking font")
+            if pt < floor:
+                bad.append(f"slide {slide_num}: font size {pt:.1f} pt < {floor} pt minimum floor on '{snippet}': split content instead of shrinking font")
             elif pt < min_spec_pt:
                 bad.append(f"slide {slide_num}: {label} font size {pt:.1f} pt < {min_spec_pt:.1f} pt spec on '{snippet}'")
 
@@ -51,7 +56,7 @@ def _has_shadow_effect(shape) -> bool:
     return False
 
 
-def check_pptx(path, allowed_fonts):
+def check_pptx(path, theme):
     from pptx import Presentation
     from pptx.enum.text import PP_ALIGN
     from pptx.oxml.ns import qn
@@ -59,9 +64,14 @@ def check_pptx(path, allowed_fonts):
 
     prs = Presentation(path)
     bad = []
+    allowed_fonts, floor = theme["allowed_fonts"], theme["min_size"]
+    canvas, header, foot, band = theme["canvas"], theme["header"], theme["footer"], theme["band"]
+    band_left = canvas["margin"] + band["label"]["width"] + 0.03
+    cols_y = theme["text_page"]["columns_top"]
+    under = lambda size: size - 0.5  # a rendered size may round half a point under the theme
     w_in, h_in = prs.slide_width.inches, prs.slide_height.inches
-    if abs(w_in - 13.333) > 0.05 or abs(h_in - 7.5) > 0.05:
-        bad.append(f"slide dimensions {w_in:.3f} x {h_in:.3f} in, expected 13.333 x 7.500 in (+/- 0.05 in): run postprocess.py")
+    if abs(w_in - canvas["width"]) > 0.05 or abs(h_in - canvas["height"]) > 0.05:
+        bad.append(f"slide dimensions {w_in:.3f} x {h_in:.3f} in, expected {canvas['width']:.3f} x {canvas['height']} in: run postprocess.py")
 
     total = len(prs.slides)
     if not total:
@@ -106,18 +116,18 @@ def check_pptx(path, allowed_fonts):
                         if txt:
                             visible_texts.append(txt)
                         for p in cell.text_frame.paragraphs:
-                            _check_pptx_runs(p.runs, n, allowed_fonts, 13.5, "table", bad)
+                            _check_pptx_runs(p.runs, n, allowed_fonts, floor, under(theme["table"]["size"]), "table", bad)
             elif sh.has_text_frame:
                 txt = sh.text_frame.text.strip()
                 if not txt:
                     continue
                 visible_texts.append(txt)
-                is_footer = sh.top.inches >= 6.8
-                is_band_kicker = (not is_footer) and (sh.top.inches >= 6.0) and (sh.left.inches < 2.1) and (txt.upper() in {"SUMMARY", "KEY POINTS", "QUESTION"})
-                is_col_kicker = (not is_footer) and (1.5 <= sh.top.inches <= 1.8) and txt.isupper() and (len(txt) <= 45)
-                is_h1 = (not is_footer) and (sh.top.inches < 0.7)
+                is_footer = sh.top.inches >= foot["y"] - 0.13
+                is_band_kicker = (not is_footer) and (sh.top.inches >= band["y"] - 0.16) and (sh.left.inches < band_left) and (txt.upper() in {"SUMMARY", "KEY POINTS", "QUESTION"})
+                is_col_kicker = (not is_footer) and (cols_y - 0.15 <= sh.top.inches <= cols_y + 0.15) and txt.isupper() and (len(txt) <= 45)
+                is_h1 = (not is_footer) and (sh.top.inches < header["h2"]["y"] - 0.18)
                 is_caption = (not is_footer) and (not is_band_kicker) and bool(re.match(r"^(Fig\.|Scheme)\s*\d+", txt))
-                is_h2_or_body = (not is_footer) and (not is_band_kicker) and (not is_col_kicker) and (not is_h1) and (not is_caption) and (sh.top.inches >= 0.8) and (not (len(txt) == 1 and txt in "ABC"))
+                is_h2_or_body = (not is_footer) and (not is_band_kicker) and (not is_col_kicker) and (not is_h1) and (not is_caption) and (sh.top.inches >= header["h2"]["y"] - 0.08) and (not (len(txt) == 1 and txt in "ABC"))
 
                 if is_caption:
                     kind, num = re.match(r"(Fig\.|Scheme)\s*(\d+)", txt).groups()
@@ -129,25 +139,25 @@ def check_pptx(path, allowed_fonts):
                             bad.append(f"slide {n}: figure caption '{p.text.strip()[:30]}' is not center-aligned (PP_ALIGN.CENTER)")
 
                 if is_footer or is_band_kicker or is_col_kicker:
-                    min_spec, label = 11.0, "footer/kicker"
+                    min_spec, label = under(min(foot["size"], band["label"]["size"], theme["text_page"]["kicker"]["size"])), "footer/kicker"
                 elif is_h1:
-                    min_spec, label = 22.0, "H1"
+                    min_spec, label = under(header["h1"]["size"] - 1.5), "H1"
                 elif is_caption:
-                    min_spec, label = 13.5, "caption"
+                    min_spec, label = under(theme["caption"]["size"]), "caption"
                 elif is_h2_or_body:
-                    min_spec, label = 15.5, "H2/body"
+                    min_spec, label = under(min(header["h2"]["size"], theme["body"]["size"], band["text"]["size"], theme["table"]["caption"]["size"])), "H2/body"
                 else:
-                    min_spec, label = 11.0, "text"
+                    min_spec, label = floor, "text"
 
                 sh_max_pt = 0.0
                 for p in sh.text_frame.paragraphs:
-                    _check_pptx_runs(p.runs, n, allowed_fonts, min_spec, label, bad)
+                    _check_pptx_runs(p.runs, n, allowed_fonts, floor, min_spec, label, bad)
                     for r in p.runs:
                         if r.text.strip() and r.font.size is not None:
                             sh_max_pt = max(sh_max_pt, r.font.size.pt)
                 max_pt = max(max_pt, sh_max_pt)
 
-                if sh.top.inches < 0.8 and sh_max_pt >= 22.0:
+                if sh.top.inches < header["h2"]["y"] - 0.08 and sh_max_pt >= header["h1"]["size"] - 2:
                     has_title = True
                     if not slide_title_txt:
                         slide_title_txt = txt
@@ -187,7 +197,7 @@ def check_pptx(path, allowed_fonts):
                     bad.append(f"slide {n}: Table {m.group(1)} out of sequence")
                 numbers["Table"] = int(m.group(1))
         for t in tables:
-            if t.width.inches < 11.5 or sum(col.width for col in t.table.columns) < t.width - Emu(91440):
+            if t.width.inches < canvas["content_width"] - 0.05 or sum(col.width for col in t.table.columns) < t.width - Emu(91440):
                 bad.append(f"slide {n}: table does not span the content width: run postprocess.py")
             cells = [cell._tc.tcPr for row in t.table.rows for cell in row.cells]
             vertical = any(p is None or any(p.find(qn(f"a:{side}")) is None or p.find(qn(f"a:{side}")).find(qn("a:noFill")) is None
@@ -203,7 +213,7 @@ def check_pptx(path, allowed_fonts):
         if pics and slide_title_txt.strip().lower() not in OUTLINE_TITLES and not re.search(r"(Fig\.|Scheme)", joined_visible):
             bad.append(f"slide {n}: slide contains picture(s) without 'Fig.' or 'Scheme' numbering in visible text")
 
-        is_title_slide = (slide.slide_layout.name == "Title Slide") or (max_pt >= 36.0 and not pics and not tables)
+        is_title_slide = (slide.slide_layout.name == "Title Slide") or (max_pt >= theme["title_page"]["title"]["size_long"] - 2 and not pics and not tables)
         if n == 1:
             slide1_is_title = is_title_slide
         if n == total:
@@ -211,7 +221,7 @@ def check_pptx(path, allowed_fonts):
 
         if not is_title_slide:
             if not has_title:
-                bad.append(f"slide {n}: missing non-empty H1 title (>= 22 pt at top)")
+                bad.append(f"slide {n}: missing non-empty H1 title at the top")
             if not has_slide_num:
                 bad.append(f"slide {n}: missing slide number ('n / total') in right footer")
 
@@ -227,9 +237,11 @@ def check_pptx(path, allowed_fonts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
-    ap.add_argument("--font", default="Arial,Helvetica", help="comma-separated allowed fonts (default: Arial,Helvetica)")
-    a = ap.parse_args()
-    bad = check_pptx(Path(a.file), [x.strip() for x in a.font.split(",") if x.strip()])
+    f = Path(ap.parse_args().file).resolve()
+    deck = f.parent.parent if f.parent.name == "_output" else f.parent
+    meta = front_matter(deck / "slides.qmd")
+    theme = load_theme(deck, str(meta.get("slide-theme") or "default"))
+    bad = check_pptx(f, theme)
     for b in bad:
         print("FAIL", b)
     print("ok" if not bad else f"{len(bad)} problem(s)")

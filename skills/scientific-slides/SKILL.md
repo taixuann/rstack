@@ -77,7 +77,7 @@ Never delete an existing band unless the user names that slide or section.
 
 | Question | Read |
 |---|---|
-| Size, font, colour, symbols, tables, footer, contrast | `references/design.md` |
+| Themes (sizes, fonts, colours), symbols, tables, footer | `references/design.md` |
 | Plots and figures on a slide | `references/figures-on-slides.md` |
 | Build, render, check and look (template, `check_slides.py`, Beamer) | `references/build.md` |
 | Minutes per part and pacing | `assets/timing_guidelines.md` |
