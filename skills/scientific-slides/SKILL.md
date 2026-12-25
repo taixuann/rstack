@@ -48,6 +48,7 @@ An **illustration** (structure or connection schematic) supports a page rather t
 - **H1** (one line): the part and topic. Pages on one topic share it.
 - **H2** (one line, the `Subtitle:` line): what this page shows; on a results page it may be the finding.
 - Read in order, the H1 and H2 lines alone must tell the story.
+- Patterns for each page type: `references/headings-captions.md`.
 
 ## Captions
 
@@ -77,7 +78,9 @@ Never delete an existing band unless the user names that slide or section.
 
 | Question | Read |
 |---|---|
-| Themes (sizes, fonts, colours), symbols, tables, footer | `references/design.md` |
+| Change the look: sizes, fonts, colours, add a theme | `references/themes.md` |
+| Layout rules, symbols, tables, footer, readability | `references/design.md` |
+| Heading and caption examples | `references/headings-captions.md` |
 | Plots and figures on a slide | `references/figures-on-slides.md` |
 | Build, render, check and look (template, `check_slides.py`, Beamer) | `references/build.md` |
 | Minutes per part and pacing | `assets/timing_guidelines.md` |

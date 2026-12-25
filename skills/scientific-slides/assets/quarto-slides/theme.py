@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Load a deck theme: themes/default.yaml plus the chosen theme's differences.
-A deck picks one with `slide-theme: <name>` in slides.qmd."""
+A deck picks one with `slide-theme: <name>` in slides.qmd.
+
+  theme.py     list the themes and check them"""
 import re
 from pathlib import Path
 
@@ -49,8 +51,11 @@ def color(theme: dict, value: str) -> str:
 
 
 if __name__ == "__main__":  # self-check
-    for name in [p.stem for p in (HERE / "themes").glob("*.yaml")]:
-        load_theme(HERE, name)
+    base = load_theme(HERE)["description"]
+    for name in sorted(p.stem for p in (HERE / "themes").glob("*.yaml")):  # the folder is the registry
+        note = load_theme(HERE, name)["description"]
+        assert name == "default" or note != base, f"theme {name} needs its own `description:`"
+        print(f"{name:12} {note}")
     try:
         _merge({"header": {"h1": {"size": 1}}}, {"header": {"h1": {"sise": 2}}}, "")
     except SystemExit as e:
