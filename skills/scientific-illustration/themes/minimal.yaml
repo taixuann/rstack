@@ -1,0 +1,17 @@
+# Minimalist: warm near-black ink, grey arrows, soft fills. Same name as the slide theme.
+extends: default
+ink: "#37352F"
+arrow: "#787774"
+leader: "#787774"
+block:
+  box: ["#FFFFFF", "#787774", "#37352F"]
+  outside: ["#F7F7F5", "#9B9A97", "#787774"]
+logic:
+  mount: ["#F7F7F5", "#787774", "#37352F"]
+  measure: ["#F1F1EF", "#787774", "#37352F"]
+  finish: ["#FFFFFF", "#787774", "#37352F"]
+  grey: "#9B9A97"
+  loop: "#787774"
+  loop_text: "#37352F"
+  text: "#37352F"
+  note: "#787774"

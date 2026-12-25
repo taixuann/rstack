@@ -1,0 +1,6 @@
+name: copper
+element: Cu
+structure: fcc
+a_reference: 3.615          # handbook value the built lattice is checked against, in angstrom
+cell: {view: [16, -24], scale: 56, atom_radius: 0.62, title: "Unit cell, face-centred cubic"}
+surface: {size: [6, 4, 3], view: [-60, 0], scale: 26, atom_radius: 1.45, title: "(111) surface, three layers"}

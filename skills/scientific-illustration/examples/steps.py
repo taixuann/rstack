@@ -6,20 +6,21 @@ Rules built into the layout:
 - an object is labelled in the step where it first appears;
 - step titles are bold, "1. Bare pad".
 """
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
-KX, KY = 0.866, 0.40
-FILM = ("#E3925A", "#A9602D", "#C2753E", "#7A421C")   # top, left face, right face, edge
-TAPE = ("#F2B07A", "#C98148", "#DD965D", "#8A4F22")
-BASE = ("#F1DFA9", "#CDB063", "#DFC67C", "#8C6D2B")
-STEEL = ("#D5DCE4", "#8C99A8", "#AEB9C6", "#4B5768")
-RED, BLUE, BLACK = ("#EF5350", "#B71C1C", "#D32F2F", "#7F1010"), ("#4F86F7", "#1E40AF", "#2563EB", "#14296B"), ("#4B5563", "#111827", "#1F2937", "#000000")
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(p) for p in (HERE, HERE.parent, *(q / "scripts" for q in HERE.parents)) if p.exists()]
+import fig  # noqa: E402
+
+OUT, _ = fig.args()
+T = fig.theme()
+S = T["steps"]
+FILM, TAPE, BASE, STEEL, RED, BLUE, BLACK = (tuple(T["materials"][k]) for k in ("film", "tape", "substrate", "steel", "red", "blue", "black"))
+KX, KY = 0.866, 0.40     # the isometric projection
 BASE_CENTRE = (0, -20, 6)
-ARROW, GAP, MARGIN = 56, 24, 30
-TITLE_Y, ABOVE, BELOW, AXIS, ROW = 40, 90, 345, 215, 375
+ARROW, GAP, MARGIN, ROW = S["arrow"], S["gap"], S["margin"], S["row_height"]
+TITLE_Y, ABOVE, BELOW, AXIS = 40, 90, 345, 215
 
 
 def iso(x, y, z):
@@ -64,22 +65,22 @@ class Step:
         self.xs += [x + dx - half, x + dx + half]
 
     def svg(self, cx):
-        out = [f'<text x="{cx}" y="{TITLE_Y}" font-size="16" font-weight="700" text-anchor="middle" fill="#0F172A">{self.title}</text>']
+        out = [f'<text x="{cx}" y="{TITLE_Y}" font-size="{S["title_size"]}" font-weight="700" text-anchor="middle" fill="{T["ink"]}">{self.title}</text>']
         mid = (min(self.xs) + max(self.xs)) / 2
         x0 = cx - mid
         for pts, fill, stroke, holes in self.shapes:
             d = "".join("M" + " L".join(f"{x0 + x:.1f} {AXIS + y:.1f}" for x, y in ring) + "Z" for ring in [pts, *holes])
-            out.append(f'<path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{stroke}" stroke-width="1.1" stroke-linejoin="round"/>')
+            out.append(f'<path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{stroke}" stroke-width="{S["edge_width"]}" stroke-linejoin="round"/>')
         for ax, ay, tx, ty, name in self.labels:
             up = ty < ay
             end = AXIS + ty + (8 if up else -16)
-            out += [f'<polyline points="{x0 + ax:.1f},{AXIS + ay:.1f} {x0 + tx:.1f},{end:.1f}" fill="none" stroke="#334155" stroke-width="1.1"/>',
-                    f'<circle cx="{x0 + ax:.1f}" cy="{AXIS + ay:.1f}" r="2.8" fill="#0F172A"/>',
-                    f'<text x="{x0 + tx:.1f}" y="{AXIS + ty:.1f}" font-size="13.5" text-anchor="middle" fill="#0F172A">{name}</text>']
+            out += [f'<polyline points="{x0 + ax:.1f},{AXIS + ay:.1f} {x0 + tx:.1f},{end:.1f}" fill="none" stroke="{T["leader"]}" stroke-width="1.1"/>',
+                    f'<circle cx="{x0 + ax:.1f}" cy="{AXIS + ay:.1f}" r="2.8" fill="{T["ink"]}"/>',
+                    f'<text x="{x0 + tx:.1f}" y="{AXIS + ty:.1f}" font-size="{S["label_size"]}" text-anchor="middle" fill="{T["ink"]}">{name}</text>']
         return "".join(out)
 
 
-def render(rows, name, out=None, extra=lambda steps, centres, dy: []):
+def render(rows, name, out=None, extra=lambda steps, centres, dy: [], cfg=None):
     """rows: lists of Steps, read left to right then top to bottom. Writes <out>/<name>.svg and .png."""
     body, width = [], 0
     for r, steps in enumerate(rows):
@@ -93,16 +94,11 @@ def render(rows, name, out=None, extra=lambda steps, centres, dy: []):
         row = [s.svg(c) for s, c in zip(steps, centres)] + extra(steps, centres, r * ROW)
         for (_, right), (next_left, _) in zip(edges, edges[1:]):
             assert abs(next_left - right - 2 * GAP - ARROW) < 1e-6, "uneven gap between steps"
-            row.append(f'<path d="M{right + GAP:.1f} {AXIS} h{ARROW}" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>')
+            row.append(f'<path d="M{right + GAP:.1f} {AXIS} h{ARROW}" stroke="{T["arrow"]}" stroke-width="{S["arrow_width"]}" marker-end="url(#a)"/>')
         body.append(f'<g transform="translate(0,{r * ROW})">' + "".join(row) + "</g>")
     height = ROW * len(rows)
-    out = Path(out or (sys.argv[1] if len(sys.argv) > 1 else "renders"))
-    out.mkdir(parents=True, exist_ok=True)
-    svg = out / f"{name}.svg"
-    svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" font-family="Arial, Helvetica, sans-serif">'
-                   '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
-                   f'<path d="M0 0L10 5L0 10z" fill="#000000"/></marker></defs><rect width="{width}" height="{height}" fill="#FFFFFF"/>'
-                   + "".join(body) + "</svg>")
-    if shutil.which("rsvg-convert"):
-        subprocess.run(["rsvg-convert", "-w", str(width * 2), "-o", str(svg.with_suffix(".png")), str(svg)], check=True)
-    print("built", svg)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" font-family="{T["font"]}">'
+           '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
+           f'<path d="M0 0L10 5L0 10z" fill="{T["arrow"]}"/></marker></defs><rect width="{width}" height="{height}" fill="#FFFFFF"/>'
+           + "".join(body) + "</svg>")
+    fig.save(svg, Path(out or OUT), name, T, cfg, px=width * 2)

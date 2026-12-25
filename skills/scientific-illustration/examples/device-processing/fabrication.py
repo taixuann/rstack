@@ -1,19 +1,16 @@
-"""Device fabrication in steps: a three-electrode thin-film patch through a shadow mask.
-Edit LAYERS for a real stack. Say in the caption that thicknesses are not to scale, and which
-steps or choices (stack order, patterning) are still to confirm."""
+"""Device fabrication in steps: a thin-film patch through a shadow mask. Content: fabrication.yaml."""
 import math
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(p) for p in (HERE, HERE.parent) if p.exists()]
 from steps import *  # noqa: E402,F403
 
-SUBSTRATE = "Polymer film"
-LAYERS = [("Metal film", FILM), ("Interlayer", ("#C9D3DF", "#8C99A8", "#AEBACA", "#566478")),
-          ("Top coating", ("#5B6675", "#343D4A", "#47515F", "#1F262F"))]
-MASK = ("#B7C3D0", "#7C8899", "#98A4B4", "#4B5768")
-ADHESIVE = ("#DCEBF5", "#A9C4DA", "#C2D9EC", "#4A7A9B")
-SITES = [(-48, -5), (48, -5), (0, 45)]   # electrode centres
+CFG = fig.config(__file__)
+LAYERS = [(layer["name"], tuple(T["materials"][layer["material"]])) for layer in CFG["layers"]]
+MASK, ADHESIVE = tuple(T["materials"]["mask"]), tuple(T["materials"]["adhesive"])
+SITES = [tuple(p) for p in CFG["sites"]]
 
 
 def ellipse(cx, cy, z, r=23):
@@ -62,32 +59,34 @@ def step(title, layers=0, mask=False, adhesive=False):
     return s
 
 
-def vapour(*at):
-    """Arrows of arriving material above the sheet of the given steps."""
+def vapour(rows):
+    """Arrows of arriving material above the sheet of every deposition step."""
     def draw(steps, centres, dy):
         out = []
-        for i in at_rows.get(dy, ()):
-            s, x0 = steps[i], centres[i] - (min(steps[i].xs) + max(steps[i].xs)) / 2
+        for s, c in zip(steps, centres):
+            if s not in deposit:
+                continue
+            x0 = c - (min(s.xs) + max(s.xs)) / 2
             for x in (-45, 0, 45):
                 (ax, ay), (bx, by) = s.at((x, -10, 92)), s.at((x, -10, 48))
-                out.append(f'<path d="M{x0 + ax:.1f} {AXIS + ay:.1f} L{x0 + bx:.1f} {AXIS + by:.1f}" stroke="#A9602D" '
+                out.append(f'<path d="M{x0 + ax:.1f} {AXIS + ay:.1f} L{x0 + bx:.1f} {AXIS + by:.1f}" stroke="{T["materials"]["film"][1]}" '
                            'stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#a)"/>')
         return out
     return draw
 
 
-one = step("1. Clean the substrate")
-one.label((-70, 55, 12), SUBSTRATE, ABOVE)
-two = step("2. Fix the shadow mask", mask=True)
-two.label((60, -60, 16), "Shadow mask", ABOVE)
+titles, labels, n = CFG["titles"], CFG["labels"], len(LAYERS)
+one = step("1. " + titles["clean"])
+one.label((-70, 55, 12), CFG["substrate"], ABOVE)
+two = step("2. " + titles["mask"], mask=True)
+two.label((60, -60, 16), labels["mask"], ABOVE)
 deposit = []
 for k, (name, _) in enumerate(LAYERS):
-    s = step(f"{k + 3}. Deposit the {name.split()[-1].lower()}", layers=k + 1, mask=True)
+    s = step(f"{k + 3}. " + titles["deposit"].format(short=CFG["layers"][k]["short"]), layers=k + 1, mask=True)
     s.label((48, -5, 16 + 4 * k), name, BELOW)
     deposit.append(s)
-six = step("6. Remove the mask", layers=3)
-seven = step("7. Add the adhesive", layers=3, adhesive=True)
-seven.label((60, -60, 50), "Adhesive with openings", ABOVE)
-rows = [[one, two, deposit[0], deposit[1]], [deposit[2], six, seven]]
-at_rows = {0: (2, 3), ROW: (0,)}
-render(rows, "fabrication", extra=vapour())
+strip = step(f"{n + 3}. " + titles["strip"], layers=n)
+last = step(f"{n + 4}. " + titles["adhesive"], layers=n, adhesive=True)
+last.label((60, -60, 50), labels["adhesive"], ABOVE)
+all_steps, k = [one, two, *deposit, strip, last], CFG["steps_per_row"]
+render([all_steps[i:i + k] for i in range(0, len(all_steps), k)], CFG["name"], extra=vapour(None), cfg=CFG)

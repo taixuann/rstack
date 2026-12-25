@@ -1,0 +1,6 @@
+# A series element, then two elements in parallel. Symbols only: values come from a fit.
+name: equivalent-circuit
+terminals: ["electrode", "body"]
+series: "$R_s$"
+parallel_top: "$R_{ct}$"
+parallel_bottom: "CPE"

@@ -13,8 +13,10 @@ from rdkit.Chem import rdDepictor
 from rdkit.Chem.Draw import rdMolDraw2D
 from rdkit.Geometry import Point3D
 
-from structures import MOLECULES, POLYMERS
-from verify import checked
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(p) for p in (HERE, HERE.parent, *(q / "scripts" for q in HERE.parents)) if p.exists()]
+import fig  # noqa: E402
+from verify import MOLECULES, POLYMERS, checked  # noqa: E402
 
 def add_brackets(mol):
     """Repeat-unit brackets across the two end bonds, with n (RDKit draws them from a substance group)."""
@@ -62,7 +64,7 @@ def draw(name, out):
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else "renders")
+    out, _ = fig.args()
     out.mkdir(parents=True, exist_ok=True)
     for name in [*MOLECULES, *POLYMERS]:
         draw(name, out)

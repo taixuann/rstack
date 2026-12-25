@@ -1,0 +1,43 @@
+# Content of the procedure diagram. kind: mount | measure | finish. data: what the step saves ("" for none);
+# a name starting "check:" is check data. gate: what must hold before step 1.
+gate: ''
+environment:
+- 'TODO: room or fixture'
+- 'T and humidity: not logged'
+pre:
+- title: Reference check
+  detail: 'TODO: which'
+  kind: measure
+  setup:
+  - 'TODO: force / measure'
+  data: 'check: reference'
+- title: Mount sample
+  detail: 'TODO: fixture'
+  kind: mount
+  setup: []
+  data: ''
+- title: Contact check
+  detail: 'TODO: pass rule'
+  kind: measure
+  setup: []
+  data: 'check: contact'
+main:
+- title: Measure
+  detail: 'TODO: method'
+  kind: measure
+  setup:
+  - 'TODO: range, step'
+  - 'TODO: limit, rate'
+  data: measurement
+post:
+- title: Unmount
+  detail: store sample
+  kind: finish
+  setup: []
+  data: ''
+loop_from: 2
+loop: Repeat for each sample (settings are representative; record the real ones)
+legend:
+  mount: Mount or attach
+  measure: Measure
+  finish: Finish

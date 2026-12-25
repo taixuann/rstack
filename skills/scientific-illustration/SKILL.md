@@ -42,11 +42,21 @@ Not covered here (mechanism figures, context pictures): say so before drawing on
 | Procedure / analysis logic | `references/procedure-logic.md`, `references/analysis-logic.md` |
 | 3D with three styles, Blender | `references/styles-3d.md` |
 
+## Look and content are files
+
+| | Where | Holds |
+|---|---|---|
+| Look | `themes/<name>.yaml` | fonts, colours, materials, line widths, spacing, smallest text, width where seen |
+| Content | `<script>.yaml` beside each figure script | names, layers, steps, pins, structures, positions |
+
+A deck with `slide-theme: minimal` gets the figure theme of the same name; `--theme <name>` or `theme:` in the figure's YAML overrides it. Add a theme as `themes/<name>.yaml` with `extends: default` and only what differs; a misspelt setting stops the build. A new look or content change edits YAML; only a new shape needs code. 2D skeletal formulae keep the ACS settings in every theme. The three-style 3D example keeps its own `illustration.yaml` and `materials.yaml`.
+
 ## Workflow
 
 1. Read `references/rules.md` and the example's folder.
-2. Copy the example into the figure's folder and edit it. Every figure is one script that rebuilds it: `<destination>/illustration/<figure>/` (`slides/illustration/…`, `docs/writing/<piece>/illustration/…`; `docs/illustrations/` with no destination). Figures that already exist stay where they are.
-3. Build, run the script's checks, then **open the PNG and look at it** at the size it will be seen.
-4. Say what was checked, against which source, and what is assumed.
+2. `python3 scripts/fig.py new examples/<folder>/<script>.py <destination>/illustration/<figure>` (`slides/illustration/…`, `docs/writing/<piece>/illustration/…`; `docs/illustrations/` with no destination). Figures that already exist stay where they are.
+3. Edit the YAML, then run the script (`python3 <script>.py <out>`). It stops on text over text, a line through text, a wire through a box, text outside the figure, text too small once placed, or a failed science check (structure, netlist). Set `target_width_mm` to where it will be seen.
+4. **Open the PNG and look at it**: the checks do not judge layout, and they miss text over a filled shape and curved lines.
+5. Say what was checked, against which source, and what is assumed.
 
-`python3 examples/check.py` rebuilds every example and runs their checks; run it after changing anything under `examples/`. Molecules need `rdkit`, lattices `ase`, schematics `schemdraw`.
+`python3 examples/check.py` rebuilds every example and tests the layout check itself; run it after changing anything here. Molecules need `rdkit`, lattices `ase`, schematics `schemdraw`.

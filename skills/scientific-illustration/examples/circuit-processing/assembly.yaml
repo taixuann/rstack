@@ -1,0 +1,22 @@
+# Content of the assembly figure. Positions are in the model's own units (x right, y towards the viewer, z up).
+name: assembly
+pad: {half: 20, from: -20, to: 40}
+trace: {half: 7, from: -90}
+steps:
+  - title: "1. Bare pad"
+    labels:
+      - {at: [-45, 30, 12], name: "PI film", side: above, dx: -10}
+      - {at: [0, 10, 15], name: "Cu film", side: above, dx: 30}
+  - title: "2. Lay the copper tape"
+    held_tape: 62          # height the tape is shown at, above its pad
+    labels:
+      - {at: [0, 30, 67], name: "Copper tape", side: above}
+  - title: "3. Clip on the tape"
+    tape: true
+    clips: [red]
+    labels:
+      - {at: [0, 118, 2], name: "Alligator clip", side: below}
+  - title: "4. One clip per pad"
+    pads: [-58, 0, 58]
+    tape: true
+    clips: [red, black, blue]
