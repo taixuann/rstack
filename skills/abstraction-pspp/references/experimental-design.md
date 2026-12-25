@@ -21,6 +21,7 @@ Check before running:
 - Each question has a comparison, with its control or blank.
 - Each number has a tool, a model or equation, and a verification (`analysis.md`).
 - One thing changes between the samples compared.
+- Every custom setup has been checked against a known reference (`characterization.md`).
 - The procedure makes the samples the characterization needs: substrate, size, number, order (destructive measurements last).
 - The record says what to write down during the run: real settings, events, observations, changes from the plan.
 - A supporting layer is shown to be made the same way again before the main layer depends on it.

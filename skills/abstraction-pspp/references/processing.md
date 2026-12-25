@@ -4,6 +4,32 @@ What you change before testing. Three stages; pre and post are optional. A stage
 
 For each stage ask: target (thickness, geometry), knob, how it is checked, spread between samples, what is still unknown.
 
+## Sample numbers
+
+A sample is one processing route with one set of conditions. Numbers grow as branches: the whole number is the route (which steps are used), and each decimal is a changed condition branching from the sample before the dot.
+
+```
+1        main only (standard procedure)
+└─ 1.1   main only, a main condition changed
+2        pre + main
+├─ 2.1   as 2, a main condition changed (dimension, thickness)
+└─ 2.2   as 2, a pre condition changed
+   └─ 2.2.1   as 2.2, one more condition changed
+3        another combination of steps
+```
+
+| Sample | Pre | Main | Post | Differs from | In one thing |
+|---|---|---|---|---|---|
+| 1 | | standard | | | |
+| 2 | step A | standard | | 1 | pre step added |
+| 2.1 | step A | standard, one condition changed | | 2 | that condition |
+
+- A dimension, thickness or other geometry set while making the sample is a main-step condition, not a new route.
+- A changed condition of any step takes the next decimal under its parent. Adding or swapping a step takes the next whole number.
+- A child differs from its parent in one thing.
+- Bought benchmarks and blanks keep their own names.
+- The list is kept as `samples.md` (columns and rules in `understanding.md`). A number is never reused.
+
 ## Pre-processing: what you change on the surface or pattern before the main step
 
 | Family | Examples |

@@ -7,32 +7,6 @@ description: Turns a research question into the list of questions to think about
 
 Ask; do not answer. The user thinks and writes the directions, hypotheses and rivals. Never fill them in, and never state a mechanism or an expected result for them.
 
-## Processing and procedure
-
-| | Processing | Procedure |
-|---|---|---|
-| What it is | what you change on purpose to get a different material or device | how you carry it out so the result can be trusted |
-| In the research | a variable in the question | the same between samples |
-| Pre step or stage | patterning, plasma treatment, surface activation | cleaning, polishing, weighing, making buffers |
-
-Test: if changing it asks a new question about the material, it is processing. The same act can be either: plasma is processing when you vary it, procedure when it is a routine clean.
-
-## Two kinds of tuning
-
-| | Processing tuning | Characterization tuning |
-|---|---|---|
-| What changes | thickness, material or stack, pre or post step | technique, measurement settings, analysis model |
-| What you get | a new sample | different information on the same sample |
-| Tracked in | the sample list (`decision-frames/samples.md` in Frame 0; `docs/reports/samples.yaml` from the report phase) | the characterization questions (B1 structure, B2 properties, B3 performance) |
-
-## Characterization table
-
-One per characterization question:
-
-`Technique | Target info | Raw -> Processing | Analysis / Model | Verification | Comparison (Int / Ext) | Time | Cost | Priority`
-
-`Time` and `Cost` are relative (`low`, `med`, `high`); exact hours and fees stay `TODO: unknown` until confirmed. Priority by default: low time and cost is P1 (every sample), medium is P2 (samples that pass P1), high is P3 (representative samples and mechanism checks). If the question depends on a costlier technique, rank it higher and write why.
-
 ## Concepts
 
 | Component | Meaning |
@@ -62,19 +36,51 @@ question -> processing -> structure -> properties -> performance
 
 The basic order is processing, structure, properties, performance. You may measure a property right after processing (an electrical test first) and check the structure later; until then the explanation stays open.
 
+## Processing and procedure
+
+| | Processing | Procedure |
+|---|---|---|
+| What it is | what you change on purpose to get a different material or device | how you carry it out so the result can be trusted |
+| In the research | a variable in the question | the same between samples |
+| Pre step or stage | patterning, plasma treatment, surface activation | cleaning, polishing, weighing, making buffers |
+
+Test: if changing it asks a new question about the material, it is processing. The same act can be either: plasma is processing when you vary it, procedure when it is a routine clean.
+
+## Samples and tuning
+
+Processing makes samples. Number each one as a branch of its route, so the number says what it came from and what differs (`references/processing.md`, sample numbers):
+
+| Sample | Route |
+|---|---|
+| 1 | main step only: the standard procedure |
+| 2 | pre step + main step |
+| 2.1 | the same steps as 2, with a main-step condition changed (for example a dimension or a thickness); 2.2.1 branches from 2.2 |
+
+| | Processing tuning | Characterization tuning |
+|---|---|---|
+| What changes | thickness, material or stack, pre or post step | technique, measurement settings, analysis model |
+| What you get | a new sample | different information on the same sample |
+| Tracked in | the sample list (`decision-frames/samples.md` in Frame 0; `docs/reports/samples.yaml` from the report phase) | the characterization questions (B1 structure, B2 properties, B3 performance) |
+
+A **custom** technique is one you build or adapt yourself, in processing or in characterization (your own mask or connector, a home-built fixture or readout). Mark it `custom`:
+
+- **Custom processing** follows the test above: varied, it makes a new sample; the same for every sample, it is procedure.
+- **Custom characterization** makes no new sample. Check it against a known reference before its numbers count, and keep it the same across the samples compared (`references/characterization.md`).
+
+## Main and supporting layers
+
+The main layer has performance. A supporting layer has performance only if the question gives it a job of its own. Checking that it can be made the same way again belongs to experimental design.
+
 ## Principles
 
 - A number means little alone. **Internal comparison**: your own A against B, control or blank, two tools, two times. **External comparison**: the literature under matched conditions; compare numbers where a standard exists, otherwise trends.
 - Quantitative before a firm qualitative claim: a rough look, then numbers with errors, then judgement with rivals ruled out.
 - Mechanism: name what you want to explain; take clues from the layer below, then this layer; write at least two rivals; run the test that rules one out; say how deep you need to go. Never fix a list of mechanisms in this skill.
+- Mechanism is an interaction: the structure and properties of the supporting and main layers, and their interface, together explain what the main layer does. It is argued, not a fifth box.
 - Change one thing at a time.
 - Start with a cheap, broad check before going deep.
 - A result that does not repeat is fixed and re-run. A real, repeated surprise reopens the question.
 - The one diagram is timeless. Dates, order of work and mistakes go in the project log.
-
-## Main and supporting layers
-
-The main layer has performance. A supporting layer has performance only if the question gives it a job of its own. Checking that it can be made the same way again belongs to experimental design.
 
 ## Frames
 
@@ -93,7 +99,7 @@ Mechanism is an interaction: the structure and properties of the supporting and 
 ## When to use what
 
 1. **First talk about a new question** (no slides): give the short list in `references/questions.md`, "First meeting". Nothing longer.
-2. **Writing directions:** find the objective and layers, then walk the main layer: `references/processing.md`, `references/structure.md`, `references/properties.md`, `references/performance.md`. A supporting layer only where the main layer depends on it. A direction is one route; directions differ by their processing.
+2. **Writing directions:** find the objective and layers, then walk the main layer: `references/processing.md`, `references/structure.md`, `references/properties.md`, `references/performance.md`, `references/characterization.md`. A supporting layer only where the main layer depends on it. A direction is one route; directions differ by their processing.
 For understanding questions, start from the sample list and its comparisons (`references/understanding.md`).
 
 3. **Before an experiment:** `references/experimental-design.md`.
