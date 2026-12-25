@@ -1,23 +1,14 @@
 #!/usr/bin/env python3
-"""Post-process Quarto-generated PPTX into a 16:9 (13.333 x 7.5 in) presentation.
+"""Post-process the Quarto .pptx into the deck layout.
 
-Matches the reference deck layout:
-- 0.89 in margins (11.55 in content width), Arial default (Helvetica via YAML `font:`).
-- Zero shadow effects on all shapes, pictures, tables, and divider rules.
-- Slide 1 Title Slide: 20 pt Bold #1F4E8C uppercase kicker, 44 pt (38 pt if > 40 chars)
-  Bold #000000 title, rule, 20 pt Regular author/date, no footer.
-- Content Slides: single-line H1 (24 pt Bold #000000) + single-line H2 (16 pt Bold #1F4E8C)
-  above divider rule; figure zone (y=1.52, h=3.92 in; up to 4.64 without a band) with top-left A/B/C
-  (24 pt Regular #000000); centered journal-style Fig. N. caption (14 pt Bold+Regular)
-  at y=5.56 (follows the figure down to 6.28); journal-style tables (`Table:` note = caption above); optional takeaway band (SUMMARY / KEY POINTS / QUESTION) at y=6.16;
-  12 pt right footer slide number (n / total) and Ref-only left footer.
+Every size, colour and position comes from the theme (themes/*.yaml, `slide-theme:` in slides.qmd).
+The background is always white. Layouts: title, figure-full, figure-compare, figure-text, text-only.
 """
 import os
 import re
 import sys
 from pathlib import Path
 
-import yaml
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -25,61 +16,16 @@ from pptx.oxml import parse_xml
 from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
+from theme import color, front_matter, load_theme
+
 HERE = Path(__file__).parent
-SLIDE_W = Emu(12192000)  # 13.333... in (16:9 widescreen)
-SLIDE_H = Emu(6858000)   # 7.5 in
-
-DEFAULT_FONT = "Arial"
-ALLOWED_FONTS = {"Arial", "Helvetica"}
-
-# Palette
-BLACK = "000000"
-INK = "1B2430"
-BLUE = "1F4E8C"
-MUTED = "6B7280"
-
-# Typography hierarchy (exact Pt on 13.333" x 7.5" canvas)
-PT_KICKER = 20
-PT_DECK_TITLE = 44
-PT_DECK_TITLE_LONG = 38
-PT_DATE_AUTHOR = 20
-PT_H1 = 24
-PT_H2 = 16
-PT_PANEL_LETTER = 24
-PT_BODY = 16
-PT_CAPTION = 14
-PT_BAND_KICKER = 12
-PT_FOOTER = 12
-PT_TABLE = 14
-
-# Layout geometry (inches)
-MARGIN_X = 0.89
-CONTENT_W = 11.55
-Y_FIG_TOP = 1.52
-H_FIG = 3.92
-Y_CAPTION = 5.56
-NO_BAND_EXTRA = 0.72  # figure grows, caption drops, when there is no takeaway band
-H_CAPTION = 0.50
-Y_FOOTER = 6.93
 NUMERIC = r"([-+−<>~≤≥]?\s*\d[\d.,]*(\s*[±(]\s*[\d.,]+\)?)?\s*%?)?"  # empty cells count
-H_FOOTER = 0.28
+ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
+T: dict = {}  # the loaded theme, set in process_presentation
 
 
-def load_meta(qmd_path: Path) -> dict:
-    """Parse YAML front-matter from slides.qmd."""
-    if not qmd_path.exists():
-        return {}
-    text = qmd_path.read_text(encoding="utf-8")
-    m = re.match(r"^---\s*\n(.*?)\n---", text, re.DOTALL)
-    if not m:
-        return {}
-    return yaml.safe_load(m.group(1)) or {}
-
-
-def resolve_font(meta: dict) -> str:
-    """Return configured font family (Arial or Helvetica), defaulting to Arial."""
-    font = str(meta.get("font") or DEFAULT_FONT).strip()
-    return font if font in ALLOWED_FONTS else DEFAULT_FONT
+def C(name: str) -> str:
+    return color(T, name)
 
 
 def resolve_output_path() -> Path:
@@ -142,6 +88,13 @@ def add_textbox(slide, x_in: float, y_in: float, w_in: float, h_in: float,
     return tb
 
 
+def add_text(slide, x_in: float, w_in: float, spec: dict, text: str, font_name: str,
+             y_in: float | None = None, align=PP_ALIGN.LEFT, size=None):
+    """A one-paragraph textbox styled by a theme entry (size, color, bold, y, height)."""
+    return add_textbox(slide, x_in, spec["y"] if y_in is None else y_in, w_in, spec["height"], text, font_name,
+                       size or spec["size"], C(spec["color"]), bold=spec.get("bold", False), align=align)
+
+
 def add_rule(slide, x_in: float, y_in: float, w_in: float, h_in: float, color: str) -> None:
     """Add a solid thin horizontal rule rectangle with no shadow."""
     ln = slide.shapes.add_shape(1, Inches(x_in), Inches(y_in), Inches(w_in), Inches(h_in))
@@ -175,8 +128,8 @@ def _set_bullet(p, level: int) -> None:
             pPr.remove(el)
     char = "•" if level == 0 else "–"
     pPr.append(parse_xml(f'<a:buChar xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" char="{char}"/>'))
-    indent_emu = int(Inches(0.24))
-    mar_l = int(Inches(0.26 + level * 0.26))
+    indent_emu = int(Inches(T["body"]["bullet_indent"]))
+    mar_l = int(Inches(T["body"]["bullet_margin"] + level * T["body"]["level_step"]))
     pPr.set("marL", str(mar_l))
     pPr.set("indent", str(-indent_emu))
 
@@ -193,13 +146,13 @@ def add_body_box(slide, x_in: float, y_in: float, w_in: float, h_in: float,
     for idx, (lvl, runs) in enumerate(paras_spec):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.level = lvl
-        p.space_after = Pt(8)
+        p.space_after = Pt(T["body"]["space_after"])
         if bulleted:
             _set_bullet(p, lvl)
         for txt, is_bold, is_italic, baseline in runs:
             r = p.add_run()
             r.text = txt
-            style_run(r, font_name, PT_BODY, INK, bold=is_bold, italic=is_italic)
+            style_run(r, font_name, T["body"]["size"], C(T["body"]["color"]), bold=is_bold, italic=is_italic)
             if baseline:
                 r._r.get_or_add_rPr().set("baseline", baseline)
 
@@ -297,22 +250,22 @@ def render_title_slide(slide, meta: dict, font_name: str) -> None:
 
     set_white_bg(slide)
 
+    tp, x, w = T["title_page"], T["canvas"]["margin"], T["canvas"]["content_width"]
     kicker = str(meta.get("kicker") or (sub_parts[0] if sub_parts else "") or meta.get("subtitle") or "").strip().upper()
     if kicker:
-        add_textbox(slide, MARGIN_X, 2.45, CONTENT_W, 0.38, kicker, font_name, PT_KICKER, BLUE, bold=True)
+        add_text(slide, x, w, tp["kicker"], kicker, font_name)
 
     deck_title = title_txt or str(meta.get("title", "Presentation"))
-    title_pt = PT_DECK_TITLE_LONG if len(deck_title) > 40 else PT_DECK_TITLE
-    add_textbox(slide, MARGIN_X, 2.90, CONTENT_W, 1.40, deck_title, font_name, title_pt, BLACK, bold=True)
+    size = tp["title"]["size_long" if len(deck_title) > tp["title"]["long_over_chars"] else "size"]
+    add_text(slide, x, w, tp["title"], deck_title, font_name, size=size)
 
-    add_rule(slide, MARGIN_X, 4.45, CONTENT_W, 0.04, INK)
+    add_rule(slide, x, tp["rule"]["y"], w, tp["rule"]["thickness"], C(tp["rule"]["color"]))
 
     author_parts = sub_parts[1:] if (sub_parts and not meta.get("kicker")) else sub_parts
     date_val = date_txt or str(meta.get("date") or meta.get("report-date") or "").strip()
     meta_line_parts = [p for p in [*author_parts, date_val] if p]
     if meta_line_parts:
-        add_textbox(slide, MARGIN_X, 4.65, CONTENT_W, 0.45,
-                    " - ".join(meta_line_parts), font_name, PT_DATE_AUTHOR, INK, bold=False)
+        add_text(slide, x, w, tp["author"], " - ".join(meta_line_parts), font_name)
 
 
 def match_labels_to_pics(pics: list, text_shapes: list) -> tuple[list[str], list]:
@@ -351,54 +304,61 @@ def add_journal_caption(slide, y_in: float, cap_text: str, fig_num: int, font_na
     else:
         lead, body = f"Fig. {fig_num}.", cap_text
 
-    tb = slide.shapes.add_textbox(Inches(MARGIN_X), Inches(y_in), Inches(CONTENT_W), Inches(H_CAPTION))
+    cap = T["caption"]
+    tb = slide.shapes.add_textbox(Inches(T["canvas"]["margin"]), Inches(y_in), Inches(T["canvas"]["content_width"]), Inches(cap["height"]))
     strip_shadow(tb)
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
     p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
+    p.alignment = ALIGN[cap["align"]]
     r_lead = p.add_run()
     r_lead.text = lead + (" " if body else "")
-    style_run(r_lead, font_name, PT_CAPTION, INK, bold=True)
+    style_run(r_lead, font_name, cap["size"], C(cap["color"]), bold=cap["label_bold"])
     if body:
         r_body = p.add_run()
         r_body.text = body
-        style_run(r_body, font_name, PT_CAPTION, INK, bold=False)
+        style_run(r_body, font_name, cap["size"], C(cap["color"]), bold=False)
 
 
 def add_takeaway_band(slide, kicker: str, text: str, font_name: str) -> None:
-    """Render optional bottom takeaway band: 12 pt Bold #1F4E8C kicker + 16 pt Regular #1B2430 text."""
-    add_textbox(slide, MARGIN_X, 6.20, 1.18, 0.35, kicker.upper(), font_name, PT_BAND_KICKER, BLUE, bold=True)
-    tb = slide.shapes.add_textbox(Inches(2.12), Inches(6.16), Inches(10.32), Inches(0.68))
+    """Optional band under the caption: a small label and the text."""
+    band, x = T["band"], T["canvas"]["margin"]
+    label, body = band["label"], band["text"]
+    add_text(slide, x, label["width"], label, kicker.upper(), font_name, y_in=band["y"] + label["dy"])
+    tb = slide.shapes.add_textbox(Inches(x + body["x_offset"]), Inches(band["y"]),
+                                  Inches(T["canvas"]["content_width"] - body["x_offset"]), Inches(body["height"]))
     strip_shadow(tb)
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
     items = [x.strip() for x in text.split("|") if x.strip()]
+    ink = C(body["color"])
     for idx, item in enumerate(items):
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
-        p.space_after = Pt(2)
+        p.space_after = Pt(body["space_after"])
         m = re.match(r"^(A|B|C|Left|Right)\s+(.*)$", item)
         if m:
             r_lbl = p.add_run()
             r_lbl.text = m.group(1) + "  "
-            style_run(r_lbl, font_name, PT_BODY, INK, bold=True)
+            style_run(r_lbl, font_name, body["size"], ink, bold=True)
             r_txt = p.add_run()
             r_txt.text = m.group(2)
-            style_run(r_txt, font_name, PT_BODY, INK, bold=False)
+            style_run(r_txt, font_name, body["size"], ink, bold=False)
         else:
             r_txt = p.add_run()
             r_txt.text = item
-            style_run(r_txt, font_name, PT_BODY, INK, bold=False)
+            style_run(r_txt, font_name, body["size"], ink, bold=False)
 
 
 def add_table_caption(slide, y_in: float, num: int, text: str, font_name: str) -> None:
     """Paper-style caption above the table: bold 'Table N.' + regular description."""
-    tb = add_textbox(slide, MARGIN_X, y_in, CONTENT_W, 0.35, f"Table {num}. ", font_name, PT_BODY, BLACK, bold=True)
+    cap = T["table"]["caption"]
+    tb = add_textbox(slide, T["canvas"]["margin"], y_in, T["canvas"]["content_width"], cap["height"],
+                     f"Table {num}. ", font_name, cap["size"], C(cap["color"]), bold=True)
     r = tb.text_frame.paragraphs[0].add_run()
     r.text = text
-    style_run(r, font_name, PT_BODY, BLACK)
+    style_run(r, font_name, cap["size"], C(cap["color"]))
 
 
 def _set_rules(cell, top: bool, bottom: bool) -> None:
@@ -408,13 +368,14 @@ def _set_rules(cell, top: bool, bottom: bool) -> None:
     for i, (tag, on) in enumerate((("lnL", False), ("lnR", False), ("lnT", top), ("lnB", bottom))):
         for old in tcPr.findall(qn(f"a:{tag}")):
             tcPr.remove(old)
-        fill = f'<a:solidFill><a:srgbClr val="{BLACK}"/></a:solidFill>' if on else "<a:noFill/>"
-        tcPr.insert(i, parse_xml(f'<a:{tag} {ns} w="{int(Pt(1.25)) if on else 0}">{fill}</a:{tag}>'))
+        fill = f'<a:solidFill><a:srgbClr val="{C(T["table"]["rule_color"])}"/></a:solidFill>' if on else "<a:noFill/>"
+        tcPr.insert(i, parse_xml(f'<a:{tag} {ns} w="{int(Pt(T["table"]["rule_pt"])) if on else 0}">{fill}</a:{tag}>'))
 
 
 def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
     """Journal table: rule under header and at bottom, rules between row groups, no fills.
     A blank first-column cell continues the group above; with no blanks there are no inner rules."""
+    table, width = T["table"], T["canvas"]["content_width"]
     tbl = tbl_sh.table
     tblPr = tbl._tbl.tblPr
     for attr in ("firstRow", "bandRow", "firstCol", "lastRow", "lastCol", "bandCol"):
@@ -431,24 +392,24 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
                for j in range(ncol)]
     weight = [min(max(max(len(r[j]) for r in text), 10), 40) for j in range(ncol)]
     for col, w in zip(tbl.columns, weight):
-        col.width = int(Inches(CONTENT_W) * w / sum(weight))
-    tbl_sh.left, tbl_sh.top, tbl_sh.width = Inches(MARGIN_X), Inches(y_in), Inches(CONTENT_W)
-    tbl_sh.height = Inches(0.42 * len(rows))
+        col.width = int(Inches(width) * w / sum(weight))
+    tbl_sh.left, tbl_sh.top, tbl_sh.width = Inches(T["canvas"]["margin"]), Inches(y_in), Inches(width)
+    tbl_sh.height = Inches(table["row_height"] * len(rows))
 
     last = len(rows) - 1
     for i, row in enumerate(rows):
-        row.height = Inches(0.42)
+        row.height = Inches(table["row_height"])
         starts_group = grouped and i > 1 and bool(text[i][0])
         ends_group = grouped and i < last and bool(text[i + 1][0])
         for j, cell in enumerate(row.cells):
             _set_rules(cell, top=(i == 1 or starts_group), bottom=(i == 0 or i == last or ends_group))
             cell.fill.background()
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            cell.margin_left = cell.margin_right = Inches(0.08)
+            cell.margin_left = cell.margin_right = Inches(table["cell_margin"])
             for para in cell.text_frame.paragraphs:
                 para.alignment = PP_ALIGN.RIGHT if numeric[j] else PP_ALIGN.LEFT
                 for r in para.runs:
-                    style_run(r, font_name, PT_TABLE, BLACK, bold=(i == 0 or (grouped and j == 0)))
+                    style_run(r, font_name, table["size"], C(table["color"]), bold=(i == 0 or (grouped and j == 0)))
 
 
 def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, font_name: str,
@@ -500,12 +461,13 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
 
     set_white_bg(slide)
 
-    # Fixed 2-line header above divider rule at y=1.32
-    add_textbox(slide, MARGIN_X, 0.39, CONTENT_W, 0.45, h1_text, font_name, PT_H1, BLACK, bold=True)
+    hd, fg, tx = T["header"], T["figure"], T["text_page"]
+    x0_page, width = T["canvas"]["margin"], T["canvas"]["content_width"]
+    add_text(slide, x0_page, width, hd["h1"], h1_text, font_name)
     h2_sub = directives.get("subtitle") or str(meta.get("subtitle-bar") or meta.get("report-date") or "").strip()
     if h2_sub:
-        add_textbox(slide, MARGIN_X, 0.88, CONTENT_W, 0.32, h2_sub, font_name, PT_H2, BLUE, bold=True)
-    add_rule(slide, MARGIN_X, 1.32, CONTENT_W, 0.03, INK)
+        add_text(slide, x0_page, width, hd["h2"], h2_sub, font_name)
+    add_rule(slide, x0_page, hd["rule"]["y"], width, hd["rule"]["thickness"], C(hd["rule"]["color"]))
 
     band_kicker, band_text = "", ""
     for k in ("summary", "key points", "question"):
@@ -515,47 +477,50 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
             break
     has_band = bool(band_text)
     extra = 0.0
+    gap_of = lambda k: fg["gap_two"] if k == 2 else fg["gap_three"]
     if pics and not has_band:
-        box_w = {"figure-full": CONTENT_W, "figure-text": CONTENT_W * 0.58}.get(
-            archetype, (CONTENT_W - (0.40 if len(pics) == 2 else 0.30) * (len(pics) - 1)) / len(pics))
+        box_w = {"figure-full": width, "figure-text": width * fg["text_split"]}.get(
+            archetype, (width - gap_of(len(pics)) * (len(pics) - 1)) / len(pics))
         natural_h = max(box_w * p.image.size[1] / p.image.size[0] for p in pics)
-        extra = min(NO_BAND_EXTRA, max(0.0, natural_h - H_FIG))  # a wide image keeps the normal layout
-    h_fig = H_FIG + extra
+        room = round(fg["height_without_band"] - fg["height"], 4)
+        extra = min(room, max(0.0, natural_h - fg["height"]))  # a wide image keeps the normal layout
+    h_fig = fg["height"] + extra
 
     cap_parts = [directives.get("caption", ""), directives.get("condition", "")]
     cap_text = " ".join(p for p in cap_parts if p).strip()
     if pics and cap_text and not cap_text.startswith("Scheme"):
         fig_num += 1  # only captioned figures take a number, so the sequence has no gaps
 
+    top = fg["top"]
     if archetype == "figure-compare":
         k = len(pics)
-        gap = 0.40 if k == 2 else 0.30
-        col_w = (CONTENT_W - gap * (k - 1)) / k
-        panel_letters = ("A", "B", "C")
+        gap = gap_of(k)
+        col_w = (width - gap * (k - 1)) / k
+        letter = fg["panel_letter"]
         for i, pic in enumerate(pics):
-            x0 = MARGIN_X + i * (col_w + gap)
-            px, py, _, _ = place_picture(pic, x0, Y_FIG_TOP, col_w, h_fig)
-            add_textbox(slide, px + 0.07, py + 0.01, 0.40, 0.40,
-                        panel_letters[i], font_name, PT_PANEL_LETTER, BLACK, bold=False)
+            x0 = x0_page + i * (col_w + gap)
+            px, py, _, _ = place_picture(pic, x0, top, col_w, h_fig)
+            add_textbox(slide, px + letter["dx"], py + letter["dy"], letter["box"], letter["box"],
+                        "ABC"[i], font_name, letter["size"], C(letter["color"]), bold=letter["bold"])
 
     elif archetype == "figure-full":
-        place_picture(pics[0], MARGIN_X, Y_FIG_TOP, CONTENT_W, h_fig)
+        place_picture(pics[0], x0_page, top, width, h_fig)
 
     elif archetype == "figure-text":
-        left_w = CONTENT_W * 0.58
-        gap = CONTENT_W * 0.04
-        right_x = MARGIN_X + left_w + gap
-        right_w = CONTENT_W - left_w - gap
-        place_picture(pics[0], MARGIN_X, Y_FIG_TOP, left_w, h_fig)
+        left_w = width * fg["text_split"]
+        gap = width * fg["text_gap"]
+        right_x = x0_page + left_w + gap
+        right_w = width - left_w - gap
+        place_picture(pics[0], x0_page, top, left_w, h_fig)
         if body_paras:
-            add_body_box(slide, right_x, Y_FIG_TOP, right_w, h_fig, body_paras, font_name, bulleted=True)
+            add_body_box(slide, right_x, top, right_w, h_fig, body_paras, font_name, bulleted=True)
 
     else:  # text-only
-        cur_y = 1.55
-        y_end = 5.95 if has_band else 6.75
+        cur_y = tx["top"]
+        y_end = tx["bottom_with_band"] if has_band else tx["bottom"]
         if len(body_shapes) == 2 and not tables and abs(body_shapes[1].left - body_shapes[0].left) > SLIDE_W * 0.25:
-            col_w = 5.55
-            col_xs = (MARGIN_X, 6.89)
+            col_w, col_top, body_top = tx["column_width"], tx["columns_top"], tx["columns_body_top"]
+            col_xs = (x0_page, x0_page + width - col_w)
             for col_x, col_sh in zip(col_xs, body_shapes):
                 c_paras = extract_paras(col_sh)
                 if not c_paras:
@@ -564,50 +529,55 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
                 first_txt = "".join(t for t, *_ in first_runs).strip()
                 all_bold = all(r[1] for r in first_runs)
                 if len(c_paras) > 1 and (all_bold or len(first_txt) <= 45):
-                    add_textbox(slide, col_x, 1.65, col_w, 0.32, first_txt.upper(),
-                                font_name, PT_BAND_KICKER, BLUE, bold=True)
-                    add_body_box(slide, col_x, 2.00, col_w, y_end - 2.00,
+                    add_text(slide, col_x, col_w, tx["kicker"], first_txt.upper(), font_name, y_in=col_top)
+                    add_body_box(slide, col_x, body_top, col_w, y_end - body_top,
                                  c_paras[1:], font_name, bulleted=True)
                 else:
-                    add_body_box(slide, col_x, 1.65, col_w, y_end - 1.65,
+                    add_body_box(slide, col_x, col_top, col_w, y_end - col_top,
                                  c_paras, font_name, bulleted=len(c_paras) > 1)
         else:
             if body_paras:
-                text_h = (y_end - cur_y) * (0.45 if tables else 1.0)
-                add_body_box(slide, MARGIN_X, cur_y, CONTENT_W, text_h,
+                text_h = (y_end - cur_y) * (tx["table_share"] if tables else 1.0)
+                add_body_box(slide, x0_page, cur_y, width, text_h,
                              body_paras, font_name, bulleted=len(body_paras) > 1)
-                cur_y += text_h + 0.15
+                cur_y += text_h + tx["block_gap"]
             for tbl_sh in tables:
                 if directives.get("table"):
                     meta["table_num"] = meta.get("table_num", 0) + 1
                     add_table_caption(slide, cur_y, meta["table_num"], directives["table"], font_name)
-                    cur_y += 0.55
+                    cur_y += T["table"]["caption"]["space"]
                 style_paper_table(tbl_sh, cur_y, font_name)
-                cur_y += Emu(tbl_sh.height).inches + 0.25
+                cur_y += Emu(tbl_sh.height).inches + T["table"]["gap_after"]
 
     if pics and cap_text:
-        add_journal_caption(slide, Y_CAPTION + extra, cap_text, fig_num, font_name)
+        add_journal_caption(slide, T["caption"]["y"] + extra, cap_text, fig_num, font_name)
 
     if has_band:
         add_takeaway_band(slide, band_kicker, band_text, font_name)
 
     # Footer: left only if Ref: / ref: is present; right always shows "n / total"
     ref_txt = directives.get("ref") or str(meta.get("ref") or "").strip()
+    foot = T["footer"]
     if ref_txt:
-        add_textbox(slide, MARGIN_X, Y_FOOTER, 9.80, H_FOOTER, ref_txt, font_name, PT_FOOTER, MUTED)
-    add_textbox(slide, 10.94, Y_FOOTER, 1.50, H_FOOTER,
-                f"{n} / {total}", font_name, PT_FOOTER, MUTED, align=PP_ALIGN.RIGHT)
+        add_text(slide, x0_page, foot["ref_width"], foot, ref_txt, font_name)
+    add_text(slide, x0_page + width - foot["number_width"], foot["number_width"], foot,
+             f"{n} / {total}", font_name, align=PP_ALIGN.RIGHT)
 
     return fig_num
 
 
 def process_presentation(out_path: Path, qmd_path: Path) -> None:
     """Apply 16:9 canvas, typography, and layout archetypes to out_path."""
-    meta = load_meta(qmd_path)
-    font_name = resolve_font(meta)
+    global SLIDE_W
+    meta = front_matter(qmd_path)
+    name = str(meta.get("slide-theme") or "default")
+    T.update(load_theme(qmd_path.parent, name))
+    font_name = str(meta.get("font") or T["font"]).strip()
+    if font_name not in T["allowed_fonts"]:
+        raise SystemExit(f"font {font_name!r} is not in the theme's allowed_fonts {T['allowed_fonts']}")
     prs = Presentation(out_path)
-    prs.slide_width = SLIDE_W
-    prs.slide_height = SLIDE_H
+    SLIDE_W = prs.slide_width = Emu(round(T["canvas"]["width"] * 914400))
+    prs.slide_height = Emu(round(T["canvas"]["height"] * 914400))
 
     total = len(prs.slides)
     fig_num = 0
@@ -622,7 +592,7 @@ def process_presentation(out_path: Path, qmd_path: Path) -> None:
             fig_num = render_content_slide(slide, n, total, fig_num, meta, font_name, pics, tables, text_shapes)
 
     prs.save(out_path)
-    print(f"laid out {out_path} ({total} slides, {font_name}, 13.333x7.5 in)")
+    print(f"laid out {out_path} ({total} slides, theme {name}, {font_name})")
 
 
 if __name__ == "__main__":

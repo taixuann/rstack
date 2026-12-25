@@ -2,26 +2,20 @@
 
 `postprocess.py` sets all of this; change the look there, not by hand in the `.pptx`.
 
-## Canvas and type
+## Themes
 
-16:9, `13.333 x 7.5 in`, `0.89 in` margins (`11.55 in` content width). Arial, or Helvetica by `font:` in the YAML. Nothing below `10.5 pt`.
+Every size, colour and position lives in a theme file, `assets/quarto-slides/themes/<name>.yaml`; no number is repeated here or in a script. Pick one with `slide-theme: <name>` in `slides.qmd`. `default` holds every setting; another theme writes `extends: default` and only what differs. A misspelt setting stops the build. The background is always white. To change the look of one deck, edit its copied `themes/`.
 
-| Element | Style | Colour | Position |
-|---|---|---|---|
-| Title page kicker | 20 pt bold uppercase | `#1F4E8C` | `y=2.45` |
-| Deck title | 44 pt bold (38 over 40 characters) | `#000000` | `y=2.90`, rule `y=4.45` |
-| Author, date | 20 pt | `#1B2430` | `y=4.65` |
-| H1 | 24 pt bold | `#000000` | `y=0.39` |
-| H2 | 16 pt bold | `#1F4E8C` | `y=0.88`, rule `y=1.32` |
-| Panel letters `A B C` | 24 pt regular | `#000000` | top left of each panel |
-| Body | 16 pt | `#1B2430` | content area |
-| Caption | 14 pt, `Fig. N.` bold, centred | `#1B2430` | below the figure |
-| Band | 12 pt bold uppercase label, 16 pt text | `#1F4E8C`, `#1B2430` | `y=6.16` |
-| Footer | 12 pt | `#6B7280` | bottom |
+| Theme | Look |
+|---|---|
+| `default` | navy accent, dark rules |
+| `minimal` | minimal: warm near-black, grey second line, hairline rules, no colour accent |
 
-White background, those colours only, no gradients, no shadows. No decorative icons or images: a picture is there to show something.
+## Layout rules
 
-**Figure zone:** `y=1.52..5.44` with a band; without one it may grow to `h=4.64` and the caption follows. An image wider than about 2.9:1 already fills the width; redraw it taller (about 2.55:1) to make it bigger. Compared figures get the same kind of page. No headers floating over panels.
+- White background, the theme's colours only, no gradients, no shadows, no decorative icons or images.
+- A figure grows into the space of a missing band and its caption follows; a very wide image already fills the width, so redraw it taller to make it bigger. Compared figures get the same kind of page.
+- No headers floating over panels; panel letters sit at each panel's top left.
 
 ## Text and symbols
 
@@ -38,4 +32,4 @@ Right: `n / total` on every page but the title. Left: `Ref: Author (Year), Journ
 
 ## Readability
 
-Dark text on white (contrast at least 4.5:1, better 7:1). Meaning never rests on colour alone. Check that text inside figures still reads on the rendered page at small size.
+Dark text on white with strong contrast; check a theme's greys on the rendered page. Meaning never rests on colour alone. Check that text inside figures still reads on the rendered page at small size.

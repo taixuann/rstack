@@ -1,0 +1,12 @@
+# Minimalist: warm near-black ink, grey second line, hairline dividers, no colour accent.
+extends: default
+colors: {title: "37352F", body: "37352F", accent: "787774", muted: "9B9A97"}
+title_page:
+  kicker: {bold: false}
+  rule: {thickness: 0.01, color: "E9E9E7"}
+header:
+  h2: {bold: false}
+  rule: {thickness: 0.01, color: "E9E9E7"}
+table:
+  rule_pt: 0.75
+  rule_color: "D3D1CB"

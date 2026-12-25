@@ -1,0 +1,60 @@
+# Every size, colour and position of a deck. Inches and points. The background is always white.
+# A theme lists only what differs from this file, after `extends: default`.
+canvas: {width: 13.333333, height: 7.5, margin: 0.89, content_width: 11.55}
+font: Arial
+allowed_fonts: [Arial, Helvetica]
+min_size: 10.5
+colors: {title: "000000", body: "1B2430", accent: "1F4E8C", muted: "6B7280"}
+
+title_page:
+  kicker: {size: 20, bold: true, color: accent, y: 2.45, height: 0.38}
+  title: {size: 44, size_long: 38, long_over_chars: 40, bold: true, color: title, y: 2.90, height: 1.40}
+  rule: {y: 4.45, thickness: 0.04, color: body}
+  author: {size: 20, bold: false, color: body, y: 4.65, height: 0.45}
+
+header:
+  h1: {size: 24, bold: true, color: title, y: 0.39, height: 0.45}
+  h2: {size: 16, bold: true, color: accent, y: 0.88, height: 0.32}
+  rule: {y: 1.32, thickness: 0.03, color: body}
+
+body: {size: 16, color: body, space_after: 8, bullet_indent: 0.24, bullet_margin: 0.26, level_step: 0.26}
+
+text_page:
+  top: 1.55
+  bottom: 6.75
+  bottom_with_band: 5.95
+  column_width: 5.55
+  columns_top: 1.65
+  columns_body_top: 2.00
+  table_share: 0.45      # part of the page the text takes when a table follows it
+  block_gap: 0.15
+  kicker: {size: 12, bold: true, color: accent, height: 0.32}
+
+figure:
+  top: 1.52
+  height: 3.92
+  height_without_band: 4.64
+  gap_two: 0.40
+  gap_three: 0.30
+  text_split: 0.58       # figure share of a figure-and-text page
+  text_gap: 0.04
+  panel_letter: {size: 24, bold: false, color: title, box: 0.40, dx: 0.07, dy: 0.01}
+
+caption: {size: 14, color: body, label_bold: true, y: 5.56, height: 0.50, align: center}
+
+band:
+  label: {size: 12, bold: true, color: accent, width: 1.18, height: 0.35, dy: 0.04}
+  text: {size: 16, color: body, x_offset: 1.23, height: 0.68, space_after: 2}
+  y: 6.16
+
+table:
+  size: 14
+  color: title
+  row_height: 0.42
+  cell_margin: 0.08
+  rule_pt: 1.25
+  rule_color: title
+  caption: {size: 16, color: title, height: 0.35, space: 0.55}
+  gap_after: 0.25
+
+footer: {size: 12, color: muted, y: 6.93, height: 0.28, ref_width: 9.80, number_width: 1.50}
