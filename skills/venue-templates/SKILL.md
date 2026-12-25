@@ -70,7 +70,16 @@ Citation and numbering rules per publisher: `references/specs/citations.md`. Pag
 
 ## Presentation project
 
-Slides are the second style kind. Copy `assets/quarto-slides/` to `docs/reports/<question>/presentation/<date>_<slug>/` (read its `README.md`), fill `slides.qmd`, `quarto render slides.qmd`. Text and figures live in the qmd; the look lives in `postprocess.py`. Requirements: `references/output-requirements.md`.
+Slides are the second style kind. Copy `assets/quarto-slides/` to `docs/reports/<question>/presentation/<date>_<slug>/` (read its `README.md`), fill `slides.qmd`, `quarto render slides.qmd`. Text and figures live in the qmd; the look lives in `postprocess.py`. Requirements: `references/output-requirements.md`. Page types, headings, bands and captions are `scientific-slides`' rules.
+
+1. Copy the template into the deck's folder; never over an existing `outline.md`. Drawn figures go in that folder's `illustration/<figure>/` (`scientific-illustration`); data plots are read in place from `analysis/`.
+2. `quarto render slides.qmd` (Beamer is optional, only when a venue requires LaTeX PDF: templates in `scientific-slides`).
+3. `python3 scripts/check_output.py _output/slides.pptx` exits 0; each `WARN` is fixed or is a real scientific term.
+4. Look at every page:
+   ```bash
+   soffice=/Applications/LibreOffice.app/Contents/MacOS/soffice  # or soffice on PATH
+   "$soffice" --headless --convert-to pdf --outdir <tmp> <slides.pptx> && pdftoppm -png -r 60 <tmp>/slides.pdf <tmp>/page
+   ```
 
 ## Check a PDF
 

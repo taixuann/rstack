@@ -37,12 +37,49 @@ Before drafting any slide outline, establish with the user:
 3. **Final slide (Closing)**: **Conclusions / Summary & Next Steps** (2–4 concise `16 pt` bullets) — stays on screen during Q&A. Do not end on a bare `"Thank You"`, `"Thanks"`, or `"Questions?"` slide.
 4. **Optional post-closing slides (talks only)**: **References** (max 8 per slide) and labeled **Appendix** slides (`Appendix: ...`) placed after Conclusions.
 
+## Page types (project and supervisor decks)
+
+Opening and closing are fixed. The body is picked page by page from four types. A talk keeps the body order above and uses the same types.
+
+| Part | Pages |
+|---|---|
+| Opening | Title, Outline, Goal and objective (the goal, then an overview page) |
+| Body | Direction, Procedure, Analysis, Results |
+| Closing | Questions or next steps, then Appendix (tables) |
+
+| Type | Shows | Must be on the page |
+|---|---|---|
+| **Direction** | where the work goes, split by structure / properties / performance: overview, sample plan, calendar, proposed route | the question, what will be done, what will be measured |
+| **Procedure** | how the raw data is made | pre / main / post, settings at each step, environment, a star on each step that saves data |
+| **Analysis** | how raw data becomes the final information | the raw data in, processing steps, model or fit, the number with unit and error, what it is compared with |
+| **Results** | what was measured | the figure; in its caption the setup, environment and number of samples, with `not logged` for what was not |
+
+An **illustration** (structure or connection schematic) is support, not a type of its own: it sits on a page or panel next to what it explains, its parts labelled, and its caption says which step or point it supports. Draw every non-data figure with `scientific-illustration`; data plots come from `figures`.
+
+**Coverage.** Before building, fill this table in `outline.md` with the page of each cell, or `not yet`. It stays off the slides. An empty cell may stay empty, but on purpose.
+
+| | Direction | Procedure | Analysis | Results |
+|---|---|---|---|---|
+| Structure (with processing) | | | | |
+| Properties | | | | |
+| Performance | | | | |
+
+**Headings.** H1 is the part and topic (`Properties - On-Skin EIS`); pages on one topic share it. H2 says what this page shows (`Forearm measurement protocol`); on a results page it may be the main finding.
+
 ## Exhibit, Figure Caption, and Takeaway Band Rules
 
 1. **Figure zone**: `y = 1.52..5.44 in` (`h = 3.92 in`) with a takeaway band; without one it grows as far as the image can use it, up to `h = 4.64 in`, and the caption follows (to `y = 6.28 in` at most). An image wider than about 2.9:1 already fills the width: to make it bigger, redraw it taller (about 2.55:1). Trade-off: figure size differs between the two kinds of slide, so give compared figures the same kind.
 2. **Multi-panel figures (1, 2, or 3 side-by-side)**: NO floating blue headers above images; place **`A`, `B`, `C` (`24 pt` Regular `#000000`) at the top-left corner of each panel**.
-3. **Journal-style Figure Caption (BELOW figures, always center-aligned)**: **`Fig. N.` (`14 pt` Bold `#1B2430`) + `(A) ... (B) ...` (`14 pt` Regular `#1B2430`)**, centered (`y = 5.56 in`). Every image slide has `Fig.` / `Scheme` numbering and a descriptive caption/condition line.
-4. **Takeaway band below the caption**. `SUMMARY` and `KEY POINTS` are opt-in (add only when the user asks); a `QUESTION` band for a supervisor decision stays on its slide. Never delete an existing Question, Summary or Key points band from a deck unless the user names that slide or section. Style: **`QUESTION` / `SUMMARY` / `KEY POINTS` (`12 pt` Bold `#1F4E8C` UPPERCASE) + `16 pt` Regular `#1B2430` text** (`y = 6.16 in`).
+3. **Journal-style Figure Caption (BELOW figures, always center-aligned)**: **`Fig. N.` (`14 pt` Bold `#1B2430`) + `(A) ... (B) ...` (`14 pt` Regular `#1B2430`)**, centered (`y = 5.56 in`). Every image slide has `Fig.` / `Scheme` numbering and a descriptive caption/condition line. Wording: figures are captioned below and tables above, numbered in order of appearance. The first sentence says what the figure or table shows, not the conclusion; then `(A) ..., (B) ...` for panels; then the conditions needed to read it, with proposed values marked `proposed`; define uncommon abbreviations, so it can be read alone.
+4. **Takeaway band below the caption**, at most one per page:
+
+   | Band | Add it when | Default |
+   |---|---|---|
+   | `QUESTION` | the supervisor has to decide something about this page | add |
+   | `SUMMARY` | a results or analysis page, and the user asks | off |
+   | `KEY POINTS` | the audience must remember something the figure does not show, and the user asks | off |
+
+   Questions may also be collected on a closing page. Never delete an existing band unless the user names that slide or section. Style: **`QUESTION` / `SUMMARY` / `KEY POINTS` (`12 pt` Bold `#1F4E8C` UPPERCASE) + `16 pt` Regular `#1B2430` text** (`y = 6.16 in`).
 5. **No shadows & clean separators**: zero shadow effects on any shape, picture, or horizontal divider rule; use `" - "` (hyphen/dash) as separator. No middle dot `·` and no ellipsis (`…`, `...`) in any slide text, caption, footer or diagram label (`check_output.py` cannot read text inside pictures).
 6. **One exhibit or comparison per slide**: single centered figure (`figure-full`), 2–3 side-by-side panels (`figure-compare`), or figure left (~58%) + bullets right (~38%, `figure-text`).
 7. **Rebuild paper figures for screen legibility**: paper figures usually need larger axis labels and fewer panels for projection; export a fresh figure from `analysis/` rather than editing the image. Read figures in place by relative path (never copy them). Preserve unit casing (`mV/s`, `pH`, `V`).
@@ -91,6 +128,10 @@ Journal style, as in `venue-templates/references/output-requirements.md` (*Table
 
 Title it `Outline`, `Table of contents`, `Contents` or `Agenda`. It needs no `Fig.` or `Scheme` caption. Keep it clean and aligned, with no grey description text added beside the items and no highlighted row unless the user asks.
 
+## Plain, compact supervisor decks
+
+Say what is needed and ask the questions. The user's concept framework and internal terms stay in `outline.md` and the notes. Appendix slides are compact tables, not bullet lists.
+
 ## Footer & Attribution Rules
 
 - **Right corner (`12 pt` `#6B7280`)**: Shows the slide number (`n / total`) on every content slide (all slides except Slide 1 Title slide).
@@ -98,22 +139,11 @@ Title it `Outline`, `Table of contents`, `Contents` or `Agenda`. It needs no `Fi
 - **No internal paths on visible slides**: Do not display internal repo/file paths (`Source: data/raw/...`, `analysis/...`) on any visible slide. Keep internal provenance in YAML front-matter (`source:`) and speaker notes only.
 - **No internal labels or jargon on visible slides** (supervisor decks, reports and talks alike): no frame or question IDs (`Frame 0`, `F00`, `A1`-`A4`, `B1`-`B4`, `D1`-`D5`, `L1`-`L5`, `Uxx`), framework names (`PSPP`), `Pre-Post` tags or workflow terms. Write what an outside reader understands (`Project discussion`, `Structure / Properties / Performance`, the direction's plain name). The words stay the user's: flag a label and propose plain wording. IDs belong in YAML `source:`, speaker notes and internal markdown. `check_output.py` warns on the common IDs; a real scientific term (a Raman `D1` band) may stay.
 
-## Before handing a deck to a reader
+## Build, check and look
 
-1. `check_output.py <slides.pptx>` exits 0, and each `WARN` is fixed or is a real scientific term.
-2. Render the pages and look at every one:
-   ```bash
-   soffice=/Applications/LibreOffice.app/Contents/MacOS/soffice  # or soffice on PATH
-   "$soffice" --headless --convert-to pdf --outdir <tmp> <slides.pptx> && pdftoppm -png -r 60 <tmp>/slides.pdf <tmp>/page
-   ```
-3. On the pages: no overlap of text, wires or corners; no title baked into an image under its `A`/`B`/`C` letter; no heading badge or highlight the user did not ask for; diagrams follow `scientific-illustration`.
-4. Look at new or edited diagrams as PNG before placing them.
+Building, rendering and checking a deck belong to `venue-templates` (*Presentation project*). `check_output.py` passing is not enough: every page is looked at as PNG before the deck is handed over, with no overlap of text, wires or corners, no title baked into an image under its `A`/`B`/`C` letter, and no heading badge or highlight the user did not ask for.
 
-## Default build path & number integrity
-
-- **Quarto `slides.qmd` -> `.pptx`** is the default path using `venue-templates/assets/quarto-slides/` (`quarto render slides.qmd`, then `venue-templates/scripts/check_output.py <slides.pptx>`).
-- **Beamer** (`references/beamer_guide.md`, `assets/beamer_template_conference.tex`, `assets/beamer_template_seminar.tex`) is optional when a venue explicitly requires LaTeX PDF. Strip all sample text from templates; never leave or adapt it as content.
-- **Number integrity**: every number on a slide is in the report (or verified analysis output) and passes `number-check`. State limits beside the claim they qualify.
+**Number integrity**: every number on a slide is in the report (or verified analysis output) and passes `number-check`. State limits beside the claim they qualify.
 
 ## Which file answers what
 

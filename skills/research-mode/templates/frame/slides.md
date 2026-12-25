@@ -20,6 +20,16 @@ What the literature leaves open and what I do not yet understand. (fill)
 
 Two or three directions, not finished hypotheses, with what each needs. (fill)
 
+## Coverage (not a slide)
+
+Page of each cell, or "not yet" (`scientific-slides`, page types).
+
+| | Direction | Procedure | Analysis | Results |
+|---|---|---|---|---|
+| Structure (with processing) | | | | |
+| Properties | | | | |
+| Performance | | | | |
+
 ## 5. Questions for you
 
 Single source of truth for open questions to decide or confirm with the supervisor (`docs/rstack/tasks.md` keeps one pointer row only). When answered, archive the supervisor's reply in `docs/inputs/<date>_supervisor_<slug>.md` and update `frame.md`, `resources.md`, and affected understanding notes.

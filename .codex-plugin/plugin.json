@@ -1,6 +1,6 @@
 {
   "name": "rstack",
-  "version": "0.51.0",
+  "version": "0.52.0",
   "description": "Research counterpart to pstack: research-mode with 23 playbooks, 27 principles, one agent (critic, six modes), using-rstack, setup-research, frame-mode, literature-review, learn-mode, wiki-mode, playbook-control, plus 28 bundled domain skills.",
   "author": {
     "name": "taixuann"
