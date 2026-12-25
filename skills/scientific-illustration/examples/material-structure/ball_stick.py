@@ -19,8 +19,9 @@ SHOWN = {"dopamine": ("dopamine", "Dopamine"), "polyimide-unit": ("polyimide-pmd
 
 def capped(name):
     mol = Chem.RWMol(checked(name))
-    for i in sorted((a.GetIdx() for a in mol.GetAtoms() if not a.GetAtomicNum()), reverse=True):
-        mol.RemoveAtom(i)
+    for atom in mol.GetAtoms():
+        if not atom.GetAtomicNum():
+            atom.SetAtomicNum(1)  # the chain end becomes the capping H
     Chem.SanitizeMol(mol)
     return mol
 

@@ -23,7 +23,7 @@ Keep a **minimum 2.5–3.5 mm outer margin** on all four sides so no text or str
 
 | Mode | Projection | Parameters | Best For |
 |---|---|---|---|
-| `ortho-front` | Orthographic (`-Y` → `+Y`) | `ortho_scale` fitted to scene width | 2D atomic cross-sections, planar multilayers, horizontal process strips (Milano Fig. 6a–c) |
+| `ortho-front` | Orthographic (`-Y` → `+Y`) | `ortho_scale` fitted to scene width | 2D atomic cross-sections, planar multilayers, horizontal process strips |
 | `ortho-top` | Orthographic (`+Z` → `-Z`) | `ortho_scale` fitted to scene width | Planar layouts, top-down crossbar/electrode views |
 | `ortho-iso` | Orthographic 2.5D isometric | Elevation `28°–35°`, azimuth `35°–45°` | **Default for 3D devices**: 1T1R cells, exploded stacks, 2D-material FETs (Hong Fig. 1c, Wang Fig. 1C) |
 | `persp-34` | Perspective telephoto | `lens = 58–85 mm`, elevation `26°–34°` | Hero bio-tissue / curved mesh / volumetric CNN views |
