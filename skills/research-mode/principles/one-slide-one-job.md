@@ -19,4 +19,4 @@ Every slide earns its place by advancing one clear step of the argument with zer
 
 - `Gabberflast/academic-pptx-skill` (`https://github.com/Gabberflast/academic-pptx-skill`)
 - `rkdud007/academic-slides` (`https://github.com/rkdud007/academic-slides`)
-- `rstack` visual standard (`skills/venue-templates/references/output-requirements.md`)
+- `rstack` visual standard (`skills/scientific-slides/SKILL.md`)
