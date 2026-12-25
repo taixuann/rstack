@@ -18,7 +18,7 @@ Specific principles: `principle-the-user-writes-the-prose`, `principle-report-be
 
 Source: the **Route decisions** table in the frame's `frame.md`, section C.
 
-- What is **actively being proposed** gets its own slide with H1 `Proposed`, before the appendix. If it has a step order, show it as a procedure diagram (see *Protocol diagrams* below for the style; a gated order shows its gates and "pass" arrows).
+- What is **actively being proposed** gets its own slide with H1 `Proposed`, before the appendix. If it has a step order, show it as a procedure logic diagram (`scientific-illustration`; a gated order shows its gates and "pass" arrows).
 - The **full list** goes on one appendix slide as a journal table (`Route | Decision | Starts when`), with `do` and `idea` explained in the caption, in plain words: no `F` IDs, levels or framework terms.
 
 ## Workflow: outline-first
@@ -46,25 +46,13 @@ Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**)
    Fix any reported failure. Then render every page to PNG and look at it (commands: `scientific-slides`, *Before handing a deck to a reader*). Fix what you see, render again, and only then report.
 5. **Log.** Append a `decision-frames/log.md` entry noting the rendered deck and open items, and run `frames.py build <project>`.
 
-## Protocol diagrams
+## Figures on slides
 
-Default layout for a characterization or fabrication procedure slide, unless the user asks for another. Start from `assets/procedure_diagram.py`: copy it next to the figures and edit `SPEC`.
-
-- **Gate first:** a safety or approval condition (people, hazards) stands before step 1.
-- **Part A**, dashed gray container: reference or baseline, run once per session (mount, measure, verify).
-- **Part B**, dashed blue container: the sample loop, repeated per sample or replicate (mount, measure, compute or log, next), with a loop-back arrow. Steps are numbered through both parts.
-- **Dashed arrow from A to B** naming the quantity compared, with its unit.
-- **Legend** along the bottom, one colour per meaning everywhere in the deck: blue mount or attach, green measure, amber compute or next.
-- **`ENVIRONMENT`**, borderless, top right. Say what was not logged (for example temperature and humidity).
-- **Setup under each node**, borderless: representative settings such as force and measure, sweep range and step, compliance, NPLC, AC amplitude, frequency range. No boxed footer strip; the loop arrow stays clear of the text.
+Name the type, then draw it with `scientific-illustration` (*Figure types*). A characterization or fabrication procedure slide is a **procedure logic diagram** unless the user asks for another. The type's rules live in that skill, not here.
 
 **Procedure slide or results slide:** a procedure slide shows representative settings, labelled as such. A results slide reports the settings and environment actually logged, and says `not logged` where they were not.
 
-**Illustrations** (`scientific-illustration`) are of two kinds: one component or an exploded stack, or several components wired or connected together (its wiring rules apply).
-
-**Other diagrams:** the bundled `diagram-design` (MIT, `../../research-mode/vendor/diagram-design/SKILL.md`). One rstack override: no accent or highlight unless the user says what to highlight.
-
-Every value in a box comes from the frame's `procedure/`; a missing one is `TODO: unknown`. The symbol and label rules of `scientific-slides` apply inside the picture, where `check_output.py` cannot read them: look at the PNG.
+The symbol and label rules of `scientific-slides` apply inside the picture, where `check_output.py` cannot read them: look at the PNG.
 
 ## Reply
 

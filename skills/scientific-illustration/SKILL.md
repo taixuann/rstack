@@ -1,6 +1,6 @@
 ---
 name: scientific-illustration
-description: "Creates publication-grade conceptual scientific illustrations and schematics (NOT data plots) using a config-driven, 3-style pipeline (`clay` Soft Matte 3D, `cad-line` Hybrid 3D + Freestyle Edge Lines, `flat-vector` Axonometric SVG) backed by a single `materials.yaml` library, constraint-snapped `BoxBounds` components, flexible 2D/2.5D/3D camera modes, landmark-pinned orthogonal annotations, and an interactive `docs/illustrations/<slug>/` viewer wired conditionally into the rstack dashboard. Exports SVG, vector PDF, and 300/600 DPI PNG + grayscale QA proof."
+description: "Creates publication-grade conceptual scientific illustrations, schematics and procedure logic diagrams (NOT data plots) using a config-driven, 3-style pipeline (`clay` Soft Matte 3D, `cad-line` Hybrid 3D + Freestyle Edge Lines, `flat-vector` Axonometric SVG) backed by a single `materials.yaml` library, constraint-snapped `BoxBounds` components, flexible 2D/2.5D/3D camera modes, landmark-pinned orthogonal annotations, and an interactive `docs/illustrations/<slug>/` viewer wired conditionally into the rstack dashboard. Exports SVG, vector PDF, and 300/600 DPI PNG + grayscale QA proof."
 summary: "Config-driven multi-style scientific illustrations: clay 3D, cad-line 3D+edges, and flat-vector SVG with interactive viewer."
 category: core
 role: workflow
@@ -15,6 +15,18 @@ metadata:
 # Scientific Illustration
 
 Conceptual figures and mechanism schematics explain **how a system is built or works** — never measured data plots (use `figures` for measured data). Every illustration lives in its own config-driven folder (`docs/illustrations/<slug>/`), builds from **constraint-snapped reusable components**, reads materials from one catalog (`scripts/materials.yaml`), and exports **`.svg`**, **vector `.pdf`**, **300/600 DPI `.png`**, and a **grayscale QA proof** across up to **3 switchable styles**.
+
+## Figure types
+
+Pick the type from the question the figure answers, then follow its rules. Callers (slides, reports, papers) only name the type.
+
+| Type | Answers | Rules |
+|---|---|---|
+| Structure schematic | what is it? (stack, geometry, one component or an exploded view) | the sections below |
+| Connection schematic | what connects to what? (boards, instruments, leads) | *Wiring Schematics* below |
+| Procedure logic diagram | what is done, in what order? | `references/procedure-logic.md` |
+
+The styles, camera modes and project folder below apply to the two schematic types.
 
 ## 3 Switchable Styles (Set in `illustration.yaml`)
 
