@@ -1,5 +1,6 @@
 # Minimalist: warm near-black ink, grey second line, hairline dividers, no colour accent.
 extends: default
+description: Minimalist - warm near-black, grey second line, hairline dividers, no colour accent.
 colors: {title: "37352F", body: "37352F", accent: "787774", muted: "9B9A97"}
 title_page:
   kicker: {bold: false}

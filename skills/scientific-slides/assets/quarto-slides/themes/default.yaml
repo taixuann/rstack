@@ -1,5 +1,6 @@
 # Every size, colour and position of a deck. Inches and points. The background is always white.
 # A theme lists only what differs from this file, after `extends: default`.
+description: Navy accent, dark rules.
 canvas: {width: 13.333333, height: 7.5, margin: 0.89, content_width: 11.55}
 font: Arial
 allowed_fonts: [Arial, Helvetica]

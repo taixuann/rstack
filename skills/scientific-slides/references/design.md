@@ -1,15 +1,6 @@
 # Design
 
-`postprocess.py` sets all of this; change the look there, not by hand in the `.pptx`.
-
-## Themes
-
-Every size, colour and position lives in a theme file, `assets/quarto-slides/themes/<name>.yaml`; no number is repeated here or in a script. Pick one with `slide-theme: <name>` in `slides.qmd`. `default` holds every setting; another theme writes `extends: default` and only what differs. A misspelt setting stops the build. The background is always white. To change the look of one deck, edit its copied `themes/`.
-
-| Theme | Look |
-|---|---|
-| `default` | navy accent, dark rules |
-| `minimal` | minimal: warm near-black, grey second line, hairline rules, no colour accent |
+The rules every theme follows. Sizes, colours and positions are not here: `themes.md`.
 
 ## Layout rules
 
