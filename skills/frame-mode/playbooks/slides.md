@@ -33,9 +33,9 @@ Do **not** build a `.pptx` deck until the user explicitly asks to render slides.
 Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**) with these frame-mode bindings:
 
 1. **Confirm the deck before building.** Do the `scientific-slides` pre-build questions and fill its coverage table in `outline.md`.
-2. **Copy `quarto-slides`.** Copy `skills/scientific-slides/assets/quarto-slides/` into the active frame's `slides/` folder (`decision-frames/slides/` or `decision-frames/FXX-<name>/slides/`) alongside `outline.md` — do not overwrite `outline.md`.
+2. **Make the deck.** `scientific-slides`' `deck.py new` into the active frame's `slides/` folder (`decision-frames/slides/` or `decision-frames/FXX-<name>/slides/`); it does not overwrite `outline.md`. An existing deck gets `deck.py update`.
 3. **Populate `slides.qmd` from `outline.md` and existing results.** Every title and line of text is the user's (`principle-the-user-writes-the-prose`). Read figures in place from `analysis/` (or `results/` links) by relative path — never copy them. Pull conditions and deviations from the frame's `procedure/` and `log.md`; mark missing details `TODO: unknown`. For a formal external talk (conference, seminar, defense), switch to **Mode 2: talk** in `skills/research-mode/playbooks/presentation.md`.
-4. **Render and verify.** Run `quarto render slides.qmd`, run `number-check` when measured numbers are cited, and run:
+4. **Build and verify.** Run `deck.py build <dir>` (render and check together; see the `scientific-slides` build reference), run `number-check` when measured numbers are cited, and run:
    ```bash
    python3 <rstack>/skills/scientific-slides/scripts/check_slides.py _output/slides.pptx
    ```

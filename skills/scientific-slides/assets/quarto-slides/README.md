@@ -1,6 +1,6 @@
 # quarto-slides
 
-A Quarto presentation built to `.pptx`. Copy this folder into the deck's folder, then run `quarto render slides.qmd`. Sizes, colours and positions come from `themes/` (`slide-theme:` in the YAML); page rules are in `../../SKILL.md`.
+A Quarto presentation built to `.pptx`. Make a deck with `scripts/deck.py new <dir>` and build it with `deck.py build <dir>`; do not copy this folder by hand. Sizes, colours and positions come from `themes/` (`slide-theme:` in the YAML); page rules are in `../../SKILL.md`.
 
 - `slides.qmd` is the content:
   - Slide 1: Title slide (`kicker:`, `title:`, `subtitle:`, `date:` in YAML front-matter).
@@ -10,6 +10,6 @@ A Quarto presentation built to `.pptx`. Copy this folder into the deck's folder,
   - End on a Conclusions / Summary slide (never a bare `"Thank You"` slide).
 - `postprocess.py` lays out the pages from the theme; `theme.py` loads it. Layouts: `title`, `figure-full`, `figure-compare`, `figure-text`, `text-only`.
 - Figures are read in place from `analysis/` by relative path. Do not copy them.
-- Verify the rendered deck with `python3 <rstack>/skills/scientific-slides/scripts/check_slides.py _output/slides.pptx`.
+- Every render runs `check_slides.py`; a `FAIL` fails it.
 
 Page rules: `../../SKILL.md`.

@@ -1,13 +1,16 @@
 # Build, check and look
 
-1. Copy `../assets/quarto-slides/` into the deck's folder, never over an existing `outline.md`: `docs/reports/<question>/presentation/<date>_<slug>/` for a report deck, `docs/writing/<piece>/slides/<YYYY-MM-DD>/` for a manuscript talk, `decision-frames/slides/` in a frame project. Drawn figures go in that folder's `illustration/<figure>/`.
-2. Fill `slides.qmd` (its `README.md` explains the directives; `slide-theme:` picks the look), then `quarto render slides.qmd`.
-3. `python3 ../scripts/check_slides.py _output/slides.pptx` exits 0; each `WARN` is fixed or is a real scientific term.
-4. Look at every page. A passing check is not enough: no overlap of text, wires or corners, no title baked into an image under its panel letter, no badge or highlight nobody asked for.
-   ```bash
-   soffice=/Applications/LibreOffice.app/Contents/MacOS/soffice  # or soffice on PATH
-   "$soffice" --headless --convert-to pdf --outdir <tmp> <slides.pptx> && pdftoppm -png -r 60 <tmp>/slides.pdf <tmp>/page
-   ```
+Every deck is made and built with `../scripts/deck.py`. **Never hand over a deck that was not built this way: the check is part of the render.**
+
+| Step | Command |
+|---|---|
+| New deck | `python3 ../scripts/deck.py new <dir>` |
+| Old deck, new layout and checker (`slides.qmd` untouched, old files kept in `.old/`) | `python3 ../scripts/deck.py update <dir>` |
+| After every edit | `python3 ../scripts/deck.py build <dir>` |
+
+`<dir>` is `docs/reports/<question>/presentation/<date>_<slug>/` for a report deck, `docs/writing/<piece>/slides/<YYYY-MM-DD>/` for a manuscript talk, `decision-frames/slides/` in a frame project. Drawn figures go in its `illustration/<figure>/`; `slides.qmd` directives are explained in its `README.md`.
+
+`build` renders, runs the check, and writes page images to `_output/pages/`. Fix every `FAIL`; each `WARN` is fixed or is a real scientific term. Then look at every page: a passing check is not enough (no overlap of text, wires or corners, no title baked into an image under its panel letter, no badge or highlight nobody asked for).
 
 ## Layouts `postprocess.py` detects
 

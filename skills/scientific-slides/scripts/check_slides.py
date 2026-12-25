@@ -2,7 +2,7 @@
 """Check a built deck (.pptx) against its theme and the page rules.
 Exit 1 on any failure; each failure names what to change.
 
-  check_slides.py <file.pptx>
+  check_slides.py [file.pptx]
 
 Sizes and positions are read from the deck's theme (its themes/ folder, else the template's)."""
 import argparse
@@ -10,7 +10,8 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "assets" / "quarto-slides"))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "assets" / "quarto-slides")]  # beside theme.py in a deck
 from theme import front_matter, load_theme  # noqa: E402
 
 # a warning, not a failure: some are real science (Raman D1 band, vitamin B1)
@@ -236,7 +237,7 @@ def check_pptx(path, theme):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("file")
+    ap.add_argument("file", nargs="?", default="_output/slides.pptx")  # no argument: Quarto post-render
     f = Path(ap.parse_args().file).resolve()
     deck = f.parent.parent if f.parent.name == "_output" else f.parent
     meta = front_matter(deck / "slides.qmd")
