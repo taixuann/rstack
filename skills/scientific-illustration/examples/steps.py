@@ -4,7 +4,8 @@ Rules built into the layout:
 - every step is anchored on the centre of its base object; all centres of a row share one axis;
 - the arrows run on that axis, with the same length and the same gap on both sides;
 - an object is labelled in the step where it first appears;
-- step titles are bold, "1. Bare pad".
+- step titles are bold, "1. Bare pad";
+- the last step shows the finished result, Step(..., finished=True).
 """
 import sys
 from pathlib import Path
@@ -30,7 +31,8 @@ def iso(x, y, z):
 class Step:
     """One panel, drawn around its base centre at (0, 0) and placed afterwards."""
 
-    def __init__(self, title):
+    def __init__(self, title, finished=False):
+        self.finished = finished
         self.title, self.shapes, self.labels, self.xs = title, [], [], []
         self.ox, self.oy = iso(*BASE_CENTRE)
 
@@ -82,6 +84,7 @@ class Step:
 
 def render(rows, name, out=None, extra=lambda steps, centres, dy: [], cfg=None):
     """rows: lists of Steps, read left to right then top to bottom. Writes <out>/<name>.svg and .png."""
+    assert rows[-1][-1].finished, "end with the finished result: the last step, all parts in place, Step(..., finished=True)"
     body, width = [], 0
     for r, steps in enumerate(rows):
         left, centres, edges = MARGIN, [], []

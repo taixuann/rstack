@@ -17,6 +17,7 @@ steps:
     labels:
       - {at: [0, 118, 2], name: "Alligator clip", side: below}
   - title: "4. One clip per pad"
+    finished: true
     pads: [-58, 0, 58]
     tape: true
     clips: [red, black, blue]
