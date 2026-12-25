@@ -7,7 +7,7 @@ Use these to set style files (reference.docx, preamble.tex, CSL). Do not take va
 |---|---|
 | [nature.md](nature.md) | Nature, Nature Communications, Nature Materials, Nature Nanotechnology, Nature Electronics, Scientific Reports |
 | [../article-types.md](../article-types.md) | Which article types these specs cover (Article, Communication, Letter) and the families they map to |
-| [../output-requirements.md](../output-requirements.md) | What a built docx, pdf and pptx must satisfy; `scripts/check_output.py` checks it |
+| [../output-requirements.md](../output-requirements.md) | What a built docx and pdf must satisfy; `scripts/check_output.py` checks it |
 | [acs.md](acs.md) | JACS, ACS Nano, ACS Applied Materials & Interfaces, Nano Letters, Chemistry of Materials, ACS Applied Electronic Materials, Langmuir |
 
 Each file: publisher-wide rules, then journal differences, then one side-by-side table.

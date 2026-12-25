@@ -63,23 +63,14 @@ assets/quarto-paper/            copy into docs/writing/<piece>/
 3. Numbers: figures, schemes, tables, equations and sections are numbered by `style/labels.lua` (`{#fig:x}`, `@fig:x`, `@fig:x [B]`). The SI prefix "S" is set in `si/_metadata.yml` (`numbering: prefix`). Never type "Figure 1".
 4. Citations: `[@key]`. Set `csl:` per document: `american-chemical-society.csl` (superscript, titles, DOI; matches a JACS proof) or `nature.csl`, for the manuscript and the SI alike. `nature-brackets.csl` if a journal wants [1]. Add `shortjournal` (CASSI) to each `.bib` entry.
 5. Figures: describe each in `media/figures.yml` with its panels. Every panel names its source: `analysis` (promoted artifact under `analysis/`), `design` (under `figures/design/`, all authored artwork, SVG preferred) or `external` (with `origin`). `compose_panels.py` builds `media/_composed/<name>.png` (plus `.svg` and a vector `.pdf` when a panel is SVG; PDF output uses the `.pdf`) with panel letters (case, bold, font per publisher) and records source hashes in `media/sources.lock.yaml`; a changed source is reported until you `--accept` it.
-6. `quarto render` writes `_output/publication/<doc>/<doc>.docx` and `_output/slides/<date>/slides.pptx`; add `--to pdf` for PDF. The docx is the reference look. Open it in Word to check.
+6. `quarto render` writes `_output/publication/<doc>/<doc>.docx`; add `--to pdf` for PDF. The docx is the reference look. Open it in Word to check.
 7. Git: one repository at the project root; `_output/`, `media/_composed/` and large binaries are not tracked. At a submission run `python3 scripts/freeze.py <round>`: it needs a clean tree and unchanged figure sources, builds, copies to `publication/submitted/<round>/`, hashes, commits and tags `<piece>/<round>`. It never pushes.
 
 Citation and numbering rules per publisher: `references/specs/citations.md`. Page, margin, alignment, table and figure-size requirements for the built docx and pdf: `references/output-requirements.md`; check a build with `scripts/check_output.py <file> --publisher acs|nature [--widths 9,14]`. Figure size is never typed in a qmd: `width:` in `media/figures.yml` sets it by panel count.
 
-## Presentation project
+## Slides
 
-Slides are the second style kind. Copy `assets/quarto-slides/` to `docs/reports/<question>/presentation/<date>_<slug>/` (read its `README.md`), fill `slides.qmd`, `quarto render slides.qmd`. Text and figures live in the qmd; the look lives in `postprocess.py`. Requirements: `references/output-requirements.md`. Page types, headings, bands and captions are `scientific-slides`' rules.
-
-1. Copy the template into the deck's folder; never over an existing `outline.md`. Drawn figures go in that folder's `illustration/<figure>/` (`scientific-illustration`); data plots are read in place from `analysis/`.
-2. `quarto render slides.qmd` (Beamer is optional, only when a venue requires LaTeX PDF: templates in `scientific-slides`).
-3. `python3 scripts/check_output.py _output/slides.pptx` exits 0; each `WARN` is fixed or is a real scientific term.
-4. Look at every page:
-   ```bash
-   soffice=/Applications/LibreOffice.app/Contents/MacOS/soffice  # or soffice on PATH
-   "$soffice" --headless --convert-to pdf --outdir <tmp> <slides.pptx> && pdftoppm -png -r 60 <tmp>/slides.pdf <tmp>/page
-   ```
+Not here: `scientific-slides` holds the slide template, rules and checker. A manuscript's talk is built from its template into `docs/writing/<piece>/slides/<YYYY-MM-DD>/`.
 
 ## Check a PDF
 

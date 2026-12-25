@@ -25,7 +25,7 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 | Direction | `frame.md` section C | what is understood and found | the user's hypotheses, rivals and "wrong if" |
 | Test (F01, F02, …) | **experimental-design**, then `experiment-log` | one hypothesis and the resources | design, as-run log |
 | Analyse | `raw-intake`, `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | checked figures and values, qualitative or quantitative |
-| Report | `playbooks/slides.md` (reuses `presentation`, `scientific-slides`, `venue-templates`) | `outline.md`, understanding, literature, results | outline (default); `.pptx` only when asked |
+| Report | `playbooks/slides.md` (reuses `presentation`, `scientific-slides`) | `outline.md`, understanding, literature, results | outline (default); `.pptx` only when asked |
 | Decide | `frame.md`, `log.md` | results and supervisor comments | the decision that opens the next frame |
 
 Understanding and literature come back in every frame. Read a research-mode playbook at `../research-mode/playbooks/<name>.md`; its phase gates do not apply here, its data, approval and integrity rules do.

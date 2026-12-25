@@ -10,6 +10,6 @@ A Quarto presentation built to `.pptx` on a 16:9 widescreen canvas (`13.333 in x
   - End on a Conclusions / Summary slide (never a bare `"Thank You"` slide).
 - `postprocess.py` applies the exact `Pt()` typography and layout geometry for all 5 archetypes (`title`, `figure-compare`, `figure-full`, `figure-text`, `text-only`).
 - Figures are read in place from `analysis/` by relative path. Do not copy them.
-- Verify the rendered deck with `python3 <rstack>/skills/venue-templates/scripts/check_output.py _output/slides.pptx`.
+- Verify the rendered deck with `python3 <rstack>/skills/scientific-slides/scripts/check_slides.py _output/slides.pptx`.
 
-This is the presentation style. The writing style (manuscript, SI) is `../quarto-paper/`.
+Page rules: `../../SKILL.md`.
