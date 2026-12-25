@@ -8,11 +8,7 @@ Specific principles: `principle-the-user-writes-the-prose`, `principle-report-be
 
 ## Deck rules
 
-- **Bands.** `Summary:` and `Key points:` are opt-in: add one only when the user asks. A `Question:` band that puts a decision to the supervisor stays on the slide it concerns (the questions may also be collected on a final decisions slide). Never delete an existing Question, Summary or Key points band from a deck unless the user names that slide or section.
-- **Supervisor decks stay compact:** say what is needed and ask the questions. The user's concept framework and internal terms stay in `outline.md` and the notes, not on slides.
-- **Appendix slides are compact tables,** not bullet walls.
-- **Tables are journal tables** (`venue-templates/references/output-requirements.md`, *Tables*): horizontal rules only (under the header, between row groups, at the bottom), no fills; bold header and group names shown once; numbers right-aligned, units in the header; full width; `Table: ...` in the notes puts the `Table N.` caption above.
-- **Look before reporting.** `check_output.py` passing is not enough: render the pages to PNG and look at every one.
+All slide rules (page types, coverage table, headings, bands, captions, tables, plain wording) are in `scientific-slides`; building and checking are in `venue-templates` (*Presentation project*). This playbook adds only what frame projects need.
 
 ## Possible work on slides
 
@@ -36,23 +32,19 @@ Do **not** build a `.pptx` deck until the user explicitly asks to render slides.
 
 Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**) with these frame-mode bindings:
 
-1. **Confirm deck rules before building.** Follow `scientific-slides`: pre-build discovery (Audience, One Key Takeaway, Narrative Spine), ghost-deck test on the H1 + H2 sequence, Opening (Slide 1 Title) + Body (`24 pt` H1 / `16 pt` H2, figure zone `h = 3.92 in`, up to `4.64 in` without a band, `A`/`B`/`C` letters, centered `14 pt` `Fig. N.` captions, zero shadows, `" - "` instead of `·`, no ellipsis or `$...$`, ~40-word / 4–5 bullet cap) + Closing (**Summary / Next Steps & Questions for you**, never a bare `"Thank You"` slide), `n / total` right footer, `Ref:`-only left footer. Keep internal paths (`data/raw/`, `analysis/`) in YAML `source:` and speaker notes only.
+1. **Confirm the deck before building.** Do the `scientific-slides` pre-build questions and fill its coverage table in `outline.md`.
 2. **Copy `quarto-slides`.** Copy `skills/venue-templates/assets/quarto-slides/` into the active frame's `slides/` folder (`decision-frames/slides/` or `decision-frames/FXX-<name>/slides/`) alongside `outline.md` — do not overwrite `outline.md`.
 3. **Populate `slides.qmd` from `outline.md` and existing results.** Every title and line of text is the user's (`principle-the-user-writes-the-prose`). Read figures in place from `analysis/` (or `results/` links) by relative path — never copy them. Pull conditions and deviations from the frame's `procedure/` and `log.md`; mark missing details `TODO: unknown`. For a formal external talk (conference, seminar, defense), switch to **Mode 2: talk** in `skills/research-mode/playbooks/presentation.md`.
 4. **Render and verify.** Run `quarto render slides.qmd`, run `number-check` when measured numbers are cited, and run:
    ```bash
    python3 <rstack>/skills/venue-templates/scripts/check_output.py _output/slides.pptx
    ```
-   Fix any reported failure. Then render every page to PNG and look at it (commands: `scientific-slides`, *Before handing a deck to a reader*). Fix what you see, render again, and only then report.
+   Fix any reported failure. Then render every page to PNG and look at it (commands: `venue-templates`, *Presentation project*). Fix what you see, render again, and only then report.
 5. **Log.** Append a `decision-frames/log.md` entry noting the rendered deck and open items, and run `frames.py build <project>`.
 
 ## Figures on slides
 
-Name the type, then draw it with `scientific-illustration` (*Figure types*). A characterization or fabrication procedure slide is a **procedure logic diagram** unless the user asks for another. The type's rules live in that skill, not here.
-
-**Procedure slide or results slide:** a procedure slide shows representative settings, labelled as such. A results slide reports the settings and environment actually logged, and says `not logged` where they were not.
-
-The symbol and label rules of `scientific-slides` apply inside the picture, where `check_output.py` cannot read them: look at the PNG.
+Name the type and draw it with `scientific-illustration` (*Figure types*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
 
 ## Reply
 

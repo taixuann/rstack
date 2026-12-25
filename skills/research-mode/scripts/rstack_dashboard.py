@@ -208,12 +208,13 @@ def _read_figures(project: Path, out_dir: Path, prov_map: dict[str, str]) -> lis
 
 
 def _read_illustrations(project: Path, out_dir: Path) -> list[dict]:
-    """Scan docs/illustrations/<slug>/ for multi-style scientific illustrations (returns [] when absent)."""
-    idir = project / "docs/illustrations"
-    if not idir.is_dir():
-        return []
+    """Figure folders with illustration.yaml: docs/illustrations/<slug>/ or any <destination>/illustration/<slug>/."""
+    found = set((project / "docs/illustrations").glob("*/illustration.yaml"))
+    for root in ("docs", "decision-frames"):
+        found.update((project / root).glob("**/illustration/*/illustration.yaml"))
     items = []
-    for d in sorted(p for p in idir.iterdir() if p.is_dir() and not p.name.startswith(".")):
+    seen = set()
+    for d in sorted(c.parent for c in found if not c.parent.name.startswith(".")):
         cfg_file = d / "illustration.yaml"
         if not cfg_file.is_file():
             continue
@@ -238,8 +239,11 @@ def _read_illustrations(project: Path, out_dir: Path) -> list[dict]:
                     })
         default_style = cfg.get("default_style") or (styles[0]["id"] if styles else "")
         thumb = next((s["png"] for s in styles if s["id"] == default_style), styles[0]["png"] if styles else "")
+        # two destinations may use one figure name; the id must stay unique
+        ident = slug if slug not in seen else f"{d.parent.parent.name}-{slug}"
+        seen.add(ident)
         items.append({
-            "slug": slug,
+            "slug": ident,
             "title": cfg.get("title") or slug.replace("-", " ").title(),
             "caption": cfg.get("caption", ""),
             "camera": (cfg.get("camera") or {}).get("mode", "ortho-iso"),

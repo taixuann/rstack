@@ -2983,7 +2983,7 @@ async function vRaw(){ const rel = route.id, name = rel.split("/").pop(), rf = r
 function vView(){ return bar(["Overview","home:"],"View") + `<iframe class="view" src="${esc(route.id)}" title="Embedded view"></iframe>`; }
 function vIllustrations(){
   const items = D.illustrations || [];
-  if(!items.length) return bar(["Overview","home:"],"Illustrations") + `<div class="page">${callout("info","No illustrations found under docs/illustrations/.")}</div>`;
+  if(!items.length) return bar(["Overview","home:"],"Illustrations") + `<div class="page">${callout("info","No illustrations found under docs/ or decision-frames/.")}</div>`;
   const cards = items.map(it => `<button type="button" class="dcard" style="flex-direction:column;align-items:stretch;text-align:left;gap:8px" data-go="illustration:${esc(it.slug)}">${it.thumb?`<img src="${esc(it.thumb)}" alt="${esc(it.title)}" style="width:100%;height:150px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--line)">`:""}<div class="dtxt"><b>${esc(it.title)}</b><span class="meta">${esc(it.preset)} · ${esc(it.camera)} · ${it.styles.map(s=>s.id).join(" / ")}</span></div></button>`).join("");
   return bar(["Overview","home:"],"Illustrations") + `<div class="page">${head("layers","Illustrations",prop("hash","Count",items.length)+prop("path","Folder",'<span class="mono">docs/illustrations/</span>'))}<div class="dgrid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${cards}</div></div>`;
 }
