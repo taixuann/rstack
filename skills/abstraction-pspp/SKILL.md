@@ -17,6 +17,22 @@ Ask; do not answer. The user thinks and writes the directions, hypotheses and ri
 
 Test: if changing it asks a new question about the material, it is processing. The same act can be either: plasma is processing when you vary it, procedure when it is a routine clean.
 
+## Two kinds of tuning
+
+| | Processing tuning | Characterization tuning |
+|---|---|---|
+| What changes | thickness, material or stack, pre or post step | technique, measurement settings, analysis model |
+| What you get | a new sample | different information on the same sample |
+| Tracked in | the sample list (`decision-frames/samples.md` in Frame 0; `docs/reports/samples.yaml` from the report phase) | the characterization questions (B1 structure, B2 properties, B3 performance) |
+
+## Characterization table
+
+One per characterization question:
+
+`Technique | Target info | Raw -> Processing | Analysis / Model | Verification | Comparison (Int / Ext) | Time | Cost | Priority`
+
+`Time` and `Cost` are relative (`low`, `med`, `high`); exact hours and fees stay `TODO: unknown` until confirmed. Priority by default: low time and cost is P1 (every sample), medium is P2 (samples that pass P1), high is P3 (representative samples and mechanism checks). If the question depends on a costlier technique, rank it higher and write why.
+
 ## Concepts
 
 | Component | Meaning |

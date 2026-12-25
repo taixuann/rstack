@@ -48,9 +48,10 @@ def split_questions(text):
     notes = {}
     for line in text.splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) == 4 and re.fullmatch(r"U\d+", cells[0]):
+        if len(cells) == 4 and re.fullmatch(r"[ABU]\d+", cells[0]):
             qid, layer, pspp, question = cells
-            name = f"U{int(qid[1:]):02d}-{layer.split()[0]}-{pspp.lower()}.md"
+            slug = re.sub(r"[^a-z0-9]+", "-", pspp.lower()).strip("-") or "topic"
+            name = f"{qid[0]}{int(qid[1:]):02d}-{layer.split()[0]}-{slug}.md"
             notes[name] = (f"---\nid: {qid}\nlayer: {layer}\npspp: {pspp}\n---\n"
                            f"# {qid}. {question}\n\n## I can explain\n\n## Open\n\n## Notes\n")
     return notes
@@ -153,6 +154,21 @@ def selftest():
         proj = Path(tmp) / "f"
         made, _ = init(proj, "Demo", frames=True)
         assert "decision-frames/frame.md" in made and (proj / "dashboard/views/decision-frames.html").is_file(), made
+        qfiles = sorted(p.name for p in (proj / "docs/understanding/questions").glob("*.md"))
+        assert qfiles == [
+            "A01-L2-processing.md",
+            "A02-L2-structure-properties.md",
+            "A03-L2-mechanism.md",
+            "A04-L2-performance.md",
+            "B01-L2-structure.md",
+            "B02-L2-properties.md",
+            "B03-L2-performance.md",
+            "B04-L2-hypotheses.md",
+        ], qfiles
+        ur = (proj / "docs/understanding/README.md").read_text()
+        assert "## Environment (defined upfront)" in ur and "[A1](questions/A01-L2-processing.md)" in ur and "[B4](questions/B04-L2-hypotheses.md)" in ur, ur
+        legacy = split_questions("| U1 | L1 material | Basics | Why? |\n")
+        assert list(legacy) == ["U01-L1-basics.md"], legacy
         r = (proj / "README.md").read_text()
         assert "Stage 1 of 5" in r and "## Aim" in r, r
     print("selftest ok")

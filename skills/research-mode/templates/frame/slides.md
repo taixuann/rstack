@@ -1,6 +1,8 @@
 # Frame 0 slides for the supervisor
 
-About five slides. Fill every "(fill)", then make the deck from this outline.
+About five slides. Fill every "(fill)", then make the deck from this outline *(outline only by default — do not build `.pptx` until the user asks; populate while working through `docs/understanding/` and literature review)*.
+
+*Deck rules: compact, plain words; say what is needed and ask. Keep your framework and internal terms in this outline, not on the slides. No Summary / Key points band unless you ask; a Question band for a supervisor decision stays on its slide; existing bands are not deleted unless you name the slide. Appendix: compact journal-style tables (horizontal rules only, `Table:` caption), not bullet lists. Look at the rendered pages before calling the deck done. Work you are actively proposing: its own `Proposed` slide before the appendix; all routes (`frame.md` section C, Route decisions): one appendix table.*
 
 ## 1. Goal
 
@@ -20,4 +22,6 @@ Two or three directions, not finished hypotheses, with what each needs. (fill)
 
 ## 5. Questions for you
 
-What I want the supervisor to decide or correct. (fill)
+Single source of truth for open questions to decide or confirm with the supervisor (`docs/rstack/tasks.md` keeps one pointer row only). When answered, archive the supervisor's reply in `docs/inputs/<date>_supervisor_<slug>.md` and update `frame.md`, `resources.md`, and affected understanding notes.
+
+- [ ] **(fill):** Open decision or confirmation needed `[frame / resources / Uxx]`

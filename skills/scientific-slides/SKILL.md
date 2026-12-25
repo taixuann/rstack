@@ -39,11 +39,11 @@ Before drafting any slide outline, establish with the user:
 
 ## Exhibit, Figure Caption, and Takeaway Band Rules
 
-1. **Fixed uniform figure zone**: all figure slides use one fixed image zone (`y = 1.52..5.44 in`, `h = 3.92 in`) regardless of whether a takeaway band appears below, so image sizes never jump between slides.
+1. **Figure zone**: `y = 1.52..5.44 in` (`h = 3.92 in`) with a takeaway band; without one it grows as far as the image can use it, up to `h = 4.64 in`, and the caption follows (to `y = 6.28 in` at most). An image wider than about 2.9:1 already fills the width: to make it bigger, redraw it taller (about 2.55:1). Trade-off: figure size differs between the two kinds of slide, so give compared figures the same kind.
 2. **Multi-panel figures (1, 2, or 3 side-by-side)**: NO floating blue headers above images; place **`A`, `B`, `C` (`24 pt` Regular `#000000`) at the top-left corner of each panel**.
 3. **Journal-style Figure Caption (BELOW figures, always center-aligned)**: **`Fig. N.` (`14 pt` Bold `#1B2430`) + `(A) ... (B) ...` (`14 pt` Regular `#1B2430`)**, centered (`y = 5.56 in`). Every image slide has `Fig.` / `Scheme` numbering and a descriptive caption/condition line.
-4. **Optional Takeaway Band (BELOW caption)**: **`QUESTION` / `SUMMARY` / `KEY POINTS` (`12 pt` Bold `#1F4E8C` UPPERCASE) + `16 pt` Regular `#1B2430` text** (`y = 6.16 in`).
-5. **No shadows & clean separators**: zero shadow effects on any shape, picture, or horizontal divider rule; use `" - "` (hyphen/dash) instead of middle dot `·` in kickers, subtitles, and metadata.
+4. **Takeaway band below the caption**. `SUMMARY` and `KEY POINTS` are opt-in (add only when the user asks); a `QUESTION` band for a supervisor decision stays on its slide. Never delete an existing Question, Summary or Key points band from a deck unless the user names that slide or section. Style: **`QUESTION` / `SUMMARY` / `KEY POINTS` (`12 pt` Bold `#1F4E8C` UPPERCASE) + `16 pt` Regular `#1B2430` text** (`y = 6.16 in`).
+5. **No shadows & clean separators**: zero shadow effects on any shape, picture, or horizontal divider rule; use `" - "` (hyphen/dash) as separator. No middle dot `·` and no ellipsis (`…`, `...`) in any slide text, caption, footer or diagram label (`check_output.py` cannot read text inside pictures).
 6. **One exhibit or comparison per slide**: single centered figure (`figure-full`), 2–3 side-by-side panels (`figure-compare`), or figure left (~58%) + bullets right (~38%, `figure-text`).
 7. **Rebuild paper figures for screen legibility**: paper figures usually need larger axis labels and fewer panels for projection; export a fresh figure from `analysis/` rather than editing the image. Read figures in place by relative path (never copy them). Preserve unit casing (`mV/s`, `pH`, `V`).
 
@@ -75,11 +75,39 @@ Default font is **Arial** (cross-platform `.pptx` and `.key`), overridable to **
 - **3-color communication-first palette**: `#000000` / `#1B2430` primary dark ink, `#1F4E8C` accent navy, `#6B7280` muted slate on a clean white background. Avoid decorative gradients or extra accent colors.
 - **Minimum font floor**: nothing on any slide may fall below `10.5 pt`, and body or caption text must not drop below the table above.
 
+## Symbols and math
+
+- Never `$...$`: the equation hides its whole text block from the layout step and `check_output.py` fails it.
+- Body bullets and tables: italic variable with Pandoc sub/superscript and Unicode Greek: `*R*~s~`, `*ρ*/*t*`, `|*Z*(*f*)|`, `Ω cm^2^`.
+- Headings and `Subtitle:`, `Caption:`, `Summary:`, `Key points:`, `Ref:` lines keep plain text only: type Unicode (`Ω cm²`) and name a subscripted symbol in words (`sheet resistance`).
+- Never raw ASCII such as `R_s`, `cm2` or `Ohm`.
+- Diagrams (SVG): italic variables, `<tspan baseline-shift="sub">` for subscripts.
+
+## Tables
+
+Journal style, as in `venue-templates/references/output-requirements.md` (*Tables*): horizontal rules under the header, between row groups and at the bottom only; no vertical lines, fills or banding; bold header and group names (written once); numeric columns right-aligned with units in the header; full content width. Caption above, from a `Table: ...` line in the slide's notes.
+
+## Outline slide
+
+Title it `Outline`, `Table of contents`, `Contents` or `Agenda`. It needs no `Fig.` or `Scheme` caption. Keep it clean and aligned, with no grey description text added beside the items and no highlighted row unless the user asks.
+
 ## Footer & Attribution Rules
 
 - **Right corner (`12 pt` `#6B7280`)**: Shows the slide number (`n / total`) on every content slide (all slides except Slide 1 Title slide).
 - **Left corner (`12 pt` `#6B7280`)**: ONLY for external citations/references (`Ref: Author (Year), Journal`, from `Ref:` in notes or `ref:` in YAML). If no external reference applies, leave the left footer clean/empty.
 - **No internal paths on visible slides**: Do not display internal repo/file paths (`Source: data/raw/...`, `analysis/...`) on any visible slide. Keep internal provenance in YAML front-matter (`source:`) and speaker notes only.
+- **No internal labels or jargon on visible slides** (supervisor decks, reports and talks alike): no frame or question IDs (`Frame 0`, `F00`, `A1`-`A4`, `B1`-`B4`, `D1`-`D5`, `L1`-`L5`, `Uxx`), framework names (`PSPP`), `Pre-Post` tags or workflow terms. Write what an outside reader understands (`Project discussion`, `Structure / Properties / Performance`, the direction's plain name). The words stay the user's: flag a label and propose plain wording. IDs belong in YAML `source:`, speaker notes and internal markdown. `check_output.py` warns on the common IDs; a real scientific term (a Raman `D1` band) may stay.
+
+## Before handing a deck to a reader
+
+1. `check_output.py <slides.pptx>` exits 0, and each `WARN` is fixed or is a real scientific term.
+2. Render the pages and look at every one:
+   ```bash
+   soffice=/Applications/LibreOffice.app/Contents/MacOS/soffice  # or soffice on PATH
+   "$soffice" --headless --convert-to pdf --outdir <tmp> <slides.pptx> && pdftoppm -png -r 60 <tmp>/slides.pdf <tmp>/page
+   ```
+3. On the pages: no overlap of text, wires or corners; no title baked into an image under its `A`/`B`/`C` letter; no heading badge or highlight the user did not ask for; diagrams follow `scientific-illustration`.
+4. Look at new or edited diagrams as PNG before placing them.
 
 ## Default build path & number integrity
 

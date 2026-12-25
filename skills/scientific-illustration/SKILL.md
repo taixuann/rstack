@@ -51,6 +51,15 @@ The rstack project dashboard (`dashboard/rstack.html`) **automatically shows an 
 4. **Render, export & generate viewer:** Run your builder + `scripts/export_illustration.py --dpi 300 --grayscale` + `scripts/build_viewer.py docs/illustrations/<slug>`.
 5. **Visually inspect ALL styles + grayscale proof** at print scale before accepting.
 
+## Wiring Schematics (boards, instruments, leads)
+
+`flat-vector`, with these on top of the rules above:
+
+- One font (`Arial`), one size per label role, neutral ink (`#0F172A` names, `#475569` notes). No coloured headings.
+- No boxes or pills around annotation text: labels sit in white space, and colour belongs to hardware and wires.
+- Draw a real board or instrument from its own reference: outline, mounting holes, silkscreen, IC orientation, header pitch, pin labels (rotate them vertically where pins are close).
+- Route every wire hole to hole and never across a board. Check each connection against the datasheet or hookup guide, and each wire's label against the terminal it reaches. Say which source you checked.
+
 ## Non-Negotiable Rules (see `references/anti-patterns.md`)
 
 - **DO NOT** hardcode drifted offsets — derive every contacting component from shared `BoxBounds`.

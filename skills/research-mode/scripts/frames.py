@@ -106,7 +106,7 @@ def update_contents(project):
     for p in sorted((project / QUESTIONS).glob("*.md")):
         note = read(p)
         fm = front_matter(note)
-        title = re.search(r"^# (?:U\d+\. )?(.+)$", note, re.M)
+        title = re.search(r"^# (?:[ABU]\d+\. )?(.+)$", note, re.M)
         cells = [f"[{fm.get('id', p.stem)}](questions/{p.name})", fm.get("layer", ""), title.group(1) if title else p.stem,
                  lines(note, "I can explain"), lines(note, "Open")]
         topics.setdefault(fm.get("pspp", "Other"), []).append("| " + " | ".join(c.replace("|", "\\|") for c in cells) + " |")
@@ -277,6 +277,9 @@ def selftest():
         assert check(p) == ["F00 Q1: 'Wrong if' is empty"], check(p)
         (d / "frame.md").write_text(head + "| Q1 | L2 · Processing | can we? | yes | no | no change |\n")
         assert check(p) == [], check(p)
+        with (d / "frame.md").open("a") as fh:
+            fh.write("\n### Route decisions\n| Route | Decision | Starts when |\n|---|---|---|\n| later | idea | asked |\n")
+        assert [f["id"] for f in load(p)[0]] == ["F00"] and len(load(p)[1]) == 1 and check(p) == [], "a route is not a frame or a question"
         full = (d / "frame.md").read_text()
         (d / "frame.md").write_text(head)
         assert check(p) == ["F00: no question in a question table"], check(p)
@@ -310,6 +313,12 @@ def selftest():
         update_contents(p)
         c = (u.parent.parent / "README.md").read_text()
         assert "## 1. Basics" in c and "| [U1](questions/U01.md) | L2 | why? | a \\| b; c | d |" in c and "old" not in c and c.endswith("keep\n"), c
+        a = p / QUESTIONS / "A01.md"
+        a.write_text("---\nid: A1\nlayer: L2 device\npspp: Processing\n---\n# A1. route?\n## I can explain\n- dry\n## Open\n")
+        update_contents(p)
+        ca = (u.parent.parent / "README.md").read_text()
+        assert "| [A1](questions/A01.md) | L2 device | route? | dry |  |" in ca, ca
+        a.unlink()
         u.write_text(good_u)
         (p / "README.md").write_text("# t\n<!-- frames:start -->\n<!-- frames:end -->\nkeep\n")
         update_readme(p)

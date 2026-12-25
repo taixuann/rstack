@@ -32,10 +32,25 @@ Say which one and why; the user picks.
 | **check** | one to three claims that could change the question or the design | scholarly search and the user's library |
 | **round** | gaps, other explanations, what others reached | `hyperresearch` |
 
+## Two kinds of round
+
+Their jobs differ, so each gets its own brief (`rounds/<frame>-section-a/`, `rounds/<frame>-section-b/`). "Section A/B" here means the understanding files in `docs/understanding/`, not `frame.md` §A/§B. A check, or a project without that split, takes the jobs of whichever kind its claim belongs to.
+
+**Background round** (section A: A1 processing, A2 structure and properties, A3 mechanism, A4 performance). Pure knowledge: no characterization protocols. Organise the brief and the findings per A question, with four jobs each:
+
+1. **Verify** each claim: verdict (confirmed, partly, contradicted, not found), source, page, passage, abstract or full text.
+2. **Fill** the open gaps, or say they stay open.
+3. **Go beyond:** unexpected routes, materials and failure modes, and rival explanations with the test that would separate them.
+4. **Compare** what others did, with test conditions.
+
+It ends with **proposed upgrades** to the understanding files (file, change, support). Apply one only after the user checks its row.
+
+**Characterization round** (section B: B1-B4). How structure, properties and performance are measured: methods, protocols and confounders, pass/fail criteria, and matched comparisons (never merge numbers taken under different conditions). Gaps become hypotheses (B4) and feed `frame.md` §C, where the user answers.
+
 ## Steps
 
 1. **Collect** everything local first: section A, both lists of every question, the literature folder and Zotero items not yet read, `samples.md` and `resources.md`. Read what can be read on this machine. Say what you collected.
-2. **Show the prompt** exactly as it will run: the queries for a check, or for a round the full `hyperresearch` prompt saved in `docs/literature-review/rounds/<frame>-<topic>/brief.md`, with claims and gaps as jobs, what is already read, and what a good answer contains. Send the question, not unpublished data, results or recipes; say what you left out.
+2. **Show the prompt** exactly as it will run: the queries for a check, or for a round the full `hyperresearch` prompt saved in `docs/literature-review/rounds/<frame>-<topic>/brief.md`, with the jobs of its kind of round, what is already read, and what a good answer contains. Send the question, not unpublished data, results or recipes; say what you left out.
 3. **Wait for a yes.** Nothing leaves this machine before it. Then search. A round runs in a **new thread** (on T3, `t3_thread_launch` where `hyperresearch` is installed, with the approved prompt and where to file the report); elsewhere, in this chat. Follow steps 4 to 7 of `../research-mode/playbooks/literature-review.md` (run, file, Zotero candidates, chase references). Search by the behaviour without the user's mechanism words, include neighbouring materials and fields, and search for disagreement.
 4. **Quote.** For each finding: claim, source, page, the passage, and what was read (abstract, full text, one figure). A claim read only in an abstract stays open.
 5. **The user checks.** Only the user marks a row checked. Then: confirmed, corrected, disputed or open.

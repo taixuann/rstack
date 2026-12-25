@@ -25,12 +25,16 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 | Direction | `frame.md` section C | what is understood and found | the user's hypotheses, rivals and "wrong if" |
 | Test (F01, F02, …) | **experimental-design**, then `experiment-log` | one hypothesis and the resources | design, as-run log |
 | Analyse | `raw-intake`, `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | checked figures and values, qualitative or quantitative |
-| Report | `presentation`, `scientific-slides` | results | slides, report |
+| Report | `playbooks/slides.md` (reuses `presentation`, `scientific-slides`, `venue-templates`) | `outline.md`, understanding, literature, results | outline (default); `.pptx` only when asked |
 | Decide | `frame.md`, `log.md` | results and supervisor comments | the decision that opens the next frame |
 
 Understanding and literature come back in every frame. Read a research-mode playbook at `../research-mode/playbooks/<name>.md`; its phase gates do not apply here, its data, approval and integrity rules do.
 
 The full frame layout and the test steps are in `../research-mode/playbooks/decision-frame.md`.
+
+## Possible work
+
+Work the user may want goes straight into the frame's `frame.md`, section C, as a route in the **Route decisions** table (`Route | Decision | Starts when`): `do` = chosen to run, `idea` = recorded, not chosen. Use the user's words, with the step order below the table if the user gave one. The user decides `do` or `idea`; never fill in a hypothesis. A route gets a frame number (`F01`, ...) only when it becomes its own frame. No separate file.
 
 ## Rules
 
@@ -38,5 +42,6 @@ The full frame layout and the test steps are in `../research-mode/playbooks/deci
 - One question at a time.
 - Ask before anything leaves the machine, and before raw data changes.
 - After a change: append to `log.md`, then `frames.py build <project>`.
+- In `decision-frames/` projects, organize `docs/rstack/tasks.md` by active Frame (`F00`, `F01`, …) with parked future frames and unlock gates; keep `## Phase: explore` solely as a compatibility wrapper for `sync_readme_tasks.py`.
 
 **Reply:** what was written, what is still the user's to fill, and the one next step.

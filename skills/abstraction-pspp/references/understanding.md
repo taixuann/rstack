@@ -27,6 +27,26 @@ Every question starts from the research question. Take one topic per round, for 
 
 General behaviour depends on the level. Material: its electrical, chemical and other properties. Device: how its input becomes its output. Circuit: what function it performs.
 
+**Supporting-layer forms vs main-layer processing (cross-layer Basics check).** For a supporting layer below the main layer (for example `L1 material` under `L2 device`, or any lower layer when `main_layer` is higher), do not stop at a generic name. Identify the relevant **forms, grades, or subtypes**, and compare their **compatibility, advantages, and limitations** under the **main layer's processing** (target quality and failure risks) and use conditions. Keep this comparison at light/decision depth — do not expand unused subtypes into deep PSPP studies. The same check applies upward (compatibility, advantages, and limitations of the main layer with the layer above and against alternatives).
+
+**Internal vs external environment coupling (L2 device check).** When discussing a device (`L2`), ask whether it works mostly self-contained (*internal environment*) or is coupled to an *external environment / target* (for example, human skin/body, gas, or fluid). If coupled, capture the minimal **structure and properties** of *both* the device and the external target so the **interaction mechanism** (plus each side's own mechanism and confounders) is explicit — framed as an interaction, not a fifth box. Keep it at light/decision depth.
+
+**Scope / validation note:** The `A1–A4` / `B1–B4` + 2 topic notes (`environment`, `external-comparison`) format below is the **`main_layer: device` (`L2 device <-> L1 material`) profile**, distilled from one device project. **`L2 device <-> L3 circuit` coupling** and **`main_layer: circuit` (`L3`)** profiles are **not yet drafted or validated** — test and extend this template on a circuit-heavy project rather than assuming `A1–A4`/`B1–B4` covers it as-is.
+
+**Two-section, main-layer-anchored spine (Frame 0 seed layout).** Define the environment upfront in `docs/understanding/README.md` (`Mode`, `Internal environment`, `External environment`) so Processing, Interaction, and Characterization are judged against it. Structure the seed questions in two clean sections (replacing parallel L1/L2 grids):
+
+- **A. Basic / General Knowledge** (pure physical/process reasoning, no characterization mixed in):
+  - `A1` (`Processing`): *How it is made* — route (`dry/wet`, `top-down/bottom-up`, `Pre / Main / Post`), substrate/variants x processing compatibility, technique-specific trade-offs/failure traps, internal fabrication interfaces, and open questions routed straight to `decision-frames/slides/outline.md` §5 (no operational material properties or benchmark families mixed in).
+  - `A2` (`Structure & Properties`): *What each subject IS and how it behaves on its own* — higher-layer-focused `S + P` of lower-layer materials (plus benchmark families), main-layer device (`S + P` + `L2<->L3` boundary), and external target (if coupled).
+  - `A3` (`Mechanism`): *Why they behave that way together* — interaction/interference between `S + P` across layers and subjects (internal x external), signal/transduction path, and back-propagation of lower-layer materials onto interaction/internal/external (link `external-comparison-<topic>.md` so `A3` stays focused on our own device's interaction mechanism).
+  - `A4` (`Performance`, concept-level only): what "good" means conceptually for the main-layer device and how `A1-A3` govern each performance dimension (no measurement protocols or pass/fail criteria yet — those stay in `B3`).
+- **External category comparison** (`Structure · Properties · Mechanism · Typical Performance · Trade-offs` across competing device categories) works best as a standalone reference topic note `docs/understanding/external-comparison-<topic>.md` alongside any external-environment topic note, linked from `A3` and `A4`.
+- **B. Characterization & Hypotheses** (only here discuss measurements, protocols, safety limits, and controls):
+  - `B1` Structure characterization (which lab tools verify which structural feature/interface).
+  - `B2` Properties characterization (measurement protocol, safety limits, confounders).
+  - `B3` Performance characterization (metrics vs benchmark, failure modes, pass/fail).
+  - `B4` Gaps -> Hypotheses (controls in `samples.md` + `Question / Hypothesis / Rival / Wrong if` in `frame.md` §C).
+
 Performance only for a level with a job. Basics stays light. Each answer goes: from memory, say why, predict the difference, name a check.
 
 ## Mechanism form

@@ -48,6 +48,14 @@ A direction is one route: this processing gives this structure, so these propert
 |---|---|---|---|---|---|---|
 | now | (yours) | (yours) | (yours) | (yours) | (yours) | (yours) |
 
+### Route decisions
+
+`do` = chosen to run. `idea` = recorded, not chosen. A route gets a frame number (`F01`, ...) only when it becomes its own frame.
+
+| Route | Decision | Starts when |
+|---|---|---|
+| (yours) | (yours) | (yours) |
+
 | ID | Level · PSPP | Question | Hypothesis | Rival | Wrong if | Frame | Needs |
 |---|---|---|---|---|---|---|---|
 

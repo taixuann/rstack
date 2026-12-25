@@ -66,7 +66,8 @@ could have moved the result, and rerun it without asking you anything.
    code and number cannot be checked and, to a reader grading the text, did not happen.
 4. **Results with uncertainty.** Primary number first, with its interval or SD and n, raw
    and adjusted values side by side, units on everything, decimals consistent with the
-   precision the data support. Tables for more than three numbers; figures with labelled
+   precision the data support. Tables for more than three numbers, journal style (`Table N.` caption above, units in the header,
+   numbers right-aligned, a repeated group name written once); figures with labelled
    axes and units, saved to files that the report references by path.
 5. **Checks performed.** What you did to catch your own errors: sanity bounds,
    recomputation by another route, sensitivity to a dropped subset or a different seed,

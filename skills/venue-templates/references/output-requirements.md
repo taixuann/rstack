@@ -12,13 +12,31 @@ Two style kinds, two templates. **Writing** (manuscript, SI, review): `assets/qu
 | Margins | 1 in = 2.54 cm on all four sides. Never copy an old SI's 1.25 in right margin | not specified | reference docx; `geometry` in `_quarto.yml` | yes (ACS) |
 | Font and spacing | Times 12 pt. Double spacing for the manuscript (`TA_Main_Text`), single for the SI | not specified | reference docx styles | no |
 | Alignment | Running text Justify, set on the paragraph. Headings, title, authors and the contents list stay left or centred as styled | not specified | `style/postprocess.py` | yes |
-| Tables | Full text width, centred. Number cells centred, text cells Justify. Caption above, kept with the table | not specified | `style/postprocess.py` | yes |
+| Tables | Journal style (see *Tables* below), kept with its caption | not specified | `style/postprocess.py` | yes |
 | Figure size | Printed width by panels: 9 cm for one panel, 14 cm for two or more in a row. One rule for the whole paper, so panels look alike. Never typed in a qmd | not specified | `width:` in `media/figures.yml` (stored in the PNG, read by `style/labels.lua`) | yes (`--widths`) |
 | Panel letters | Upper case, regular, Arial, over the left edge of each panel | lower case, bold | `label:` in `media/figures.yml` | no |
 | Figure and table numbers, cross-references | Automatic (`style/labels.lua`). SI prefix "S". Never typed | same | `numbering:` in `_metadata.yml` | no |
 | Citations | Superscript, official `american-chemical-society.csl`, manuscript and SI alike; `shortjournal` (CASSI) on each bib entry | `nature.csl` superscript, or `nature-brackets.csl` if the journal asks for [1] | `csl:` in `_metadata.yml` | no |
 | SI page numbers | S1, S2, ... in the footer | not specified | reference docx footer | no |
 | Figure sources | Prefer SVG (analysis `.svg` + `.pdf`); an SVG panel stays vector in the PDF, Word gets the 600 dpi PNG twin. Every panel names its source; sha256 in `media/sources.lock.yaml`; a changed source blocks a freeze | same | `style/compose_panels.py`, `freeze.py` (in the project `scripts` folder) | yes (`--check`) |
+
+## Tables (slides, manuscripts, SI and reports)
+
+Every table is a journal table. A venue's own instruction wins where it differs.
+
+- Horizontal rules only: under the header, between row groups and at the bottom. No top rule, no vertical lines, no fills, no banding.
+- Bold header. In a grouped table the group name is bold in the first column and written once; the cells below it stay blank. A table without groups has no inner rules.
+- Numeric columns right-aligned, text left. Units go in the header, not in the cells.
+- A `Table N.` caption (bold label) above the table. Full content width.
+
+| Output | How | Automatic | By hand |
+|---|---|---|---|
+| pptx | `Table:` line in the slide's notes (not a Pandoc `: caption`) | rules, widths, alignment, caption number | units in headers, blank cells for groups |
+| docx | `: Caption. {#tbl:x}` above the table | rules, widths, alignment, bold | units, blank cells; label comes from `style/labels.lua` |
+| pdf | same source | no top rule, caption label from `style/labels.lua` | `--:` for numeric columns, `**bold**` header and group cells, `tbl-colwidths: [..]` for full width, `\midrule{}` at the start of a group's first cell |
+| Markdown reports | `**Table N.**` line above the table | none | all of the above; the renderer draws the lines |
+
+Two-level (spanner) headers are not automated in any output.
 
 ## Outputs
 
@@ -60,14 +78,14 @@ Default font is **Arial** (cross-platform `.pptx` + `.key`), overridable via `fo
 | `figure-compare` | 2–3 images side-by-side + `A`/`B`/`C` top-left panel letters + journal-style `Fig. N.` caption below + optional `QUESTION`/`SUMMARY`/`KEY POINTS` band + footer |
 | `figure-full` | 1 image centered + journal-style `Fig. N.` caption below + optional takeaway band + footer |
 | `figure-text` | 1 image left (~58%) + bullets/text right (~38%) + journal-style `Fig. N.` caption + footer |
-| `text-only` | `16 pt` bullets/paragraphs/table + footer |
+| `text-only` | `16 pt` bullets/paragraphs, journal-style tables with a `Table N.` caption + footer |
 
 | Requirement | Rule | Where it is set |
 |---|---|---|
 | Opening & Closing | Slide 1 must be a Title slide (no footer); final slide must be Summary / Conclusions & Next Steps (never a bare `"Thank You"` / `"Questions?"` slide) | `slides.qmd`, `check_output.py` |
 | Headers (H1 & H2) | Fixed 2-line header above divider rule (`y=1.32 in`): single-line H1 (`24 pt` Bold `#000000`) Section/Topic + single-line H2 (`16 pt` Bold `#1F4E8C`) Slide Focus/Subtitle | `slides.qmd`, `postprocess.py` |
-| Figures & Captions | Read in place from `analysis/` by relative path, never copied. Fixed uniform figure zone across all figure slides (`y = 1.52..5.44 in`, `h = 3.92 in`) so image sizes never jump between slides. NO floating blue banners above images; use `A`/`B`/`C` (`24 pt`) top-left panel letters and center-aligned (`PP_ALIGN.CENTER`) journal-style `Fig. N.` / `Scheme N.` (`14 pt`) caption below figures | `slides.qmd`, `postprocess.py`, `check_output.py` |
-| Shapes, Shadows & Separators | Zero shadow effects on any shape, picture, or horizontal divider rule (`effectRef idx="0"`, empty `effectLst`). Use `" - "` (hyphen/dash) instead of middle dot `·` in kickers, subtitles, and metadata | `slides.qmd`, `postprocess.py`, `check_output.py` |
+| Figures & Captions | Read in place from `analysis/` by relative path, never copied. Figure zone `y = 1.52..5.44 in` (`h = 3.92 in`) with a takeaway band, up to `4.64 in` without one if the image can use it. NO floating blue banners above images; use `A`/`B`/`C` (`24 pt`) top-left panel letters and center-aligned (`PP_ALIGN.CENTER`) journal-style `Fig. N.` / `Scheme N.` (`14 pt`) caption below figures | `slides.qmd`, `postprocess.py`, `check_output.py` |
+| Shapes, Shadows & Separators | Zero shadow effects on any shape, picture, or horizontal divider rule (`effectRef idx="0"`, empty `effectLst`). Use `" - "` (hyphen/dash) as separator; no middle dot `·`, ellipsis or `$...$` equations | `slides.qmd`, `postprocess.py`, `check_output.py` |
 | Footers & Attribution | Right footer (`12 pt`): slide number (`n / total`) on every content slide. Left footer (`12 pt`): `Ref:` citations only when present; do not render internal `Source: data/...`, `data/raw/`, or `analysis/` paths on visible slides (keep in YAML `source:` and speaker notes) | `postprocess.py`, `check_output.py` |
 | Units | Figure labels and captions preserve unit casing (`mV/s`, `pH`, `V`). Never `.upper()` a label | `postprocess.py` |
-| Check | Run `scripts/check_output.py <slides.pptx>` (checks 16:9 `13.33 x 7.5 in ± 0.05 in`, `Arial`/`Helvetica` font family, `>= 10.5 pt` floor, non-empty title & `12 pt` right-footer slide number on content slides, `Fig.`/`Scheme` on image slides, centered figure captions, zero shadow effects, no `·` separators, Opening + Closing structure, no internal paths on visible slides, and no shape overflow). Open in PowerPoint or Keynote to visually inspect | `scripts/check_output.py` |
+| Check | Run `scripts/check_output.py <slides.pptx>` (checks 16:9 `13.33 x 7.5 in ± 0.05 in`, `Arial`/`Helvetica` font family, `>= 10.5 pt` floor, non-empty title & `12 pt` right-footer slide number on content slides, `Fig.`/`Scheme` on image slides (not on an outline slide), centered figure captions, zero shadow effects, `Fig.`/`Scheme`/`Table` numbers in sequence, journal-style tables with a `Table N.` caption, no `·`, ellipsis or `$...$` equations, Opening + Closing structure, no internal paths on visible slides, and no shape overflow; warns on internal IDs such as `Frame 0`, `F00`, `L1`). Open in PowerPoint or Keynote to visually inspect | `scripts/check_output.py` |

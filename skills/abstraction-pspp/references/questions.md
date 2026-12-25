@@ -28,6 +28,7 @@ Ask these first, then the first-meeting list above.
 4. What is the cheapest first look?
 
 ## Processing
+- Supporting-layer compatibility: which forms, grades, or subtypes of the material or lower-layer part exist, and what are their compatibility, advantages, and limitations under this layer's processing (target quality, failure risks) and use conditions?
 - Which route makes it: wet or dry, bottom-up or top-down?
 - How do we control it precisely? For each stage: target (thickness, geometry), knob, how it is checked, spread between samples.
 - Pre (optional): does the substrate already come patterned? What if the pattern changes?
@@ -35,6 +36,8 @@ Ask these first, then the first-meeting list above.
 - Post (optional): is anything changed after making it? What if it is done another way, or not at all?
 
 ## Structure
+- Does this device operate mostly on its own (internal environment), or is it coupled to an external environment / target (and which one)?
+- If coupled, what minimal structure and properties of the external target matter, and how do they interact with the device's structure and properties (interface mechanism and confounders)?
 - Chemical: what is it made of, how is it bonded?
 - Physical: thickness, roughness, order, defects; for a device, the stack, the interfaces and the geometry.
 - Basic check: optical microscopy, AFM, FTIR, Raman.
