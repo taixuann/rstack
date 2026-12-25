@@ -74,6 +74,10 @@ Never delete an existing band unless the user names that slide or section.
 - No internal labels, frame or question IDs, framework names, file paths or workflow terms on a visible page; keep them in the YAML and speaker notes. A real scientific term may stay. Flag a label and propose plain words; the wording stays the user's.
 - Every number is in the report or a verified analysis output and passes `number-check`; state its limit beside it.
 
+## Always build with the script
+
+`scripts/deck.py new | update | build <dir>`. After any change to a deck, run `build`, fix each `FAIL`, and look at every page before saying it is done. A deck without `check_slides.py` gets `update` first.
+
 ## Where the rest is
 
 | Question | Read |
