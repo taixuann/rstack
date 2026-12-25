@@ -37,5 +37,5 @@ A procedure is written for fabrication, for characterization, or for both in one
 | Post | until the sample is removed, stored or handed on |
 
 - It runs from the first pre step to the end of the last post step. No analysis or data processing; those belong to `analysis.md`.
-- Mark each step that saves data about the sample or setup. A sample code or label is not data.
+- Mark each step that saves data: ★ measurement data, ☆ check data (pass or fail, not a result). A sample code or label is not data.
 - To draw it: `scientific-illustration`, procedure logic diagram.

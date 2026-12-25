@@ -1,13 +1,11 @@
 # Analysis logic diagrams
 
-How raw data becomes the final information. It starts where the procedure diagram ends (`procedure-logic.md`), and follows the plan in `analysis.md`.
+How saved data becomes a decision. It starts where the procedure diagram ends (`procedure-logic.md`) and follows the plan in `analysis.md`.
 
-In order, left to right:
+1. **☆ Check data** in its own frame: reference and contact checks, then a pass rule. It gives no result.
+2. **★ Measurement data**, after a pass, in two branches: the raw data looked at together (configurations, samples, variables), and the model or fit with its check, giving the number with unit and error.
+3. **Compare:** internal (own samples, repeats) and external (literature at matched conditions).
+4. **Judge**, then **decision**. The claim, rival and next question are the user's: leave them `(yours)`.
+5. The run record (procedure as done, events, observations) feeds the judgement.
 
-1. **Raw data in**, one box per data kind a starred procedure step saved, with the same short name (`reference`, `QC`, `result`).
-2. **Processing** steps, including what is rejected and why.
-3. **Model or fit**, with its check (residual, known answer).
-4. **The number**, with unit and error.
-5. **Comparison**: internal (own samples, reference) and external (literature).
-
-A missing step is `TODO: unknown`; never invent a model, threshold or number. Same style, colour and edit rules as procedure diagrams. No measured values drawn as data: plots come from `figures`.
+A failed check or fit gives no number: measure again. A missing step is `TODO: unknown`; never invent a model, threshold or number. No measured values drawn as data: plots come from `figures`. Symbols are typeset (subscripts, not `R_s`).
