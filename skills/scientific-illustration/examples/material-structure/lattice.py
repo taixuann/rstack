@@ -2,6 +2,8 @@
 (or read a CIF with ase.io.read). Needs ase and numpy.
 
   python3 lattice.py [out]
+
+Say in the caption: the slab is ideal, not relaxed.
 """
 import sys
 from itertools import product
@@ -32,6 +34,6 @@ body += [text(190, 360, "Unit cell, face-centred cubic", 13, 600), text(190, 380
 slab = fcc111("Cu", size=(6, 4, 3), vacuum=4, orthogonal=True)
 pos = rotate(slab.positions, -60, 0)
 body += scene(["Cu"] * len(pos), pos, scale=26, x0=600, y0=190, radius=1.45)
-body += [text(600, 360, "(111) surface, three layers", 13, 600), text(600, 380, "ideal slab, not relaxed")]
+body += [text(600, 360, "(111) surface, three layers", 13, 600)]
 body += legend(390, 420, ["Cu"])
 save(out / "copper.svg", 820, 450, body)

@@ -44,7 +44,7 @@ Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**)
 
 ## Figures on slides
 
-Name the type and draw it with `scientific-illustration` (*Figure types*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
+Name the type and draw it with `scientific-illustration` (*Before drawing*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
 
 ## Reply
 
