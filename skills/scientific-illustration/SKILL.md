@@ -23,7 +23,9 @@ Say both before drawing.
 - **Layer:** material, device or circuit.
 - **Shows:** structure (what it is) or processing (how it is made or put together). Order of steps and data handling are logic diagrams, not illustrations.
 
-**Examples:** `examples/device-structure` (3D, three styles), and `assets/procedure_diagram.py` for a procedure logic diagram. The other cells have no example yet: say so, and do not improvise a weaker picture where the user already has a figure script; copy that script.
+**Chemical and crystal structures:** `references/chemical-structures.md` (2D skeletal first).
+
+**Examples:** `examples/material-structure` (molecules and lattices), `examples/device-structure` (3D, three styles), and `assets/procedure_diagram.py` for a procedure logic diagram. The other cells have no example yet: say so, and do not improvise a weaker picture where the user already has a figure script; copy that script.
 
 Diagrams these rules do not cover (sequence, state, tree, timeline, quadrant and more) use the bundled `vendor/diagram-design/SKILL.md` (MIT, Cathryn Lavery), with no highlight nobody asked for.
 
