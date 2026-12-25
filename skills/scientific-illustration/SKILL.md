@@ -14,7 +14,35 @@ metadata:
 
 # Scientific Illustration
 
-Conceptual figures and mechanism schematics explain **how a system is built or works** — never measured data plots (use `figures` for measured data). Every illustration lives in its own config-driven folder (`docs/illustrations/<slug>/`), builds from **constraint-snapped reusable components**, reads materials from one catalog (`scripts/materials.yaml`), and exports **`.svg`**, **vector `.pdf`**, **300/600 DPI `.png`**, and a **grayscale QA proof** across up to **3 switchable styles**.
+Conceptual figures and mechanism schematics explain **how a system is built or works** — never measured data plots (use `figures` for measured data). Every figure has its own folder with its builder and renders. An **illustration** looks like the real object; a **schematic** or logic diagram shows symbols, boxes and arrows. Neither ever carries a data curve or an invented waveform: plots come from `figures`, from real data.
+
+## Two axes
+
+Say both before drawing.
+
+- **Layer:** material, device or circuit.
+- **Shows:** structure (what it is) or processing (how it is made or put together). Order of steps and data handling are logic diagrams, not illustrations.
+
+**Examples:** `examples/device-structure` (3D, three styles), and `assets/procedure_diagram.py` for a procedure logic diagram. The other cells have no example yet: say so, and do not improvise a weaker picture where the user already has a figure script; copy that script.
+
+Diagrams these rules do not cover (sequence, state, tree, timeline, quadrant and more) use the bundled `vendor/diagram-design/SKILL.md` (MIT, Cathryn Lavery), with no highlight nobody asked for.
+
+## Structure figures
+
+**Draw in 3D unless the view needs to be flat.** Both 2D and 3D are fine; 3D comes first.
+
+| View | Answers | Usually |
+|---|---|---|
+| Assembled | how the parts connect | 3D |
+| Exploded | which layers or parts there are, and their order | 3D |
+| Top view | layout, spacing, dimensions | 2D |
+| Cross-section | contact and thickness at one place | 2D |
+
+- The caption or a label names the layer being drawn.
+- Draw each thing by its nature: a solid film is a slab; a lattice or 2D material is atoms with bonds; a filament is a cluster of particles; a wire is a line that ends on terminals.
+- Draw nothing that is not there; mark what is not confirmed `to confirm`.
+- In device and circuit figures every connection touches: electrodes, traces, pads, wires. Nothing floats.
+- Say `not to scale` when thicknesses or sizes are not in proportion.
 
 ## Figure types
 

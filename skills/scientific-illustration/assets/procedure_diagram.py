@@ -4,7 +4,8 @@
   procedure_diagram.py [out.svg]     copy this file next to your figures and edit SPEC
 
 A step is (title, detail, kind, setup, data): kind is mount | measure | finish; setup is up to two
-lines of representative settings under the node; data names what the step saves ("" for none).
+lines of representative settings under the node; data names what the step saves ("" for none);
+a name starting "check:" is check data (hollow star), any other is measurement data (filled star).
 """
 import subprocess
 import shutil
@@ -16,10 +17,10 @@ from xml.sax.saxutils import escape
 SPEC = {
     "gate": "",  # safety or approval needed before step 1, e.g. "consent and isolation confirmed"
     "environment": ["TODO: room or fixture", "T and humidity: not logged"],
-    "pre": [("Reference check", "TODO: which", "measure", ["TODO: force / measure"], "reference"),
+    "pre": [("Reference check", "TODO: which", "measure", ["TODO: force / measure"], "check: reference"),
             ("Mount sample", "TODO: fixture", "mount", [], ""),
-            ("Contact check", "TODO: pass rule", "measure", [], "QC")],
-    "main": [("Measure", "TODO: method", "measure", ["TODO: range, step", "TODO: limit, rate"], "result")],
+            ("Contact check", "TODO: pass rule", "measure", [], "check: contact")],
+    "main": [("Measure", "TODO: method", "measure", ["TODO: range, step", "TODO: limit, rate"], "measurement")],
     "post": [("Unmount", "store sample", "finish", [], "")],
     "loop_from": 2,  # step number the repeat goes back to; 0 for no repeat
     "loop": "Repeat for each sample (settings are representative; record the real ones)",
@@ -38,6 +39,10 @@ def text(x, y, s, size=11, fill="#444441", anchor="start", weight=400):
 def line(d, color=GRAY, dash="", arrow=True):
     return (f'<path d="{d}" fill="none" stroke="{color}" stroke-width="1.4" stroke-dasharray="{dash}"'
             + (' marker-end="url(#a)"' if arrow else "") + "/>")
+
+
+def star(data):
+    return "\u2606" if data.startswith("check:") else "\u2605"
 
 
 def build(spec):
@@ -70,7 +75,7 @@ def build(spec):
             out += [text(cx, y + 20, f"{number}  {title}", 12, ink, "middle", 600),
                     text(cx, y + 37, detail, 10.5, ink, "middle")]
             if data:
-                out.append(text(cx, y + 55, f"\u2605 {data}", 10.5, ink, "middle", 600))
+                out.append(text(cx, y + 55, f"{star(data)} {data}", 10.5, ink, "middle", 600))
             out += [text(cx, y + 80 + 13 * j, t, 9.5, "#5F5E5A", "middle") for j, t in enumerate(setup[:2])]
             pos.append((x, y))
             number += 1
@@ -89,7 +94,7 @@ def build(spec):
         out.append(f'<rect x="{x}" y="{height - 34}" width="14" height="14" rx="3" fill="{fill}" stroke="{edge}"/>')
         out.append(text(x + 22, height - 23, label, 11.5))
         x += 190
-    out.append(text(x, height - 23, "\u2605 saves data", 11.5, weight=600))
+    out.append(text(x, height - 23, "\u2605 measurement data   \u2606 check data", 11.5, weight=600))
     if spec["gate"]:  # sits above everything, so it is read before step 1
         head, body = out[:2], out[3:]
         head[0] = head[0].replace(f'height="{height}"', f'height="{height + 24}"')
@@ -103,7 +108,7 @@ if __name__ == "__main__":
     svg = build(SPEC)
     ElementTree.fromstring(svg)  # fails on broken XML
     saved = sum(bool(step[4]) for part in ("pre", "main", "post") for step in SPEC[part])
-    assert svg.count("\u2605") == saved + 1, "one star per data step, plus the legend"
+    assert svg.count("\u2605") + svg.count("\u2606") == saved + 2, "one star per data step, plus two in the legend"
     target = Path(sys.argv[1] if len(sys.argv) > 1 else "procedure.svg")
     target.write_text(svg, encoding="utf-8")
     if shutil.which("rsvg-convert"):

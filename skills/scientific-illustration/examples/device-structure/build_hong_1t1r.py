@@ -9,7 +9,7 @@ Computes exact constraint-snapped `BoxBounds` ONCE from `illustration.yaml`:
 - Annotations use ONE consistent orthogonal H/V margin-aligned grammar + native `baseline-shift="sub"` spacing!
 
 Usage:
-  python3 build_hong_1t1r.py --out /path/to/docs/illustrations/hong-1t1r
+  python3 build_hong_1t1r.py --out <folder>
 """
 from __future__ import annotations
 
