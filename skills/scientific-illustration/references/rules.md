@@ -48,6 +48,7 @@ No AI-generated raster images: a figure must be rebuildable and editable from it
 |---|---|
 | Build on `examples/steps.py`: base centres on one axis, equal arrows and gaps | Place panels or arrows by eye |
 | One change per step, title `1. Name` in bold | Put two actions in one step |
+| End with a step that shows the finished result: every part in place, the working faces and contacts visible (`finished=True`) | Stop on the last operation, with a part still held or floating |
 | Show the new object arriving, and name it once | Repeat every label in every step |
 | Cut real openings in masks and films, so what lies below shows | Paint a hole white |
 | Keep the same camera, scale and colours in all steps | Change the view between steps |

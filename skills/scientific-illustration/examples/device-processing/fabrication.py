@@ -88,5 +88,10 @@ for k, (name, _) in enumerate(LAYERS):
 strip = step(f"{n + 3}. " + titles["strip"], layers=n)
 last = step(f"{n + 4}. " + titles["adhesive"], layers=n, adhesive=True)
 last.label((60, -60, 50), labels["adhesive"], ABOVE)
-all_steps, k = [one, two, *deposit, strip, last], CFG["steps_per_row"]
+done = Step(f"{n + 5}. " + titles["done"], finished=True)
+sheet(done, 0, 12, BASE)
+electrodes(done, 12, LAYERS[-1][1], 2)   # flat: the adhesive lies on the traces
+sheet(done, 14, 18, ADHESIVE, openings(18, traces=False))
+done.label((48, -5, 14), labels["site"], BELOW)
+all_steps, k = [one, two, *deposit, strip, last, done], CFG["steps_per_row"]
 render([all_steps[i:i + k] for i in range(0, len(all_steps), k)], CFG["name"], extra=vapour(None), cfg=CFG)

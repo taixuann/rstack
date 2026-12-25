@@ -20,7 +20,7 @@ def tape(s, x, z=15):
 
 
 def step(spec):
-    s = Step(spec["title"])
+    s = Step(spec["title"], spec.get("finished", False))
     xs, clips = spec.get("pads", [0]), spec.get("clips", [])
     half = 95 if len(xs) > 1 else 62
     for x in xs if clips else []:   # lower jaw first: the sheet hides what is under it
