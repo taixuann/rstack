@@ -25,3 +25,17 @@ Check before running:
 - The procedure makes the samples the characterization needs: substrate, size, number, order (destructive measurements last).
 - The record says what to write down during the run: real settings, events, observations, changes from the plan.
 - A supporting layer is shown to be made the same way again before the main layer depends on it.
+
+## Procedure steps
+
+A procedure is written for fabrication, for characterization, or for both in one run. It has one pre, main and post: steps of the work, not processing stages (sample numbers still follow processing).
+
+| Step | What it holds |
+|---|---|
+| Pre | what must be done before the result: cleaning, masking, loading, reference check, mounting, contact check |
+| Main | what builds the sample, what gives the result, or both |
+| Post | until the sample is removed, stored or handed on |
+
+- It runs from the first pre step to the end of the last post step. No analysis or data processing; those belong to `analysis.md`.
+- Mark each step that saves data about the sample or setup. A sample code or label is not data.
+- To draw it: `scientific-illustration`, procedure logic diagram.
