@@ -23,7 +23,21 @@ Output: at most one page. Each question is marked **ask supervisor**, **I know**
 
 ## 1. Questions
 
-They shape what goes into understanding and the literature review.
+They shape what goes into understanding and the literature review. Every question is anchored on the **main layer** and is one of two kinds: **background** (A) or **characterization** (B). A supporting layer, and the environment or target the main layer is coupled to, add only the knowledge a main-layer question needs.
+
+```
+main layer -> questions -> background (A), characterization (B) -> understanding + literature review
+                                        |
+processing (any step tuned = a new sample) -> samples
+                                        |
+procedure (pre, main, post; one study) -> raw data   +   experimental log
+                                        |
+                quantitative analysis + experimental log -> qualitative analysis (mechanism: how the layers interact)
+                                        |
+        argument -> proposed to the supervisor -> next route and question -> pursue
+```
+
+A characterization question asks how the samples differ: in structure, properties or performance, and which measurement shows it.
 
 ### Three things in every frame
 
@@ -116,6 +130,7 @@ Read `references/analysis.md`, then `references/arguments.md`. The principles be
 - Mechanism: name what you want to explain; take clues from the layer below, then this layer; write at least two rivals; run the test that rules one out; say how deep you need to go. Never fix a list of mechanisms in this skill.
 - Mechanism is an interaction: the structure and properties of the supporting and main layers, and their interface, together explain what the main layer does. It is argued, not a fifth box.
 - Change one thing at a time.
+- Statistics runs through everything: every procedure says how many samples and repeats it takes and how their spread is reported, before it runs; every performance number carries that n and spread.
 - Start with a cheap, broad check before going deep.
 - A result that does not repeat is fixed and re-run. A real, repeated surprise reopens the question.
 - The one diagram is timeless. Dates, order of work and mistakes go in the project log.
