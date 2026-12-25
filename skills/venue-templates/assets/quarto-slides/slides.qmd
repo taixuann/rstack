@@ -42,7 +42,6 @@ Subtitle: Method, setup, and bench log (YYYY-MM-DD)
 ::: notes
 Subtitle: TODO: concise slide focus or finding
 Caption: Fig. 1. (A) Left panel and (B) right panel with conditions.
-Summary: TODO: one-sentence takeaway from this comparison.
 
 TODO: speaker notes. Name the figure files and the run they came from.
 :::

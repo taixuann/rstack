@@ -15,6 +15,9 @@ from pathlib import Path
 # page (inches) and margin (cm), as the publisher states them; None = not specified in references/specs/
 PUBLISHERS = {"acs": {"page": (8.5, 11.0), "margin_cm": 2.54}, "nature": {"page": None, "margin_cm": None}}
 RUNNING = ("Body Text", "First Paragraph", "SI Caption", "Bibliography", "VA_Figure_Caption", "VD_Table_Title", "Normal")
+# a warning, not a failure: some are real science (Raman D1 band, vitamin B1)
+INTERNAL_ID = re.compile(r"\b(?:(?i:frame) ?\d+|F\d\d|[ABDL][1-5]|U\d\d?|PSPP)\b")
+OUTLINE_TITLES = {"outline", "table of contents", "contents", "agenda"}
 BARE_CLOSING_TITLES = {"thank you", "thank you!", "thanks", "thanks!", "questions", "questions?", "q&a", "q & a"}
 
 
@@ -37,6 +40,10 @@ def check_docx(path, req, widths):
         w = t._tbl.tblPr.find(qn("w:tblW"))
         if w is None or w.get(qn("w:type")) != "pct" or w.get(qn("w:w")) != "5000":
             bad.append(f"table {i} is not full text width: style/postprocess.py sets it")
+    for i, t in enumerate(d.tables, 1):
+        b = t._tbl.tblPr.find(qn("w:tblBorders"))
+        if b is None or any(b.find(qn(f"w:{s}")) is None or b.find(qn(f"w:{s}")).get(qn("w:val")) != "nil" for s in ("top", "insideH", "insideV")):
+            bad.append(f"table {i} is not journal style: style/postprocess.py sets it")
     if widths:
         got = sorted({round(sh.width.cm, 1) for sh in d.inline_shapes})
         off = [g for g in got if g not in widths]
@@ -94,6 +101,7 @@ def _has_shadow_effect(shape) -> bool:
 def check_pptx(path, allowed_fonts):
     from pptx import Presentation
     from pptx.enum.text import PP_ALIGN
+    from pptx.oxml.ns import qn
     from pptx.util import Emu
 
     prs = Presentation(path)
@@ -110,6 +118,8 @@ def check_pptx(path, allowed_fonts):
     tol = Emu(9144)  # 0.01 in rounding tolerance
     slide1_is_title = False
     last_title = ""
+    numbers = {}  # "Fig." / "Scheme" -> last caption number
+    appendix_from = None
 
     for n, slide in enumerate(prs.slides, 1):
         pics = [sh for sh in slide.shapes if sh.shape_type == 13]
@@ -157,6 +167,10 @@ def check_pptx(path, allowed_fonts):
                 is_h2_or_body = (not is_footer) and (not is_band_kicker) and (not is_col_kicker) and (not is_h1) and (not is_caption) and (sh.top.inches >= 0.8) and (not (len(txt) == 1 and txt in "ABC"))
 
                 if is_caption:
+                    kind, num = re.match(r"(Fig\.|Scheme)\s*(\d+)", txt).groups()
+                    if int(num) != numbers.get(kind, 0) + 1:
+                        bad.append(f"slide {n}: {kind} {num} out of sequence (expected {numbers.get(kind, 0) + 1}): renumber the captions")
+                    numbers[kind] = int(num)
                     for p in sh.text_frame.paragraphs:
                         if p.text.strip() and p.alignment != PP_ALIGN.CENTER:
                             bad.append(f"slide {n}: figure caption '{p.text.strip()[:30]}' is not center-aligned (PP_ALIGN.CENTER)")
@@ -188,12 +202,52 @@ def check_pptx(path, allowed_fonts):
                     has_slide_num = True
 
         joined_visible = "\n".join(visible_texts)
-        if "·" in joined_visible:
-            bad.append(f"slide {n}: visible text contains middle dot '·' (use ' - ' separator instead)")
+        banned = [s for s in ("·", "…", "...") if s in joined_visible]
+        if banned:
+            bad.append(f"slide {n}: visible text contains {' '.join(banned)} (use ' - ' as separator; finish the sentence instead of an ellipsis)")
+        # python-pptx cannot see these blocks, so postprocess.py and the checks above skip them
+        if any(el.tag.endswith("}AlternateContent") for el in slide.shapes._spTree):
+            bad.append(f"slide {n}: a `$...$` equation hides its whole text block from layout and checks: write *R*~s~, cm^2^ and Unicode symbols instead")
         if re.search(r"(Source:\s*data/|data/raw/|analysis/)", joined_visible):
             bad.append(f"slide {n}: internal repo/file path found on visible slide (keep provenance in YAML/speaker notes only)")
 
-        if pics and not re.search(r"(Fig\.|Scheme)", joined_visible):
+        bands = [t for t in visible_texts if t in {"SUMMARY", "KEY POINTS"}]  # QUESTION bands for the supervisor stay
+        if bands:
+            print(f"WARN slide {n}: takeaway band {bands[0]}: bands are opt-in, keep it only if the user asked")
+
+        if appendix_from and slide_title_txt.strip().lower() == "proposed":
+            bad.append(f"slide {n}: 'Proposed' comes after the appendix (slide {appendix_from}): move it before")
+
+        if slide_title_txt.lower().startswith("appendix"):
+            appendix_from = appendix_from or n
+            bullets = sum(1 for sh in slide.shapes if sh.has_text_frame for p in sh.text_frame.paragraphs
+                          if p._p.pPr is not None and p._p.pPr.find(qn("a:buChar")) is not None)
+            if bullets > 3 and not tables:
+                bad.append(f"slide {n}: appendix is a bullet wall ({bullets} bullets): use a compact table")
+
+        if tables and not any(re.match(r"Table\s+\d+\.", t) for t in visible_texts):
+            bad.append(f"slide {n}: table without a 'Table N.' caption above it: add a 'Table:' line in the notes")
+        for t in visible_texts:
+            m = re.match(r"Table\s+(\d+)\.", t)
+            if m:
+                if int(m.group(1)) != numbers.get("Table", 0) + 1:
+                    bad.append(f"slide {n}: Table {m.group(1)} out of sequence")
+                numbers["Table"] = int(m.group(1))
+        for t in tables:
+            if t.width.inches < 11.5 or sum(col.width for col in t.table.columns) < t.width - Emu(91440):
+                bad.append(f"slide {n}: table does not span the content width: run postprocess.py")
+            cells = [cell._tc.tcPr for row in t.table.rows for cell in row.cells]
+            vertical = any(p is None or any(p.find(qn(f"a:{side}")) is None or p.find(qn(f"a:{side}")).find(qn("a:noFill")) is None
+                                            for side in ("lnL", "lnR")) for p in cells)
+            filled = any(p is not None and (p.find(qn("a:solidFill")) is not None) for p in cells)
+            if vertical or filled:
+                bad.append(f"slide {n}: table is not journal style (vertical lines or fills): run postprocess.py")
+
+        ids = sorted(set(INTERNAL_ID.findall(joined_visible)))
+        if ids:
+            print(f"WARN slide {n}: internal labels {ids} on visible slide? use plain words (keep IDs in YAML/speaker notes)")
+
+        if pics and slide_title_txt.strip().lower() not in OUTLINE_TITLES and not re.search(r"(Fig\.|Scheme)", joined_visible):
             bad.append(f"slide {n}: slide contains picture(s) without 'Fig.' or 'Scheme' numbering in visible text")
 
         is_title_slide = (slide.slide_layout.name == "Title Slide") or (max_pt >= 36.0 and not pics and not tables)

@@ -12,3 +12,5 @@
 \titleformat{\section}{\normalfont\bfseries\normalsize}{}{0pt}{}
 \renewcommand{\arraystretch}{1.2}
 \AtBeginEnvironment{CSLReferences}{\setstretch{1}\setlength{\parskip}{4pt}}
+% journal tables: no rule above the header (rstack table style)
+\AtBeginDocument{\renewcommand{\toprule}{}}

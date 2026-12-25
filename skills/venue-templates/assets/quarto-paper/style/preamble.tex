@@ -14,3 +14,5 @@
 \renewcommand{\arraystretch}{1.2}
 \usepackage{etoolbox}
 \AtBeginEnvironment{CSLReferences}{\setstretch{1}\setlength{\parskip}{4pt}}
+% journal tables: no rule above the header (rstack table style)
+\AtBeginDocument{\renewcommand{\toprule}{}}
