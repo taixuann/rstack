@@ -7,7 +7,39 @@ description: Turns a research question into the list of questions to think about
 
 Ask; do not answer. The user thinks and writes the directions, hypotheses and rivals. Never fill them in, and never state a mechanism or an expected result for them.
 
-## Concepts
+## When to use what
+
+1. **First talk about a new question** (no slides): give the short list in `references/questions.md`, "First meeting". Nothing longer.
+   For understanding questions, start from the sample list and its comparisons (`references/understanding.md`).
+2. **Writing directions:** find the objective and layers, then walk the main layer: `references/processing.md`, `references/structure.md`, `references/properties.md`, `references/performance.md`, `references/characterization.md` (electrochemical methods: `references/techniques-electrochemistry.md`). A supporting layer only where the main layer depends on it. A direction is one route; directions differ by their processing.
+3. **Before an experiment:** `references/experimental-design.md`.
+4. **After data:** `references/analysis.md`, then `references/arguments.md` for the next question.
+
+`references/model.md` is the user's full model; read it when a case does not fit.
+
+`references/lessons.md`: what to do and not do when working with the user on any of these.
+
+Output: at most one page. Each question is marked **ask supervisor**, **I know**, **read** or **test**.
+
+## 1. Questions
+
+They shape what goes into understanding and the literature review.
+
+### Three things in every frame
+
+| Part | Role | Read |
+|---|---|---|
+| Literature review | what others say; narrower each frame | `references/literature-review.md` |
+| Understanding | what the user can explain | `references/understanding.md` |
+| Experimental design | how the frame's questions get answered | `references/experimental-design.md` |
+
+### Frames
+
+Frame 0 builds the first literature review and understanding and ends with processing routes and the first questions. Each later frame holds several related questions; a decision closes it; a branch may stay open into the next frame. Literature review and understanding grow in every frame from what the arguments raise, in the same documents.
+
+## 2. PSPP
+
+### Concepts
 
 | Component | Meaning |
 |---|---|
@@ -20,7 +52,7 @@ Ask; do not answer. The user thinks and writes the directions, hypotheses and ri
 | Mechanism | why structure gives these properties; inside every level |
 | Characterization | the measurement that shows structure or properties |
 
-## How it works
+### How it works
 
 ```
 question -> processing -> structure -> properties -> performance
@@ -36,7 +68,7 @@ question -> processing -> structure -> properties -> performance
 
 The basic order is processing, structure, properties, performance. You may measure a property right after processing (an electrical test first) and check the structure later; until then the explanation stays open.
 
-## Processing and procedure
+### Processing and procedure
 
 | | Processing | Procedure |
 |---|---|---|
@@ -46,7 +78,13 @@ The basic order is processing, structure, properties, performance. You may measu
 
 Test: if changing it asks a new question about the material, it is processing. The same act can be either: plasma is processing when you vary it, procedure when it is a routine clean.
 
-## Samples and tuning
+### Main and supporting layers
+
+The main layer has performance. A supporting layer has performance only if the question gives it a job of its own. Checking that it can be made the same way again belongs to experimental design.
+
+## 3. PSPP with samples and characterization
+
+### Samples and tuning
 
 Processing makes samples. Number each one as a branch of its route, so the number says what it came from and what differs (`references/processing.md`, sample numbers):
 
@@ -67,11 +105,11 @@ A **custom** technique is one you build or adapt yourself, in processing or in c
 - **Custom processing** follows the test above: varied, it makes a new sample; the same for every sample, it is procedure.
 - **Custom characterization** makes no new sample. Check it against a known reference before its numbers count, and keep it the same across the samples compared (`references/characterization.md`).
 
-## Main and supporting layers
+## 4. Analysis and arguments
 
-The main layer has performance. A supporting layer has performance only if the question gives it a job of its own. Checking that it can be made the same way again belongs to experimental design.
+Read `references/analysis.md`, then `references/arguments.md`. The principles below apply to all four stages.
 
-## Principles
+### Principles
 
 - A number means little alone. **Internal comparison**: your own A against B, control or blank, two tools, two times. **External comparison**: the literature under matched conditions; compare numbers where a standard exists, otherwise trends.
 - Quantitative before a firm qualitative claim: a rough look, then numbers with errors, then judgement with rivals ruled out.
@@ -81,30 +119,3 @@ The main layer has performance. A supporting layer has performance only if the q
 - Start with a cheap, broad check before going deep.
 - A result that does not repeat is fixed and re-run. A real, repeated surprise reopens the question.
 - The one diagram is timeless. Dates, order of work and mistakes go in the project log.
-
-## Frames
-
-Frame 0 builds the first literature review and understanding and ends with processing routes and the first questions. Each later frame holds several related questions; a decision closes it; a branch may stay open into the next frame. Literature review and understanding grow in every frame from what the arguments raise, in the same documents.
-
-## Three things in every frame
-
-| Part | Role | Read |
-|---|---|---|
-| Literature review | what others say; narrower each frame | `references/literature-review.md` |
-| Understanding | what the user can explain | `references/understanding.md` |
-| Experimental design | how the frame's questions get answered | `references/experimental-design.md` |
-
-Mechanism is an interaction: the structure and properties of the supporting and main layers, and their interface, together explain what the main layer does. It is argued, not a fifth box.
-
-## When to use what
-
-1. **First talk about a new question** (no slides): give the short list in `references/questions.md`, "First meeting". Nothing longer.
-2. **Writing directions:** find the objective and layers, then walk the main layer: `references/processing.md`, `references/structure.md`, `references/properties.md`, `references/performance.md`, `references/characterization.md`. A supporting layer only where the main layer depends on it. A direction is one route; directions differ by their processing.
-For understanding questions, start from the sample list and its comparisons (`references/understanding.md`).
-
-3. **Before an experiment:** `references/experimental-design.md`.
-4. **After data:** `references/analysis.md`, then `references/arguments.md` for the next question.
-
-`references/model.md` is the user's full model; read it when a case does not fit.
-
-Output: at most one page. Each question is marked **ask supervisor**, **I know**, **read** or **test**.
