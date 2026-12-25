@@ -1,0 +1,17 @@
+# The connections, written once with their source.
+source: "SparkFun AD8232 example sketch Heart_Rate_Display_Arduino.ino (signal and lead-off pins)"
+board:    # pin: [kind, volts]
+  3V3: [power, 3.3]
+  5V: [power, 5.0]
+  GND: [ground, 0]
+  A0: [analog_in]
+  D10: [digital_in]
+  D11: [digital_in]
+module:
+  3.3v: [power_in, 3.3]
+  GND: [ground, 0]
+  OUTPUT: [analog_out]
+  LO+: [digital_out]
+  LO-: [digital_out]
+wires: [["3V3", "3.3v"], ["GND", "GND"], ["A0", "OUTPUT"], ["D10", "LO+"], ["D11", "LO-"]]   # [board, module]
+code: {OUTPUT: A0, LO+: D10, LO-: D11}    # the pins the recording sketch reads

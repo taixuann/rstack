@@ -1,0 +1,16 @@
+# Each structure with a reference from an independent database: the SMILES is what we typed,
+# the InChIKey is what the database says. verify.py compares them.
+molecules:
+  dopamine:
+    smiles: "NCCc1ccc(O)c(O)c1"
+    inchikey: VYFYYTLLBUKUHU-UHFFFAOYSA-N     # PubChem CID 681
+    title: "Dopamine"
+    show_3d: dopamine
+polymers:
+  polyimide-pmda-oda:
+    smiles: "*N1C(=O)c2cc3C(=O)N(c4ccc(Oc5ccc(*)cc5)cc4)C(=O)c3cc2C1=O"    # repeat unit, two * ends
+    monomers:
+      - ANSXAPJVJOKRDJ-UHFFFAOYSA-N           # pyromellitic dianhydride, PubChem CID 6966
+      - HLBLWEWZXPIGSM-UHFFFAOYSA-N           # 4,4'-oxydianiline, PubChem CID 7579
+    title: "PMDA-ODA repeat unit, capped with H"
+    show_3d: polyimide-unit

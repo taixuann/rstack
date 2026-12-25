@@ -12,7 +12,7 @@ Never draw atoms and bonds by hand: generate them from SMILES or a CIF, so valen
 
 ## Correct before it is drawn
 
-A structure is drawn only after it passes a check against a source other than the one that typed it (`examples/material-structure/verify.py`; add each new structure to `structures.py`).
+A structure is drawn only after it passes a check against a source other than the one that typed it (`examples/material-structure/verify.py`; add each new structure to `structures.yaml`).
 
 | Structure | Check |
 |---|---|

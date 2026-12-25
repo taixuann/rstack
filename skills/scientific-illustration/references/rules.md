@@ -6,10 +6,11 @@
 |---|---|
 | Draw what is known; mark the rest `to confirm` or `illustrative` | Invent a part, value, step, curve or micrograph |
 | Keep one look across one document: font, palette, line widths | Mix fonts or give one colour two meanings |
-| Compute positions from the objects, so parts align and touch | Type coordinates by hand until it looks right |
+| Put values in the theme (look) or the figure YAML (content); compute positions from the objects | Type colours, sizes or labels into a script |
+| Keep parts aligned and touching | Type coordinates by hand until it looks right |
 | Label a thing where it first appears, leader from its own point, name in white space | Let a leader cross another, a label or a part |
 | Put explanations in the caption | Write sentences or notes under or inside the figure |
-| Keep text readable at the final size, after the slide or page scales the figure | Judge it at screen zoom |
+| Set `target_width_mm` and keep the build's checks passing | Judge it at screen zoom |
 | Say `not to scale` when sizes are not in proportion | Put a scale bar on a conceptual drawing |
 | Change only what was asked in an existing figure | Redraw or restyle it, or replace it with a simpler one |
 | Keep unpublished designs out of public repositories and outside services | Send a figure or its description to an image generator |

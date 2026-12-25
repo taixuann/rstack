@@ -1,0 +1,29 @@
+# Blocks are placed by x and row; arrows name the blocks they join, and are routed from that.
+name: block-diagram
+size: [1360, 340]
+rows: {top: 100, low: 220}
+box_height: 60
+frames:
+  - {name: "AD8232", box: [230, 30, 640, 280]}
+  - {name: "Arduino Uno", box: [960, 30, 170, 280]}
+blocks:
+  ra_la:    {x: 30, row: top, width: 130, lines: ["Electrodes", "RA, LA"], outside: true}
+  rl:       {x: 30, row: low, width: 130, lines: ["Electrode", "RL"], outside: true}
+  ia:       {x: 270, row: top, width: 170, lines: ["Instrument.", "amplifier"]}
+  filter:   {x: 500, row: top, width: 130, lines: ["Filter"]}
+  amp:      {x: 690, row: top, width: 150, lines: ["Output", "amplifier"]}
+  rld:      {x: 270, row: low, width: 120, lines: ["Right-leg", "drive"]}
+  leadoff:  {x: 590, row: low, width: 160, lines: ["Lead-off", "detection"]}
+  adc:      {x: 985, row: top, width: 120, lines: ["ADC"]}
+  digital:  {x: 985, row: low, width: 120, lines: ["Digital", "inputs"]}
+  computer: {x: 1220, row: top, width: 120, lines: ["Computer"], outside: true}
+arrows:                       # same row: straight. Other row: down from `drop` (an x), then across
+  - {from: ra_la, to: ia}
+  - {from: ia, to: filter}
+  - {from: filter, to: amp}
+  - {from: amp, to: adc, label: "OUTPUT", label_x: 915}
+  - {from: adc, to: computer, label: "USB", label_x: 1175}
+  - {from: ia, to: rld, drop: 330}
+  - {from: rld, to: rl}
+  - {from: ia, to: leadoff, drop: 418}
+  - {from: leadoff, to: digital, label: "LO+, LO−", label_x: 915}

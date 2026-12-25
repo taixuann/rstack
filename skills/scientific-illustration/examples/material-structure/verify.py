@@ -6,9 +6,14 @@ A molecule must have the InChIKey the database gives. A polymer unit, taken apar
 bonds, must give back exactly its two monomers. Both compare connectivity and bond orders, so a
 moved group or a wrong double bond fails.
 """
+from pathlib import Path
+
+import yaml
 from rdkit import Chem
 
-from structures import MOLECULES, POLYMERS
+DATA = yaml.safe_load(Path(__file__).with_name("structures.yaml").read_text(encoding="utf-8"))
+MOLECULES = {n: (m["smiles"], m["inchikey"]) for n, m in DATA["molecules"].items()}
+POLYMERS = {n: (p["smiles"], set(p["monomers"])) for n, p in DATA["polymers"].items()}
 
 def close_ends(unit):
     """Bond the two * neighbours to each other: a one-unit ring with the same bonds as the chain."""
@@ -74,14 +79,15 @@ if __name__ == "__main__":
         bonds = [label(b.GetBeginAtom()) + order[b.GetBondType()] + label(b.GetEndAtom()) for b in mol.GetBonds()]
         print(f"ok {name}: {len(bonds)} bonds\n  " + " ".join(bonds))
 
-    # self-test: the check must reject a structure that is wrong by one group
-    right = POLYMERS["polyimide-pmda-oda"]
-    for wrong in (right[0].replace("Oc5ccc(*)cc5", "Oc5cccc(*)c5"), right[0].replace("Oc5ccc", "Cc5ccc")):
-        POLYMERS["polyimide-pmda-oda"] = (wrong, right[1])
-        try:
-            checked("polyimide-pmda-oda")
-        except AssertionError:
-            continue
-        raise SystemExit(f"the check accepted a wrong structure: {wrong}")
-    POLYMERS["polyimide-pmda-oda"] = right
-    print("self-test ok: wrong structures are rejected")
+    # self-test: moving or changing a group must be rejected
+    if "polyimide-pmda-oda" in POLYMERS:
+        right = POLYMERS["polyimide-pmda-oda"]
+        for wrong in (right[0].replace("Oc5ccc(*)cc5", "Oc5cccc(*)c5"), right[0].replace("Oc5ccc", "Cc5ccc")):
+            POLYMERS["polyimide-pmda-oda"] = (wrong, right[1])
+            try:
+                checked("polyimide-pmda-oda")
+            except AssertionError:
+                continue
+            raise SystemExit(f"the check accepted a wrong structure: {wrong}")
+        POLYMERS["polyimide-pmda-oda"] = right
+        print("self-test ok: wrong structures are rejected")

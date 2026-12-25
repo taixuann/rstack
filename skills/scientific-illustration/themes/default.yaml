@@ -1,0 +1,45 @@
+# The look of every figure. A theme lists only what differs from this file, after `extends: default`.
+# Content (names, layers, steps, pins) lives in the YAML beside each figure script.
+font: "Arial, Helvetica, sans-serif"
+ink: "#0F172A"
+arrow: "#000000"
+leader: "#334155"
+min_final_pt: 6          # smallest text once the figure is scaled to its place
+target_width_mm: 290     # where it is seen (a slide); a figure's own YAML may override
+materials:               # top, left face, right face, edge
+  film: ["#E3925A", "#A9602D", "#C2753E", "#7A421C"]
+  tape: ["#F2B07A", "#C98148", "#DD965D", "#8A4F22"]
+  substrate: ["#F1DFA9", "#CDB063", "#DFC67C", "#8C6D2B"]
+  steel: ["#D5DCE4", "#8C99A8", "#AEB9C6", "#4B5768"]
+  red: ["#EF5350", "#B71C1C", "#D32F2F", "#7F1010"]
+  blue: ["#4F86F7", "#1E40AF", "#2563EB", "#14296B"]
+  black: ["#4B5563", "#111827", "#1F2937", "#000000"]
+  interlayer: ["#C9D3DF", "#8C99A8", "#AEBACA", "#566478"]
+  carbon: ["#5B6675", "#343D4A", "#47515F", "#1F262F"]
+  mask: ["#B7C3D0", "#7C8899", "#98A4B4", "#4B5768"]
+  adhesive: ["#DCEBF5", "#A9C4DA", "#C2D9EC", "#4A7A9B"]
+steps: {arrow: 56, gap: 24, margin: 30, title_size: 16, label_size: 13.5, edge_width: 1.1, arrow_width: 2, row_height: 375}
+block:
+  size: 17
+  line: 1.6
+  frame_line: 2.4
+  box: ["#FFFFFF", "#000000", "#000000"]      # fill, edge, text
+  outside: ["#F5F5F5", "#666666", "#333333"]
+balls:
+  cpk: {H: "#E8E8E8", C: "#505860", N: "#2F5FD0", O: "#D93A3A", Cu: "#C87B45"}
+  radius: {H: 0.22, C: 0.34, N: 0.33, O: 0.32, Cu: 0.62}
+  bond: "#9AA3AE"
+  cell: "#6B7280"
+  text: "#1F2937"
+logic:
+  mount: ["#E6F1FB", "#185FA5", "#0C447C"]    # fill, edge, text
+  measure: ["#E1F5EE", "#0F6E56", "#085041"]
+  finish: ["#FAEEDA", "#854F0B", "#633806"]
+  grey: "#888780"
+  loop: "#185FA5"
+  loop_text: "#0C447C"
+  text: "#444441"
+  note: "#5F5E5A"
+  warn: "#A32D2D"
+  node_width: 190
+  gap: 34

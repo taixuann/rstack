@@ -11,10 +11,11 @@ from rdkit import Chem
 from rdkit.Chem import AllChem
 
 from balls import legend, rotate, save, scene, text
-from verify import checked
+import fig  # noqa: E402
+from verify import DATA, checked  # noqa: E402
 
-# 3D name -> (checked structure, title); a polymer unit is capped with H at both ends
-SHOWN = {"dopamine": ("dopamine", "Dopamine"), "polyimide-unit": ("polyimide-pmda-oda", "PMDA-ODA repeat unit, capped with H")}
+# 3D file name -> (checked structure, title), from structures.yaml; a polymer unit is capped with H
+SHOWN = {v["show_3d"]: (name, v["title"]) for group in ("molecules", "polymers") for name, v in DATA[group].items() if "show_3d" in v}
 
 
 def capped(name):
@@ -39,8 +40,7 @@ def check_geometry(mol, xyz):
                 assert d > 1.5, f"atoms {i + 1} and {j + 1} collide ({d:.2f} A)"
 
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else "renders")
-out.mkdir(parents=True, exist_ok=True)
+out, _ = fig.args()
 for name, (source, title) in SHOWN.items():
     mol = Chem.AddHs(capped(source))
     assert AllChem.EmbedMolecule(mol, randomSeed=7) == 0, "no 3D coordinates"

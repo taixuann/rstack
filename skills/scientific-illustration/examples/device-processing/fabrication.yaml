@@ -1,0 +1,11 @@
+# Content of the fabrication figure. Say in the caption what is not to scale and what is to confirm.
+name: fabrication
+substrate: "Polymer film"
+layers:                      # bottom to top: label, short word for the title, material in the theme
+  - {name: "Metal film", short: "metal", material: film}
+  - {name: "Interlayer", short: "interlayer", material: interlayer}
+  - {name: "Top coating", short: "coating", material: carbon}
+sites: [[-48, -5], [48, -5], [0, 45]]   # electrode centres
+titles: {clean: "Clean the substrate", mask: "Fix the shadow mask", deposit: "Deposit the {short}", strip: "Remove the mask", adhesive: "Add the adhesive"}
+labels: {mask: "Shadow mask", adhesive: "Adhesive with openings"}
+steps_per_row: 4
