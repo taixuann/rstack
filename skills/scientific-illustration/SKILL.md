@@ -25,9 +25,20 @@ Say both before drawing.
 
 **Chemical and crystal structures:** `references/chemical-structures.md` (2D skeletal first).
 
-**Examples:** `examples/material-structure` (molecules and lattices), `examples/device-structure` (3D, three styles), and `assets/procedure_diagram.py` for a procedure logic diagram. The other cells have no example yet: say so, and do not improvise a weaker picture where the user already has a figure script; copy that script.
+**Examples:** `examples/material-structure` (molecules and lattices), `examples/device-structure` (3D, three styles), `examples/circuit-structure` (block diagram, schematic, netlist), `examples/circuit-processing` (assembly), and `assets/procedure_diagram.py` for a procedure logic diagram. The other cells have no example yet: say so, and do not improvise a weaker picture where the user already has a figure script; copy that script.
 
 Diagrams these rules do not cover (sequence, state, tree, timeline, quadrant and more) use the bundled `vendor/diagram-design/SKILL.md` (MIT, Cathryn Lavery), with no highlight nobody asked for.
+
+## Step illustrations
+
+One kind for every layer: material processing, device fabrication, circuit assembly. It draws the real objects in 3D, step by step; it is not an exploded view (what the parts are) nor a procedure logic diagram (boxes and stars). Build it on `examples/steps.py`, which keeps these rules:
+
+- Every step is anchored on the centre of its base object, and all centres of a row share one axis.
+- Arrows run on that axis, of one length, with the same gap on both sides.
+- An object is labelled in the step where it first appears, not again.
+- Step titles are bold, `1. Bare pad`. No notes under the figure.
+
+Circuit figures: `references/circuit-figures.md`.
 
 ## Structure figures
 
