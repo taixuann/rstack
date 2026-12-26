@@ -15,7 +15,7 @@ A drawing needs the part first: `cad`, then `engineering-drawing`.
 
 ## Steps
 
-1. Read the frame's `procedure/`, `design.md` and `resources.md`. Ask only what they do not answer, one question at a time: which part and for which step, how it is made, its sizes and what it mates with, and which output.
+1. Read the frame's `procedure/` and `design.md`, and the shared `decision-frames/resources.md`. Ask only what they do not answer, one question at a time: which part and for which step, how it is made, its sizes and what it mates with, and which output.
 2. Call the skill. Follow its own instructions; they own the commands.
 3. Put each part in `decision-frames/FXX-<name>/design/<part>/`. A later frame links to it, and copies it only to change it.
 4. Render every sheet and look at it. A dimension can fall outside the sheet with no warning.
