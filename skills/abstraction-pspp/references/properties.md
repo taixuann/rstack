@@ -42,7 +42,13 @@ Electrical tools for a memory or switching device: I-V sweeps and conduction fit
 
 ## Circuit
 
-Input to output, as for a device.
+Input to output, as for a device. Read it for the whole circuit, then for each component and connection in `structure.md`, so a bad output can be traced to one of them.
+
+| Where | Examples |
+|---|---|
+| Each component | gain and frequency response, offset, noise; for a program, the sampling rate reached, jitter, latency |
+| Each connection | resistance, contact stability, added noise; for data, lost or broken samples |
+| Whole circuit | the input-to-output types below |
 
 | Type | Examples |
 |---|---|

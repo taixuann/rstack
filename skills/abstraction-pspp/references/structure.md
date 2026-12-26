@@ -36,10 +36,12 @@ Ask where, then which type. An interface is a place, not a type: it has chemical
 
 A circuit has a logical side and a physical side. Chemistry and energy levels stay inside the devices.
 
+Software is not a third side. For a programmable component, the program (firmware, capture script) and the data format are logical; the chip, converter, port and cable are physical; how the program behaves when it runs is a property. The least code the circuit needs to give a number belongs here. Processing across many devices, wireless links and data services belongs to the architecture level.
+
 | Where | Logical | Physical |
 |---|---|---|
-| Each component | which one, its value or size | variation, position |
-| Each connection | netlist, feedback | line resistance, parasitic capacitance, contacts |
+| Each component | which one, its value or size; the program, if it runs one | variation, position; the chip that runs the program |
+| Each connection | netlist, feedback; data format and rate | line resistance, parasitic capacitance, contacts, cable |
 | Whole circuit | architecture, array size, read scheme | area, layout, heat, package |
 
 Check: simulate, lay out, check the layout, then simulate again with the wiring effects.
