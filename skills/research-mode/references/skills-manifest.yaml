@@ -11,3 +11,5 @@ externals:
   - {name: poteto-mode, source: pstack plugin (cursor/plugins, /pstack:poteto-mode), license: MIT, status: external, used_by: [custom-view, config-first-build]}
   - {name: frontend-design, source: Anthropic claude-plugins-official, license: unknown, status: external, used_by: [custom-view, config-first-build]}
   - {name: impeccable, source: pbakaus/impeccable, license: unknown, status: external, used_by: [custom-view]}
+  - {name: cad, source: text-to-cad plugin (earthtojake/text-to-cad), license: MIT, status: external, used_by: [frame-mode]}
+  - {name: engineering-drawing, source: text-to-cad plugin (earthtojake/text-to-cad), license: MIT, status: external, used_by: [frame-mode]}
