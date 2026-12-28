@@ -23,9 +23,10 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 | Understanding | **learn-mode** | one question | what the user can explain and what is open |
 | Literature | **literature-review** | section A, open points, known papers | checked claims, gaps, new questions |
 | Direction | `frame.md` section C | what is understood and found | the user's hypotheses, rivals and "wrong if" |
-| Test (F01, F02, …) | **experimental-design**, then `experiment-log` | one hypothesis and the resources | design, as-run log |
+| Test (F01, F02, …) | **experimental-design** (as-run events go straight into `F<NN>/log.md`) | one hypothesis and the resources | design, frame `log.md` observations |
 | Design | `playbooks/engineering-design.md` (external `text-to-cad`) | a part the frame needs | `design/<part>/`: source, cut file, technical drawing |
-| Analyse | `playbooks/profile-creator.md`, `playbooks/raw-intake.md` (`data-profile-template`), then `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | `data/profiles/index.yaml` + profiles, sealed `data/raw/`, checked figures and values |
+| Data | **data-control** (profiles, raw intake, metadata, display summaries) | raw data | `data/profiles/index.yaml` + profiles, sealed `data/raw/`, verified `summarize`/`stamp` |
+| Analyse | **analysis-control** (draft; PSPP atomic + `cross-analysis/` + frame `log.md` reconciliation) | `frame.md`, `log.md`, raw data via `data-control` | `analysis/<pillar>/<metric>/samples/<id>/`, `analysis/cross-analysis/<slug>/`, qualitative read back to `frame.md` |
 | Report | `playbooks/slides.md` (reuses `presentation`, `scientific-slides`) | `outline.md`, understanding, literature, results | outline (default); `.pptx` only when asked |
 | Decide | `frame.md`, `log.md` | results and supervisor comments | the decision that opens the next frame |
 

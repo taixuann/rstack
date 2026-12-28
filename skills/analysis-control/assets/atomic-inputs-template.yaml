@@ -1,0 +1,11 @@
+# Atomic per-sample analysis input contract (analysis-control, draft).
+# Lives at: analysis/<pillar>/<metric>/samples/<sample-id>/inputs.yaml
+kind: atomic
+pillar: structure                  # processing | structure | properties | performance
+metric: afm-step-height
+sample_id: pda.q12-ito.2
+frame: F03-pda-thickness
+profile_id: usth/oxford-mfp3d--usth-amsn_v1
+raw_files:
+  - data/raw/2026-12-28/<filename>.ibw
+log_ref: decision-frames/F03-pda-thickness/log.md

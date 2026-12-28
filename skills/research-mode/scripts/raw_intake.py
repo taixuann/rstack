@@ -42,7 +42,7 @@ def _profile_stamp(p, project):
     prof_dir = project / "data" / "profiles"
     if not prof_dir.is_dir():
         return None, None, False
-    vp_path = Path(__file__).resolve().parents[2] / "data-profile-template" / "scripts" / "validate_profile.py"
+    vp_path = Path(__file__).resolve().parents[2] / "data-control" / "scripts" / "validate_profile.py"
     if not vp_path.is_file():
         return None, None, False
     try:

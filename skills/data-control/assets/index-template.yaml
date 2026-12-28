@@ -1,10 +1,10 @@
 # Master equipment and data-profile index (schema_version: 1).
-# Master catalog lives at skills/data-profile-template/references/profiles/index.yaml.
+# Master catalog lives at skills/data-control/references/profiles/index.yaml.
 # Each project copies only the profile YAML(s) it uses into <project>/data/profiles/.
 # Same provider at a different location -> separate equipment_id (<model>--<loc>).
 # Same equipment after a software upgrade -> add a new profile entry with valid_from + supersedes; keep the old file intact.
 schema_version: 1
-grammar: skills/data-profile-template/assets/grammar-template.yaml
+grammar: skills/data-control/assets/grammar-template.yaml
 
 equipment:
   - equipment_id: <instrument>--<location-tag>

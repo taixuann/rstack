@@ -3,7 +3,7 @@
 # Same provider/model at a different location -> separate equipment_id (<model>--<loc>).
 # Same equipment after a software upgrade -> add *_v2.yaml with valid_from + supersedes; keep v1 intact.
 schema_version: 1
-grammar: skills/data-profile-template/assets/grammar-template.yaml
+grammar: skills/data-control/assets/grammar-template.yaml
 
 equipment:
   - equipment_id: keithley-2400--usth-amsn

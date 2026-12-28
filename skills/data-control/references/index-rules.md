@@ -1,6 +1,6 @@
 # Rules for registering and updating `index.yaml`
 
-Contract for `skills/data-profile-template/references/profiles/index.yaml`. Every rule below is checked by `scripts/validate_profile.py check-index` and tested by `evals/index-evals.yaml` (`validate_profile.py eval-index`).
+Contract for `skills/data-control/references/profiles/index.yaml`. Every rule below is checked by `scripts/validate_profile.py check-index` and tested by `evals/index-evals.yaml` (`validate_profile.py eval-index`).
 
 ## Registration rules
 
