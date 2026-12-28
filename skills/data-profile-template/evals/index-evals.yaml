@@ -1,0 +1,227 @@
+# Executable eval cases for index.yaml registration rules (references/index-rules.md).
+# Run with: python3 scripts/validate_profile.py eval-index evals/index-evals.yaml
+schema_version: 1
+cases:
+  - id: valid-active-no-serial
+    expect_ok: true
+    expect_rc: 0
+    equipment:
+      - equipment_id: keithley-2400--usth-amsn
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-amsn_v1
+            file: keithley-2400--usth-amsn_v1.yaml
+            software_version: "LabVIEW Measurement Writer_Version 2"
+
+  - id: reject-bad-equipment-id-underscore
+    expect_ok: false
+    expect_error_contains: "R1"
+    equipment:
+      - equipment_id: keithley_2400--usth-amsn
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley_2400--usth-amsn_v1
+            file: keithley_2400--usth-amsn_v1.yaml
+            software_version: "v2"
+
+  - id: reject-bad-equipment-id-missing-double-hyphen
+    expect_ok: false
+    expect_error_contains: "R1"
+    equipment:
+      - equipment_id: keithley-2400-usth
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400-usth_v1
+            file: keithley-2400-usth_v1.yaml
+            software_version: "v2"
+
+  - id: reject-two-boxes-same-room-without-serial
+    expect_ok: false
+    expect_error_contains: "R4"
+    equipment:
+      - equipment_id: keithley-2400--usth-a
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-a_v1
+            file: keithley-2400--usth-a_v1.yaml
+            software_version: "v2"
+      - equipment_id: keithley-2400--usth-b
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-b_v1
+            file: keithley-2400--usth-b_v1.yaml
+            software_version: "v2"
+
+  - id: accept-two-boxes-same-room-with-serial
+    expect_ok: true
+    expect_rc: 0
+    equipment:
+      - equipment_id: keithley-2400--usth-a
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        serial: "SN-001"
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-a_v1
+            file: keithley-2400--usth-a_v1.yaml
+            software_version: "v2"
+      - equipment_id: keithley-2400--usth-b
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        serial: "SN-002"
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-b_v1
+            file: keithley-2400--usth-b_v1.yaml
+            software_version: "v2"
+
+  - id: reject-active-missing-software-version
+    expect_ok: false
+    expect_error_contains: "R5"
+    equipment:
+      - equipment_id: autolab--usth
+        provider: Metrohm Autolab
+        model: PGSTAT128N
+        location: USTH lab
+        status: active
+        application_modes: [cv]
+        profiles:
+          - id: usth/autolab--usth_v1
+            file: autolab--usth_v1.yaml
+
+  - id: accept-external-service-without-software-version
+    expect_ok: true
+    expect_rc: 0
+    equipment:
+      - equipment_id: v770st--iop-vast
+        provider: JASCO
+        model: V-770ST
+        location: Photonic Lab, Institute of Physics (VAST), Hanoi
+        status: external-service
+        application_modes: [uv-vis]
+        profiles:
+          - id: iop-vast/v770st--iop-vast_v1
+            file: v770st--iop-vast_v1.yaml
+
+  - id: accept-external-access-with-software-version
+    expect_ok: true
+    expect_rc: 0
+    equipment:
+      - equipment_id: sem--partner
+        provider: JEOL
+        model: JSM-7600F
+        location: Partner lab
+        status: external-access
+        application_modes: [sem]
+        profiles:
+          - id: partner/sem--partner_v1
+            file: sem--partner_v1.yaml
+            software_version: "PC-SEM 3.1"
+
+  - id: reject-prohibited-fields
+    expect_ok: false
+    expect_error_contains: "R7"
+    equipment:
+      - equipment_id: v770st--iop-vast
+        provider: JASCO
+        model: V-770ST
+        location: IOP VAST
+        source_url: "https://example.com"
+        unit: "190-2700 nm"
+        config_axes: {x: [a]}
+        status: external-service
+        application_modes: [uv-vis]
+        profiles:
+          - id: iop-vast/v770st--iop-vast_v1
+            file: v770st--iop-vast_v1.yaml
+
+  - id: accept-upgrade-lineage-v2-supersedes-v1
+    expect_ok: true
+    expect_rc: 0
+    equipment:
+      - equipment_id: keithley-2400--usth-amsn
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-amsn_v1
+            file: keithley-2400--usth-amsn_v1.yaml
+            software_version: "v1"
+            valid_to: "2026-12-31"
+          - id: usth/keithley-2400--usth-amsn_v2
+            file: keithley-2400--usth-amsn_v2.yaml
+            software_version: "v2"
+            valid_from: "2027-01-01"
+            supersedes: usth/keithley-2400--usth-amsn_v1
+
+  - id: reject-dangling-supersedes
+    expect_ok: false
+    expect_error_contains: "R9"
+    equipment:
+      - equipment_id: keithley-2400--usth-amsn
+        provider: Keithley Instruments
+        model: "2400"
+        location: USTH AMSN department
+        status: active
+        application_modes: [fv-mi-2p]
+        profiles:
+          - id: usth/keithley-2400--usth-amsn_v2
+            file: keithley-2400--usth-amsn_v2.yaml
+            software_version: "v2"
+            supersedes: usth/keithley-2400--usth-amsn_v1
+
+  - id: reject-profile-filename-mismatch
+    expect_ok: false
+    expect_error_contains: "R8"
+    equipment:
+      - equipment_id: autolab--usth
+        provider: Metrohm Autolab
+        model: PGSTAT128N
+        location: USTH lab
+        status: active
+        application_modes: [cv]
+        profiles:
+          - id: usth/autolab--usth_v1
+            file: autolab_wrong_name.yaml
+            software_version: "NOVA 2.15"
+
+  - id: reject-mode-not-kebab-case
+    expect_ok: false
+    expect_error_contains: "R6"
+    equipment:
+      - equipment_id: autolab--usth
+        provider: Metrohm Autolab
+        model: PGSTAT128N
+        location: USTH lab
+        status: active
+        application_modes: ["CV_dual sweep"]
+        profiles:
+          - id: usth/autolab--usth_v1
+            file: autolab--usth_v1.yaml
+            software_version: "NOVA 2.15"

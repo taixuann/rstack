@@ -1,0 +1,98 @@
+schema_version: 1
+id: usth/horiba-labram--usth_v1
+equipment_id: horiba-labram--usth
+
+variants:
+  raman_labspec:
+    application_mode: raman
+    when:
+      extensions: [".txt"]
+      filename_contains_all: ["horiba-labram"]
+      content_contains_any: ["#Instrument=\tLabRAM HR Evol"]
+    format:
+      kind: tabular
+      extensions: [".txt"]
+      delimiter: "\t"
+      decimal: ","
+      encoding: [windows-1252, iso-8859-1, utf-8]
+    rows:
+      data_prefix: ""
+      comment_prefix: "#"
+    metadata:
+      # Acquisition settings
+      - {key: Acq_Time_s, type: number, format: float, unit: s, source: regex, pattern: '^#Acq\. time \(s\)=\t(.+)$'}
+      - {key: Accumulations, type: number, format: integer, source: regex, pattern: '^#Accumulations=\t(.+)$'}
+      - {key: Range_cm1, type: string, unit: cm-1, source: regex, pattern: '^#Range \(cm-¹\)=\t(.+)$'}
+      - {key: Windows, type: number, format: integer, source: regex, pattern: '^#Windows=\t(.+)$'}
+      - {key: Auto_Scanning, type: string, source: regex, pattern: '^#Auto scanning=\t(.+)$'}
+      - {key: Autofocus, type: string, source: regex, pattern: '^#Autofocus=\t(.+)$'}
+      - {key: AutoExposure, type: string, source: regex, pattern: '^#AutoExposure=\t(.+)$'}
+      - {key: Spike_Filter, type: string, source: regex, pattern: '^#Spike filter=\t(.+)$'}
+      - {key: Delay_Time_s, type: number, format: float, unit: s, source: regex, pattern: '^#Delay time \(s\)=\t(.+)$'}
+      - {key: Binning, type: number, format: integer, source: regex, pattern: '^#Binning=\t(.+)$'}
+      - {key: Readout_Mode, type: string, source: regex, pattern: '^#Readout mode=\t(.+)$'}
+      - {key: DeNoise, type: string, source: regex, pattern: '^#DeNoise=\t(.+)$'}
+      - {key: ICS_Correction, type: string, source: regex, pattern: '^#ICS correction=\t(.+)$'}
+      - {key: Dark_Correction, type: string, source: regex, pattern: '^#Dark correction=\t(.+)$'}
+      - {key: Inst_Process, type: string, source: regex, pattern: '^#Inst\. Process=\t(.+)$'}
+      # Instrument and detector hardware
+      - {key: Detector_Gain, type: string, source: regex, pattern: '^#Detector Gain=\t(.+)$'}
+      - {key: Detector_ADC, type: string, source: regex, pattern: '^#Detector ADC=\t(.+)$'}
+      - {key: Detector_Temp_C, type: number, format: float, unit: "°C", source: regex, pattern: '^#Detector temperature \(°C\)=\t(.+)$'}
+      - {key: Instrument, type: string, source: regex, pattern: '^#Instrument=\t(.+)$'}
+      - {key: Detector, type: string, source: regex, pattern: '^#Detector=\t(.+)$'}
+      - {key: Objective, type: string, source: regex, pattern: '^#Objective=\t(.+)$'}
+      - {key: Grating, type: string, source: regex, pattern: '^#Grating=\t(.+)$'}
+      - {key: ND_Filter, type: string, source: regex, pattern: '^#ND Filter=\t(.+)$'}
+      - {key: Laser, type: string, source: regex, pattern: '^#Laser=\t(.+)$'}
+      - {key: Hole, type: number, format: float, source: regex, pattern: '^#Hole=\t(.+)$'} # TODO: confirm unit (likely um)
+      - {key: Range, type: string, source: regex, pattern: '^#Range=\t(.+)$'}
+      - {key: uLght, type: string, source: regex, pattern: '^#uLght=\t(.+)$'}
+      # Stage and coordinates
+      - {key: StageXY, type: string, source: regex, pattern: '^#StageXY=\t(.+)$'}
+      - {key: StageZ, type: string, source: regex, pattern: '^#StageZ=\t(.+)$'}
+      - {key: X_um, type: number, format: float, unit: um, source: regex, pattern: '^#X \(µm\)=\t(.+)$'}
+      - {key: Y_um, type: number, format: float, unit: um, source: regex, pattern: '^#Y \(µm\)=\t(.+)$'}
+      - {key: Z_um, type: number, format: float, unit: um, source: regex, pattern: '^#Z \(µm\)=\t(.+)$'}
+      # Run annotations and timestamps
+      - {key: Full_Time, type: string, format: "mm:ss", source: regex, pattern: '^#Full time\(mm:ss\)=\t(.+)$'}
+      - {key: Project, type: string, source: regex, pattern: '^#Project=\t?(.*)$'}
+      - {key: Sample, type: string, source: regex, pattern: '^#Sample=\t?(.*)$'}
+      - {key: Site, type: string, source: regex, pattern: '^#Site=\t?(.*)$'}
+      - {key: Title, type: string, source: regex, pattern: '^#Title=\t?(.*)$'}
+      - {key: Remark, type: string, source: regex, pattern: '^#Remark=\t?(.*)$'}
+      - {key: Date, type: time, format: "%d.%m.%Y %H:%M", source: regex, pattern: '^#Date=\t(.+)$'}
+      - {key: Acquired, type: time, format: "%d.%m.%Y %H:%M:%S", source: regex, pattern: '^#Acquired=\t(.+)$'}
+      # Optional LabSpec processing timestamps (present only when applied)
+      - {key: Base_Fit_Sub, type: time, format: "%d.%m.%Y %H:%M:%S", source: regex, pattern: '^#Base:Fit Sub=\t(.+)$'}
+      - {key: Correction_Despike, type: time, format: "%d.%m.%Y %H:%M:%S", source: regex, pattern: '^#Correction:Despike=\t(.+)$'}
+      - {key: Filter_Polynom, type: time, format: "%d.%m.%Y %H:%M:%S", source: regex, pattern: '^#Filter:Polynom=\t(.+)$'}
+      # Axis definitions
+      - {key: AxisType_0, type: string, source: regex, pattern: '^#AxisType\[0\]=(.+)$'}
+      - {key: AxisUnit_0, type: string, source: regex, pattern: '^#AxisUnit\[0\]=(.+)$'}
+      - {key: AxisType_1, type: string, source: regex, pattern: '^#AxisType\[1\]=(.+)$'}
+      - {key: AxisUnit_1, type: string, source: regex, pattern: '^#AxisUnit\[1\]=(.+)$'}
+    columns:
+      wavenumber: {role: channel, column_index: 1, quantity: wavenumber, unit: cm-1, label: "Raman shift"}
+      intensity: {role: channel, column_index: 2, quantity: intensity, unit: counts, label: "Intensity"}
+    plots:
+      primary: {type: spectrum, x: wavenumber, y: [intensity], scale: {x: linear, y: linear}}
+    display:
+      summary:
+        - {key: Laser, label: Laser}
+        - {key: ND_Filter, label: ND}
+        - {key: Range_cm1, label: Range}
+        - {key: Acq_Time_s, label: Acq}
+        - {key: Accumulations, label: Acc}
+      flags:
+        - {key: Base_Fit_Sub, when: present, label: "Baseline subtracted"}
+        - {key: Correction_Despike, when: present, label: Despiked}
+        - {key: Filter_Polynom, when: present, label: "Poly filtered"}
+      groups:
+        Acquisition: [Acq_Time_s, Accumulations, Range_cm1, Windows, Full_Time, Autofocus, Auto_Scanning, AutoExposure, Delay_Time_s, Binning, Spike_Filter, Readout_Mode, DeNoise, ICS_Correction, Dark_Correction, Inst_Process]
+        Instrument: [Instrument, Detector, Detector_Gain, Detector_ADC, Detector_Temp_C, Objective, Grating, ND_Filter, Laser, Hole, Range, uLght]
+        Stage: [StageXY, StageZ, X_um, Y_um, Z_um]
+        Annotations: [Date, Acquired, Title, Remark, Site, Sample, Project]
+        Processing: [Base_Fit_Sub, Correction_Despike, Filter_Polynom]
+        Axes: [AxisType_0, AxisUnit_0, AxisType_1, AxisUnit_1]
+    intake: {date_key: Acquired, time_key: Acquired}

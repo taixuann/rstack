@@ -1,0 +1,55 @@
+# Project-owned filename grammar (schema_version: 1, no raw-viewer required).
+# Place at data/profiles/grammar.yaml.
+schema_version: 1
+id: standard-lab
+name: "Standard Lab Filename Grammar"
+# Instrument token supports optional "--<loc>" suffix (e.g. "keithley-2400--usth-amsn.dual-sweep"
+# or legacy "keithley-2400.dual-sweep"). Never use "_" inside the instrument token, and keep software
+# version inside the profile YAML rather than the filename.
+template: "{date}_{instrument}.{mode}_[{device-id}]_{library}.{study}_r.[{remarks}]_f.[{flags}]_{index}"
+fields:
+  - name: date
+    role: datetime
+    type: datetime
+    format: "YYYYMMDD-HHmmSS"
+    optional: false
+  - name: instrument
+    role: instrument
+    type: string
+    optional: false
+    facet: true
+  - name: mode
+    role: mode
+    type: string
+    optional: false
+    variant_key: true
+    facet: true
+  - name: device-id
+    role: device
+    type: string
+    optional: false
+    facet: true
+    tree: true
+  - name: library
+    role: library
+    type: string
+    optional: false
+    facet: true
+  - name: study
+    role: category
+    type: string
+    optional: false
+    facet: true
+  - name: remarks
+    role: remarks
+    type: string
+    optional: true
+  - name: flags
+    role: flags
+    type: string
+    optional: true
+  - name: index
+    role: index
+    type: number
+    format: "000"
+    optional: true

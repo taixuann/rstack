@@ -25,7 +25,7 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 | Direction | `frame.md` section C | what is understood and found | the user's hypotheses, rivals and "wrong if" |
 | Test (F01, F02, …) | **experimental-design**, then `experiment-log` | one hypothesis and the resources | design, as-run log |
 | Design | `playbooks/engineering-design.md` (external `text-to-cad`) | a part the frame needs | `design/<part>/`: source, cut file, technical drawing |
-| Analyse | `raw-intake`, `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | checked figures and values, qualitative or quantitative |
+| Analyse | `playbooks/profile-creator.md`, `playbooks/raw-intake.md` (`data-profile-template`), then `analysis-plan`, `analysis-run`, `analysis-review` (research-mode playbooks) | raw data | `data/profiles/index.yaml` + profiles, sealed `data/raw/`, checked figures and values |
 | Report | `playbooks/slides.md` (reuses `presentation`, `scientific-slides`) | `outline.md`, understanding, literature, results | outline (default); `.pptx` only when asked |
 | Decide | `frame.md`, `log.md` | results and supervisor comments | the decision that opens the next frame |
 
