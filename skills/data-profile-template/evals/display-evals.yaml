@@ -259,3 +259,34 @@ cases:
           format: {kind: first-row-header, extensions: [".txt"], delimiter: ","}
           columns: {x: {role: channel, header: "x", quantity: x, unit: m, label: X}}
           plots: {}
+
+  - id: quoted-tsv-headers-and-values-parse-cleanly
+    filename: quoted.txt
+    profile:
+      schema_version: 1
+      id: test/autolab--lab_v1
+      equipment_id: autolab--lab
+      variants:
+        cv:
+          application_mode: cv
+          when: {extensions: [".txt"], content_contains_any: ["Potential (V)"]}
+          format: {kind: first-row-header, extensions: [".txt"], delimiter: "\t", decimal: "."}
+          rows: {header: 1, data_start: 2}
+          metadata: []
+          columns:
+            note: {role: skip, header: "Note"}
+            potential: {role: channel, header: "Potential (V)", quantity: voltage, unit: V, label: Potential}
+            current: {role: channel, header: "Current (A)", quantity: current, unit: A, label: Current}
+          display:
+            summary:
+              - {op: range, source: potential, label: Potential}
+              - {op: max_abs, source: current, label: "|I| max"}
+              - {op: n_rows, label: Points}
+    sample_text: |
+      "Note"	"Potential (V)"	"Current (A)"
+      "step	a"	"0.0"	"1e-5"
+      "step	b"	"0.5"	"2e-4"
+    expect_summary:
+      Potential: "0 V – 500 mV"
+      "|I| max": "200 µA"
+      Points: "2"

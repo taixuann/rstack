@@ -14,6 +14,7 @@ Usage:
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 import struct
@@ -442,12 +443,33 @@ def validate_index(index_path: Path, samples: list[Path]) -> tuple[list[str], di
                     if declared_modes and am not in declared_modes:
                         errs.append(f"R10: {pid}.{vn}: application_mode {am!r} not declared in equipment[{eid}].application_modes")
                 loaded.append((pid, pdoc))
+        ver_by_id: dict[str, int] = {}
+        for pr in profs:
+            pid = pr.get("id")
+            pm = PROFILE_ID_RE.match(str(pid or ""))
+            if pm:
+                vm = re.search(r"_v([1-9]\d*)$", pm.group(1))
+                if vm:
+                    ver_by_id[pid] = int(vm.group(1))
         for pr in profs:
             sup = pr.get("supersedes")
             pid = pr.get("id")
             if sup is not None:
                 if sup == pid or sup not in eq_pids:
                     errs.append(f"R9: profile {pid} supersedes {sup!r}, which is not an earlier profile under equipment[{eid}]")
+                elif pid in ver_by_id and sup in ver_by_id and ver_by_id[sup] >= ver_by_id[pid]:
+                    errs.append(f"R9: profile {pid} supersedes {sup!r}, which is not an earlier version (v{ver_by_id[sup]} >= v{ver_by_id[pid]})")
+        # Detect any supersedes cycle even when version numbers are malformed/unparsed.
+        sup_map = {pr.get("id"): pr.get("supersedes") for pr in profs if pr.get("id") and pr.get("supersedes")}
+        for start in sup_map:
+            seen_chain: set[str] = set()
+            cur: str | None = start
+            while cur in sup_map:
+                if cur in seen_chain:
+                    errs.append(f"R9: cyclic supersedes chain involving {cur!r} under equipment[{eid}]")
+                    break
+                seen_chain.add(cur)
+                cur = sup_map[cur]
     for (model, loc), group in by_model_loc.items():
         if len(group) > 1:
             serials = [str(g.get("serial") or "").strip() for g in group]
@@ -648,6 +670,14 @@ def _turning_points(vals: list[float], *, smooth: bool = False) -> list[float]:
     return out
 
 
+def _split_delimited(line: str, delim: str) -> list[str]:
+    """Quote-aware CSV/TSV row parser (strips surrounding quotes and preserves embedded delimiters)."""
+    try:
+        return [c.strip() for c in next(csv.reader([line], delimiter=delim))]
+    except StopIteration:
+        return []
+
+
 def _read_tabular_columns(var: dict, path: Path) -> tuple[dict[str, list[str]], int]:
     fmt = var.get("format") or {}
     if fmt.get("kind") == "binary":
@@ -672,12 +702,12 @@ def _read_tabular_columns(var: dict, path: Path) -> tuple[dict[str, list[str]], 
         hi = int(rows_cfg.get("header", 1)) - 1
         data_start = int(rows_cfg.get("data_start", hi + 2)) - 1
         if 0 <= hi < len(lines):
-            hdr_fields = [h.strip() for h in lines[hi].split(delim)]
+            hdr_fields = _split_delimited(lines[hi], delim)
     elif fkind == "prefix-header":
         npfx = rows_cfg.get("names_prefix", "")
         for i, l in enumerate(lines):
             if npfx and l.startswith(npfx):
-                hdr_fields = [h.strip() for h in l.split(delim)]
+                hdr_fields = _split_delimited(l, delim)
                 data_start = i + 1
                 break
     else:
@@ -705,10 +735,10 @@ def _read_tabular_columns(var: dict, path: Path) -> tuple[dict[str, list[str]], 
     for l in lines[data_start:]:
         if not l.strip():
             continue
-        parts = l.split(delim)
+        parts = _split_delimited(l, delim)
         n_rows += 1
         for k, idx in col_idx.items():
-            out[k].append(parts[idx].strip() if idx < len(parts) else "")
+            out[k].append(parts[idx] if idx < len(parts) else "")
     return out, n_rows
 
 
@@ -1062,6 +1092,13 @@ def selftest() -> None:
         # Prove cross-profile collision returns rc=2
         _, _, rc_col = validate_index(p / "index.yaml", [fboth])
         assert rc_col == 2
+        # Prove forward and cyclic supersedes links fail R9
+        cyc_idx = json.loads(json.dumps(idx_doc))
+        cyc_idx["equipment"][0]["profiles"][0]["supersedes"] = "usth/k2400--usth_v2"
+        (p / "index_cyc.yaml").write_text(yaml.safe_dump(cyc_idx))
+        cyc_errs, _, cyc_rc = validate_index(p / "index_cyc.yaml", [])
+        assert cyc_rc == 1 and any("R9:" in e and "earlier version" in e for e in cyc_errs)
+        assert any("R9:" in e and "cyclic" in e for e in cyc_errs)
 
         grammar = yaml.safe_load((Path(__file__).resolve().parent.parent / "assets/grammar-template.yaml").read_text())
         names = [

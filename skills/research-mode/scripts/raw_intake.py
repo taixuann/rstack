@@ -37,13 +37,50 @@ def sha256(p):
     return h.hexdigest()
 
 
+def _profile_stamp(p, project):
+    """Read (YYYYMMDD, HHMMSS or None) from <project>/data/profiles/*.yaml (schema_version: 1) without raw-viewer."""
+    prof_dir = project / "data" / "profiles"
+    if not prof_dir.is_dir():
+        return None, None, False
+    vp_path = Path(__file__).resolve().parents[2] / "data-profile-template" / "scripts" / "validate_profile.py"
+    if not vp_path.is_file():
+        return None, None, False
+    try:
+        import importlib.util
+        import yaml  # type: ignore
+        spec = importlib.util.spec_from_file_location("_rstack_validate_profile", vp_path)
+        if spec is None or spec.loader is None:
+            return None, None, False
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception:
+        return None, None, False
+    for yf in sorted(prof_dir.glob("*.yaml")):
+        if yf.name in ("index.yaml", "grammar.yaml"):
+            continue
+        try:
+            doc = yaml.safe_load(yf.read_text())
+        except Exception:
+            continue
+        if not isinstance(doc, dict) or doc.get("schema_version") != 1:
+            continue
+        vname, dd, tt = mod.extract_stamp(doc, p)
+        if vname and dd:
+            return dd, tt, True
+    return None, None, False
+
+
 def header_stamp(p):
-    """Return (YYYYMMDD, HHMMSS or None) from the file's own header, read through `raw-viewer files inspect`.
-    Nothing is returned when raw-viewer is missing, has no profile for the file, or the header has no Date."""
-    if not RAW_VIEWER:
-        return None, None
+    """Return (YYYYMMDD, HHMMSS or None) from the file's own header.
+    Tries project-owned data/profiles/*.yaml (schema_version: 1) first, then falls back to `raw-viewer files inspect`."""
     STATS["tried"] += 1
     project = p.parents[3]  # <project>/data/raw/<date>/<file>
+    dd, tt, matched = _profile_stamp(p, project)
+    if matched:
+        STATS["read"] += 1
+        return dd, tt
+    if not RAW_VIEWER:
+        return None, None
     r = subprocess.run([RAW_VIEWER, "--json", "files", "inspect", "--project", str(project), "--file",
                         str(p.relative_to(project))], capture_output=True, text=True, timeout=30)
     try:
@@ -212,8 +249,7 @@ def main(argv):
         STATS.update(tried=0, read=0)
         items = build(folder)
         report(folder, items)
-        print(f"  raw-viewer header date/time read for {STATS['read']} of {STATS['tried']} files" if RAW_VIEWER
-              else "  raw-viewer not found: header date/time not used")
+        print(f"  header date/time read for {STATS['read']} of {STATS['tried']} files")
         if do_apply:
             print(f"  applied: {apply(folder, items)} moves, .intake.log written")
         elif any(pl["kind"] in ("rename", "quarantine", "human") for _, pl in items):
@@ -258,6 +294,24 @@ def selftest():
             assert dict((p.name, pl) for p, pl in build(d))[n]["kind"] == "skipped"
             (d / n).unlink()
         assert items["20260923-000000_keithley-2400.dual-sweep_[a.1]_iv.dual-sweep_r.[empty].txt"]["tags"] == ["quarantine-empty"]
+        # Verify schema_version: 1 project-owned profile timestamp extraction works without raw-viewer
+        real_hs = _profile_stamp
+        prof_dir = Path(td) / "data" / "profiles"
+        prof_dir.mkdir(parents=True, exist_ok=True)
+        (prof_dir / "k2400--lab_v1.yaml").write_text(
+            "schema_version: 1\nid: test/k2400--lab_v1\nequipment_id: k2400--lab\n"
+            "variants:\n  fv-mi-2p:\n    application_mode: fv-mi-2p\n"
+            "    when: {extensions: ['.txt'], content_contains_any: ['LabVIEW Measurement']}\n"
+            "    format: {kind: prefix-header, extensions: ['.txt'], delimiter: '\\t'}\n"
+            "    metadata:\n"
+            "      - {key: Date, type: time, format: '%Y/%m/%d', source: regex, pattern: '^Date\\t(\\d{4}/\\d{2}/\\d{2})$'}\n"
+            "      - {key: Time, type: time, format: '%H:%M:%S', source: regex, pattern: '^Time\\t([\\d:.]+)$'}\n"
+            "    columns:\n      v: {role: channel, header: V, quantity: voltage, unit: V, label: V}\n"
+            "    intake: {date_key: Date, time_key: Time}\n"
+        )
+        p_test = d / "20260923-000000_keithley-2400.dual-sweep_[a.1]_iv.dual-sweep_r.[x].txt"
+        dd_s, tt_s, ok_s = real_hs(p_test, Path(td))
+        assert ok_s and dd_s == "20260924" and tt_s == "103615", (dd_s, tt_s, ok_s)
         assert items["backup_3.txt"]["kind"] == "quarantine" and items["weird name.txt"]["kind"] == "human"
         main([str(raw)])                                    # dry run changes nothing
         assert (d / "backup_3.txt").exists() and not (d / ".intake.log").exists()
