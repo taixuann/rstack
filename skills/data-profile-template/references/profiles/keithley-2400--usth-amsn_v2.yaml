@@ -1,0 +1,51 @@
+schema_version: 1
+id: usth/keithley-2400--usth-amsn_v2
+equipment_id: keithley-2400--usth-amsn
+
+variants:
+  fv-mi-2p:
+    application_mode: fv-mi-2p
+    config:
+      wiring: "2-probe"
+      signal: "dc"
+      sense: "force-v-measure-i"
+    when:
+      extensions: [".txt", ".csv", ".lvm"]
+      filename_contains_all: ["keithley-2400"]
+      content_contains_any: ["Voltage list:"]
+    format:
+      kind: prefix-header
+      extensions: [".txt", ".csv", ".lvm"]
+      delimiter: "\t"
+      decimal: "."
+      encoding: [utf-8, windows-1252, iso-8859-1]
+    rows:
+      names_prefix: "X_Value"
+      data_prefix: ""
+    metadata:
+      - {key: Writer_Version, type: number, format: integer, source: regex, pattern: '^Writer_Version\t(.+)$'}
+      - {key: Operator, type: string, source: regex, pattern: '^Operator\t(.+)$'}
+      - {key: Date, type: time, format: "%Y/%m/%d", source: regex, pattern: '^Date\t(\d{4}/\d{2}/\d{2})$'}
+      - {key: Time, type: time, format: "%H:%M:%S", source: regex, pattern: '^Time\t([\d:.]+)$'}
+      - {key: Compliance_A, type: number, format: float, unit: A, source: regex, pattern: 'Compliance level:\s*([0-9.eE+-]+)'}
+      - {key: Voltage_List, type: string, format: semicolon-list, source: regex, pattern: 'Voltage list:\s*([^|\t\r\n]+)'}
+    columns:
+      voltage: {role: channel, header: "Untitled", quantity: voltage, unit: V, label: Voltage}
+      current: {role: channel, header: "Untitled 1", quantity: current, unit: A, label: Current}
+      timestamp: {role: progression, type: time, behavior: continuous, header: "Untitled 2", quantity: time, unit: s, label: Time}
+      comment: {role: skip, header: "Comment", reason: "carries sweep metadata on first data row"}
+    plots:
+      primary: {type: cyclic, x: voltage, y: [current], group_by: timestamp, scale: {x: linear, y: linear}}
+    display:
+      summary:
+        - {op: sweep_path, source: Voltage_List, unit: V, mode: exact, label: Sweep}
+        - {op: step, source: Voltage_List, unit: V, label: Step}
+        - {key: Compliance_A, label: Compliance}
+        - {op: max_abs, source: current, label: "|I| max"}
+        - {op: n_rows, label: Points}
+      groups:
+        Sweep Protocol: [Compliance_A, Voltage_List]
+        Run: [Date, Time, Operator, Writer_Version]
+    intake:
+      date_key: Date
+      time_key: Time

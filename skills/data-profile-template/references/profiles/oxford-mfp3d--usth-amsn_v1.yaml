@@ -1,0 +1,151 @@
+schema_version: 1
+id: usth/oxford-mfp3d--usth-amsn_v1
+equipment_id: oxford-mfp3d--usth-amsn
+
+# Only .ibw files are read by this profile (derived .txt histograms are excluded).
+# Step-height vs roughness study labels are assigned in the project library, not here.
+# Asylum IBW v5 notes hold 663-799 raw keys (including flatten arrays and unused GUI slots);
+# all scientific, calibration, scan, trigger, environmental, and provenance keys are extracted
+# below, and the full raw note remains preserved inside each .ibw file.
+variants:
+  contact-afm:
+    application_mode: contact-afm
+    config: {imaging_mode: "contact", scan_direction: "retrace"}
+    when:
+      extensions: [".ibw"]
+      filename_contains_all: ["oxford-mfp"]
+      note_equals: {ImagingMode: "Contact", ScanMode: "Closed Loop", Version: "17.18.147"}
+    format: {kind: binary, extensions: [".ibw"]}
+    binary:
+      container: igor-ibw-v5
+      channels: ["HeightRetrace", "DeflectionRetrace", "ZSensorRetrace"]
+      note_format: key-value
+    metadata:
+      # Provenance and timestamps
+      - {key: Version, type: string, source: note-key}
+      - {key: BaseName, type: string, source: note-key}
+      - {key: BaseSuffix, type: number, format: integer, source: note-key}
+      - {key: Date, type: time, format: "%Y-%m-%d", source: note-key}
+      - {key: Time, type: time, format: "%I:%M:%S %p", source: note-key}
+      - {key: Scan Time, type: string, format: "hh:mm:ss", source: note-key}
+      # Scan geometry and mode
+      - {key: ImagingMode, type: string, source: note-key}
+      - {key: ScanMode, type: string, source: note-key}
+      - {key: FastScanSize, type: number, format: float, unit: m, source: note-key}
+      - {key: SlowScanSize, type: number, format: float, unit: m, source: note-key}
+      - {key: ScanPoints, type: number, format: integer, source: note-key}
+      - {key: ScanLines, type: number, format: integer, source: note-key}
+      - {key: ScanRate, type: number, format: float, unit: Hz, source: note-key}
+      - {key: ScanSpeed, type: number, format: scientific, unit: m/s, source: note-key}
+      - {key: ScanAngle, type: number, format: float, unit: deg, source: note-key}
+      - {key: ScanDown, type: number, format: integer, source: note-key}
+      - {key: XOffset, type: number, format: scientific, unit: m, source: note-key}
+      - {key: YOffset, type: number, format: scientific, unit: m, source: note-key}
+      - {key: ImageFrameTime, type: number, format: float, unit: s, source: note-key}
+      # Feedback and cantilever calibration
+      - {key: DeflectionSetpointVolts, type: number, format: float, unit: V, source: note-key}
+      - {key: DeflectionSetpointNewtons, type: number, format: float, unit: N, source: note-key}
+      - {key: FreeAirDeflection, type: number, format: float, unit: V, source: note-key}
+      - {key: IntegralGain, type: number, format: float, source: note-key}
+      - {key: ProportionalGain, type: number, format: float, source: note-key}
+      - {key: FBFilterBW, type: number, format: float, unit: Hz, source: note-key}
+      - {key: Input.Z.Filter.Freq, type: number, format: float, unit: Hz, source: note-key}
+      - {key: InvOLS, type: number, format: scientific, unit: m/V, source: note-key}
+      - {key: SpringConstant, type: number, format: float, unit: N/m, source: note-key}
+      # Environmental temperatures (raw strings include " °C")
+      - {key: StartHeadTemp, type: string, unit: "°C", source: note-key}
+      - {key: EndHeadTemp, type: string, unit: "°C", source: note-key}
+      - {key: StartScannerTemp, type: string, unit: "°C", source: note-key}
+      - {key: EndScannerTemp, type: string, unit: "°C", source: note-key}
+    columns:
+      z_sensor: {role: channel, channel_name: ZSensorRetrace, quantity: height, unit: m, label: "Z Sensor (Retrace)"}
+      height: {role: channel, channel_name: HeightRetrace, quantity: height, unit: m, label: "Height (Retrace)"}
+      deflection: {role: channel, channel_name: DeflectionRetrace, quantity: deflection, unit: m, label: "Deflection (Retrace)", required: false}
+    display:
+      summary:
+        - {op: pair, sources: [FastScanSize, SlowScanSize], sep: "×", label: "Scan size"}
+        - {op: pair, sources: [ScanPoints, ScanLines], sep: "×", label: Resolution}
+        - {key: ScanRate, label: Rate}
+        - {key: DeflectionSetpointVolts, label: Setpoint}
+        - {key: IntegralGain, label: "I gain"}
+      groups:
+        Scan: [ImagingMode, ScanMode, FastScanSize, SlowScanSize, ScanPoints, ScanLines, ScanRate, ScanSpeed, ScanAngle, ScanDown, XOffset, YOffset, Scan Time, ImageFrameTime]
+        Feedback & Probe: [DeflectionSetpointVolts, DeflectionSetpointNewtons, FreeAirDeflection, IntegralGain, ProportionalGain, FBFilterBW, Input.Z.Filter.Freq, InvOLS, SpringConstant]
+        Environment: [StartHeadTemp, EndHeadTemp, StartScannerTemp, EndScannerTemp]
+        Provenance: [Version, BaseName, BaseSuffix, Date, Time]
+    intake: {date_key: Date, time_key: Time}
+
+  force-curve:
+    application_mode: force-curve
+    config: {imaging_mode: "contact", data_shape: "2d-curve"}
+    when:
+      extensions: [".ibw"]
+      filename_contains_all: ["oxford-mfp"]
+      note_equals: {ImagingMode: "Contact", ScanMode: "0", Version: "17.18.147"}
+    format: {kind: binary, extensions: [".ibw"]}
+    binary:
+      container: igor-ibw-v5
+      channels: ["Raw", "Defl", "ZSnsr"]
+      note_format: key-value
+    metadata:
+      # Provenance and timestamps
+      - {key: Version, type: string, source: note-key}
+      - {key: XOPVersion, type: string, source: note-key}
+      - {key: BaseSuffix, type: number, format: integer, source: note-key}
+      - {key: Date, type: time, format: "%Y-%m-%d", source: note-key}
+      - {key: Time, type: time, format: "%I:%M:%S %p", source: note-key}
+      # Mode and cantilever calibration
+      - {key: ImagingMode, type: string, source: note-key}
+      - {key: ScanMode, type: string, source: note-key}
+      - {key: DeflectionSetpointVolts, type: number, format: float, unit: V, source: note-key}
+      - {key: DeflectionSetpointNewtons, type: number, format: float, unit: N, source: note-key}
+      - {key: IntegralGain, type: number, format: float, source: note-key}
+      - {key: ProportionalGain, type: number, format: float, source: note-key}
+      - {key: FBFilterBW, type: number, format: float, unit: Hz, source: note-key}
+      - {key: ZFilterBW, type: number, format: float, unit: Hz, source: note-key}
+      - {key: InvOLS, type: number, format: scientific, unit: m/V, source: note-key}
+      - {key: SpringConstant, type: number, format: float, unit: N/m, source: note-key}
+      # Force-curve sweep and trigger parameters
+      - {key: NumPtsPerSec, type: number, format: integer, unit: Hz, source: note-key}
+      - {key: NumPtsPerWave, type: number, format: integer, source: note-key}
+      - {key: ForceDist, type: number, format: scientific, unit: m, source: note-key}
+      - {key: StartDist, type: number, format: scientific, unit: m, source: note-key}
+      - {key: Velocity, type: number, format: scientific, unit: m/s, source: note-key}
+      - {key: RetractVelocity, type: number, format: scientific, unit: m/s, source: note-key}
+      - {key: RetractScanRate, type: number, format: float, unit: Hz, source: note-key}
+      - {key: RetractZ, type: number, format: scientific, unit: m, source: note-key}
+      - {key: TriggerChannel, type: string, source: note-key}
+      - {key: TriggerType, type: number, format: integer, source: note-key}
+      - {key: TriggerSlope, type: number, format: integer, source: note-key}
+      - {key: TriggerDeflVolts, type: number, format: float, unit: V, source: note-key}
+      - {key: TriggerDeflection, type: number, format: scientific, unit: m, source: note-key}
+      - {key: TriggerForce, type: number, format: scientific, unit: N, source: note-key}
+      - {key: TriggerTime, type: number, format: float, unit: s, source: note-key}
+      - {key: TriggerZSensorVolts, type: number, format: float, unit: V, source: note-key}
+      - {key: IsTriggered, type: number, format: integer, source: note-key}
+      - {key: UsingVirtDefl, type: number, format: integer, source: note-key}
+      # Stage position and environmental temperatures (raw strings include " °C" or "Nan")
+      - {key: XLVDT, type: number, format: scientific, unit: m, source: note-key}
+      - {key: YLVDT, type: number, format: scientific, unit: m, source: note-key}
+      - {key: StartHeadTemp, type: string, unit: "°C", source: note-key}
+      - {key: EndHeadTemp, type: string, unit: "°C", source: note-key}
+      - {key: StartScannerTemp, type: string, unit: "°C", source: note-key}
+      - {key: EndScannerTemp, type: string, unit: "°C", source: note-key}
+    columns:
+      z_sensor: {role: channel, channel_name: ZSnsr, quantity: height, unit: m, label: "Z Sensor"}
+      deflection: {role: channel, channel_name: Defl, quantity: deflection, unit: m, label: "Deflection"}
+      raw: {role: channel, channel_name: Raw, quantity: signal, unit: m, label: "Raw", required: false}
+    display:
+      summary:
+        - {key: ForceDist, label: Distance}
+        - {key: TriggerForce, label: Trigger}
+        - {key: Velocity, label: Velocity}
+        - {key: NumPtsPerSec, label: Rate}
+      flags:
+        - {key: IsTriggered, when: equals, value: "0", label: Untriggered}
+      groups:
+        Sweep & Trigger: [NumPtsPerSec, NumPtsPerWave, ForceDist, StartDist, Velocity, RetractVelocity, RetractScanRate, RetractZ, TriggerChannel, TriggerType, TriggerSlope, TriggerDeflVolts, TriggerDeflection, TriggerForce, TriggerTime, TriggerZSensorVolts, IsTriggered, UsingVirtDefl]
+        Feedback & Probe: [ImagingMode, ScanMode, DeflectionSetpointVolts, DeflectionSetpointNewtons, IntegralGain, ProportionalGain, FBFilterBW, ZFilterBW, InvOLS, SpringConstant]
+        Stage & Environment: [XLVDT, YLVDT, StartHeadTemp, EndHeadTemp, StartScannerTemp, EndScannerTemp]
+        Provenance: [Version, XOPVersion, BaseSuffix, Date, Time]
+    intake: {date_key: Date, time_key: Time}

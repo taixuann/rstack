@@ -1,0 +1,85 @@
+# Master equipment and data-profile catalog (schema_version: 1, shared across projects).
+# Each project copies only the profile YAML(s) it uses into <project>/data/profiles/.
+# Same provider/model at a different location -> separate equipment_id (<model>--<loc>).
+# Same equipment after a software upgrade -> add *_v2.yaml with valid_from + supersedes; keep v1 intact.
+schema_version: 1
+grammar: skills/data-profile-template/assets/grammar-template.yaml
+
+equipment:
+  - equipment_id: keithley-2400--usth-amsn
+    provider: "Keithley Instruments"
+    model: "2400"
+    location: "USTH AMSN department"
+    status: active
+    application_modes:
+      - fv-mi-2p          # 2-probe, DC, force V / measure I (waveform & compliance read from Comment column)
+      - fi-mv-4p          # 4-probe, DC, force I / measure V (profile waits for sample file)
+      - fi-mv-2p          # 2-probe, DC, force I / measure V (profile waits for sample file)
+    profiles:
+      - id: usth/keithley-2400--usth-amsn_v1
+        file: keithley-2400--usth-amsn_v1.yaml
+        software_version: "LabVIEW Measurement Writer_Version 2 (no Comment protocol)"
+        valid_from: "2026-05-12"
+        valid_to: "2026-08-14"
+        supersedes: null
+      - id: usth/keithley-2400--usth-amsn_v2
+        file: keithley-2400--usth-amsn_v2.yaml
+        software_version: "LabVIEW Measurement Writer_Version 2 (Comment: Voltage list + Compliance)"
+        valid_from: "2026-09-16"
+        valid_to: null
+        supersedes: usth/keithley-2400--usth-amsn_v1
+
+  - equipment_id: autolab--usth
+    provider: "Metrohm Autolab"
+    model: "PGSTAT128N / 302N"
+    location: "USTH lab"
+    status: active
+    application_modes: [cv, ca, eis]
+    profiles:
+      - id: usth/autolab--usth_v1
+        file: autolab--usth_v1.yaml
+        software_version: "NOVA 2.1.5"
+        valid_from: "2026-04-24"
+        valid_to: null
+        supersedes: null
+
+  - equipment_id: horiba-labram--usth
+    provider: "Horiba"
+    model: "LabRAM HR Evolution"
+    location: "USTH lab"
+    status: active
+    application_modes: [raman]
+    profiles:
+      - id: usth/horiba-labram--usth_v1
+        file: horiba-labram--usth_v1.yaml
+        software_version: "LabSpec 6"
+        valid_from: "2026-05-26"
+        valid_to: null
+        supersedes: null
+
+  - equipment_id: v770st--iop-vast
+    provider: "JASCO"
+    model: "V-770ST"
+    location: "Photonic Lab, Institute of Physics (VAST), Hanoi"
+    status: external-service    # files delivered only; no software_version required
+    application_modes: [uv-vis]
+    profiles:
+      - id: iop-vast/v770st--iop-vast_v1
+        file: v770st--iop-vast_v1.yaml
+        valid_from: "2026-05-28"
+        valid_to: null
+        supersedes: null
+
+  - equipment_id: oxford-mfp3d--usth-amsn
+    provider: "Oxford Instruments / Asylum Research"
+    model: "MFP-3D Origin"
+    location: "USTH AMSN department"
+    status: active
+    application_modes: [contact-afm, force-curve]
+    profiles:
+      - id: usth/oxford-mfp3d--usth-amsn_v1
+        file: oxford-mfp3d--usth-amsn_v1.yaml
+        software_version: "Igor/Asylum 17.18.147"
+        valid_from: "2026-05-13"
+        valid_to: null
+        supersedes: null

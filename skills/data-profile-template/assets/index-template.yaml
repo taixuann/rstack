@@ -1,0 +1,23 @@
+# Master equipment and data-profile index (schema_version: 1).
+# Master catalog lives at skills/data-profile-template/references/profiles/index.yaml.
+# Each project copies only the profile YAML(s) it uses into <project>/data/profiles/.
+# Same provider at a different location -> separate equipment_id (<model>--<loc>).
+# Same equipment after a software upgrade -> add a new profile entry with valid_from + supersedes; keep the old file intact.
+schema_version: 1
+grammar: skills/data-profile-template/assets/grammar-template.yaml
+
+equipment:
+  - equipment_id: <instrument>--<location-tag>
+    provider: "<Vendor / Manufacturer>"
+    model: "<Model>"
+    location: "<Building / Lab / Institution>"
+    # serial: "<optional: only if one room has two identical boxes>"
+    status: active                # active | external-access | external-service | retired
+    application_modes: [<mode-id>]
+    profiles:
+      - id: <namespace>/<instrument>--<location-tag>_v1
+        file: <instrument>--<location-tag>_v1.yaml
+        software_version: "TODO: unknown"
+        valid_from: "YYYY-MM-DD"
+        valid_to: null
+        supersedes: null

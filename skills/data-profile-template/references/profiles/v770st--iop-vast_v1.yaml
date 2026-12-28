@@ -1,0 +1,29 @@
+schema_version: 1
+id: iop-vast/v770st--iop-vast_v1
+equipment_id: v770st--iop-vast
+
+variants:
+  uv-vis:
+    application_mode: uv-vis
+    when:
+      extensions: [".txt", ".csv"]
+      filename_contains_all: ["uv-vis"]
+      filename_regex: "(v770st|iop-hanoi)"
+      content_contains_any: ["Wavelength_nm,T%"]
+    format:
+      kind: first-row-header
+      extensions: [".txt", ".csv"]
+      delimiter: ","
+      decimal: "."
+      encoding: [utf-8, windows-1252, iso-8859-1]
+    rows: {header: 1, data_start: 2}
+    metadata: []
+    columns:
+      wavelength: {role: channel, header: "Wavelength_nm", quantity: wavelength, unit: nm, label: "Wavelength"}
+      transmittance: {role: channel, header: "T%", quantity: transmittance, unit: "%", label: "Transmittance"}
+    plots:
+      primary: {type: spectrum, x: wavelength, y: [transmittance], scale: {x: linear, y: linear}}
+    display:
+      summary:
+        - {op: range, source: wavelength, label: Wavelength}
+        - {op: step, source: wavelength, label: Step}
