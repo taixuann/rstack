@@ -41,6 +41,6 @@ analysis/
 | `raw_files` | required: non-empty list under `data/raw/` | **forbidden** (never touch `data/raw/` directly) |
 | `sources` | optional (if referencing another atomic table) | required: non-empty list of `{path, run_id}` pointing under `analysis/<pillar>/<metric>/samples/.../tables/` |
 
-*(No `docs/` subfolder inside any `analysis/` folder — keep `analysis/` strictly to `README.md`, `inputs.yaml`, `scripts/`, `figures/`, `tables/`, and locked provenance. All frame narrative, equations, result cards, and readings live in `decision-frames/F<NN>-<slug>/`.)*
+*(No `docs/` subfolder inside any `analysis/` folder — keep `analysis/` strictly to `README.md`, `log.md` (run/status log: `draft`, `locked`, `rerun`, `superseded`, `waiver`), `inputs.yaml`, `scripts/`, `figures/`, `tables/`, and locked provenance. Experimental bench observations stay in `decision-frames/F<NN>-<slug>/log.md`; substantive thinking stays in `docs/inputs/`.)*
 
 *(This draft layout is intentionally simple so `cross-analysis/` and `samples/` can be refined after running one real frame end-to-end.)*
