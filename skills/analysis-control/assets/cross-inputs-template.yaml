@@ -1,0 +1,12 @@
+# Cross-analysis input contract (analysis-control, draft).
+# Lives at: analysis/cross-analysis/<slug>/inputs.yaml
+# MUST reference verified atomic tables + run_id — never data/raw/ directly.
+kind: cross-analysis
+slug: thickness-vs-roughness
+frame: F03-pda-thickness
+sources:
+  - path: analysis/structure/afm-step-height/samples/pda.q12-ito.2/tables/summary.csv
+    run_id: "<verified-run-id>"
+  - path: analysis/structure/afm-roughness/samples/pda.q12-ito.2/tables/summary.csv
+    run_id: "<verified-run-id>"
+log_ref: decision-frames/F03-pda-thickness/log.md

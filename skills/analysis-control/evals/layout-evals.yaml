@@ -1,0 +1,73 @@
+# Synthetic eval cases for analysis-control inputs.yaml boundaries.
+# Run: python3 scripts/check_analysis_inputs.py --eval evals/layout-evals.yaml
+cases:
+  - id: valid-atomic-structure-sample
+    expect_valid: true
+    inputs:
+      kind: atomic
+      pillar: structure
+      metric: afm-step-height
+      sample_id: pda.q12-ito.2
+      frame: F03-pda-thickness
+      raw_files: ["data/raw/2026-12-28/scan_0000.ibw"]
+      log_ref: decision-frames/F03-pda-thickness/log.md
+
+  - id: reject-atomic-bad-pillar
+    expect_valid: false
+    expect_error_contains: ["atomic.pillar"]
+    inputs:
+      kind: atomic
+      pillar: morphology
+      sample_id: pda.q12-ito.2
+      frame: F03-pda-thickness
+      raw_files: ["data/raw/2026-12-28/scan_0000.ibw"]
+
+  - id: reject-atomic-missing-sample-id
+    expect_valid: false
+    expect_error_contains: ["atomic.sample_id"]
+    inputs:
+      kind: atomic
+      pillar: structure
+      frame: F03-pda-thickness
+      raw_files: ["data/raw/2026-12-28/scan_0000.ibw"]
+
+  - id: reject-atomic-raw-path-outside-data-raw
+    expect_valid: false
+    expect_error_contains: ["data/raw/"]
+    inputs:
+      kind: atomic
+      pillar: structure
+      sample_id: pda.q12-ito.2
+      frame: F03-pda-thickness
+      raw_files: ["analysis/structure/afm-step-height/foo.csv"]
+
+  - id: valid-cross-analysis-combines-verified-tables
+    expect_valid: true
+    inputs:
+      kind: cross-analysis
+      slug: thickness-vs-roughness
+      frame: F03-pda-thickness
+      sources:
+        - {path: "analysis/structure/afm-step-height/samples/pda.q12-ito.2/tables/summary.csv", run_id: "20261228-120000"}
+        - {path: "analysis/structure/afm-roughness/samples/pda.q12-ito.2/tables/summary.csv", run_id: "20261228-120500"}
+
+  - id: reject-cross-analysis-reading-raw-directly
+    expect_valid: false
+    expect_error_contains: ["must not reference raw_files"]
+    inputs:
+      kind: cross-analysis
+      slug: bad-cross
+      frame: F03-pda-thickness
+      raw_files: ["data/raw/2026-12-28/scan_0000.ibw"]
+      sources:
+        - {path: "analysis/structure/afm-step-height/samples/pda.q12-ito.2/tables/summary.csv", run_id: "20261228-120000"}
+
+  - id: reject-cross-analysis-missing-run-id
+    expect_valid: false
+    expect_error_contains: ["run_id"]
+    inputs:
+      kind: cross-analysis
+      slug: missing-run
+      frame: F03-pda-thickness
+      sources:
+        - {path: "analysis/structure/afm-step-height/samples/pda.q12-ito.2/tables/summary.csv"}
