@@ -68,9 +68,10 @@ Never delete an existing band unless the user names that slide or section.
 
 ## One page, one job
 
-- One exhibit or comparison: one figure, 2-3 panels side by side, or a figure with bullets at its right.
-- At most about 40 words of body text and 4-5 bullets. Split a page rather than shrink the font.
-- Appendix pages are compact tables, not bullet lists.
+- One exhibit or comparison: one figure (or pre-composed multi-panel strip), 2 panels side by side, or a figure with short bullets at its right.
+- **No 2-column text slides** (never split bullets into two side-by-side text columns). Use a clean single column (at most about 40 words and 4-5 short bullets), a diagram (`Outline`, directions swimlane, workflow, roadmap), or a full-width table. Split a page rather than shrink the font.
+- For **3 panels side by side** in Quarto `.pptx`, compose them into a single wide image first — Pandoc's `pptx` writer drops a 3rd `::: {.column}` block.
+- Appendix pages are compact tables or raw multi-panel figures, not bullet lists.
 - No internal labels, frame or question IDs, framework names, file paths or workflow terms on a visible page; keep them in the YAML and speaker notes. A real scientific term may stay. Flag a label and propose plain words; the wording stays the user's.
 - Every number is in the report or a verified analysis output and passes `number-check`; state its limit beside it.
 

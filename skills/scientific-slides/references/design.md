@@ -5,6 +5,7 @@ The rules every theme follows. Sizes, colours and positions are not here: `theme
 ## Layout rules
 
 - White background, the theme's colours only, no gradients, no shadows, no decorative icons or images.
+- **Never use 2-column text/bullet slides.** Text-only slides stay single-column (≤4-5 short lines). Prefer clean diagrams (numbered outline, swimlane directions, workflow with stars on data-saving steps, visual status cards/roadmap) or full-width tables. Use `:::: {.columns}` only for **2 side-by-side images** or **1 image + short text**.
 - A figure grows into the space of a missing band and its caption follows; a very wide image already fills the width, so redraw it taller to make it bigger. Compared figures get the same kind of page.
 - No headers floating over panels; panel letters sit at each panel's top left.
 

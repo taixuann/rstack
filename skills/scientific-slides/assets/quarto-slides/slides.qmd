@@ -1,34 +1,42 @@
 ---
 kicker: "LAB REPORT - PROJECT NAME"
 title: "TODO: Deck Title"
+subtitle: "TODO: Short scope line"
 date: "YYYY-MM-DD"
 # Internal provenance only (never rendered on visible slides)
 source: "TODO: data/raw/... and analysis/..."
 font: "Arial"
 ---
 
-## TODO: Section or Topic Header
+## Outline
 
-:::: {.columns}
-::: {.column width="50%"}
-**METHOD AND SETUP**
-
-- **Objective:** TODO: what this measurement tests
-- **Setup:** TODO: electrodes, instrument, or conditions from `procedure/<slug>.md`
-:::
-::: {.column width="50%"}
-**EXPERIMENT LOG AND DEVIATIONS**
-
-- **Run scope:** TODO: what was actually run (`log.md`)
-- **Open gaps:** TODO: unrecorded parameters (`TODO: unknown`)
-:::
-::::
+![](media/placeholder.png)
 
 ::: notes
-Subtitle: Method, setup, and bench log (YYYY-MM-DD)
+Subtitle: Contents of this review
 :::
 
-## TODO: Section or Topic Header
+## Goal and Overview
+
+- **Goal:** TODO: one sentence stating what this deck checks
+- **Structure question:** TODO: what was formed or needs measuring
+- **Properties question:** TODO: how it responds
+- **Performance question:** TODO: target comparison or decision
+
+::: notes
+Subtitle: Research question and scope
+:::
+
+## Goal and Overview
+
+![](media/placeholder.png)
+
+::: notes
+Subtitle: Proposed directions and characterization status
+Caption: Fig. 1. Questions and planned or completed measurements across structure, properties, and performance.
+:::
+
+## Results
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -41,15 +49,15 @@ Subtitle: Method, setup, and bench log (YYYY-MM-DD)
 
 ::: notes
 Subtitle: TODO: concise slide focus or finding
-Caption: Fig. 1. (A) Left panel and (B) right panel with conditions.
+Caption: Fig. 2. (A) Left panel and (B) right panel with conditions.
 
-TODO: speaker notes. Name the figure files and the run they came from.
+TODO: leave a blank line after directives above so speaker notes never leak into Subtitle.
 :::
 
-## TODO: Section or Topic Header
+## Summary and Next Steps
 
-- **Key finding:** TODO: one-sentence takeaway
-- **Next step:** TODO: concrete follow-up action
+- TODO: key takeaway or completed status
+- TODO: next measurement or open decision
 
 ::: notes
 Subtitle: Summary and next steps

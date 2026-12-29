@@ -353,12 +353,15 @@ def add_takeaway_band(slide, kicker: str, text: str, font_name: str) -> None:
 
 def add_table_caption(slide, y_in: float, num: int, text: str, font_name: str) -> None:
     """Paper-style caption above the table: bold 'Table N.' + regular description."""
+    m = re.match(r"^Table\s*\d+\.?\s*(.*)$", text, re.DOTALL)
+    body = m.group(1) if m else text
     cap = T["table"]["caption"]
     tb = add_textbox(slide, T["canvas"]["margin"], y_in, T["canvas"]["content_width"], cap["height"],
                      f"Table {num}. ", font_name, cap["size"], C(cap["color"]), bold=True)
-    r = tb.text_frame.paragraphs[0].add_run()
-    r.text = text
-    style_run(r, font_name, cap["size"], C(cap["color"]))
+    if body:
+        r = tb.text_frame.paragraphs[0].add_run()
+        r.text = body
+        style_run(r, font_name, cap["size"], C(cap["color"]))
 
 
 def _set_rules(cell, top: bool, bottom: bool) -> None:
@@ -515,39 +518,21 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
         if body_paras:
             add_body_box(slide, right_x, top, right_w, h_fig, body_paras, font_name, bulleted=True)
 
-    else:  # text-only
+    else:  # text-only (single-column only; no 2-column bullet walls)
         cur_y = tx["top"]
         y_end = tx["bottom_with_band"] if has_band else tx["bottom"]
-        if len(body_shapes) == 2 and not tables and abs(body_shapes[1].left - body_shapes[0].left) > SLIDE_W * 0.25:
-            col_w, col_top, body_top = tx["column_width"], tx["columns_top"], tx["columns_body_top"]
-            col_xs = (x0_page, x0_page + width - col_w)
-            for col_x, col_sh in zip(col_xs, body_shapes):
-                c_paras = extract_paras(col_sh)
-                if not c_paras:
-                    continue
-                first_runs = c_paras[0][1]
-                first_txt = "".join(t for t, *_ in first_runs).strip()
-                all_bold = all(r[1] for r in first_runs)
-                if len(c_paras) > 1 and (all_bold or len(first_txt) <= 45):
-                    add_text(slide, col_x, col_w, tx["kicker"], first_txt.upper(), font_name, y_in=col_top)
-                    add_body_box(slide, col_x, body_top, col_w, y_end - body_top,
-                                 c_paras[1:], font_name, bulleted=True)
-                else:
-                    add_body_box(slide, col_x, col_top, col_w, y_end - col_top,
-                                 c_paras, font_name, bulleted=len(c_paras) > 1)
-        else:
-            if body_paras:
-                text_h = (y_end - cur_y) * (tx["table_share"] if tables else 1.0)
-                add_body_box(slide, x0_page, cur_y, width, text_h,
-                             body_paras, font_name, bulleted=len(body_paras) > 1)
-                cur_y += text_h + tx["block_gap"]
-            for tbl_sh in tables:
-                if directives.get("table"):
-                    meta["table_num"] = meta.get("table_num", 0) + 1
-                    add_table_caption(slide, cur_y, meta["table_num"], directives["table"], font_name)
-                    cur_y += T["table"]["caption"]["space"]
-                style_paper_table(tbl_sh, cur_y, font_name)
-                cur_y += Emu(tbl_sh.height).inches + T["table"]["gap_after"]
+        if body_paras:
+            text_h = (y_end - cur_y) * (tx["table_share"] if tables else 1.0)
+            add_body_box(slide, x0_page, cur_y, width, text_h,
+                         body_paras, font_name, bulleted=len(body_paras) > 1)
+            cur_y += text_h + tx["block_gap"]
+        for tbl_sh in tables:
+            if directives.get("table"):
+                meta["table_num"] = meta.get("table_num", 0) + 1
+                add_table_caption(slide, cur_y, meta["table_num"], directives["table"], font_name)
+                cur_y += T["table"]["caption"]["space"]
+            style_paper_table(tbl_sh, cur_y, font_name)
+            cur_y += Emu(tbl_sh.height).inches + T["table"]["gap_after"]
 
     if pics and cap_text:
         add_journal_caption(slide, T["caption"]["y"] + extra, cap_text, fig_num, font_name)
