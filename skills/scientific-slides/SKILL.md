@@ -77,12 +77,13 @@ Never delete an existing band unless the user names that slide or section.
 
 ## Always build with the script
 
-`scripts/deck.py new | update | build <dir>`. After any change to a deck, run `build`, fix each `FAIL`, and look at every page before saying it is done. A deck without `check_slides.py` gets `update` first.
+`scripts/deck.py new | update | build <dir>`. After any change to a deck, run `build`, fix each `FAIL`, and look at every page before saying it is done: the build checks the file and the rendered pages, not judgement. For the rows marked **look** in `references/format-rules.md`, dispatch a fresh `critic` (reader mode) on the rendered pages. A deck without `check_slides.py` gets `update` first.
 
 ## Where the rest is
 
 | Question | Read |
 |---|---|
+| Every format requirement, and which ones the build checks | `references/format-rules.md` |
 | Change the look: sizes, fonts, colours, add a theme | `references/themes.md` |
 | Layout rules, symbols, tables, footer, readability | `references/design.md` |
 | Heading and caption examples | `references/headings-captions.md` |

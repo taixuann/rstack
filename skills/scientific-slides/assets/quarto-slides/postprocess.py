@@ -20,7 +20,6 @@ from pptx.util import Emu, Inches, Pt
 from theme import color, front_matter, load_theme
 
 HERE = Path(__file__).parent
-NUMERIC = r"([-+−<>~≤≥]?\s*\d[\d.,]*(\s*[±(]\s*[\d.,]+\)?)?\s*%?)?"  # empty cells count
 ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT}
 T: dict = {}  # the loaded theme, set in process_presentation
 
@@ -365,6 +364,7 @@ def add_table_caption(slide, y_in: float, num: int, text: str, font_name: str) -
         r = tb.text_frame.paragraphs[0].add_run()
         r.text = body
         style_run(r, font_name, cap["size"], C(cap["color"]))
+    tb.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER   # captions are centred, above tables and below figures
 
 
 def _set_rules(cell, top: bool, bottom: bool) -> None:
@@ -394,8 +394,6 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
     text = [[c.text.strip() for c in row.cells] for row in rows]
     grouped = any(not r[0] for r in text[1:])
     ncol = len(text[0])
-    numeric = [all(re.fullmatch(NUMERIC, r[j]) for r in text[1:]) and any(r[j] for r in text[1:])
-               for j in range(ncol)]
     weight = [min(max(max(len(r[j]) for r in text), 10), 40) for j in range(ncol)]
     for col, w in zip(tbl.columns, weight):
         col.width = int(Inches(width) * w / sum(weight))
@@ -413,30 +411,50 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.margin_left = cell.margin_right = Inches(table["cell_margin"])
             for para in cell.text_frame.paragraphs:
-                para.alignment = PP_ALIGN.RIGHT if numeric[j] else PP_ALIGN.LEFT
+                para.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER   # row labels left, every value centred
                 for r in para.runs:
                     style_run(r, font_name, table["size"], C(table["color"]), bold=(i == 0 or (grouped and j == 0)))
 
 
-def text_height(text: str, pt: float, bold: bool, width_in: float) -> float:
-    """Height in inches of `text` word-wrapped to width_in, measured in Arial when it can be loaded."""
+def wrap_lines(text: str, pt: float, bold: bool, width_in: float) -> list[str]:
+    """Break `text` ourselves, with a margin, so no renderer re-wraps it and its height is known exactly.
+    A break at " - " is preferred. Measured in Arial when it can be loaded."""
     try:
         font = ImageFont.truetype("Arial Bold.ttf" if bold else "Arial.ttf", round(pt * 10))
         measure = font.getlength                                   # in tenths of a point at this size
     except OSError:
-        measure = lambda s: len(s) * pt * 10 * (0.58 if bold else 0.52)
-    lines, line = 1, ""
+        measure = lambda s: len(s) * pt * 10 * (0.6 if bold else 0.54)
+    lines, line = [], ""
     for word in text.split():
         trial = f"{line} {word}".strip()
-        if line and measure(trial) > width_in * 720 * 0.97:
-            lines, line = lines + 1, word
+        if line and measure(trial) > width_in * 720 * 0.92:
+            head, dash, tail = line.rpartition(" - ")
+            if dash and measure(f"{tail} {word}") <= width_in * 720 * 0.92:
+                lines.append(f"{head} -")
+                line = f"{tail} {word}"
+            else:
+                lines.append(line)
+                line = word
         else:
             line = trial
-    return lines * pt * 1.2 / 72
+    return lines + [line]
+
+
+def add_lines(slide, x: float, y: float, w: float, lines: list[str], font_name: str, pt: float, color: str) -> float:
+    """One bold textbox with exactly these lines; returns its height in inches."""
+    height = len(lines) * pt * 1.2 / 72
+    box = add_textbox(slide, x, y, w, height, lines[0], font_name, pt, color, bold=True)
+    para = box.text_frame.paragraphs[0]
+    for text in lines[1:]:
+        para.add_line_break()
+        run = para.add_run()
+        run.text = text
+        style_run(run, font_name, pt, color, bold=True)
+    return height
 
 
 def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, pic,
-                      h1: str, h2: str, cap: str, ref: str) -> int:
+                      h1: str, h2: str, cap: str, ref: str, inset=None) -> int:
     """`Layout: side` - one figure at full slide height on the left; heading, rule, caption and page number in a
     right-hand column. The rule sits directly under the heading, however many lines the heading wraps to."""
     hd, foot, c = T["header"], T["footer"], T["caption"]
@@ -454,20 +472,19 @@ def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, p
     w = page_w - x - 0.2
     y = hd["h1"]["y"]
     for text, size, color in ((h1, side["h1_size"], hd["h1"]["color"]), (h2, hd["h2"]["size"], hd["h2"]["color"])):
-        if not text:
-            continue
-        height = text_height(text, size, True, w)
-        box = add_textbox(slide, x, y, w, height, text, font_name, size, C(color), bold=True)
-        tf = box.text_frame
-        tf.word_wrap = True
-        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-        y += height + space
+        if text:
+            y += add_lines(slide, x, y, w, wrap_lines(text, size, True, w), font_name, size, C(color)) + space
     add_rule(slide, x, y, w, hd["rule"]["thickness"], C(hd["rule"]["color"]))
     y += hd["rule"]["thickness"] + 2 * space
     if cap:
         if not cap.startswith("Scheme"):
             fig_num += 1
-        add_journal_caption(slide, y, cap, fig_num, font_name, x, w, foot["y"] - foot["height"] - y)
+        height = (len(wrap_lines(cap, c["size"], False, w)) * c["size"] * 1.2 / 72 if inset is not None
+                  else foot["y"] - foot["height"] - y)
+        add_journal_caption(slide, y, cap, fig_num, font_name, x, w, height)
+        y += height + space
+    if inset is not None:                      # a second figure sits in the column, under the caption
+        place_picture(inset, x, y, w, foot["y"] - y - (foot["height"] if ref else 0))
     if ref:
         add_text(slide, x, w, foot, ref, font_name, y_in=foot["y"] - foot["height"])
     add_text(slide, page_w - 0.2 - foot["number_width"], foot["number_width"], foot, f"{n} / {total}",
@@ -496,11 +513,12 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
     directives = extract_note_directives(slide)
 
     if directives.get("layout", "").lower() == "side":
-        if len(pics) == 1 and not tables and not other_texts and not {"summary", "key points", "question"} & set(directives):
+        if len(pics) in (1, 2) and not tables and not other_texts and not {"summary", "key points", "question"} & set(directives):
             cap = " ".join(p for p in (directives.get("caption"), directives.get("condition")) if p)
             return render_side_slide(slide, n, total, fig_num, font_name, pics[0], h1_text,
-                                     directives.get("subtitle", ""), cap, directives.get("ref", ""))
-        print(f"WARN slide {n}: `Layout: side` needs exactly one figure and no body text, table or band; normal layout used")
+                                     directives.get("subtitle", ""), cap, directives.get("ref", ""),
+                                     pics[1] if len(pics) == 2 else None)
+        print(f"WARN slide {n}: `Layout: side` needs one figure (plus at most one inset) and no body text, table or band; normal layout used")
 
     # Detect archetype before removing shapes
     if len(pics) >= 2:
@@ -602,7 +620,8 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
             cur_y += Emu(tbl_sh.height).inches + T["table"]["gap_after"]
 
     if pics and cap_text:
-        add_journal_caption(slide, T["caption"]["y"] + extra, cap_text, fig_num, font_name)
+        lowest = max((pic.top + pic.height) / 914400 for pic in pics)      # the caption follows its figure
+        add_journal_caption(slide, min(T["caption"]["y"] + extra, lowest + 0.14), cap_text, fig_num, font_name)
 
     if has_band:
         add_takeaway_band(slide, band_kicker, band_text, font_name)
