@@ -8,7 +8,7 @@ A Quarto presentation built to `.pptx`. Make a deck with `scripts/deck.py new <d
   - Tables are journal style (horizontal rules only, no fills, numbers right-aligned, units in the header). Put `Table: ...` in the notes for the `Table N.` caption (leading `Table N.` is stripped automatically); a blank first cell continues the row group above.
   - No shadows; `" - "` as separator (no `·`, ellipsis or `$...$`; write `*R*~s~`, `cm^2^`).
   - End on a Conclusions / Summary slide (never a bare `"Thank You"` slide).
-- `postprocess.py` lays out the pages from the theme; `theme.py` loads it. Layouts: `title`, `figure-full`, `figure-compare`, `figure-text`, `text-only`.
+- `postprocess.py` lays out the pages from the theme; `theme.py` loads it. Layouts: `title`, `figure-full`, `figure-compare`, `figure-text`, `text-only`, and `side` (put `Layout: side` in the slide's notes).
 - Figures are read in place from `analysis/` by relative path. Do not copy them.
 - Every render runs `check_slides.py`; a `FAIL` fails it.
 

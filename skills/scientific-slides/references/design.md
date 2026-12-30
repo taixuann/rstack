@@ -8,6 +8,7 @@ The rules every theme follows. Sizes, colours and positions are not here: `theme
 - **Never use 2-column text/bullet slides.** Text-only slides stay single-column (≤4-5 short lines). Prefer clean diagrams (numbered outline, swimlane directions, workflow with stars on data-saving steps, visual status cards/roadmap) or full-width tables. Use `:::: {.columns}` only for **2 side-by-side images** or **1 image + short text**.
 - A figure grows into the space of a missing band and its caption follows; a very wide image already fills the width, so redraw it taller to make it bigger. Compared figures get the same kind of page.
 - No headers floating over panels; panel letters sit at each panel's top left.
+- A tall or near-square figure (a junction grid, a stack of panels) goes on a side page: add `Layout: side` to the slide's notes. The figure takes the full height; the heading, the rule directly under it, and the caption sit in a right-hand column. One figure, no body text, table or band. A figure wider than about 1.5:1 gains little.
 
 ## Text and symbols
 
