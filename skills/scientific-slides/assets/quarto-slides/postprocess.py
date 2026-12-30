@@ -9,6 +9,7 @@ import re
 import sys
 from pathlib import Path
 
+from PIL import ImageFont  # a python-pptx dependency
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
@@ -172,7 +173,7 @@ def extract_paras(shape) -> list[tuple[int, list[tuple]]]:
     return out
 
 
-_DIRECTIVE_NAMES = ("Subtitle", "Caption", "Condition", "Ref", "Summary", "Key points", "Question", "Table")
+_DIRECTIVE_NAMES = ("Subtitle", "Caption", "Condition", "Ref", "Summary", "Key points", "Question", "Table", "Layout")
 _DIR_SPLIT_RE = re.compile(r"(?:[\x0b\n]+|\s+(?=(?:" + "|".join(_DIRECTIVE_NAMES) + r"):))")
 
 
@@ -294,7 +295,8 @@ def match_labels_to_pics(pics: list, text_shapes: list) -> tuple[list[str], list
     return labels, remaining
 
 
-def add_journal_caption(slide, y_in: float, cap_text: str, fig_num: int, font_name: str) -> None:
+def add_journal_caption(slide, y_in: float, cap_text: str, fig_num: int, font_name: str,
+                        x_in: float | None = None, w_in: float | None = None, h_in: float | None = None) -> None:
     """Render centered journal-style caption: bold 'Fig. N.' / 'Scheme N.' + regular description."""
     m = re.match(r"^((?:Fig\.|Scheme)\s*\d+\.?)\s*(.*)$", cap_text, re.DOTALL)
     if m:
@@ -305,7 +307,8 @@ def add_journal_caption(slide, y_in: float, cap_text: str, fig_num: int, font_na
         lead, body = f"Fig. {fig_num}.", cap_text
 
     cap = T["caption"]
-    tb = slide.shapes.add_textbox(Inches(T["canvas"]["margin"]), Inches(y_in), Inches(T["canvas"]["content_width"]), Inches(cap["height"]))
+    tb = slide.shapes.add_textbox(Inches(T["canvas"]["margin"] if x_in is None else x_in), Inches(y_in),
+                                  Inches(w_in or T["canvas"]["content_width"]), Inches(h_in or cap["height"]))
     strip_shadow(tb)
     tf = tb.text_frame
     tf.word_wrap = True
@@ -415,6 +418,63 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
                     style_run(r, font_name, table["size"], C(table["color"]), bold=(i == 0 or (grouped and j == 0)))
 
 
+def text_height(text: str, pt: float, bold: bool, width_in: float) -> float:
+    """Height in inches of `text` word-wrapped to width_in, measured in Arial when it can be loaded."""
+    try:
+        font = ImageFont.truetype("Arial Bold.ttf" if bold else "Arial.ttf", round(pt * 10))
+        measure = font.getlength                                   # in tenths of a point at this size
+    except OSError:
+        measure = lambda s: len(s) * pt * 10 * (0.58 if bold else 0.52)
+    lines, line = 1, ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if line and measure(trial) > width_in * 720 * 0.97:
+            lines, line = lines + 1, word
+        else:
+            line = trial
+    return lines * pt * 1.2 / 72
+
+
+def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, pic,
+                      h1: str, h2: str, cap: str, ref: str) -> int:
+    """`Layout: side` - one figure at full slide height on the left; heading, rule, caption and page number in a
+    right-hand column. The rule sits directly under the heading, however many lines the heading wraps to."""
+    hd, foot, c = T["header"], T["footer"], T["caption"]
+    side = {"pad": 0.12, "gap": 0.2, "column_min": 2.7, "h1_size": 22, "space": 0.1, **T.get("side", {})}
+    page_w, page_h = T["canvas"]["width"], T["canvas"]["height"]
+    pad, space = side["pad"], side["space"]
+    iw, ih = pic.image.size
+    fig_w = min((page_h - 2 * pad) * iw / ih, page_w - 2 * pad - side["gap"] - side["column_min"])
+    for sh in list(slide.shapes):
+        if sh.shape_type != 13:
+            sh._element.getparent().remove(sh._element)
+    set_white_bg(slide)
+    place_picture(pic, pad, pad, fig_w, page_h - 2 * pad)
+    x = pad + fig_w + side["gap"]
+    w = page_w - x - 0.2
+    y = hd["h1"]["y"]
+    for text, size, color in ((h1, side["h1_size"], hd["h1"]["color"]), (h2, hd["h2"]["size"], hd["h2"]["color"])):
+        if not text:
+            continue
+        height = text_height(text, size, True, w)
+        box = add_textbox(slide, x, y, w, height, text, font_name, size, C(color), bold=True)
+        tf = box.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        y += height + space
+    add_rule(slide, x, y, w, hd["rule"]["thickness"], C(hd["rule"]["color"]))
+    y += hd["rule"]["thickness"] + 2 * space
+    if cap:
+        if not cap.startswith("Scheme"):
+            fig_num += 1
+        add_journal_caption(slide, y, cap, fig_num, font_name, x, w, foot["y"] - foot["height"] - y)
+    if ref:
+        add_text(slide, x, w, foot, ref, font_name, y_in=foot["y"] - foot["height"])
+    add_text(slide, page_w - 0.2 - foot["number_width"], foot["number_width"], foot, f"{n} / {total}",
+             font_name, align=PP_ALIGN.RIGHT)
+    return fig_num
+
+
 def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, font_name: str,
                          pics: list, tables: list, text_shapes: list) -> int:
     """Lay out content slide with fixed 2-line header, figure zone, centered Fig. N. caption, and takeaway band."""
@@ -434,6 +494,13 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
     other_texts.sort(key=lambda x: (x.left, x.top))
 
     directives = extract_note_directives(slide)
+
+    if directives.get("layout", "").lower() == "side":
+        if len(pics) == 1 and not tables and not other_texts and not {"summary", "key points", "question"} & set(directives):
+            cap = " ".join(p for p in (directives.get("caption"), directives.get("condition")) if p)
+            return render_side_slide(slide, n, total, fig_num, font_name, pics[0], h1_text,
+                                     directives.get("subtitle", ""), cap, directives.get("ref", ""))
+        print(f"WARN slide {n}: `Layout: side` needs exactly one figure and no body text, table or band; normal layout used")
 
     # Detect archetype before removing shapes
     if len(pics) >= 2:
