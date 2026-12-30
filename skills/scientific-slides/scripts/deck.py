@@ -58,7 +58,7 @@ def build(deck: Path) -> None:
     out = deck / "_output"
     soffice = shutil.which("soffice") or "/Applications/LibreOffice.app/Contents/MacOS/soffice"
     if not (Path(soffice).exists() and shutil.which("pdftoppm")):
-        print("checked; no page images (LibreOffice or pdftoppm missing): open the .pptx and look at every page")
+        print("WARNING: rendered-page checks NOT run (LibreOffice or pdftoppm missing): open the .pptx and look at every page")
         return
     pages = out / "pages"
     shutil.rmtree(pages, ignore_errors=True)
@@ -66,6 +66,8 @@ def build(deck: Path) -> None:
     subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", str(pages), str(out / "slides.pptx")],
                    check=True, capture_output=True)
     subprocess.run(["pdftoppm", "-png", "-r", "60", str(pages / "slides.pdf"), str(pages / "page")], check=True)
+    if subprocess.run([sys.executable, str(SKILL / "scripts" / "check_pages.py"), str(deck)]).returncode:
+        sys.exit("rendered-page check failed: fix the FAIL lines above")
     print(f"checked; now look at every page in {pages}")
 
 

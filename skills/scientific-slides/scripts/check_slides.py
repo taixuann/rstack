@@ -197,7 +197,15 @@ def check_pptx(path, theme):
                 if int(m.group(1)) != numbers.get("Table", 0) + 1:
                     bad.append(f"slide {n}: Table {m.group(1)} out of sequence")
                 numbers["Table"] = int(m.group(1))
+        for sh in slide.shapes:
+            if sh.has_text_frame and re.match(r"Table\s+\d+\.", sh.text_frame.text.strip()):
+                if any(p.text.strip() and p.alignment != PP_ALIGN.CENTER for p in sh.text_frame.paragraphs):
+                    bad.append(f"slide {n}: table caption is not center-aligned (references/format-rules.md)")
         for t in tables:
+            off = [c.text for row in t.table.rows for j, c in enumerate(row.cells)
+                   if j and c.text.strip() and any(p.alignment != PP_ALIGN.CENTER for p in c.text_frame.paragraphs)]
+            if off:
+                bad.append(f"slide {n}: {len(off)} table value(s) not centred, e.g. '{off[0][:20]}': run postprocess.py")
             if t.width.inches < canvas["content_width"] - 0.05 or sum(col.width for col in t.table.columns) < t.width - Emu(91440):
                 bad.append(f"slide {n}: table does not span the content width: run postprocess.py")
             cells = [cell._tc.tcPr for row in t.table.rows for cell in row.cells]
