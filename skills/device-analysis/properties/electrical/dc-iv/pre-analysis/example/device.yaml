@@ -1,0 +1,8 @@
+# The project's own files, for the example sweeps: run `python3 ../identify.py --config device.yaml --out /tmp/dc-example`
+crossbar: {rows: 1, cols: 5}
+configuration: crossbar
+data:
+  junction: 'r(\d+)-c(\d+)'
+  profile: profile.yaml
+  inputs: ['*.txt']           # or a YAML file of paths
+rules: {steady: 1}            # one cycle per example; a real junction needs three in a row

@@ -4,9 +4,9 @@ Part of [analysis.md](../../analysis.md). Question / hypothesis: [frame.md](../.
 
 - **PSPP pillar:** `<processing | structure | properties | performance | cross-analysis>`
 - **Kind:** `<overlay | extract | fit | statistical-test | cross-analysis>`
-- **Provenance:** `draft` *(change to `locked (<run_id>)` only after user approval)*
+- **Provenance:** `draft` *(change to `locked (<run_id>)` in the draft when the user says lock; `draft.py lock` checks that it names its own run)*
 - **Source run(s):** `analysis/.../samples/<sample-id>/` — or `analysis/cross-analysis/<slug>/` *(compact counts for large batches, e.g. `q19: 593 files`)*
-- **Figure / data:** `figure.pdf` (optional `data.csv`)
+- **Figure / data:** `figures/<name>.pdf`, one relative symlink per file the card uses, made by `draft.py link` (`figures/<sample-id>__<name>.pdf -> ../../../../../analysis/<pillar>/<metric>/samples/<sample-id>/figures/<name>.pdf`), never a copy and never a folder link
 
 ## 1. Equation / model
 
@@ -17,7 +17,7 @@ For screening/overlay analyses (e.g. raw I-V overlays), write `none (raw overlay
 
 ## 2. Verification gate (errors and/or statistics)
 
-Use the verification metrics suited to this analysis (fit errors such as reduced $\chi^2$, $R^2$, residual RMS, or statistical checks such as `n`, spread, CI, effect size, `p`/FDR).
+Use the verification metrics suited to this analysis (fit errors such as reduced $\chi^2$, $R^2$, residual RMS, or statistical checks such as `n`, spread, CI, effect size, `p`/FDR). `draft.py lock` reads this table: `Measured` starts with a number, `Accepted range` is `[lo, hi]`, `lo..hi`, `>= x`, `> x`, `<= x`, `< x` or one value (a count), and `Pass?` says `pass` for a value inside it. A word check (`units | match | match`) passes when both cells are the same word.
 
 | Metric | Measured | Accepted range | Pass? |
 |---|---|---|---|
@@ -43,4 +43,4 @@ Cite any dated entry in [log.md](../../log.md) that affects this result (drift, 
 ## 6. Qualitative reading
 
 - **Description (observations only):** `TODO`
-- **Your reading:** `(yours)`
+- **Your reading:** `(yours)` *(the user writes it after the lock; the lock hashes the card without this text)*

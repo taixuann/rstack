@@ -39,7 +39,7 @@ After approval the five evidence files are frozen (not the rest of the folder). 
 - {id: M1, fact: scan rate, value: '50', unit: mV/s, source: analysis/cv/docs/method.md}
 
 # figures.yaml
-- {id: F2, path: analysis/cv/figures/peak/peak.png, shows: "...", run: "...", claims: [C1]}
+- {id: F2, path: analysis/cv/figures/peak/peak.pdf, shows: "...", run: "...", claims: [C1]}
 
 # citations.yaml
 - {key: smith2021, doi: 10.x/y, supports: "...", page: 4, label: source-checked}

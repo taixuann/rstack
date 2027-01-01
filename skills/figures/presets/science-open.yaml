@@ -73,7 +73,7 @@ output:
   dpi: 600
   display_dpi: 150
   transparent: false
-  format: "png"
+  format: "pdf"
 
 behavior:
   auto_scale_axes: true

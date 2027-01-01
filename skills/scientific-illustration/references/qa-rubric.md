@@ -1,11 +1,11 @@
 # Visual & Technical QA Rubric
 
-Run `export_illustration.py <figure.svg> --dpi 300 --grayscale` and inspect **both** `<figure>.png` and `<figure>_gray.png` at intended print scale before delivering.
+Run `export_illustration.py <figure.svg>` to write the deliverable vector `<figure>.pdf` (keeping `<figure>.svg` as the checked source). Pass `--png` / `--grayscale` only when the user asks for raster proofs.
 
 ## 1. Automated Structural Checks (`export_illustration.py`)
 - [ ] Valid XML/SVG with physical `mm` `width`/`height` and matching `viewBox`.
 - [ ] All `<text>` elements meet the `≥ 5.5 pt` printed font floor (no tiny unreadable subscripts/notes).
-- [ ] Clean export of all 3 deliverables: `.svg`, vector `.pdf`, and 300 (or 600) DPI `.png`.
+- [ ] Clean export of the deliverable vector `.pdf` (`.svg` kept as source; `.png` only when requested or for Blender raster renders).
 - [ ] PDF page size matches target journal width (`mm`) within `±0.5 mm`.
 
 ## 2. Visual & Art-Direction Inspection (Color Proof)

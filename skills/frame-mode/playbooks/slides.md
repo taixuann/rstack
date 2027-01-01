@@ -1,23 +1,60 @@
-### Slides (frame-mode)
+### Report and slides (frame-mode, process 3)
 
 Sourcing: rung 1 (bundled). Adapts `skills/research-mode/playbooks/presentation.md` for `decision-frames/` projects; reuses `scientific-slides` (`skills/scientific-slides/assets/quarto-slides/`) with no separate slide engine.
+
+Commands run from the project folder; `<rstack>` is the plugin folder, the one that holds `skills/`. `draft.py` is `python3 <rstack>/skills/analysis-control/scripts/draft.py`, `frames.py` is `python3 <rstack>/skills/research-mode/scripts/frames.py`, `deck.py` is `python3 <rstack>/skills/scientific-slides/scripts/deck.py`.
 
 Scope: `decision-frames/slides/` (Frame 0) or `decision-frames/FXX-<name>/slides/` (later frames). Phase gates from `research-mode` do not apply; data, approval, provenance, and user-authorship rules do.
 
 Specific principles: `principle-the-user-writes-the-prose`, `principle-report-before-prose`, `principle-subtract-before-you-add`, `principle-ask-do-not-fill`, `principle-explain-the-number`, `principle-color-means-one-thing`, `principle-slide-caption-and-takeaway`, `principle-one-slide-one-job`. Skills: `scientific-slides`, `interrogate` (interview mode), `number-check` (when numbers are cited).
 
-## Deck rules
+## The frame deck
+
+One per frame (F01 and later), in the frame's `slides/`. The user reads the slides; the `.md` files hold the detail. No `outline.md`. `deck.py frame <frame>/slides` once; after each stage edit `slides.qmd`, `deck.py build <frame>/slides`, and look at every page. A review deck for a draft is `deck.py frame <frame>/review` inside the draft: it is never committed.
+
+| After | Pages |
+|---|---|
+| [frame-setup.md](frame-setup.md) | `Goal and Overview` (one diagram), `Samples` (one table), and one `From raw to number - <technique>` page per characterization in focus with a recorded method (example data via `deck.py method`, never this study's samples; no recorded method goes in `Plan:` as `method not recorded`) |
+| analysis, still in the draft | the method page and the figures, in a review deck (`figures: draft`), built in the untracked `review/` folder of the draft, not in `slides/` |
+| lock | the same pages (each `From raw to number` picture replaced by this frame's own locked method figure linked through `results/<card>/figures/`, with the "example data" wording removed) and the results pages, figures from `results/`, added to the frame deck on the main branch, one analysis at a time |
+
+The templates are in `scientific-slides`, `../../scientific-slides/assets/frame-setup/`: `slides.qmd` (the deck's starting pages) and `overview_diagram.py` with its YAML.
+
+- **Goal and Overview:** always from the template; edit its YAML only, never draw it by hand. It starts from the main question, shows only the layers the frame solves, and reads left to right: characterization, raw data, processed values, quantitative analysis, comparison (which samples, statistics, literature). **This page never has a caption**; its legend is in the picture.
+- **Method page (`From raw to number - <technique>`):** during setup, run `deck.py method <frame>/slides <technique>` to draw the method figure from the recorded method's committed example data (never this study's samples), copy it to `media/method-<technique>.pdf` with its provenance note in `media/sources.yaml`, and label it as example data in its caption so pass ranges are set before any own number is seen. At lock, replace that page's picture with this frame's own locked method figure linked through `results/<card>/figures/` and remove the "example data" wording. If no method figure was locked, the example page stays, still labelled as example data. A characterization with no recorded method gets no picture during setup (listed in `Plan:` as `method not recorded`); agree and record the method first.
+
+Do not spread one characterization over separate plan, verification and data pages. Samples are named by ID. No file paths or frame IDs on a page, and no middle dot anywhere (the build fails). A table header written `Group :: Column` is drawn as a merged group above its columns.
+
+## Every deck: slide rules
 
 All slide rules (page types, coverage table, headings, bands, captions, tables, plain wording) are in `scientific-slides` (profile `proposal` for a supervisor deck); so are building and checking (its build reference). This playbook adds only what frame projects need.
 
-## Possible work on slides
+## Every deck: where figures come from
+
+```text
+data-control -> analysis-control (draft) -> "lock" -> results/<card>/figures (one symlink per file) -> this deck
+```
+
+Hard rules, checked by `deck.py build`:
+
+- A data figure is a **PDF** linked through `results/<card>/`. The deck never draws, composes or copies one, and `media/` holds no copy. The build only turns the PDF into a PNG.
+- Each panel is its own figure; A, B, C are PowerPoint text. No composed multi-panel images.
+- A figure must be **locked**. To change one, go back to `analysis-control`: open a draft, change, review, lock.
+- A **review deck** sets `figures: draft` in the YAML and is built inside the draft worktree. It warns about unlocked figures and shows `DRAFT` on its pages. The final deck in `slides/` never sets it; the build warns if it does and every figure is locked.
+- Diagrams (`scientific-illustration`: procedure, overview) are allowed and hold no measured data; a builder script that reads `results/` or `analysis/` fails the build.
+
+Name the type and draw it with `scientific-illustration` (*Before drawing*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
+
+## Frame 0 and supervisor decks: possible work
 
 Source: the **Route decisions** table in the frame's `frame.md`, section C.
 
-- What is **actively being proposed** gets its own slide with H1 `Proposed`, before the appendix. If it has a step order, show it as a procedure logic diagram (`scientific-illustration`; a gated order shows its gates and "pass" arrows).
+- What is **actively being proposed** gets its own slide with H1 `Plan`, before the appendix. If it has a step order, show it as a procedure logic diagram (`scientific-illustration`; a gated order shows its gates and "pass" arrows).
 - The **full list** goes on one appendix slide as a journal table (`Route | Decision | Starts when`), with `do` and `idea` explained in the caption, in plain words: no `F` IDs, levels or framework terms.
 
-## Workflow: outline-first
+## Frame 0 and supervisor decks: outline first
+
+Only for these decks, not the frame deck above.
 
 Do **not** build a `.pptx` deck until the user explicitly asks to render slides. While working through `docs/understanding/` and `docs/literature-review/`, only maintain `outline.md`.
 
@@ -34,7 +71,7 @@ Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**)
 
 1. **Confirm the deck before building.** Do the `scientific-slides` pre-build questions and fill its coverage table in `outline.md`.
 2. **Make the deck.** `scientific-slides`' `deck.py new` into the active frame's `slides/` folder (`decision-frames/slides/` or `decision-frames/FXX-<name>/slides/`); it does not overwrite `outline.md`. An existing deck gets `deck.py update`.
-3. **Populate `slides.qmd` from `outline.md` and existing results.** Every title and line of text is the user's (`principle-the-user-writes-the-prose`). Read figures in place from `analysis/` (or `results/` links) by relative path — never copy them. Pull conditions and deviations from the frame's `procedure/` and `log.md`; mark missing details `TODO: unknown`. For a formal external talk (conference, seminar, defense), switch to **Mode 2: talk** in `skills/research-mode/playbooks/presentation.md`.
+3. **Populate `slides.qmd` from `outline.md` and existing results.** Every title and line of text is the user's (`principle-the-user-writes-the-prose`). Link each data figure as PDF through the frame's `results/<card>/` — never a direct `analysis/` path and never a copy. Pull conditions and deviations from the frame's `procedure/` and `log.md`; mark missing details `TODO: unknown`. For a formal external talk (conference, seminar, defense), switch to **Mode 2: talk** in `skills/research-mode/playbooks/presentation.md`.
 4. **Build and verify.** Run `deck.py build <dir>` (render and check together; see the `scientific-slides` build reference), run `number-check` when measured numbers are cited, and run:
    ```bash
    python3 <rstack>/skills/scientific-slides/scripts/check_slides.py _output/slides.pptx
@@ -42,15 +79,12 @@ Follow `skills/research-mode/playbooks/presentation.md` (**Mode 1: lab-report**)
    Fix any reported failure. Then render every page to PNG and look at it (commands in the `scientific-slides` build reference). Fix what you see, render again, and only then report.
 5. **Log.** Append a `decision-frames/log.md` entry noting the rendered deck and open items, and run `frames.py build <project>`.
 
-## Figures on slides
-
-Name the type and draw it with `scientific-illustration` (*Before drawing*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
-
 ## Reply
 
-State the mode (`outline` or `build`), the path to `outline.md` (and `_output/slides.pptx` if built), open items still in `## 5. Questions for you`, any `TODO: unknown` gaps, and (in build mode) the `check_slides.py` / `number-check` results, and what you saw on the page images.
+For the frame deck: its path, the pages built, what you saw on each, and what is still `(yours)` or on the `Plan:` line. For a supervisor deck: the mode (`outline` or `build`), the path to `outline.md` (and `_output/slides.pptx` if built), open items still in `## 5. Questions for you`, any `TODO: unknown` gaps, and (in build mode) the `check_slides.py` / `number-check` results, and what you saw on the page images.
 
 ## Done when
 
+- **Frame deck:** `deck.py build` reports no `FAIL` and every page was looked at as PNG after the last edit.
 - **Outline mode:** `outline.md` is updated with `(fill)` preserved for unanswered items, `## 5. Questions for you` is the only full list of open supervisor questions (`tasks.md` keeps one pointer row), `log.md` has an entry if anything changed, and `frames.py build <project>` ran cleanly.
 - **Build mode:** all outline-mode items plus `_output/slides.pptx` exists and `python3 skills/scientific-slides/scripts/check_slides.py _output/slides.pptx` exits 0, and every page was looked at as PNG after the last edit.

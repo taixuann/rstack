@@ -2,7 +2,33 @@
 
 Part of [frame.md](frame.md). Experimental observations and raw folders: [log.md](log.md). Run logs and scripts live in `analysis/`.
 
-## 1. PSPP -> characterization -> result map
+## 1. Analysis by characterization
+
+Set each check and its accepted range before any number is seen; a later change says `changed after seeing results, <date>: <why>`. `(proposed)` marks what the user has not confirmed. Samples and their data are in `frame.md`.
+
+### <characterization> (<PSPP layer>)
+
+| Step | Plan |
+|---|---|
+| Raw | `<what is measured, samples, data/raw/<date>>` |
+| Processing | `<how raw data becomes the value>` |
+| Number | `<value, unit, error>` |
+| Compare | `<which samples; statistics: n, spread; literature>` |
+| Verify | `<check -> accepted range>` |
+
+## 2. Relations
+
+### <value> against <value>
+
+| Step | Plan |
+|---|---|
+| Raw | `<what is measured, samples, data/raw/<date>>` |
+| Processing | `<how raw data becomes the value>` |
+| Number | `<value, unit, error>` |
+| Compare | `<which samples; statistics: n, spread; literature>` |
+| Verify | `<check -> accepted range>` |
+
+## 3. PSPP -> characterization -> result map
 
 ```mermaid
 flowchart LR
@@ -14,7 +40,7 @@ flowchart LR
   R3 --> D["Internal + External comparison -> Decision"]
 ```
 
-## 2. Result index
+## 4. Result index
 
 | Result card | PSPP | Kind | Equation / model | Verify metric & valid range | Headline result | Provenance | Status |
 |---|---|---|---|---|---|---|---|
@@ -23,7 +49,7 @@ flowchart LR
 
 *(For large batches such as screening sweeps, summarize counts in tables — e.g. `q19 (593 sweeps)` — rather than pasting hundreds of IDs on one line.)*
 
-## 3. Frame-level synthesis
+## 5. Frame-level synthesis
 
 - **Internal comparison:** `TODO` (cross-card comparison: A vs B, control/blank, spot-to-spot, or trend across conditions).
 - **External comparison:** `TODO` (matched literature condition, value or trend, with citation key).

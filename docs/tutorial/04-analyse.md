@@ -78,7 +78,7 @@ analysis/
         │       ├── cv-data-check.py
         │       └── cv-data-check.checks.py
         ├── figures/
-        │   └── cv-scanrate/                <figure>.png, .pdf, .yaml, <figure>_data/, run.txt
+        │   └── cv-scanrate/                <figure>.pdf, .yaml, <figure>_data/, run.txt
         └── tables/
 
 .rstack/

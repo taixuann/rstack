@@ -13,6 +13,7 @@ project's absolute path is replaced by DEMO_ROOT, so the page can be published.
 """
 import argparse
 import csv
+import hashlib
 import http.server
 import json
 import os
@@ -162,6 +163,24 @@ def _read_provenance_pages(project: Path, out_dir: Path) -> tuple[list[dict], di
     return pages, by_analysis
 
 
+def _pdf_preview(project: Path, out_dir: Path, pdf: Path) -> str:
+    """Render page 1 of a PDF into <dashboard>/rstack-assets/_previews/ (never into analysis/). Returns relative href or ''."""
+    if not shutil.which("pdftoppm") or not pdf.is_file():
+        return ""
+    try:
+        rel = pdf.resolve().relative_to(project.resolve()).as_posix()
+    except ValueError:
+        rel = str(pdf.resolve())
+    slug = hashlib.sha256(rel.encode("utf-8")).hexdigest()[:16]
+    dest = out_dir / ASSET_DIR / "_previews" / f"{slug}.png"
+    if not dest.is_file() or dest.stat().st_mtime < pdf.stat().st_mtime:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(pdf), str(dest.with_suffix(""))], capture_output=True)
+        if r.returncode != 0 or not dest.is_file():
+            return ""
+    return f"{ASSET_DIR}/_previews/{slug}.png"
+
+
 def _read_figures(project: Path, out_dir: Path, prov_map: dict[str, str]) -> list[dict]:
     by_stem: dict[str, dict] = {}
     roots = [project / "analysis", project / "docs/figures"]
@@ -169,7 +188,7 @@ def _read_figures(project: Path, out_dir: Path, prov_map: dict[str, str]) -> lis
         if not root.is_dir():
             continue
         for p in sorted(root.rglob("*")):
-            if not p.is_file() or p.suffix.lower() not in (".png", ".svg"):
+            if not p.is_file() or p.suffix.lower() not in (".pdf", ".png", ".svg"):
                 continue
             rel = p.relative_to(project).as_posix()
             if "/.rstack/" in f"/{rel}" or "/package/" in f"/{rel}":
@@ -182,27 +201,35 @@ def _read_figures(project: Path, out_dir: Path, prov_map: dict[str, str]) -> lis
                 "name": p.stem,
                 "analysis": p.relative_to(root).parts[0] if root.name == "analysis" else "docs/figures",
                 "href": "",
+                "preview_href": "",
                 "svg_href": "",
+                "pdf_href": "",
                 "prov_href": "",
             })
+            ext = p.suffix.lower()
             href = _asset(project, out_dir, p)
-            entry.setdefault("files", {})[p.suffix.lower()[1:]] = {"rel": rel, "abs": str(p.resolve()), "href": href}
-            if p.suffix.lower() == ".png":
+            entry.setdefault("files", {})[ext[1:]] = {"rel": rel, "abs": str(p.resolve()), "href": href}
+            if ext == ".pdf":
+                entry["pdf_href"] = href
+                prev = _pdf_preview(project, out_dir, p)
+                if prev:
+                    entry["preview_href"] = prev
+                    if not entry["href"]:
+                        entry["href"] = prev
+                if not entry["key"].endswith((".png", ".svg")):
+                    entry["key"] = rel
+            elif ext == ".png":
                 entry["key"] = rel
                 entry["href"] = href
             else:
                 entry["svg_href"] = href
-                if not entry["href"]:
+                if not entry["href"] or entry["key"].endswith(".pdf"):
                     entry["key"] = rel
                     entry["href"] = href
             if root.name == "analysis":
                 ana_rel = rel.split("/figures/", 1)[0].removeprefix("analysis/")
                 entry["analysis"] = ana_rel.split("/figures/", 1)[0]
                 entry["fig"] = p.parent.name
-                if p.with_suffix(".pdf").is_file():
-                    entry["pdf_href"] = _asset(project, out_dir, p.with_suffix(".pdf"))
-                    pdf = p.with_suffix(".pdf")
-                    entry["files"]["pdf"] = {"rel": pdf.relative_to(project).as_posix(), "abs": str(pdf.resolve()), "href": entry["pdf_href"]}
                 entry["prov_href"] = prov_map.get(ana_rel) or prov_map.get(Path(ana_rel).name, "")
     return list(by_stem.values())
 
@@ -230,12 +257,17 @@ def _read_illustrations(project: Path, out_dir: Path) -> list[dict]:
             for sid in (cfg.get("styles") or sorted(p.name for p in rroot.iterdir() if p.is_dir())):
                 sdir = rroot / sid
                 png = sdir / f"{slug}.png"
-                if png.is_file():
+                svg = sdir / f"{slug}.svg"
+                pdf = sdir / f"{slug}.pdf"
+                if png.is_file() or svg.is_file() or pdf.is_file():
+                    thumb_href = _rel_href(png, out_dir) if png.is_file() else (
+                        _pdf_preview(project, out_dir, pdf) if pdf.is_file() else _rel_href(svg, out_dir)
+                    )
                     styles.append({
                         "id": sid,
-                        "png": _rel_href(png, out_dir),
-                        "svg": _rel_href(sdir / f"{slug}.svg", out_dir) if (sdir / f"{slug}.svg").is_file() else "",
-                        "pdf": _rel_href(sdir / f"{slug}.pdf", out_dir) if (sdir / f"{slug}.pdf").is_file() else "",
+                        "png": thumb_href,
+                        "svg": _rel_href(svg, out_dir) if svg.is_file() else "",
+                        "pdf": _rel_href(pdf, out_dir) if pdf.is_file() else "",
                     })
         default_style = cfg.get("default_style") or (styles[0]["id"] if styles else "")
         thumb = next((s["png"] for s in styles if s["id"] == default_style), styles[0]["png"] if styles else "")
@@ -1347,10 +1379,17 @@ def _read_reports(project: Path, out_dir: Path, analyses: list[dict] = None, run
                 big = f.stat().st_size > 30_000_000
                 pres.append({"name": f.name, "rel": f.relative_to(project).as_posix(), "abs": str(f.resolve()), "size": f.stat().st_size, "href": "" if big else _asset(project, out_dir, f)})
         figs = []
-        for f in sorted((d / "results/figures").glob("*.png")) if (d / "results/figures").is_dir() else []:
-            if f.is_file():
-                tgt = f.resolve()
-                figs.append({"name": f.stem, "key": tgt.relative_to(project.resolve()).as_posix() if project.resolve() in tgt.parents else "", "href": _asset(project, out_dir, f)})
+        seen_figs = set()
+        for f in sorted((d / "results/figures").glob("*")) if (d / "results/figures").is_dir() else []:
+            if not f.is_file() or f.suffix.lower() not in (".pdf", ".png", ".svg"):
+                continue
+            if f.stem in seen_figs and f.suffix.lower() != ".pdf":
+                continue
+            seen_figs.add(f.stem)
+            tgt = f.resolve()
+            href = _pdf_preview(project, out_dir, f) if f.suffix.lower() == ".pdf" else _asset(project, out_dir, f)
+            pdf_href = _asset(project, out_dir, f) if f.suffix.lower() == ".pdf" else ""
+            figs.append({"name": f.stem, "key": tgt.relative_to(project.resolve()).as_posix() if project.resolve() in tgt.parents else "", "href": href, "pdf_href": pdf_href})
         title = h1.group(1).replace("`", "").strip() if h1 else d.name
         graph_data = _build_report_graph(
             d, project, d.name, title, docs, texts,
@@ -2551,6 +2590,14 @@ def selftest():
         cur_cov = collect(proj, proj / "dashboard/rstack-cur.html")
         assert cur_cov["dev_cur"]["s13-sub.2"]["conditions"]["r1-c1 | iv.sweep"]["verdict"] == "reference"
         assert "061026-140302_smu-1.dual-sweep_[top-film.s13-sub.2_r1-c1]_iv.sweep_r.[skim]_001.txt" in cur_cov["dev_cur"]["s13-sub.2"]["files"]
+
+        # PDF-only figure in analysis/: discovered with pdf_href and preview rendered outside analysis/
+        pdf_fig = proj / "analysis/eis/figures/pdfonly/pdfonly.pdf"
+        pdf_fig.parent.mkdir(parents=True, exist_ok=True)
+        pdf_fig.write_bytes(b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n")
+        pdf_figs = [f for f in _read_figures(proj, proj / "dashboard", {}) if f["name"] == "pdfonly"]
+        assert len(pdf_figs) == 1 and pdf_figs[0]["pdf_href"].endswith("pdfonly.pdf"), pdf_figs
+        assert not list(pdf_fig.parent.glob("*.png")), "PDF preview must never be written into analysis/"
     print("selftest ok")
 
 

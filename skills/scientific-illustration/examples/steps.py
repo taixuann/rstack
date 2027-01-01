@@ -83,7 +83,7 @@ class Step:
 
 
 def render(rows, name, out=None, extra=lambda steps, centres, dy: [], cfg=None):
-    """rows: lists of Steps, read left to right then top to bottom. Writes <out>/<name>.svg and .png."""
+    """rows: lists of Steps, read left to right then top to bottom. Writes <out>/<name>.svg (source) and .pdf (deliverable)."""
     assert rows[-1][-1].finished, "end with the finished result: the last step, all parts in place, Step(..., finished=True)"
     body, width = [], 0
     for r, steps in enumerate(rows):

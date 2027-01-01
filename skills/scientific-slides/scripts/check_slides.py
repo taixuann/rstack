@@ -17,6 +17,7 @@ from theme import front_matter, load_theme  # noqa: E402
 # a warning, not a failure: some are real science (Raman D1 band, vitamin B1)
 INTERNAL_ID = re.compile(r"\b(?:(?i:frame) ?\d+|F\d\d|[ABDL][1-5]|U\d\d?|PSPP)\b")
 OUTLINE_TITLES = {"outline", "table of contents", "contents", "agenda"}
+GOAL_TITLE = "goal and overview"  # its picture carries its own legend and never has a caption
 BARE_CLOSING_TITLES = {"thank you", "thank you!", "thanks", "thanks!", "questions", "questions?", "q&a", "q & a"}
 
 
@@ -124,11 +125,12 @@ def check_pptx(path, theme):
                     continue
                 visible_texts.append(txt)
                 is_footer = sh.top.inches >= foot["y"] - 0.13
-                is_band_kicker = (not is_footer) and (sh.top.inches >= band["y"] - 0.16) and (sh.left.inches < band_left) and (txt.upper() in {"SUMMARY", "KEY POINTS", "QUESTION"})
+                is_band_kicker = (not is_footer) and (sh.top.inches >= band["y"] - 0.16) and (sh.left.inches < band_left) and (txt.upper() in {"SUMMARY", "KEY POINTS", "QUESTION", "PLAN"})
                 is_col_kicker = (not is_footer) and (cols_y - 0.15 <= sh.top.inches <= cols_y + 0.15) and txt.isupper() and (len(txt) <= 45)
-                is_h1 = (not is_footer) and (sh.top.inches < header["h2"]["y"] - 0.18)
+                is_panel_letter = bool(re.fullmatch(r"[A-Z]", txt))  # a panel letter is no heading
+                is_h1 = (not is_footer) and (sh.top.inches < header["h2"]["y"] - 0.18) and (not is_panel_letter)
                 is_caption = (not is_footer) and (not is_band_kicker) and bool(re.match(r"^(Fig\.|Scheme)\s*\d+", txt))
-                is_h2_or_body = (not is_footer) and (not is_band_kicker) and (not is_col_kicker) and (not is_h1) and (not is_caption) and (sh.top.inches >= header["h2"]["y"] - 0.08) and (not (len(txt) == 1 and txt in "ABC"))
+                is_h2_or_body = (not is_footer) and (not is_band_kicker) and (not is_col_kicker) and (not is_h1) and (not is_caption) and (sh.top.inches >= header["h2"]["y"] - 0.08) and (not is_panel_letter)
 
                 if is_caption:
                     kind, num = re.match(r"(Fig\.|Scheme)\s*(\d+)", txt).groups()
@@ -158,7 +160,7 @@ def check_pptx(path, theme):
                             sh_max_pt = max(sh_max_pt, r.font.size.pt)
                 max_pt = max(max_pt, sh_max_pt)
 
-                if sh.top.inches < header["h2"]["y"] - 0.08 and sh_max_pt >= header["h1"]["size"] - 2:
+                if (not is_panel_letter) and sh.top.inches < header["h2"]["y"] - 0.08 and sh_max_pt >= header["h1"]["size"] - 2:
                     has_title = True
                     if not slide_title_txt:
                         slide_title_txt = txt
@@ -219,7 +221,10 @@ def check_pptx(path, theme):
         if ids:
             print(f"WARN slide {n}: internal labels {ids} on visible slide? use plain words (keep IDs in YAML/speaker notes)")
 
-        if pics and slide_title_txt.strip().lower() not in OUTLINE_TITLES and not re.search(r"(Fig\.|Scheme)", joined_visible):
+        title = slide_title_txt.strip().lower()
+        if pics and title == GOAL_TITLE and re.search(r"(Fig\.|Scheme)\s*\d", joined_visible):
+            bad.append(f"slide {n}: the Goal and Overview page has no caption")
+        if pics and title not in OUTLINE_TITLES | {GOAL_TITLE} and not re.search(r"(Fig\.|Scheme)", joined_visible):
             bad.append(f"slide {n}: slide contains picture(s) without 'Fig.' or 'Scheme' numbering in visible text")
 
         is_title_slide = (slide.slide_layout.name == "Title Slide") or (max_pt >= theme["title_page"]["title"]["size_long"] - 2 and not pics and not tables)
@@ -243,14 +248,89 @@ def check_pptx(path, theme):
     return bad
 
 
+H2_MAX = 45
+
+
+def check_h2(qmd: Path) -> list[str]:
+    """H2 is a short label for what the page shows; a finding or a value belongs in the body."""
+    bad = []
+    for section in re.split(r"(?m)^## ", qmd.read_text(encoding="utf-8"))[1:]:
+        m = re.search(r"(?m)^Subtitle:[ \t]*(.+)$", section)
+        if not m:
+            continue
+        h2 = m[1].strip()
+        why = [w for w, hit in ((f"longer than {H2_MAX} characters", len(h2) > H2_MAX),
+                                ("a sentence", h2.endswith(".") or ";" in h2),
+                                ("carrying a measured value", bool(re.search(r"\d\s*(nm\b|%)", h2)))) if hit]
+        if why:
+            title = section.split("\n")[0].strip()
+            bad.append(f"'{title}': H2 is {', '.join(why)}: '{h2}'. Keep a label and move the rest to the body (references/format-rules.md)")
+    return bad
+
+
+def selftest() -> None:
+    """Prove a 24 pt panel letter near the top is never treated as H1."""
+    import tempfile
+    from pptx import Presentation
+    from pptx.util import Inches, Pt
+
+    theme = load_theme(HERE.parent / "assets" / "quarto-slides", "default")
+    with tempfile.TemporaryDirectory() as tmp:
+        prs = Presentation()
+        prs.slide_width = Inches(theme["canvas"]["width"])
+        prs.slide_height = Inches(theme["canvas"]["height"])
+        s1 = prs.slides.add_slide(prs.slide_layouts[6])
+        r = s1.shapes.add_textbox(Inches(1), Inches(3), Inches(8), Inches(1)).text_frame.paragraphs[0].add_run()
+        r.text, r.font.name, r.font.size = "Title", "Arial", Pt(44)
+        s2 = prs.slides.add_slide(prs.slide_layouts[6])
+        ra = s2.shapes.add_textbox(Inches(0.19), Inches(0.13), Inches(0.4), Inches(0.4)).text_frame.paragraphs[0].add_run()
+        ra.text, ra.font.name, ra.font.size = "A", "Arial", Pt(24)
+        rn = s2.shapes.add_textbox(Inches(11), Inches(6.93), Inches(1.5), Inches(0.28)).text_frame.paragraphs[0].add_run()
+        rn.text, rn.font.name, rn.font.size = "2 / 2", "Arial", Pt(12)
+        p = Path(tmp) / "no_h1.pptx"
+        prs.save(p)
+        found = check_pptx(p, theme)
+        assert any("missing non-empty H1" in f for f in found), found
+
+        rh = s2.shapes.add_textbox(Inches(8.5), Inches(0.39), Inches(4), Inches(0.45)).text_frame.paragraphs[0].add_run()
+        rh.text, rh.font.name, rh.font.size = "Thank you", "Arial", Pt(22)
+        p2 = Path(tmp) / "bare_close.pptx"
+        prs.save(p2)
+        found2 = check_pptx(p2, theme)
+        assert any("bare closing slide" in f for f in found2), found2
+        import io
+        from PIL import Image
+        png = io.BytesIO()
+        Image.new("RGB", (40, 20)).save(png, "PNG")
+        for caption, refused in (("", False), ("Fig. 1. A caption.", True)):
+            goal = Presentation()
+            goal.slide_width, goal.slide_height = prs.slide_width, prs.slide_height
+            page = goal.slides.add_slide(goal.slide_layouts[6])
+            h = page.shapes.add_textbox(Inches(0.19), Inches(0.13), Inches(8), Inches(0.5)).text_frame.paragraphs[0].add_run()
+            h.text, h.font.name, h.font.size = "Goal and Overview", "Arial", Pt(theme["header"]["h1"]["size"])
+            png.seek(0)
+            page.shapes.add_picture(png, Inches(1), Inches(2), Inches(4))
+            if caption:
+                c = page.shapes.add_textbox(Inches(1), Inches(5), Inches(8), Inches(0.4)).text_frame.paragraphs[0].add_run()
+                c.text, c.font.name, c.font.size = caption, "Arial", Pt(14)
+            goal.save(Path(tmp) / "goal.pptx")
+            said = check_pptx(Path(tmp) / "goal.pptx", theme)
+            assert any("has no caption" in f for f in said) == refused, said
+            assert not any("without 'Fig.'" in f for f in said), said
+    print("check_slides selftest ok")
+
+
 def main():
+    if sys.argv[1:] == ["--selftest"]:
+        selftest()
+        sys.exit(0)
     ap = argparse.ArgumentParser()
     ap.add_argument("file", nargs="?", default="_output/slides.pptx")  # no argument: Quarto post-render
     f = Path(ap.parse_args().file).resolve()
     deck = f.parent.parent if f.parent.name == "_output" else f.parent
     meta = front_matter(deck / "slides.qmd")
     theme = load_theme(deck, str(meta.get("slide-theme") or "default"))
-    bad = check_pptx(f, theme)
+    bad = check_pptx(f, theme) + check_h2(deck / "slides.qmd")
     for b in bad:
         print("FAIL", b)
     print("ok" if not bad else f"{len(bad)} problem(s)")

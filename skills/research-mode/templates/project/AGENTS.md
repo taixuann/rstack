@@ -50,13 +50,13 @@ TODO: unknown. Environment setup, the one command that reruns the pipeline from 
 | A result has an executable check | No `<figure>.checks.py` leaves the run `completed`; `tick` refuses |
 | Diagnostic `--stage check` tasks verify automatically; `main`/`verify` tasks tick only after the user sees the figure | `rstack_run.py tick` auto-accepts verified `check` runs via `<figure>.checks.py` and requires `--approved-by-user` for `main` and `verify` |
 | A result can be reproduced | `rstack_run.py replay` compares `<figure>_data/` and tables, with the run's snapshot of `analysis/lib/` |
-| A figure's preset is chosen per figure and snapshotted; a style override is recorded | `style.new_figure(preset)` copies the preset into the run; `save_figure` writes `style_overrides.json`; the runner warns |
+| A figure's preset is chosen per figure and snapshotted; overrides fail unless approved | `style.new_figure(preset)` copies the preset into the run; `save_figure` rejects line width, marker size, font family, or font size differences unless `override_reason` is passed, then records them in `style_overrides.json` |
 | Small derived inputs are kept with the run | Runner copies derived inputs up to 5 MB into `inputs/`; raw files are hashed |
 | Provenance is tracked in git | Runner warns when `.rstack/` is git-ignored |
 | An accepted figure has a result file; a re-run supersedes it | `tick` writes `docs/results/<figure>.md` and lists superseded runs |
-| A figure sent to a paper or slide names its run | `rstack_run.py export` copies it as `<run id>_<figure>.png` after a hash check |
+| A figure sent to a paper or slide names its run | `rstack_run.py export` copies it as `<run id>_<figure>.pdf` (plus any extra png/svg) after a hash check |
 | A failed or rejected run leaves no files in `figures/` or `tables/` | Runner restores them; the run's files stay in its own `outputs/` |
-| Every figure in `figures/` has a verified run, and says which | `check` fails with no `run.txt` or a different run id inside the png |
+| Every figure in `figures/` has a verified run, and says which | `check` fails with no `run.txt` or a different run id inside the pdf (or legacy png) |
 | A figure has an objective and a reason before it runs | `rstack_run.py run` refuses while Objective or Why in `docs/method.md` is missing or TODO |
 | A claim is re-checked after the result changes | `claim_for` in the results file; `show` flags it, `check` fails it for cited results |
 | A package never contains a guessed result | `rstack_run.py package` refuses a TODO or stale claim, a missing Question, Objective or Why, a failing `check`, and mixed lib versions; its README is built from files |

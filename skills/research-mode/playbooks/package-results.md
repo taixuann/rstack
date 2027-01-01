@@ -12,7 +12,7 @@ package/
   reproduce.py      standard library only: checks the files, reruns every figure, compares the figure data
   data/raw/         copies of the raw files the accepted runs used (hashed); data/derived/ the tables read from them
   lib/ scripts/ presets/ inputs/   exactly what the runs used; lib/load.py reads data/derived/ so raw-viewer is not needed
-  figures/          <run id>_<figure>.png and .pdf
+  figures/          <run id>_<figure>.pdf (and any extra png/svg the run wrote)
   provenance/       per figure: run.yaml, inputs, checks, log, environment, review, outputs
   docs/             analysis README, method, results, reviews
 ```

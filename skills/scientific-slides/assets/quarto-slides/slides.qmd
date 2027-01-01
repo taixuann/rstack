@@ -33,7 +33,6 @@ Subtitle: Research question and scope
 
 ::: notes
 Subtitle: Proposed directions and characterization status
-Caption: Fig. 1. Questions and planned or completed measurements across structure, properties, and performance.
 :::
 
 ## Results
@@ -49,7 +48,7 @@ Caption: Fig. 1. Questions and planned or completed measurements across structur
 
 ::: notes
 Subtitle: TODO: concise slide focus or finding
-Caption: Fig. 2. (A) Left panel and (B) right panel with conditions.
+Caption: Fig. 1. (A) Left panel and (B) right panel with conditions.
 
 TODO: leave a blank line after directives above so speaker notes never leak into Subtitle.
 :::

@@ -1,6 +1,6 @@
 # Profile: lab-report
 
-A progress deck built from `analysis/` figures (`analysis` or `write` phase). No frozen report gate and no full `critic`; `number-check` when numbers are cited, then `check_slides.py`.
+A progress deck built from PDF figures linked through `results/` (`analysis` or `write` phase). No frozen report gate and no full `critic`; `number-check` when numbers are cited, then `deck.py build` (`check_pages.py` + `check_slides.py`).
 
 ## Order
 

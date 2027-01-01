@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-export_illustration.py — Deterministic SVG -> PDF + PNG exporter & QA checker.
+export_illustration.py — Deterministic SVG -> PDF exporter & QA checker.
 
 Checks:
 - Valid XML/SVG with physical mm width/height and viewBox
 - Minimum printed font-size floor (default 5.5 pt)
-- Exports vector PDF and 300/600 DPI PNG via `rsvg-convert`
-- Optional `--grayscale` monochrome QA proof (via Pillow) for silhouette & luminance verification
+- Exports vector PDF via `rsvg-convert` (PNG and grayscale proof only on request: `--png`, `--grayscale`)
 """
 from __future__ import annotations
 
@@ -46,21 +45,23 @@ def check_svg(svg_path: Path, min_font_pt: float = 5.5) -> list[str]:
     return warnings
 
 
-def export(svg_path: Path, dpi: int = 300, grayscale: bool = False) -> tuple[Path, Path, Path | None]:
+def export(svg_path: Path, dpi: int = 300, grayscale: bool = False, png: bool = False) -> tuple[Path, Path | None, Path | None]:
     rsvg = shutil.which("rsvg-convert")
     if not rsvg:
         raise RuntimeError("rsvg-convert not found on PATH. Install librsvg (e.g. `brew install librsvg`).")
     pdf_path = svg_path.with_suffix(".pdf")
-    png_path = svg_path.with_suffix(".png")
-
     subprocess.run([rsvg, "-f", "pdf", "-o", str(pdf_path), str(svg_path)], check=True)
-    subprocess.run(
-        [rsvg, "-f", "png", "-d", str(dpi), "-p", str(dpi), "-o", str(png_path), str(svg_path)],
-        check=True,
-    )
+
+    png_path: Path | None = None
+    if png or grayscale:
+        png_path = svg_path.with_suffix(".png")
+        subprocess.run(
+            [rsvg, "-f", "png", "-d", str(dpi), "-p", str(dpi), "-o", str(png_path), str(svg_path)],
+            check=True,
+        )
 
     gray_path: Path | None = None
-    if grayscale:
+    if grayscale and png_path is not None:
         try:
             from PIL import Image
             gray_path = svg_path.with_name(f"{svg_path.stem}_gray.png")
@@ -71,16 +72,19 @@ def export(svg_path: Path, dpi: int = 300, grayscale: bool = False) -> tuple[Pat
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Export SVG scientific illustration to vector PDF and high-DPI PNG.")
+    ap = argparse.ArgumentParser(description="Export SVG scientific illustration to vector PDF (PNG/grayscale only when requested).")
     ap.add_argument("svg", type=Path, help="Input .svg file")
-    ap.add_argument("--dpi", type=int, default=300, help="PNG resolution (default: 300)")
+    ap.add_argument("--dpi", type=int, default=300, help="PNG resolution when --png/--grayscale is set (default: 300)")
     ap.add_argument("--min-font-pt", type=float, default=5.5, help="Minimum printed font floor in pt (default: 5.5)")
-    ap.add_argument("--grayscale", action="store_true", help="Also write <stem>_gray.png monochrome QA proof")
+    ap.add_argument("--png", action="store_true", help="Also write <stem>.png (only when the user asks)")
+    ap.add_argument("--grayscale", action="store_true", help="Also write <stem>_gray.png monochrome QA proof (implies --png)")
     args = ap.parse_args()
 
     warns = check_svg(args.svg, min_font_pt=args.min_font_pt)
-    pdf_path, png_path, gray_path = export(args.svg, dpi=args.dpi, grayscale=args.grayscale)
-    print(f"Exported:\n  SVG: {args.svg}\n  PDF: {pdf_path}\n  PNG: {png_path} ({args.dpi} DPI)")
+    pdf_path, png_path, gray_path = export(args.svg, dpi=args.dpi, grayscale=args.grayscale, png=args.png)
+    print(f"Exported:\n  SVG (source): {args.svg}\n  PDF: {pdf_path}")
+    if png_path:
+        print(f"  PNG: {png_path} ({args.dpi} DPI)")
     if gray_path:
         print(f"  GRAY QA: {gray_path}")
     if warns:

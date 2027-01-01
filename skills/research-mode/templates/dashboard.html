@@ -761,8 +761,9 @@ const link = (label, href, view) => href ? (view ? `<a data-go="view:${esc(href)
 const notFound = () => bar(["Overview","home:"],"Not found") + `<div class="page">${head("info","Page not found",prop("path","Looked for",`<code>${esc(route.id)}</code>`))}<p class="lead">It may have moved since this dashboard was generated. <a data-go="home:">Back to Overview</a></p></div>`;
 const callout = (icon, body) => `<div class="callout">${ic(icon)}<div>${body}</div></div>`;
 
-const figCard = (f, withMeta) => { const r = runOf(f), fl = FLAGS[f.key]?.status;
-  return `<button class="card" data-go="fig:${esc(f.key)}"><div class="cv"><img loading="lazy" src="${esc(f.href)}" alt=""></div><div class="cb2"><span>${esc(f.name)}</span>${withMeta?`<span class="meta">${esc(f.analysis)}</span>`:""}<span>${status(fl || r?.status)}</span></div></button>`; };
+const figCard = (f, withMeta) => { const r = runOf(f), fl = FLAGS[f.key]?.status, src = f.href || f.preview_href || "";
+  const body = src ? `<img loading="lazy" src="${esc(src)}" alt="">` : `<span class="meta">PDF</span>`;
+  return `<button class="card" data-go="fig:${esc(f.key)}"><div class="cv">${body}</div><div class="cb2"><span>${esc(f.name)}</span>${withMeta?`<span class="meta">${esc(f.analysis)}</span>`:""}<span>${status(fl || r?.status)}</span></div></button>`; };
 const evLink = e => { const t = (e||"").split(/[\s;,]+/)[0]; let m;
   if(m = t.match(/^data\/raw\/(\d{4}-\d\d-\d\d)/)) return "date:"+m[1];
   if(t.startsWith("analysis/")){ const a = D.analyses.find(x => t.startsWith("analysis/"+x.id)); if(a) return "analysis:"+a.id; }
@@ -2736,7 +2737,7 @@ function vReport(){
   } else if(activeProc){
     panelBody = renderProcedureWorkspace(r, activeProc);
   } else if(activeTab === "results"){
-    const figsHtml = figs.length ? `<h2>Results figures <small>${figs.length}</small></h2><div class="gal">${figs.map(f=>f.fg?figCard(f.fg):`<a class="card" href="${esc(f.href)}" target="_blank" rel="noopener"><div class="cv"><img src="${esc(f.href)}" alt="${esc(f.name)}"></div><div class="cb2">${esc(f.name)}</div></a>`).join("")}</div>` : "";
+    const figsHtml = figs.length ? `<h2>Results figures <small>${figs.length}</small></h2><div class="gal">${figs.map(f=>f.fg?figCard(f.fg):`<a class="card" href="${esc(f.pdf_href||f.href)}" target="_blank" rel="noopener"><div class="cv">${f.href?`<img src="${esc(f.href)}" alt="${esc(f.name)}">`:`<span class="meta">PDF</span>`}</div><div class="cb2">${esc(f.name)}</div></a>`).join("")}</div>` : "";
     const presHtml = r.presentations.length ? `<h2>Presentation <small>${r.presentations.length}</small></h2><div class="tbl"><table><thead><tr><th>File</th><th>Size</th><th>Open</th></tr></thead>${r.presentations.map((x,k)=>`<tr><td class="title">${ic("slides")} ${esc(x.name)}<div class="muted mono" style="font-weight:400">${esc(x.rel.split("/").slice(3).join("/"))}</div></td><td class="num">${kbs(x.size)}</td><td><div class="row">${x.href?`<a class="btn" href="${esc(x.href)}" target="_blank" rel="noopener">${ic("ext")}Open</a>`:""}<button class="btn" data-pa="reveal" data-i="${k}">${ic("folder")}Reveal</button><button class="btn" data-pa="abs" data-i="${k}">${ic("copy")}Path</button></div></td></tr>`).join("")}</table></div>` : "";
     const resDocsHtml = resDocs.length ? `<h2>Results documents <small>${resDocs.length}</small></h2><div class="tbl"><table><tbody>${resDocs.map(d=>`<tr class="click" data-go="doc:${esc(d.rel)}"><td class="title">${ic("file")} ${esc(d.title)}</td><td class="mono muted">${esc(d.rel.split("/").slice(3).join("/"))}</td></tr>`).join("")}</tbody></table></div>` : "";
     panelBody = (figsHtml || presHtml || resDocsHtml) ? figsHtml + presHtml + resDocsHtml : `<p class="meta">No results figures, presentations, or results documents recorded for this report yet.</p>`;
@@ -2872,16 +2873,21 @@ function vAnalysis(){ const a = D.analyses.find(x=>x.id===route.id); if(!a) retu
 document.addEventListener("click", e => { const t = e.target.closest("[data-fv]"); if(t){ fview = t.dataset.fv; store.set("fview",fview); renderCenter(); } });
 
 function vFig(){ const f = FIGS.find(x=>x.key===route.id); if(!f) return notFound(); const r = runOf(f), prov = provOf(f.analysis);
-  const fmts = [["PNG",f.href],["SVG",f.svg_href],["PDF",f.pdf_href]].filter(x=>x[1]).map(([l,h])=>link(l,h)).join("");
+  const fmts = [["PDF",f.pdf_href],["SVG",f.svg_href],["PNG",f.files?.png?.href]].filter(x=>x[1]).map(([l,h])=>link(l,h)).join("");
   const an = D.analyses.find(x => x.id===f.analysis) || {group:"", name:f.analysis};
+  const show = figShow(f);
+  const view = show ? `<div class="row" style="margin-top:14px"><button class="btn" id="zoomBtn">${ic("search")}Zoom</button></div><div class="fv" id="fv"><img src="${esc(show)}" alt="${esc(f.name)}"></div>`
+    : f.pdf_href ? `<div class="row" style="margin-top:14px">${link("Open PDF", f.pdf_href)}</div>` : "";
   return bar(["Overview","home:"],["Provenance","provenance:analyses"],...(an.group ? [[an.group,"group:"+an.group]] : []),[an.name,"analysis:"+f.analysis],f.name) + `<div class="page">${head("image", f.name,
     prop("chart","Analysis",`<a data-go="analysis:${esc(f.analysis)}">${esc(f.analysis)}</a>`) + prop("state","Review",status(FLAGS[f.key]?.status||"not reviewed")) +
     prop("branch","Latest run", r ? `${status(r.status)} <a data-go="run:${esc(runKey(r))}" class="mono">${esc(r.run_id)}</a>` : status("")) +
     (prov?prop("term","Provenance",`<a data-go="view:${esc(prov)}">Open provenance page</a>`):"") + prop("link","Files",fmts))}
-   <div class="row" style="margin-top:14px"><button class="btn" id="zoomBtn">${ic("search")}Zoom</button></div><div class="fv" id="fv"><img src="${esc(figShow(f))}" alt="${esc(f.name)}"></div>${(a=>a?`<h2>Decisions <small>${decisionsFor(a,f).length}</small></h2>${decisionsFor(a,f).length?decTable(decisionsFor(a,f)):`<p class="meta">No decision mentions this figure or its analysis.</p>`}`:"")(D.analyses.find(x=>x.id===f.analysis))}</div>`; }
+   ${view}${(a=>a?`<h2>Decisions <small>${decisionsFor(a,f).length}</small></h2>${decisionsFor(a,f).length?decTable(decisionsFor(a,f)):`<p class="meta">No decision mentions this figure or its analysis.</p>`}`:"")(D.analyses.find(x=>x.id===f.analysis))}</div>`; }
 
-function runFig(r, f){ const src = f ? figShow(f) : (r.outputs.find(o => /\.(svg|png)$/.test(o[0]) && o[2]) || [])[2]; if(!src) return "";
-  return `<h2>Figure</h2><div class="fv"><img ${f?`class="clk" data-go="fig:${esc(f.key)}" title="Open figure page"`:""} src="${esc(src)}" alt="${esc(r.figure)}"></div>`; }
+function runFig(r, f){ const src = f ? figShow(f) : (r.outputs.find(o => /\.(svg|png)$/.test(o[0]) && o[2]) || [])[2];
+  if(src) return `<h2>Figure</h2><div class="fv"><img ${f?`class="clk" data-go="fig:${esc(f.key)}" title="Open figure page"`:""} src="${esc(src)}" alt="${esc(r.figure)}"></div>`;
+  const pdf = f?.pdf_href || (r.outputs.find(o => /\.pdf$/.test(o[0]) && o[2]) || [])[2];
+  return pdf ? `<h2>Figure</h2><div class="row">${link("Open PDF", pdf)}</div>` : ""; }
 function vRun(){ const r = RUNS[route.id]; if(!r) return notFound(); const f = figOfRun(r), prov = provOf(r.analysis_rel);
   const files = r.files.map(n => link(n, r.dir+"/"+n)).join("");
   return bar(["Overview","home:"],["Provenance","provenance:runs"],[r.analysis_rel,"analysis:"+r.analysis_rel],r.run_id) + `<div class="page">${head("branch", `${r.figure} run`,
@@ -2999,11 +3005,11 @@ function vIllustration(){
 let selTask = null, TSTATE = store.get("tasks", {});
 const tkey = (kind, phase, goal, text) => kind==="g" ? "g|"+text : `t|${phase}|${goal}|${text}`;
 const tdone = (key, d) => key in TSTATE ? TSTATE[key] : d;
-const FMTS = ["svg","png","pdf"];
+const FMTS = ["pdf","svg","png"];
 const figFmts = f => FMTS.filter(x => f.files && f.files[x]);
-let ffmt = store.get("ffmt","svg");
+let ffmt = store.get("ffmt","pdf");
 const curFmt = f => figFmts(f).includes(ffmt) ? ffmt : figFmts(f)[0];
-const figShow = f => (f.files&&f.files.svg ? f.files.svg.href : f.href);
+const figShow = f => (f.files&&f.files.svg ? f.files.svg.href : f.href || f.preview_href || "");
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); const ok=document.execCommand("copy"); a.remove(); return ok; } }
 async function revealFile(x){ let msg;
   if(LIVE){ try{ const r = await fetch("/api/reveal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:x.rel})}); const j = await r.json(); msg = j.ok ? "Shown in Finder" : j.error; }catch(err){ msg = "Reveal failed: "+err; } }

@@ -136,7 +136,7 @@ function renderTabs() {
 }
 
 function imgSrc(s) {
-  return gray && s.gray ? s.gray : s.png;
+  return (gray && s.gray ? s.gray : "") || s.png || s.svg || s.pdf;
 }
 
 function render() {
@@ -154,14 +154,18 @@ function render() {
   $("activeFit").textContent = activeObj.venue_fit ? `Typical fit: ${activeObj.venue_fit}` : "";
   $("rebuildCmd").textContent = (D.rebuild_cmd || "").replace("{style}", activeObj.id);
 
-  $("downloads").innerHTML = ["svg", "pdf", "png"].filter(k => activeObj[k])
+  $("downloads").innerHTML = ["pdf", "svg", "png"].filter(k => activeObj[k])
     .map(k => `<a href="${activeObj[k]}" target="_blank" rel="noopener">${k.toUpperCase()}</a>`).join("");
 
   const list = compare ? D.styles : [activeObj];
   for (const s of list) {
     const card = document.createElement("div");
     card.className = "card";
-    card.innerHTML = `<img src="${imgSrc(s)}" alt="${D.title} — ${s.label}"><div class="cap">${s.label}${gray ? " (grayscale QA)" : ""}</div>`;
+    const src = imgSrc(s);
+    const media = src && !src.endsWith(".pdf")
+      ? `<img src="${src}" alt="${D.title} — ${s.label}">`
+      : `<object data="${src}" type="application/pdf" style="width:100%;min-height:360px"><a href="${src}" target="_blank" rel="noopener">Open PDF</a></object>`;
+    card.innerHTML = `${media}<div class="cap">${s.label}${gray && s.gray ? " (grayscale QA)" : ""}</div>`;
     stage.appendChild(card);
   }
 }
@@ -200,17 +204,17 @@ def build_viewer(illus_dir: Path) -> Path:
     for sid in cfg.get("styles", ["clay", "cad-line", "flat-vector"]):
         rdir = illus_dir / "renders" / sid
         png = rdir / f"{slug}.png"
-        if not png.is_file():
-            continue
         gray = rdir / f"{slug}_gray.png"
         svg = rdir / f"{slug}.svg"
         pdf = rdir / f"{slug}.pdf"
+        if not (png.is_file() or svg.is_file() or pdf.is_file()):
+            continue
         sm = style_meta.get(sid, {})
         styles_out.append({
             "id": sid,
             "label": sm.get("label", sid),
             "venue_fit": sm.get("venue_fit", ""),
-            "png": png.relative_to(illus_dir).as_posix(),
+            "png": png.relative_to(illus_dir).as_posix() if png.is_file() else "",
             "gray": gray.relative_to(illus_dir).as_posix() if gray.is_file() else "",
             "svg": svg.relative_to(illus_dir).as_posix() if svg.is_file() else "",
             "pdf": pdf.relative_to(illus_dir).as_posix() if pdf.is_file() else "",

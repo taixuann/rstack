@@ -9,6 +9,7 @@
 | Put values in the theme (look) or the figure YAML (content); compute positions from the objects | Type colours, sizes or labels into a script |
 | Keep parts aligned and touching | Type coordinates by hand until it looks right |
 | Label a thing where it first appears, leader from its own point, name in white space | Let a leader cross another, a label or a part |
+| Separate items with a comma or a new line | Use a middle dot or bullet as a separator, in any figure or slide (write units with a space: `mA cm^-2`) |
 | Put explanations in the caption | Write sentences or notes under or inside the figure |
 | Set `target_width_mm` and keep the build's checks passing | Judge it at screen zoom |
 | Say `not to scale` when sizes are not in proportion | Put a scale bar on a conceptual drawing |

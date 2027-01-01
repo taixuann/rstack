@@ -46,8 +46,8 @@ An **illustration** (structure or connection schematic) supports a page rather t
 ## Headings
 
 - **H1** (one line): the part and topic. Pages on one topic share it.
-- **H2** (one line, the `Subtitle:` line): what this page shows; on a results page it may be the finding.
-- Read in order, the H1 and H2 lines alone must tell the story.
+- **H2** (one line, the `Subtitle:` line): a short label for what this page shows (samples, junctions, condition, step), 45 characters at most. Never a finding, a sentence or a measured value: those go in the body or caption. The build fails otherwise.
+- Read in order, the H1 and H2 lines alone must show what each page covers.
 - Patterns for each page type: `references/headings-captions.md`.
 
 ## Captions
@@ -63,21 +63,38 @@ An **illustration** (structure or connection schematic) supports a page rather t
 | `QUESTION` | someone in the room has to decide something about this page | off outside `proposal` |
 | `SUMMARY` | a results or analysis page, and the user asks | off |
 | `KEY POINTS` | the audience must remember something the figure does not show, and the user asks | off |
+| `PLAN` | a frame's `Samples` page has something still to measure (`Plan:` in the notes) | on for that page |
 
 Never delete an existing band unless the user names that slide or section.
 
 ## One page, one job
 
-- One exhibit or comparison: one figure (or pre-composed multi-panel strip), 2 panels side by side, or a figure with short bullets at its right.
+- One exhibit or comparison: one figure, 2 panels side by side, 3 panels side by side (two columns plus a `Panel:` line in the notes), a side page (`Layout: side`, 65% main + 35% inset), or a figure with short bullets at its right. Copy-paste blocks and letter/trim/size/caption rules: `references/figures-on-slides.md`.
 - **No 2-column text slides** (never split bullets into two side-by-side text columns). Use a clean single column (at most about 40 words and 4-5 short bullets), a diagram (`Outline`, directions swimlane, workflow, roadmap), or a full-width table. Split a page rather than shrink the font.
-- For **3 panels side by side** in Quarto `.pptx`, compose them into a single wide image first — Pandoc's `pptx` writer drops a 3rd `::: {.column}` block.
+- For **2 or 3 panels side by side** in Quarto `.pptx`, keep each panel as its own figure (for 3 panels, put the third on a `Panel: <path>` line in `::: notes`; Pandoc drops a 3rd `::: {.column}`). The engine trims the white border of the deck's PNG copy (source PDFs stay untouched, no PowerPoint crop property), scales all panels equally, draws `A`, `B`, `C` at the theme size as PowerPoint text, and places the caption right below. Never compose data panels into one image; the one exception is a method figure or junction grid drawn by the `device-analysis` skill and linked like a data figure.
+- **Hard rules for slide figures** (enforced by `check_pages.py --sources` before render in `deck.py build`, including on `Panel:` lines):
+  - Data figures (anything that resolves into `analysis/`) are linked **only as PDF** and **only through a `results/` folder link** (`decision-frames/<frame>/results/<card>/` in frame projects, `docs/reports/<question>/results/` in report projects). Direct `analysis/` paths fail, non-PDFs fail, and `media/` copies whose `media/sources.yaml` `source:` points under `analysis/` or `results/` fail (a `waiver:` does not excuse this). The build only converts PDF to PNG into the untracked `_raster/` folder.
+  - In a frame project, every data figure must also be **locked** (`analysis-control/scripts/draft.py`: `locked_problem`). A review deck sets `figures: draft` in the YAML front matter: unlocked or changed-since-lock figures become `WARN` (PDF/`results/`/no-copy rules still `FAIL`), and every content page shows `DRAFT` in the footer. Once every figure is locked, remove `figures: draft`; the build warns (again at its end) when it is left in, because the final deck would keep the stamp.
+  - Diagrams under `illustration/` (with a builder script) and photos or borrowed figures listed in `media/sources.yaml` are allowed. A diagram must not contain measured data: a builder script under `illustration/` that reads from `results/` or `analysis/` fails (comments ignored).
 - Appendix pages are compact tables or raw multi-panel figures, not bullet lists.
 - No internal labels, frame or question IDs, framework names, file paths or workflow terms on a visible page; keep them in the YAML and speaker notes. A real scientific term may stay. Flag a label and propose plain words; the wording stays the user's.
 - Every number is in the report or a verified analysis output and passes `number-check`; state its limit beside it.
 
+## Show how a number is made
+
+- A result number on a main page can be traced on the main pages: the value for each unit measured (junction, sample, run), how they were combined, then any subtraction or fit. One table answers one question.
+- Name the baseline or reference used and give the reason on its own page or in the appendix.
+- An intermediate value is labelled as one and is never the headline.
+- Main pages carry the result tables and figures. Per-scan pages, alternative methods, sensitivity and extra columns go to the appendix, reached by a link from the main table.
+
+## Links and sections
+
+- `[q12](#scans-q12)` in a **table cell** jumps to the slide whose notes have `Anchor: scans-q12`; that slide, and following slides with the same title, get a `Back` link. A name with no anchor stops the build.
+- `Section: <name>` in a slide's notes starts a PowerPoint section (a group in the thumbnail list).
+
 ## Always build with the script
 
-`scripts/deck.py new | update | build <dir>`. After any change to a deck, run `build`, fix each `FAIL`, and look at every page before saying it is done: the build checks the file and the rendered pages, not judgement. For the rows marked **look** in `references/format-rules.md`, dispatch a fresh `critic` (reader mode) on the rendered pages. A deck without `check_slides.py` gets `update` first.
+`scripts/deck.py new | frame | method | update | build <dir>` (`method <dir> <technique>` draws a method figure from example data into `<dir>/media/`). After any change to a deck, run `build`, fix each `FAIL`, and look at every page before saying it is done: the build checks the file and the rendered pages, not judgement. For the rows marked **look** in `references/format-rules.md`, dispatch a fresh `critic` (reader mode) on the rendered pages. A deck without `check_slides.py` gets `update` first.
 
 ## Where the rest is
 

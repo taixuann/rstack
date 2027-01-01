@@ -62,3 +62,6 @@ footer: {size: 12, color: muted, y: 6.93, height: 0.28, ref_width: 9.80, number_
 
 # `Layout: side` pages: figure at full height on the left, heading column on the right (inches, points)
 side: {pad: 0.12, gap: 0.2, column_min: 2.7, h1_size: 22, space: 0.1}
+
+# Two- and three-panel pages: cropped white borders, one scale across panels, letters above (inches)
+panels: {margin: 0.3, gap: 0.15, top: 1.45, letter: 0.38, bottom: 6.05}

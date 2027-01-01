@@ -242,8 +242,11 @@ function workspace(f) {
   if ((f.lib_changed || []).length) dl.append(h("dd", { class: "notice" }, h("b", {}, "▲ Lib changed since this run"), (f.lib_changed || []).join(", ") + ". The live helper files differ from the copy this run used."));
   const isPng = s => typeof s === "string" && s.startsWith("data:image/png;base64,");
   const imgs = r ? (Array.isArray(r.images) && r.images.length
-    ? r.images.filter(im => im && isPng(im.image))
-    : (isPng(r.image) ? [{ name: `${f.figure}.png`, image: r.image }] : [])) : [];
+    ? r.images.filter(im => im && (isPng(im.image) || im.pdf_href))
+    : (isPng(r.image) || r.pdf_href ? [{ name: `${f.figure}.${r.pdf_href ? "pdf" : "png"}`, image: r.image, pdf_href: r.pdf_href }] : [])) : [];
+  const renderImg = (im, alt) => isPng(im.image)
+    ? h("img", { src: im.image, alt })
+    : h("a", { href: im.pdf_href, target: "_blank", rel: "noopener" }, `Open PDF: ${im.name}`);
   const sel = f.runs.length ? h("div", { class: "runsel" }, h("label", { for: "run-sel-" + f.figure }, f.runs.length > 1 ? `Run (${f.runs.length})` : "Run"),
     h("select", { id: "run-sel-" + f.figure, onchange: e => { st.run = +e.target.value; st.file = null; redraw(f.figure, "run-sel-" + f.figure); } },
       f.runs.map((x, i) => h("option", { value: i, selected: i === st.run },
@@ -254,11 +257,13 @@ function workspace(f) {
       f.result && f.result.cited ? h("span", { class: "badge cite" }, "Cited") : null,
       f.result || f.review_state !== "no result" ? reviewBadge(f.review_state, f.review, f.result && f.result.cited, "Review that counts for this figure's accepted run") : null),
     h("div", { class: "imgbox" }, imgs.length === 1
-      ? h("img", { src: imgs[0].image, alt: `${f.figure}: ${f.objective || "figure"} (run ${when(r.run_id)})` })
+      ? h("figure", {},
+          renderImg(imgs[0], `${f.figure}: ${f.objective || "figure"} (run ${when(r.run_id)})`),
+          imgs[0].pdf_href && isPng(imgs[0].image) ? h("figcaption", {}, h("a", { href: imgs[0].pdf_href, target: "_blank", rel: "noopener" }, imgs[0].name)) : null)
       : imgs.length > 1
         ? imgs.map(im => h("figure", {},
-            h("img", { src: im.image, alt: `${f.figure} (${im.name}): ${f.objective || "figure"} (run ${when(r.run_id)})` }),
-            h("figcaption", {}, im.name)))
+            renderImg(im, `${f.figure} (${im.name}): ${f.objective || "figure"} (run ${when(r.run_id)})`),
+            h("figcaption", {}, im.pdf_href ? h("a", { href: im.pdf_href, target: "_blank", rel: "noopener" }, im.name) : im.name)))
         : h("div", { class: "none" }, !r ? "Not run yet. Nothing is recorded for this figure." : "This run produced no figure image.")),
     h("p", { class: "objective" + (!f.objective || /^TODO/.test(f.objective) ? " todo" : "") }, f.objective || "Missing: add the objective to docs/method.md"),
     dl, sel,
