@@ -23,18 +23,18 @@ Pick explicitly in `illustration.yaml` (`camera.mode`):
 <destination>/illustration/<slug>/
 ├── illustration.yaml                # Declarative config: styles, camera, canvas (mm), geometry, materials
 ├── build_<slug>.py                  # Constraint-snapped builder deriving shared BoxBounds once
-├── renders/<style>/<slug>.{svg,pdf,png,_gray.png}
+├── renders/<style>/<slug>.{svg,pdf}  # SVG is source; PDF is deliverable (PNG only on request; Blender raw renders stay PNG)
 └── <slug>.html                      # Standalone interactive viewer (built by scripts/build_viewer.py)
 ```
 
-The rstack project dashboard (`dashboard/rstack.html`) **automatically shows an `Illustrations` tab only when at least one folder under `docs/` or `decision-frames/` in an `illustration/` (or `docs/illustrations/`) folder has an `illustration.yaml`**. Opening any card launches its interactive `<slug>.html` viewer to toggle **`clay` / `cad-line` / `flat-vector`**, **Color vs Grayscale QA**, **Single vs Compare All**, inspect materials & YAML, and open `.svg`/`.pdf`/`.png`.
+The rstack project dashboard (`dashboard/rstack.html`) **automatically shows an `Illustrations` tab only when at least one folder under `docs/` or `decision-frames/` in an `illustration/` (or `docs/illustrations/`) folder has an `illustration.yaml`**. Opening any card launches its interactive `<slug>.html` viewer to toggle **`clay` / `cad-line` / `flat-vector`**, **Single vs Compare All**, inspect materials & YAML, and open `.pdf`/`.svg` (and `.png` if generated).
 
 ## Standard Workflow
 
 1. **Write `illustration.yaml`:** Choose journal width preset (`mm`), `styles`, `default_style`, `camera.mode`, `geometry` parameters, and `materials` keys from `scripts/materials.yaml`.
 2. **Compute shared `BoxBounds` constraints once:** Derive child components from parent edges (`gate` & `mos2` from `drain.x1 .. source.x0`, `filament` base from `drain.z1`, real bond cylinders via `add_bond_cylinders`). Never hardcode independent overlapping offsets.
 3. **Overlay consistent vector annotations:** Use `ortho_callout_rich()` (orthogonal H/V elbows only, margin-aligned columns, neutral dark ink `#0F172A`, contact dots on every electrical terminal including ground, native `baseline-shift="sub"`/`"super"` for formulas).
-4. **Render, export & generate viewer:** Run your builder + `scripts/export_illustration.py --dpi 300 --grayscale` + `scripts/build_viewer.py <figure folder>`.
+4. **Render, export & generate viewer:** Run your builder + `scripts/export_illustration.py` (writes PDF; add `--png --grayscale` only if the user asks) + `scripts/build_viewer.py <figure folder>`.
 5. **Visually inspect ALL styles + grayscale proof** at print scale before accepting.
 
 

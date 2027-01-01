@@ -239,7 +239,7 @@ def render_flat_vector(layout: dict, cfg: dict, mat_db: dict, out_dir: Path) -> 
     rdir.mkdir(parents=True, exist_ok=True)
     svg_path = c.save(rdir / f"{slug}.svg")
     warns = exp.check_svg(svg_path)
-    exp.export(svg_path, dpi=300, grayscale=True)
+    exp.export(svg_path, dpi=300)
     print(f"Built flat-vector: {svg_path} (warnings={len(warns)})")
     return svg_path
 
@@ -275,7 +275,7 @@ def render_blender_style(style: str, layout: dict, layout_json: Path, cfg: dict,
 
     svg_path = c.save(rdir / f"{slug}.svg")
     warns = exp.check_svg(svg_path)
-    exp.export(svg_path, dpi=300, grayscale=True)
+    exp.export(svg_path, dpi=300)
     print(f"Built {style}: {svg_path} (warnings={len(warns)})")
     return svg_path
 

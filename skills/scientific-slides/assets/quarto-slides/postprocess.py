@@ -4,17 +4,25 @@
 Every size, colour and position comes from the theme (themes/*.yaml, `slide-theme:` in slides.qmd).
 The background is always white. Layouts: title, figure-full, figure-compare, figure-text, text-only.
 """
+import copy
+import hashlib
+import io
 import os
 import re
+import shutil
+import subprocess
 import sys
+import uuid
 from pathlib import Path
 
-from PIL import ImageFont  # a python-pptx dependency
+from lxml import etree  # a python-pptx dependency
+from PIL import Image, ImageFont  # a python-pptx dependency
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml import parse_xml
 from pptx.oxml.ns import qn
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.util import Emu, Inches, Pt
 
 from theme import color, front_matter, load_theme
@@ -172,8 +180,8 @@ def extract_paras(shape) -> list[tuple[int, list[tuple]]]:
     return out
 
 
-_DIRECTIVE_NAMES = ("Subtitle", "Caption", "Condition", "Ref", "Summary", "Key points", "Question", "Table", "Layout")
-_DIR_SPLIT_RE = re.compile(r"(?:[\x0b\n]+|\s+(?=(?:" + "|".join(_DIRECTIVE_NAMES) + r"):))")
+_DIRECTIVE_NAMES = ("Subtitle", "Caption", "Condition", "Ref", "Summary", "Key points", "Question", "Plan", "Table", "Layout")
+_DIR_SPLIT_RE = re.compile(r"(?:[\x0b\n]+|\s+(?=(?:" + "|".join(_DIRECTIVE_NAMES) + r"|Section|Anchor|Panel):))")
 
 
 def extract_note_directives(slide) -> dict[str, str]:
@@ -378,6 +386,32 @@ def _set_rules(cell, top: bool, bottom: bool) -> None:
         tcPr.insert(i, parse_xml(f'<a:{tag} {ns} w="{int(Pt(T["table"]["rule_pt"])) if on else 0}">{fill}</a:{tag}>'))
 
 
+def group_header(tbl) -> int:
+    """Turn headers written `Group :: Column` into two header rows with the group merged.
+    Returns the number of header rows."""
+    head = [c.text.strip() for c in tbl.rows[0].cells]
+    if not any("::" in h for h in head):
+        return 1
+    parts = [[s.strip() for s in h.split("::", 1)] if "::" in h else ["", h] for h in head]
+    first = tbl._tbl.tr_lst[0]
+    first.addprevious(copy.deepcopy(first))
+    j = 0
+    while j < len(parts):
+        group, name = parts[j]
+        end = j
+        while group and end + 1 < len(parts) and parts[end + 1][0] == group:
+            end += 1
+        for k in range(j, end + 1):
+            tbl.cell(0, k).text = (group or name) if k == j else ""
+            tbl.cell(1, k).text = parts[k][1] if group else ""
+        if not group:
+            tbl.cell(0, j).merge(tbl.cell(1, j))
+        elif end > j:
+            tbl.cell(0, j).merge(tbl.cell(0, end))
+        j = end + 1
+    return 2
+
+
 def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
     """Journal table: rule under header and at bottom, rules between row groups, no fills.
     A blank first-column cell continues the group above; with no blanks there are no inner rules."""
@@ -390,11 +424,13 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
     if style_id is not None:
         style_id.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"  # No Style, No Grid
 
+    heads = group_header(tbl)
     rows = list(tbl.rows)
     text = [[c.text.strip() for c in row.cells] for row in rows]
-    grouped = any(not r[0] for r in text[1:])
+    grouped = any(not r[0] for r in text[heads:])
     ncol = len(text[0])
-    weight = [min(max(max(len(r[j]) for r in text), 10), 40) for j in range(ncol)]
+    pad, floor = (5, 13) if heads == 2 else (0, 10)  # grouped headers mean many short columns: keep each on one line
+    weight = [min(max(max(len(r[j]) for r in text[heads - 1:]) + pad, floor), 40) for j in range(ncol)]
     for col, w in zip(tbl.columns, weight):
         col.width = int(Inches(width) * w / sum(weight))
     tbl_sh.left, tbl_sh.top, tbl_sh.width = Inches(T["canvas"]["margin"]), Inches(y_in), Inches(width)
@@ -403,17 +439,18 @@ def style_paper_table(tbl_sh, y_in: float, font_name: str) -> None:
     last = len(rows) - 1
     for i, row in enumerate(rows):
         row.height = Inches(table["row_height"])
-        starts_group = grouped and i > 1 and bool(text[i][0])
-        ends_group = grouped and i < last and bool(text[i + 1][0])
+        starts_group = grouped and i > heads and bool(text[i][0])
+        ends_group = grouped and heads <= i < last and bool(text[i + 1][0])
         for j, cell in enumerate(row.cells):
-            _set_rules(cell, top=(i == 1 or starts_group), bottom=(i == 0 or i == last or ends_group))
+            under_header = i == heads - 1 or (i < heads - 1 and bool(text[i + 1][j]))  # also under a group name
+            _set_rules(cell, top=(i == heads or starts_group), bottom=(under_header or i == last or ends_group))
             cell.fill.background()
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-            cell.margin_left = cell.margin_right = Inches(table["cell_margin"])
+            cell.margin_left = cell.margin_right = Inches(table["cell_margin"] / heads)  # many columns: thinner margins
             for para in cell.text_frame.paragraphs:
                 para.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER   # row labels left, every value centred
                 for r in para.runs:
-                    style_run(r, font_name, table["size"], C(table["color"]), bold=(i == 0 or (grouped and j == 0)))
+                    style_run(r, font_name, table["size"], C(table["color"]), bold=(i < heads or (grouped and j == 0)))
 
 
 def wrap_lines(text: str, pt: float, bold: bool, width_in: float) -> list[str]:
@@ -453,6 +490,60 @@ def add_lines(slide, x: float, y: float, w: float, lines: list[str], font_name: 
     return height
 
 
+def _rgb(im: Image.Image) -> Image.Image:
+    """Flatten transparent images onto white so white-border trimming does not see alpha as ink."""
+    if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+        bg = Image.new("RGB", im.size, (255, 255, 255))
+        rgba = im.convert("RGBA")
+        bg.paste(rgba, mask=rgba.split()[3])
+        return bg
+    return im.convert("RGB")
+
+
+def trim_panels(slide, pics) -> list:
+    """Cut the white border off the deck's copy of each panel (the figure file is not touched) and return the new pixel
+    sizes. Panels of one pixel size get one shared cut, so their axes stay aligned. Crops PNG pixels directly rather
+    than using PowerPoint's crop property, which LibreOffice ignores on PDF export."""
+    Image.MAX_IMAGE_PIXELS = None
+    parts = [slide.part.related_part(pic._element.blip_rId) for pic in pics]
+    images = [_rgb(Image.open(io.BytesIO(part.blob))) for part in parts]
+    boxes = [im.convert("L").point(lambda v: 255 if v < 250 else 0).getbbox() or (0, 0, *im.size) for im in images]
+    if len({im.size for im in images}) == 1:
+        boxes = [tuple(f(box[k] for box in boxes) for k, f in enumerate((min, min, max, max)))] * len(boxes)
+    sizes = []
+    for part, im, (l, t, r, b) in zip(parts, images, boxes):
+        pad = round(0.008 * im.width)
+        cut = im.crop((max(l - pad, 0), max(t - pad, 0), min(r + pad, im.width), min(b + pad, im.height)))
+        out = io.BytesIO()
+        cut.save(out, "PNG")
+        part._blob = out.getvalue()
+        sizes.append(cut.size)
+    return sizes
+
+
+def place_panels(slide, pics, font_name: str) -> None:
+    """Page types "panels A B" and "panels A B C": as large as the page allows, white border cropped, one scale,
+    each letter drawn above its panel's top left. The caption then sits right under them."""
+    p = {"margin": 0.3, "gap": 0.15, "top": 1.45, "letter": 0.38, "bottom": 6.05, **T.get("panels", {})}
+    letter = T["figure"]["panel_letter"]
+    k = len(pics)
+    col = (T["canvas"]["width"] - 2 * p["margin"] - p["gap"] * (k - 1)) / k
+    sizes = trim_panels(slide, pics)
+    room = p["bottom"] - p["top"] - p["letter"]
+    scale = min(min(col / w, room / h) for w, h in sizes)                      # inches per pixel
+    y = p["top"] + p["letter"] + (room - max(h for _, h in sizes) * scale) / 2
+    for i, (pic, (w, h)) in enumerate(zip(pics, sizes)):
+        x = p["margin"] + i * (col + p["gap"]) + (col - w * scale) / 2
+        strip_shadow(pic)
+        pic.left, pic.top, pic.width, pic.height = Inches(x), Inches(y), Inches(w * scale), Inches(h * scale)
+        add_textbox(slide, x + letter["dx"], y - p["letter"], letter["box"], letter["box"], "ABC"[i], font_name,
+                    letter["size"], C(letter["color"]), bold=letter["bold"])
+
+
+def is_draft_deck(meta: dict) -> bool:
+    return str(meta.get("figures", "")).strip().lower() == "draft"
+
+
 def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, pic,
                       h1: str, h2: str, cap: str, ref: str, inset=None) -> int:
     """`Layout: side` - one figure at full slide height on the left; heading, rule, caption and page number in a
@@ -467,7 +558,8 @@ def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, p
         if sh.shape_type != 13:
             sh._element.getparent().remove(sh._element)
     set_white_bg(slide)
-    place_picture(pic, pad, pad, fig_w, page_h - 2 * pad)
+    mx, my, _, _ = place_picture(pic, pad, pad, fig_w, page_h - 2 * pad)
+    letter = T["figure"]["panel_letter"]
     x = pad + fig_w + side["gap"]
     w = page_w - x - 0.2
     y = hd["h1"]["y"]
@@ -479,12 +571,17 @@ def render_side_slide(slide, n: int, total: int, fig_num: int, font_name: str, p
     if cap:
         if not cap.startswith("Scheme"):
             fig_num += 1
-        height = (len(wrap_lines(cap, c["size"], False, w)) * c["size"] * 1.2 / 72 if inset is not None
+        full_cap = cap if re.match(r"^(?:Fig\.|Scheme)\s*\d+\.?", cap) else f"Fig. {fig_num}. {cap}"
+        height = (len(wrap_lines(full_cap, c["size"], False, w)) * c["size"] * 1.2 / 72 if inset is not None
                   else foot["y"] - foot["height"] - y)
         add_journal_caption(slide, y, cap, fig_num, font_name, x, w, height)
         y += height + space
     if inset is not None:                      # a second figure sits in the column, under the caption
-        place_picture(inset, x, y, w, foot["y"] - y - (foot["height"] if ref else 0))
+        ix, iy, _, _ = place_picture(inset, x + letter["box"], y, w - letter["box"],
+                                     foot["y"] - y - (foot["height"] if ref else 0))
+        for text, lx, ly in (("A", mx + letter["dx"], my + letter["dy"]), ("B", ix - letter["box"], iy)):
+            add_textbox(slide, lx, ly, letter["box"], letter["box"], text, font_name, letter["size"],
+                        C(letter["color"]), bold=letter["bold"])
     if ref:
         add_text(slide, x, w, foot, ref, font_name, y_in=foot["y"] - foot["height"])
     add_text(slide, page_w - 0.2 - foot["number_width"], foot["number_width"], foot, f"{n} / {total}",
@@ -513,10 +610,13 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
     directives = extract_note_directives(slide)
 
     if directives.get("layout", "").lower() == "side":
-        if len(pics) in (1, 2) and not tables and not other_texts and not {"summary", "key points", "question"} & set(directives):
+        if len(pics) in (1, 2) and not tables and not other_texts and not {"summary", "key points", "question", "plan"} & set(directives):
             cap = " ".join(p for p in (directives.get("caption"), directives.get("condition")) if p)
+            ref = directives.get("ref", "")
+            if is_draft_deck(meta):
+                ref = f"DRAFT - {ref}" if ref else "DRAFT"
             return render_side_slide(slide, n, total, fig_num, font_name, pics[0], h1_text,
-                                     directives.get("subtitle", ""), cap, directives.get("ref", ""),
+                                     directives.get("subtitle", ""), cap, ref,
                                      pics[1] if len(pics) == 2 else None)
         print(f"WARN slide {n}: `Layout: side` needs one figure (plus at most one inset) and no body text, table or band; normal layout used")
 
@@ -558,7 +658,7 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
     add_rule(slide, x0_page, hd["rule"]["y"], width, hd["rule"]["thickness"], C(hd["rule"]["color"]))
 
     band_kicker, band_text = "", ""
-    for k in ("summary", "key points", "question"):
+    for k in ("plan", "summary", "key points", "question"):
         if k in directives:
             band_kicker = k.upper()
             band_text = directives[k]
@@ -580,7 +680,11 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
         fig_num += 1  # only captioned figures take a number, so the sequence has no gaps
 
     top = fg["top"]
-    if archetype == "figure-compare":
+    panels = archetype == "figure-compare" and not has_band
+    if panels:
+        place_panels(slide, pics, font_name)
+
+    elif archetype == "figure-compare":
         k = len(pics)
         gap = gap_of(k)
         col_w = (width - gap * (k - 1)) / k
@@ -621,13 +725,16 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
 
     if pics and cap_text:
         lowest = max((pic.top + pic.height) / 914400 for pic in pics)      # the caption follows its figure
-        add_journal_caption(slide, min(T["caption"]["y"] + extra, lowest + 0.14), cap_text, fig_num, font_name)
+        add_journal_caption(slide, lowest + 0.14 if panels else min(T["caption"]["y"] + extra, lowest + 0.14),
+                            cap_text, fig_num, font_name)
 
     if has_band:
         add_takeaway_band(slide, band_kicker, band_text, font_name)
 
-    # Footer: left only if Ref: / ref: is present; right always shows "n / total"
+    # Footer: left shows DRAFT (when figures: draft) and/or Ref:; right always shows "n / total"
     ref_txt = directives.get("ref") or str(meta.get("ref") or "").strip()
+    if is_draft_deck(meta):
+        ref_txt = f"DRAFT - {ref_txt}" if ref_txt else "DRAFT"
     foot = T["footer"]
     if ref_txt:
         add_text(slide, x0_page, foot["ref_width"], foot, ref_txt, font_name)
@@ -635,6 +742,119 @@ def render_content_slide(slide, n: int, total: int, fig_num: int, meta: dict, fo
              f"{n} / {total}", font_name, align=PP_ALIGN.RIGHT)
 
     return fig_num
+
+
+def note_values(slide, key: str) -> list[str]:
+    """Values of `key: value` note lines; Pandoc may have joined the lines with spaces."""
+    notes = slide.notes_slide.notes_text_frame.text if slide.has_notes_slide else ""
+    return [line[len(key) + 1:].strip() for line in _DIR_SPLIT_RE.split(notes) if line.startswith(key + ":")]
+
+
+def resolve_anchor_links(prs) -> None:
+    """A link "#id" in the text jumps to the slide whose notes have `Anchor: id` (pandoc leaves it a dead web link)."""
+    where = {}
+    for slide in prs.slides:
+        for name in note_values(slide, "Anchor"):
+            where[name] = slide
+    for slide in prs.slides:
+        for link in list(slide._element.iter(qn("a:hlinkClick"))):
+            old = link.get(qn("r:id"))
+            rel = slide.part.rels[old]
+            if not (rel.is_external and rel.target_ref.startswith("#")):
+                continue
+            name = rel.target_ref[1:]
+            if name not in where:
+                raise SystemExit(f"link #{name}: no slide has `Anchor: {name}` in its notes")
+            target = where[name]
+            link.set(qn("r:id"), slide.part.relate_to(target.part, RT.SLIDE))
+            link.set("action", "ppaction://hlinksldjump")
+            slide.part.drop_rel(old)
+
+
+def add_back_links(prs, font_name: str) -> None:
+    """A slide reached by an in-deck link gets a "Back" link to the first slide that links to it;
+    following slides with the same title (a continued page) get it too."""
+    slides = list(prs.slides)
+    title = lambda sl: next((x.text_frame.text for x in sl.shapes if x.has_text_frame), "")
+    back = {}
+    for i, sl in enumerate(slides):
+        for rel_id in [h.get(qn("r:id")) for h in sl._element.iter(qn("a:hlinkClick"))
+                       if h.get("action") == "ppaction://hlinksldjump"]:
+            target = next(k for k, other in enumerate(slides) if other.part is sl.part.related_part(rel_id))
+            for k in range(target, len(slides)):
+                if title(slides[k]) != title(slides[target]):
+                    break
+                back.setdefault(k, i)
+    foot = T["footer"]
+    for k, i in back.items():
+        x = T["canvas"]["margin"] + T["canvas"]["content_width"] - foot["number_width"] - 0.9  # left of the page number
+        add_text(slides[k], x, 0.8, foot, "\u2190 Back", font_name, align=PP_ALIGN.RIGHT)
+        run = slides[k].shapes[-1].text_frame.paragraphs[0].runs[0]
+        rel_id = slides[k].part.relate_to(slides[i].part, RT.SLIDE)
+        link = run._r.get_or_add_rPr().add_hlinkClick(rel_id)
+        link.set("action", "ppaction://hlinksldjump")
+
+
+def shrink_pictures(prs, dpi: int = 300) -> None:
+    """Resample each embedded picture to `dpi` at the size it is shown. Phone and tablet viewers leave very large
+    images blank; the figure files in analysis/ are not touched."""
+    wanted: dict = {}                                    # image part -> widest size any slide shows it at
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if shape.shape_type == 13:
+                part = slide.part.related_part(shape._element.blip_rId)
+                wanted[part] = max(wanted.get(part, 0), round(shape.width / 914400 * dpi))
+    Image.MAX_IMAGE_PIXELS = None                        # our own figures, some exported at 1000 dpi
+    for part, width in wanted.items():
+        im = Image.open(io.BytesIO(part.blob))
+        if im.format != "PNG" or im.width <= width:
+            continue
+        out = io.BytesIO()
+        im.convert("RGBA" if "A" in im.mode else "RGB").resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(out, "PNG", optimize=True)
+        part._blob = out.getvalue()
+
+
+def add_sections(prs) -> None:
+    """PowerPoint sections (collapsible groups in the thumbnail list): a slide whose notes have `Section: <name>`
+    starts one; the slides before the first such slide are "Overview"."""
+    groups = [("Overview", [])]
+    for slide_id, slide in zip(prs.slides._sldIdLst, prs.slides):
+        for name in note_values(slide, "Section")[:1]:
+            groups.append((name, []))
+        groups[-1][1].append(slide_id.get("id"))
+    if len(groups) == 1:
+        return
+    p14 = "http://schemas.microsoft.com/office/powerpoint/2010/main"
+    root = prs.part._element
+    ext_list = root.find(qn("p:extLst"))
+    if ext_list is None:
+        ext_list = etree.SubElement(root, qn("p:extLst"))
+    ext = etree.SubElement(ext_list, qn("p:ext"), uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}")
+    sections = etree.SubElement(ext, f"{{{p14}}}sectionLst", nsmap={"p14": p14})
+    for name, ids in groups:
+        guid = "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, name)).upper() + "}"
+        holder = etree.SubElement(etree.SubElement(sections, f"{{{p14}}}section", name=name, id=guid), f"{{{p14}}}sldIdLst")
+        for i in ids:
+            etree.SubElement(holder, f"{{{p14}}}sldId", id=i)
+
+
+def raster_pdf(src: Path, deck: Path) -> Path:
+    """Convert a PDF figure to PNG in <deck>/_raster/ (untracked) using pdftoppm."""
+    pdftoppm = shutil.which("pdftoppm")
+    if not pdftoppm:
+        raise SystemExit(f"FAIL pdf-to-png: pdftoppm not found; cannot convert {src}")
+    out_dir = deck / "_raster"
+    out_dir.mkdir(exist_ok=True)
+    digest = hashlib.sha1(os.path.relpath(src, deck).encode("utf-8")).hexdigest()[:12]
+    stem = out_dir / f"{src.stem}-{digest}"
+    png = stem.with_suffix(".png")
+    png.unlink(missing_ok=True)
+    r = subprocess.run([pdftoppm, "-png", "-singlefile", "-scale-to", "4000", str(src), str(stem)],
+                       capture_output=True, text=True)
+    if r.returncode or not png.is_file() or png.stat().st_size == 0:
+        msg = (r.stderr or r.stdout).strip() or "no output produced"
+        raise SystemExit(f"FAIL pdf-to-png: cannot convert {src}: {msg}")
+    return png
 
 
 def process_presentation(out_path: Path, qmd_path: Path) -> None:
@@ -653,6 +873,13 @@ def process_presentation(out_path: Path, qmd_path: Path) -> None:
     total = len(prs.slides)
     fig_num = 0
     for n, slide in enumerate(prs.slides, 1):
+        for k, extra in enumerate(note_values(slide, "Panel")):  # a third panel: Pandoc drops a third column
+            panel_path = qmd_path.parent / extra
+            if not panel_path.is_file():
+                raise SystemExit(f"FAIL slide {n}: Panel file not found: {extra}")
+            if panel_path.suffix.lower() == ".pdf":
+                panel_path = raster_pdf(panel_path, qmd_path.parent)
+            slide.shapes.add_picture(str(panel_path), prs.slide_width + k, 0, width=Inches(1))
         pics = sorted([x for x in slide.shapes if x.shape_type == 13], key=lambda x: x.left)
         tables = [x for x in slide.shapes if x.has_table]
         text_shapes = [x for x in slide.shapes if x.has_text_frame and not x.has_table]
@@ -662,6 +889,10 @@ def process_presentation(out_path: Path, qmd_path: Path) -> None:
         else:
             fig_num = render_content_slide(slide, n, total, fig_num, meta, font_name, pics, tables, text_shapes)
 
+    resolve_anchor_links(prs)
+    add_back_links(prs, font_name)
+    shrink_pictures(prs)
+    add_sections(prs)
     prs.save(out_path)
     print(f"laid out {out_path} ({total} slides, theme {name}, {font_name})")
 

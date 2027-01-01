@@ -153,6 +153,7 @@ def check(svg: Path, width_mm: float | None = None, min_pt: float = 0.0) -> list
     walk(root, -left, -top)
     errors = []
     shrink = lambda b, k: [b[0] + k, b[1] + k, b[2] - k, b[3] - k]
+    errors += [f"middle dot in text, use a comma or a new line: '{s}'" for _, _, s in texts if set(s) & set("\u00b7\u2022\u2219\u2027")]
     for i, (a, size, s) in enumerate(texts):
         if a[0] < -1 or a[1] < -1 or a[2] > W + 1 or a[3] > H + 1:
             errors.append(f"text leaves the figure: '{s}'")
@@ -173,21 +174,24 @@ def check(svg: Path, width_mm: float | None = None, min_pt: float = 0.0) -> list
     return sorted(set(errors))
 
 
-def save(svg_text: str, out: Path, name: str, th: dict, cfg: dict | None = None, zoom: float = 2, px: int = 0, extra=()):
-    """Write <out>/<name>.svg and .png, then check the layout. Stops the build on a finding."""
+def save(svg_text: str, out: Path, name: str, th: dict, cfg: dict | None = None, zoom: float = 2, px: int = 0, extra=(), png: bool = False):
+    """Write <out>/<name>.svg (source for checks) and <out>/<name>.pdf (deliverable), then check the layout.
+    PNG is written only when `png=True` (user request). Stops the build on a finding."""
     out.mkdir(parents=True, exist_ok=True)
     svg = out / f"{name}.svg"
     svg.write_text(svg_text, encoding="utf-8")
     if shutil.which("rsvg-convert"):
-        size = ["-w", str(px)] if px else ["-z", str(zoom)]
-        subprocess.run(["rsvg-convert", *size, *extra, "-o", str(svg.with_suffix(".png")), str(svg)], check=True)
+        subprocess.run(["rsvg-convert", "-f", "pdf", "-o", str(svg.with_suffix(".pdf")), str(svg)], check=True)
+        if png:
+            size = ["-w", str(px)] if px else ["-z", str(zoom)]
+            subprocess.run(["rsvg-convert", *size, *extra, "-o", str(svg.with_suffix(".png")), str(svg)], check=True)
     cfg = cfg or {}
     errors = check(svg, cfg.get("target_width_mm", th["target_width_mm"]), th["min_final_pt"])
     for e in errors:
         print("CHECK", e)
     if errors:
         raise SystemExit(f"{name}: {len(errors)} layout problem(s); the figure was written to {svg} to look at")
-    print("built", svg)
+    print("built", svg.with_suffix(".pdf"))
 
 
 def new(example: Path, dest: Path) -> None:

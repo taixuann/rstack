@@ -1,6 +1,6 @@
 ---
 name: scientific-illustration
-description: "Creates publication-grade conceptual scientific illustrations, schematics and procedure logic diagrams (NOT data plots) using a config-driven, 3-style pipeline (`clay` Soft Matte 3D, `cad-line` Hybrid 3D + Freestyle Edge Lines, `flat-vector` Axonometric SVG) backed by a single `materials.yaml` library, constraint-snapped `BoxBounds` components, flexible 2D/2.5D/3D camera modes, landmark-pinned orthogonal annotations, and an interactive `docs/illustrations/<slug>/` viewer wired conditionally into the rstack dashboard. Exports SVG, vector PDF, and 300/600 DPI PNG + grayscale QA proof."
+description: "Creates publication-grade conceptual scientific illustrations, schematics and procedure logic diagrams (NOT data plots) using a config-driven, 3-style pipeline (`clay` Soft Matte 3D, `cad-line` Hybrid 3D + Freestyle Edge Lines, `flat-vector` Axonometric SVG) backed by a single `materials.yaml` library, constraint-snapped `BoxBounds` components, flexible 2D/2.5D/3D camera modes, landmark-pinned orthogonal annotations, and an interactive `docs/illustrations/<slug>/` viewer wired conditionally into the rstack dashboard. Delivers vector PDF (SVG kept as the checked source file; PNG only on request or for Blender raster renders)."
 summary: "Config-driven multi-style scientific illustrations: clay 3D, cad-line 3D+edges, and flat-vector SVG with interactive viewer."
 category: core
 role: workflow
@@ -27,6 +27,7 @@ Say three things: the **layer** (material, device, circuit), **what it shows**, 
 | How it is made | step illustration | processing | fabrication | assembly | `examples/steps.py` with `device-processing`, `circuit-processing` |
 | What is done, in what order | procedure logic diagram | any layer | | | `assets/procedure_diagram.py` |
 | How raw data becomes a result | analysis logic diagram | any layer | | | rules only |
+| What a frame measures, computes and compares | goal and overview | any layer | | | `../scientific-slides/assets/frame-setup/overview_diagram.py` (edit its YAML only) |
 
 "Rules only": no example yet. Say so, and never improvise a weaker picture where the user already has a figure script: copy that script.
 
@@ -56,7 +57,7 @@ A deck with `slide-theme: minimal` gets the figure theme of the same name; `--th
 1. Read `references/rules.md` and the example's folder.
 2. `python3 scripts/fig.py new examples/<folder>/<script>.py <destination>/illustration/<figure>` (`slides/illustration/…`, `docs/writing/<piece>/illustration/…`; `docs/illustrations/` with no destination). Figures that already exist stay where they are.
 3. Edit the YAML, then run the script (`python3 <script>.py <out>`). It stops on text over text, a line through text, a wire through a box, text outside the figure, text too small once placed, or a failed science check (structure, netlist). Set `target_width_mm` to where it will be seen.
-4. **Open the PNG and look at it**: the checks do not judge layout, and they miss text over a filled shape and curved lines.
+4. **Open the PDF and look at it** (render a temporary preview if needed; export PNG only when the user asks): the checks do not judge layout, and they miss text over a filled shape and curved lines.
 5. Say what was checked, against which source, and what is assumed.
 
 `python3 examples/check.py` rebuilds every example and tests the layout check itself; run it after changing anything here. Molecules need `rdkit`, lattices `ase`, schematics `schemdraw`.

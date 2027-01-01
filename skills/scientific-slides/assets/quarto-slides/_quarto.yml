@@ -6,3 +6,5 @@ project:
 format:
   pptx:
     slide-level: 2
+filters:
+  - pdf-to-png.lua

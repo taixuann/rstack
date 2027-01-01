@@ -1,0 +1,61 @@
+# Defaults of identify.py for a two-terminal crossbar. A project overrides any key with --config its-own.yaml.
+# The meaning of each rule is in ../../classification.md.
+
+configuration: crossbar       # crossbar: grid, map and each junction's sweeps; single: each junction's sweeps only
+
+data:                         # what is the project's own
+  junction: 'r(\d+)-c(\d+)'   # row and column of the junction, in the file name (single: null, or any one group)
+  profile: null               # the data-control profile that reads the files; null: the catalog's Keithley 2400
+  limit: Compliance_A         # the profile's metadata key of the current limit, in A
+  programmed: Voltage_List    # and of the programmed voltages (without it, the measured voltage is used)
+  inputs: null                # the files: a list, or a YAML file (analysis-control's inputs.yaml works)
+  root: null                  # what the paths in inputs are relative to (default: the config's folder)
+  judgements: null            # the user's own calls, {junction: {cycle number|all|type: type}}
+
+crossbar:
+  rows: 6                     # the device as made; grows if a file names a junction outside it
+  cols: 6
+
+rules:
+  compliance: 0.95            # |I| at or above this share of the current limit is held at the limit
+  short_ohm: 2000             # a straight line below this resistance is Short
+  short_range: 0.3            # held at the limit and never past this share of the set voltage is Short
+  straight_r2: 0.99
+  noise_a: 2.0e-8             # a current never above this is Noisy
+  noisy_a: 5.0e-8             # under this and jagged is Noisy
+  jagged: 0.11
+  hysteresis: 10              # way back against way out at one voltage: switching
+  from_v: 0.1                 # hysteresis is read from this voltage size up
+  above_a: 1.0e-8             # and only where both currents are above this
+  off_below_v: 0.15           # volatile: no longer that far above the way out under this voltage
+  recheck_v: 0.2              # and, after a + switch, at minus this voltage
+  jump: 10                    # one step up by this much on the way out: threshold, Vth
+  jump_from_v: 0.095
+  jump_above_a: 1.0e-7
+  rectify: 5                  # MJ.R from this asymmetry
+  steady: 3                   # cycles of one behaviour in a row that name a junction
+
+types:                        # the colour of each type; the list itself is fixed
+  MJ: '#8fa3b0'
+  MJ.R: '#2a9d8f'
+  vmem.T: '#2b6cb0'
+  vmem.G: '#7fb3e0'
+  nvmem.T: '#d97706'
+  nvmem.G: '#f6c177'
+  Ohmic: '#cbb994'
+  Short: '#c84630'
+  Noisy: '#9b89b3'
+  Unidentified: '#374151'
+
+figure:
+  preset: null                # a figrecipe preset YAML (fonts, spines, ticks, line widths); null: nature-single
+  color_by: range             # range: a line has the colour of its set voltage; type: of its cycle's type, the frame of the junction's
+  range_colours: {1.0: '#4477aa', 1.5: '#228833', 2.0: '#ee7733', 2.5: '#cc3311'}
+  other_colours: ['#4477aa', '#228833', '#ee7733', '#cc3311', '#aa3377']   # for other set voltages
+  cell_mm: [38, 30]           # one cell of the grid
+  scale: linear               # the current axis of the grid and the junction figures: linear, log (|I|) or both
+  log_limits: [1.0e-4, 2.0e+4]   # |I| in microamps on a log axis
+  plots: null                 # which pictures, from grid, map, junctions; null: all the configuration has
+  junctions: all              # which get their own figure: all, or a list such as [r2-c2, r5-c1]
+  out_colour: '#d62728'       # on a junction's own figure
+  back_colour: '#1f77b4'

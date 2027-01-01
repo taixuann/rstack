@@ -1,0 +1,42 @@
+# Content of the Goal and Overview diagram. Every line here is an illustration: replace all of it.
+# Each list is the lines of one box; keep a line short (the build stops when it does not fit).
+# Only the layers the frame solves. One main question, at most two. About six rows at most.
+question: How does coating thickness change sheet resistance?
+note: Films differ by coating cycles
+shared_name: Thickness          # the value every analysis is read against (the legend says it joins)
+footnotes:
+- "S1 to S3 (no plasma) and S4 (plasma) are not compared with each other."
+- bold: "One film per condition: spots are repeats on one film, so there is no film to film spread."
+layers:
+- name: Structure
+  measure:
+  - name: Stylus
+    rows:
+    - raw: [Line scan, across the step]
+      value: [Thickness d, from the step]
+      shared: true              # this value joins each row that has `analysis`
+      compare:
+        samples: ["S1/S2/S3: 2/4/8 cyc", "S4: plasma, 4 cyc only"]
+        statistics: ["5 spots a film", "mean and", standard error]
+        literature: [Thickness, "per cycle, trend"]
+- name: Properties
+  measure:
+  - name: 4-point
+    rows:
+    - raw: [V against I, forced current]
+      value: [Sheet resistance, needs geometry]
+      analysis: [ln R against d, slope]
+      compare:
+        samples: ["S1/S2/S3: 2/4/8 cyc"]
+        statistics: [mean and SD, of spots]
+        literature: [Slope at, "matched method"]
+  - name: EIS                   # a long name goes on two lines: [Ellipso-, metry]
+    todo: true                  # nothing obtained yet: dashed
+    rows:
+    - raw: [Spectrum, not done]
+      value: [Time constant, "(yours)"]
+      analysis: [Time constant, against d]
+      compare:
+        samples: ["(yours)"]
+        statistics: ["(yours)"]
+        literature: [Value at, matched range]

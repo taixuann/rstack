@@ -1,0 +1,32 @@
+---
+kicker: "LAB REPORT - PROJECT NAME"
+title: "Frame question, short"
+subtitle: "Frame setup"
+date: "YYYY-MM-DD"
+# Internal provenance only (never rendered on visible slides)
+source: "decision-frames/F01-name"
+font: "Arial"
+---
+
+## Goal and Overview
+
+![](illustration/overview/renders/overview.pdf)
+
+::: notes
+Subtitle: One question, read from two layers
+:::
+
+## Samples
+
+| Sample | Pre :: plasma | Main :: cycles, anneal | Stylus :: thickness | 4-point :: current, spots | Date |
+|------|------|------------|------------|------------|------|
+| S1 | no | 2 cyc, 100 °C, 1 h | 1 mm line, 5 spots | 1 mA, 5 spots | 01 Jan |
+| S2 | no | 4 cyc, 100 °C, 1 h | 1 mm line, 5 spots | 1 mA, 5 spots | 01 Jan |
+| S3 | no | 8 cyc, 100 °C, 1 h | 1 mm line, 5 spots | 1 mA, 5 spots | 02 Jan |
+| S4 | yes | 4 cyc, 100 °C, 1 h | 1 mm line, 5 spots | not done | no log |
+
+::: notes
+Subtitle: Processing and measurement setup
+Table: Date: deposition.
+Plan: 4-point on S4 at 1 mA; EIS on S1 to S4.
+:::

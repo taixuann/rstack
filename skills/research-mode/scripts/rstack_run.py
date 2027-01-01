@@ -28,7 +28,7 @@ Each run writes <project>/.rstack/provenance/<name>_<figure>/<YYYYMMDD-HHMMSS>/ 
 scripts/ (copy), config/ (the preset the script loaded, copied by style.new_figure), env.txt, command.txt, log.txt, outputs/ (copies of what the run made), checks.txt, run.yaml.
 The script runs with ANALYSIS_DIR as the working directory and RSTACK_INPUTS, RSTACK_RUN_DIR,
 RSTACK_PROJECT, RSTACK_FIGURE in its environment. It may write only figures/<figure>/ and
-tables/<figure>*. A figure folder must hold <figure>.yaml, <figure>_data/ and a png or pdf (what figrecipe's fr.save writes).
+tables/<figure>*. A figure folder must hold <figure>.pdf, <figure>.yaml and <figure>_data/ (what figrecipe's fr.save writes).
 <project>/analysis/lib/ (shared helpers: load.py, style.py, figrules.py) is copied into each run as lib/, is on the
 script's PYTHONPATH, and replay uses the copy. `lib` installs the templates from rstack's templates/lib/ into
 analysis/lib/ (never overwriting; it lists files that differ). RSTACK_PRESETS is the folder of presets (replay uses the original run's config/). Style overrides the script
@@ -59,8 +59,8 @@ the runs used, the inputs (raw files copied and hashed, plus the tables raw-view
 a requirements.txt, a standalone reproduce.py, the provenance of each run, and a README and manifest.json generated from files. It is
 refused unless every accepted result has a verified run, a claim that is not TODO and was written for that run, an Objective and a Why,
 `check` passes, and all runs used the same lib. A raw file over --max-raw-mb (default 100) or named in --exclude-raw is listed, not copied.
-export copies the accepted run's png and pdf (hash-checked against run.yaml) to DIR (default ANALYSIS_DIR/export) as
-<run id>_<figure>.png/.pdf, so the file name is the provenance folder name. Live figures/ keeps its stable name.
+export copies the accepted run's pdf (and any extra png/svg the run wrote, hash-checked against run.yaml) to DIR (default ANALYSIS_DIR/export) as
+<run id>_<figure>.pdf (or .png/.svg if present), so the file name is the provenance folder name. Live figures/ keeps its stable name.
 replay reruns a run's saved scripts on its saved selection, refuses if an input changed, and compares
 <figure>_data/ and tables/ with the original run.
 """
@@ -252,11 +252,11 @@ def figrecipe_problems(outputs, figure):
     if not mine:
         return []
     out = []
-    pngs = sorted(k for k in mine if k.endswith(".png") and Path(k).parent == Path(f"figures/{figure}"))
-    if not pngs:
-        return [f"figures/{figure}/ has no png from this run"]
-    for png in pngs:
-        stem = Path(png).stem
+    pdfs = sorted(k for k in mine if k.endswith(".pdf") and Path(k).parent == Path(f"figures/{figure}"))
+    if not pdfs:
+        return [f"figures/{figure}/ has no pdf from this run"]
+    for pdf in pdfs:
+        stem = Path(pdf).stem
         if f"figures/{figure}/{stem}.yaml" not in mine:
             out.append(f"figures/{figure}/{stem}.yaml not written: save the figure with figrecipe (style.save_figure)")
         if not any(k.startswith(f"figures/{figure}/{stem}_data/") for k in mine):
@@ -380,6 +380,40 @@ def front(path):
     return (yaml.safe_load(t.split("---", 2)[1]) or {}) if t.startswith("---") and t.count("---") >= 2 else {}
 
 
+def pdf_run_id(path):
+    """The rstack run id from a PDF's /Subject (rstack run <id>) metadata, else None."""
+    try:
+        b = Path(path).read_bytes()
+    except OSError:
+        return None
+    if not b.startswith(b"%PDF-"):
+        return None
+    matches = re.findall(rb"/Subject\s*\(((?:\\.|[^\\)])*)\)", b)
+    for raw in reversed(matches):
+        val = re.sub(rb"\\([()\\])", rb"\1", raw).decode("latin1", errors="ignore").strip()
+        if val.startswith("rstack run "):
+            return val[len("rstack run "):].strip() or None
+    return None
+
+
+def pdf_preview_png(pdf_path, cache_dir):
+    """Render page 1 of a PDF to a PNG preview inside cache_dir (never inside analysis/). Returns Path or None."""
+    if not shutil.which("pdftoppm"):
+        return None
+    try:
+        digest = sha256(pdf_path)[:16]
+    except OSError:
+        return None
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    out_png = cache_dir / f"{digest}.png"
+    if out_png.is_file():
+        return out_png
+    stem = cache_dir / f"{digest}"
+    r = subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(pdf_path), str(stem)], capture_output=True)
+    return out_png if r.returncode == 0 and out_png.is_file() else None
+
+
 def png_text(path, keyword="rstack-run"):
     """The text chunk `keyword` of a png, else None."""
     try:
@@ -486,6 +520,9 @@ def check(analysis):
         for rel, digest in yaml.safe_load(ry.read_text())["outputs"].items():
             if rel.startswith(f"figures/{rt.parent.name}/") and (not (analysis / rel).is_file() or sha256(analysis / rel) != digest):
                 bad.append(f"{rel}: differs from run {run.name}")
+        for pdf in (analysis / "figures" / rt.parent.name).glob("*.pdf"):
+            if pdf_run_id(pdf) not in (None, run.name):
+                bad.append(f"{pdf.relative_to(analysis)}: embedded run {pdf_run_id(pdf)} is not {run.name}")
         for png in (analysis / "figures" / rt.parent.name).glob("*.png"):
             if png_text(png) not in (None, run.name):
                 bad.append(f"{png.relative_to(analysis)}: embedded run {png_text(png)} is not {run.name}")
@@ -569,9 +606,20 @@ def collect(analysis):
             run, ry = ry_f.parent, yaml.safe_load(ry_f.read_text())
             rd = lambda f: (run / f).read_text() if (run / f).is_file() else ""
             fig_dir = run / "outputs/figures" / fig
+            pdfs = sorted(fig_dir.glob("*.pdf")) if fig_dir.is_dir() else []
             pngs = sorted(fig_dir.glob("*.png")) if fig_dir.is_dir() else []
+            cache_dir = Path(tempfile.gettempdir()) / "rstack-pdf-previews"
             b64 = lambda p: "data:image/png;base64," + base64.b64encode(p.read_bytes()).decode()
-            primary = (fig_dir / f"{fig}.png") if (fig_dir / f"{fig}.png").is_file() else (pngs[0] if pngs else None)
+            rel_href = lambda p: os.path.relpath(p, analysis).replace(os.sep, "/")
+            items = pdfs if pdfs else pngs
+            images = []
+            for p in items:
+                if p.suffix.lower() == ".pdf":
+                    prev = pdf_preview_png(p, cache_dir)
+                    images.append({"name": p.name, "image": b64(prev) if prev else None, "pdf_href": rel_href(p)})
+                else:
+                    images.append({"name": p.name, "image": b64(p), "pdf_href": None})
+            primary = next((im for im in images if Path(im["name"]).stem == fig), images[0] if images else None)
             runs.append({
                 "run_id": ry["run_id"], "status": ry["status"], "approved": ry.get("approved_by_user"), "note": ry.get("note", ""),
                 "stage": ry["stage"], "started": ry["started"], "selected_ids": ry["selected_ids"],
@@ -581,8 +629,9 @@ def collect(analysis):
                 "scripts": {str(f.relative_to(run / "scripts")): f.read_text() for f in sorted((run / "scripts").rglob("*.py")) if "__pycache__" not in f.parts} if (run / "scripts").is_dir() else {},
                 "lib": {f.name: f.read_text() for f in sorted((run / "lib").glob("*.py"))} if (run / "lib").is_dir() else {},
                 "review": rd("review.md") or None,
-                "image": b64(primary) if primary else None,
-                "images": [{"name": p.name, "image": b64(p)} for p in pngs]})
+                "image": primary["image"] if primary else None,
+                "pdf_href": primary["pdf_href"] if primary else None,
+                "images": images})
         rf = front(res)
         cur = root / ".rstack/provenance" / key(analysis, fig) / str(rf.get("run"))
         live_lib = {f.name: sha256(f) for f in sorted((root / "analysis/lib").glob("*.py"))}
@@ -620,7 +669,7 @@ def write_result(analysis, figure, ry):
         claim, claim_for, cited = body.strip(), old.get("claim_for", old["run"]), bool(old.get("cited"))
     accepted = ry.get("approved_by_user") or ("auto-verified (check)" if ry.get("stage") == "check" else None)
     head = {"figure": figure, "run": ry["run_id"], "accepted": accepted, "stage": ry["stage"],
-            "inputs": ry["selected_ids"], "path": f"figures/{figure}/{figure}.png", "claim_for": claim_for, "cited": cited,
+            "inputs": ry["selected_ids"], "path": f"figures/{figure}/{figure}.pdf", "claim_for": claim_for, "cited": cited,
             "objective": figure_notes(analysis).get(figure, {}).get("objective", "")}
     if superseded:
         head["superseded"] = superseded
@@ -853,7 +902,20 @@ def package_readme(analysis, accepted, notes, excluded, todo, pyver, root):
     for fig, (run, ry, claim, fm) in accepted.items():
         ids = ", ".join(f"{i}" for i in ry["selected_ids"]) or "all inputs"
         rv = review_state(root, analysis, fig)
-        out += [f"### {fig}", "", f"![{fig}](figures/{fm['run']}_{fig}.png)", "",
+        outs = ry.get("outputs") or {}
+        if f"figures/{fig}/{fig}.pdf" in outs:
+            fig_link = f"[{fig} (PDF)](figures/{fm['run']}_{fig}.pdf)"
+        elif f"figures/{fig}/{fig}.png" in outs:
+            fig_link = f"![{fig}](figures/{fm['run']}_{fig}.png)"
+        else:
+            first_img = next((k for k in sorted(outs) if k.startswith(f"figures/{fig}/") and k.endswith((".pdf", ".png", ".svg"))), None)
+            if first_img:
+                p = Path(first_img)
+                dst = f"{fm['run']}_{fig}{p.suffix}" if p.stem == fig else f"{fm['run']}_{fig}_{p.stem}{p.suffix}"
+                fig_link = f"![{fig}](figures/{dst})" if p.suffix == ".png" else f"[{p.name}](figures/{dst})"
+            else:
+                fig_link = f"`figures/{fm['run']}_{fig}`"
+        out += [f"### {fig}", "", fig_link, "",
                 f"- Objective (docs/method.md): {notes[fig]['objective']}", f"- Why (docs/method.md): {notes[fig]['why']}",
                 f"- Claim (docs/results/{fig}.md): {claim}", f"- Run: `{fm['run']}`, inputs: {ids}",
                 f"- Review: {rv[0]}" + (f", outcome {rv[1].get('outcome')}" if rv[1] else ""), f"- Provenance: `provenance/{fig}/`", ""]
@@ -879,7 +941,7 @@ def export(analysis, figure, run_id=None, out=None):
     made = []
     for rel, digest in ry["outputs"].items():
         src = run / "outputs" / rel
-        if rel.startswith(f"figures/{figure}/") and Path(rel).parent == Path(f"figures/{figure}") and rel.endswith((".png", ".pdf")):
+        if rel.startswith(f"figures/{figure}/") and Path(rel).parent == Path(f"figures/{figure}") and rel.endswith((".pdf", ".png", ".svg")):
             if not src.is_file() or sha256(src) != digest:
                 sys.exit(f"refused: {rel} in run {run_id} no longer matches its recorded hash")
             dst_name = f"{run_id}_{figure}{src.suffix}" if src.stem == figure else f"{run_id}_{figure}_{src.stem}{src.suffix}"
@@ -887,7 +949,7 @@ def export(analysis, figure, run_id=None, out=None):
             shutil.copy2(src, dst)
             made.append(dst)
     if not made:
-        sys.exit(f"refused: run {run_id} has no png or pdf for {figure!r}")
+        sys.exit(f"refused: run {run_id} has no pdf, png or svg for {figure!r}")
     print("\n".join(f"exported {m}" for m in made))
     return made
 
@@ -921,8 +983,8 @@ def selftest():
         return "import os, yaml, pathlib\nids = [i['id'] for i in yaml.safe_load(open(os.environ['RSTACK_INPUTS']))['inputs']]\n" + body
 
     good = script("from helper import tag\nassert os.path.isdir(os.environ['RSTACK_PRESETS'])\n"
-                  "pathlib.Path(os.environ['RSTACK_RUN_DIR'], 'style_overrides.json').write_text('[\"axes 0 line a: width 3.00 pt, preset 0.99 pt\"]')\nf = pathlib.Path('figures/f1'); (f/'f1_data').mkdir(parents=True, exist_ok=True)\n"
-                  "(f/'f1.png').write_text(','.join(ids)); (f/'f1.yaml').write_text('x: 1\\n'); (f/'f1_data/d.csv').write_text(tag(ids))\n")
+                  "pathlib.Path(os.environ['RSTACK_RUN_DIR'], 'style_overrides.json').write_text('[\"axes 0 line a: width 3.00 pt, preset 0.99 pt (reason: test)\"]')\nf = pathlib.Path('figures/f1'); (f/'f1_data').mkdir(parents=True, exist_ok=True)\n"
+                  "(f/'f1.pdf').write_bytes(b'%PDF-1.4\\n' + ','.join(ids).encode() + b'\\n'); (f/'f1.yaml').write_text('x: 1\\n'); (f/'f1_data/d.csv').write_text(tag(ids))\n")
     checks = ("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/f1/f1.yaml').exists()\n")
     readme = ("# A\n\n## Question\n\nDo the devices differ?\n\n## Tasks\n\n### Check\n- [ ] `f1` per-device\n\n### Main\n- [ ] `f2` main\n\n### Verify\n- [ ] `f3` drop one\n\n"
               "## Runs\n\n| run | inputs | note | status |\n|---|---|---|---|\n")
@@ -980,11 +1042,10 @@ def selftest():
         ry0 = yaml.safe_load((run / "run.yaml").read_text())
         assert ry0["style_overrides"] and any("style override" in w for w in ry0["warnings"]), ry0
         assert check(a) == 0
-        (a / "figures/f1/f1.png").write_text("tampered")
+        (a / "figures/f1/f1.pdf").write_bytes(b"%PDF-1.4\ntampered\n")
         assert check(a) == 1
-
         # check-stage tick succeeds without --approved-by-user once verified; main/verify still require it
-        (a / "figures/f1/f1.png").write_text("x")
+        (a / "figures/f1/f1.pdf").write_bytes(b"%PDF-1.4\nx\n")
         tick(a, "f1", False)
         t = (a / "README.md").read_text()
         assert "- [x] `f1` per-device" in t and run.name in t and "- [ ] `f2`" in t, t
@@ -1006,9 +1067,9 @@ def selftest():
         assert yaml.safe_load(res2.split("---")[1])["claim_for"] == run.name
         assert collect(a)["figures"][0]["claim_stale"], "a claim written for another run was not flagged"
         # accept an earlier verified run: its files come back and the claim stays
-        (a / "figures/f1/f1.png").write_text("not the first run")
+        (a / "figures/f1/f1.pdf").write_bytes(b"%PDF-1.4\nnot the first run\n")
         tick(a, "f1", True, run.name)
-        assert (a / "figures/f1/f1.png").read_text() == (run / "outputs/figures/f1/f1.png").read_text() and (a / "figures/f1/run.txt").read_text().startswith(run.name)
+        assert (a / "figures/f1/f1.pdf").read_bytes() == (run / "outputs/figures/f1/f1.pdf").read_bytes() and (a / "figures/f1/run.txt").read_text().startswith(run.name)
         refused(lambda: tick(a, "f1", True, run.name), "already approved")
         tick(a, "f1", True, rerun.name)
         # reviews: cited results need one on their current run, a claim written for it, and an analysis review
@@ -1049,12 +1110,15 @@ def selftest():
         assert yaml.safe_load((run2 / "run.yaml").read_text())["warnings"], "changed input must warn"
 
         # outputs that break the structure are rejected, not verified
-        live = (a / "figures/f1/f1.png").read_text()
-        (a / "scripts/f1.py").write_text(script("f = pathlib.Path('figures/f1'); f.mkdir(parents=True, exist_ok=True); (f/'f1.png').write_text('p')\n"))
+        live = (a / "figures/f1/f1.pdf").read_bytes()
+        (a / "scripts/f1.py").write_text(script("f = pathlib.Path('figures/f1'); f.mkdir(parents=True, exist_ok=True); (f/'f1.pdf').write_bytes(b'%PDF-1.4\\np\\n')\n"))
         _, st = execute(a, "f1", "check", ["y"], a / "scripts", sys.executable, "", "selftest")
         assert st == "rejected", "a figure without figrecipe files passed"
-        assert (a / "figures/f1/f1.png").read_text() == live, "a rejected run left its file in figures/"
-        (a / "scripts/f1.py").write_text(good + "pathlib.Path('figures/other').mkdir(exist_ok=True); pathlib.Path('figures/other/o.png').write_text('p')\n")
+        assert (a / "figures/f1/f1.pdf").read_bytes() == live, "a rejected run left its file in figures/"
+        (a / "scripts/f1.py").write_text(script("f = pathlib.Path('figures/f1'); (f/'f1_data').mkdir(parents=True, exist_ok=True); (f/'f1.png').write_text('p'); (f/'f1.yaml').write_text('x: 1\\n'); (f/'f1_data/d.csv').write_text('1\\n')\n"))
+        _, st = execute(a, "f1", "check", ["y"], a / "scripts", sys.executable, "", "selftest")
+        assert st == "rejected", "a PNG-only new run must be rejected"
+        (a / "scripts/f1.py").write_text(good + "pathlib.Path('figures/other').mkdir(exist_ok=True); pathlib.Path('figures/other/o.pdf').write_bytes(b'%PDF-1.4\\np\\n')\n")
         _, st = execute(a, "f1", "check", ["y"], a / "scripts", sys.executable, "", "selftest")
         assert st == "rejected", "a stray output passed"
         assert not (a / "figures/other").exists() and (a / "figures/f1/f1_data/d.csv").read_text() != "", "a stray output stayed"
@@ -1083,7 +1147,7 @@ def selftest():
         assert diff_runs(r_a, r_b) >= 2, "diff missed a changed input or script"  # the outputs are the same for the same ids
         # export names the file after its run
         ex = export(a, "f1", out=Path(d) / "exp")
-        assert [m.name for m in ex] == [f"{front(a / 'docs/results/f1.md')['run']}_f1.png"], ex
+        assert [m.name for m in ex] == [f"{front(a / 'docs/results/f1.md')['run']}_f1.pdf"], ex
         refused(lambda: export(a, "nope", out=Path(d) / "exp"), "no accepted result")
         # package: refuses what is not settled, then builds a folder that reproduces on its own
         pk, rf1 = Path(d) / "pkg", a / "docs/results/f1.md"
@@ -1099,7 +1163,7 @@ def selftest():
         (root / "data/raw/x.csv").write_text("1,2\n")
         package(a, pk, py=sys.executable)
         readme_txt = (pk / "README.md").read_text()
-        assert "Current rises with voltage (n = 2)." in readme_txt and "compare devices" in readme_txt and f"{cur}_f1.png" in readme_txt, readme_txt
+        assert "Current rises with voltage (n = 2)." in readme_txt and "compare devices" in readme_txt and f"{cur}_f1.pdf" in readme_txt, readme_txt
         assert "`f2` main" in readme_txt, "a task with no accepted result was not listed"
         assert (pk / "data/derived/x.csv").is_file() and (pk / "data/raw/x.csv").is_file() and (pk / "lib/load.py").read_text().count("raw-viewer") >= 1
         assert "PyYAML==" in (pk / "requirements.txt").read_text() and "helper" not in (pk / "requirements.txt").read_text()
@@ -1165,7 +1229,7 @@ def selftest():
             "pdst.parent.mkdir(parents=True, exist_ok=True); shutil.copy(psrc, pdst)\n"
             "c = yaml.safe_load(pathlib.Path(os.environ['RSTACK_RUN_DIR'], 'scripts/config/colors.yaml').read_text())['colors']['condA']\n"
             "f = pathlib.Path('figures/chk1'); (f/'chk1_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'chk1.png').write_text('p'); (f/'chk1.yaml').write_text('x: 1\\n'); (f/'chk1_data/d.csv').write_text(c)\n")
+            "(f/'chk1.pdf').write_bytes(b'%PDF-1.4\\np\\n'); (f/'chk1.yaml').write_text('x: 1\\n'); (f/'chk1_data/d.csv').write_text(c)\n")
         (a3 / "scripts/check/chk1.checks.py").write_text("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/chk1/chk1_data/d.csv').read_text() == '#112233'\n")
         r_chk, st_chk = execute(a3, "chk1", "check", ["d"], a3 / "scripts", sys.executable, "", "selftest")
         assert st_chk == "verified" and "archived/PAPER_USTH.yaml" in yaml.safe_load((r_chk / "run.yaml").read_text())["presets"]
@@ -1181,17 +1245,17 @@ def selftest():
         (a4 / "docs/method.md").write_text("# Method\n\n### n1\n\n- Objective: o\n- Why: w\n")
         (a4 / "scripts/n1.py").write_text(
             "import pathlib\nf = pathlib.Path('figures/n1'); (f/'n1_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'n1.png').write_text('p'); (f/'n1.yaml').write_text('x: 1\\n'); (f/'n1_data/d.csv').write_text('1\\n')\n")
+            "(f/'n1.pdf').write_bytes(b'%PDF-1.4\\np\\n'); (f/'n1.yaml').write_text('x: 1\\n'); (f/'n1_data/d.csv').write_text('1\\n')\n")
         (a4 / "scripts/n1.checks.py").write_text("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/n1/n1_data/d.csv').exists()\n")
         r_nest, st_nest = execute(a4, "n1", "check", ["d"], a4 / "scripts", sys.executable, "", "selftest")
         assert st_nest == "verified" and (r_nest / "lib/load.py").is_file()
         assert replay(r_nest, sys.executable, "selftest") == 0, "nested analysis replay failed"
-        # multi-image figure folder: figures/<fig>/{a,b}.png each with .yaml and _data/
+        # multi-image figure folder: figures/<fig>/{a,b}.pdf each with .yaml and _data/
         (a4 / "README.md").write_text("# N\n\n## Question\n\nQ?\n\n## Tasks\n\n### Check\n- [x] `n1` nested\n\n### Main\n- [ ] `m1` multi\n")
         (a4 / "docs/method.md").write_text("# Method\n\n### n1\n\n- Objective: o\n- Why: w\n\n### m1\n\n- Objective: o\n- Why: w\n")
         (a4 / "scripts/m1.py").write_text(
             "import pathlib\nf = pathlib.Path('figures/m1')\nfor s in ('a', 'b'):\n"
-            "    (f/f'{s}_data').mkdir(parents=True, exist_ok=True); (f/f'{s}.png').write_text(s)\n"
+            "    (f/f'{s}_data').mkdir(parents=True, exist_ok=True); (f/f'{s}.pdf').write_bytes(b'%PDF-1.4\\n' + s.encode())\n"
             "    (f/f'{s}.yaml').write_text('x: 1\\n'); (f/f'{s}_data/d.csv').write_text(s)\n")
         (a4 / "scripts/m1.checks.py").write_text(
             "import os, pathlib\nfor s in ('a', 'b'):\n    assert pathlib.Path(os.environ['RSTACK_OUTPUTS'], f'figures/m1/{s}_data/d.csv').exists()\n")
@@ -1199,16 +1263,16 @@ def selftest():
         assert st_m1 == "verified" and check(a4) == 0
         c_m1 = collect(a4)
         m1_runs = next(f for f in c_m1["figures"] if f["figure"] == "m1")["runs"]
-        assert [im["name"] for im in m1_runs[0]["images"]] == ["a.png", "b.png"], m1_runs[0]["images"]
+        assert [im["name"] for im in m1_runs[0]["images"]] == ["a.pdf", "b.pdf"], m1_runs[0]["images"]
         refused(lambda: tick(a4, "m1", False), "approved-by-user")
         tick(a4, "m1", True)
         assert yaml.safe_load((r_m1 / "run.yaml").read_text())["approved_by_user"]
         ex_m1 = export(a4, "m1", out=Path(d) / "exp_m1")
-        assert sorted(p.name for p in ex_m1) == [f"{r_m1.name}_m1_a.png", f"{r_m1.name}_m1_b.png"], ex_m1
+        assert sorted(p.name for p in ex_m1) == [f"{r_m1.name}_m1_a.pdf", f"{r_m1.name}_m1_b.pdf"], ex_m1
         (a4 / "scripts/m1.py").write_text(
             "import pathlib\nf = pathlib.Path('figures/m1'); (f/'a_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'a.png').write_text('a'); (f/'a.yaml').write_text('x: 1\\n'); (f/'a_data/d.csv').write_text('a')\n"
-            "(f/'b.png').write_text('b')\n")
+            "(f/'a.pdf').write_bytes(b'%PDF-1.4\\na'); (f/'a.yaml').write_text('x: 1\\n'); (f/'a_data/d.csv').write_text('a')\n"
+            "(f/'b.pdf').write_bytes(b'%PDF-1.4\\nb')\n")
         _, st_bad = execute(a4, "m1", "main", ["d"], a4 / "scripts", sys.executable, "", "selftest")
         assert st_bad == "rejected", "multi-image missing b.yaml/b_data must be rejected"
         # docs/-free analysis: objective_gate, execute, tick (no docs/results created), check
@@ -1219,7 +1283,7 @@ def selftest():
         (a5 / "README.md").write_text("# NoDocs\n\n## Question\n\nQ?\n\n## Tasks\n\n### Check\n- [ ] `nd1` check\n")
         (a5 / "scripts/nd1.py").write_text(
             "import pathlib\nf = pathlib.Path('figures/nd1'); (f/'nd1_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'nd1.png').write_text('p'); (f/'nd1.yaml').write_text('x: 1\\n'); (f/'nd1_data/d.csv').write_text('1\\n')\n")
+            "(f/'nd1.pdf').write_bytes(b'%PDF-1.4\\np\\n'); (f/'nd1.yaml').write_text('x: 1\\n'); (f/'nd1_data/d.csv').write_text('1\\n')\n")
         (a5 / "scripts/nd1.checks.py").write_text("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/nd1/nd1_data/d.csv').exists()\n")
         objective_gate(a5, "nd1")
         r_nd, st_nd = execute(a5, "nd1", "check", ["d"], a5 / "scripts", sys.executable, "", "selftest")
@@ -1241,7 +1305,7 @@ def selftest():
             "assert pathlib.Path(os.environ['RSTACK_PRESETS']) == pathlib.Path(os.environ['RSTACK_BUNDLED_PRESETS'])\n"
             "assert (pathlib.Path(os.environ['RSTACK_PRESETS']) / 'nature-single.yaml').is_file()\n"
             "f = pathlib.Path('figures/p1'); (f/'p1_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'p1.png').write_text('p'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
+            "(f/'p1.pdf').write_bytes(b'%PDF-1.4\\np\\n'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
         (a6 / "scripts/p1.checks.py").write_text("import os, pathlib\nassert pathlib.Path(os.environ['RSTACK_OUTPUTS'], 'figures/p1/p1_data/d.csv').exists()\n")
         assert presets_dir(proj3) == BUNDLED_PRESETS
         _, st_p1 = execute(a6, "p1", "check", ["d"], a6 / "scripts", sys.executable, "", "selftest")
@@ -1256,9 +1320,23 @@ def selftest():
             "assert ws != bd and (ws / 'custom-only.yaml').is_file()\n"
             "assert not (ws / 'nature-single.yaml').is_file() and (bd / 'nature-single.yaml').is_file()\n"
             "f = pathlib.Path('figures/p1'); (f/'p1_data').mkdir(parents=True, exist_ok=True)\n"
-            "(f/'p1.png').write_text('p'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
+            "(f/'p1.pdf').write_bytes(b'%PDF-1.4\\np\\n'); (f/'p1.yaml').write_text('x: 1\\n'); (f/'p1_data/d.csv').write_text('1\\n')\n")
         _, st_p2 = execute(a6, "p1", "check", ["d"], a6 / "scripts", sys.executable, "", "selftest")
         assert st_p2 == "verified"
+        # pdf run id mismatch fails check; old PNG-era run still loads without crashing
+        fake_pdf = Path(d) / "meta.pdf"
+        fake_pdf.write_bytes(b"%PDF-1.4\n1 0 obj\n<< /Subject (rstack run 20990101-000000) >>\nendobj\n")
+        assert pdf_run_id(fake_pdf) == "20990101-000000"
+        old_run = proj3 / ".rstack/provenance/presets_test_p1/20250101-000000"
+        (old_run / "outputs/figures/p1").mkdir(parents=True)
+        (old_run / "outputs/figures/p1/p1.png").write_bytes(b"PNG")
+        (old_run / "run.yaml").write_text(yaml.safe_dump({
+            "run_id": "20250101-000000", "analysis": "presets_test", "analysis_rel": "presets_test",
+            "figure": "p1", "stage": "check", "status": "verified", "started": "2025-01-01T00:00:00",
+            "selected_ids": ["d"], "outputs": {"figures/p1/p1.png": sha256(old_run / "outputs/figures/p1/p1.png")},
+            "warnings": [], "problems": [], "style_overrides": [], "note": "old png run"}))
+        old_c = next(r for r in collect(a6)["figures"][0]["runs"] if r["run_id"] == "20250101-000000")
+        assert old_c["images"][0]["name"] == "p1.png"
     print("selftest ok")
 
 

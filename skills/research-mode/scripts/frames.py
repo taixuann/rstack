@@ -6,8 +6,11 @@ The markdown under <project>/decision-frames/ is the only source. build writes
 <project>/dashboard/views/decision-frames.html, which the dashboard lists by itself.
 """
 import base64
+import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -17,6 +20,7 @@ TPL = HERE.parent / "templates" / "frames-view.html"
 Q_COLS = ("ID", "Level · PSPP", "Question", "Hypothesis", "Rival", "Wrong if")
 PLAN_COLS = ("Quantity", "Model or equation", "Verification", "Internal comparison", "External comparison", "Statistics")
 STEPS = ("Pre step", "Main step", "Post step")
+FLOW = {"Raw", "Processing", "Number", "Compare", "Verify"}  # one table per characterization
 LOG_HEAD = re.compile(r"## \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} · F\d+ · (experiment|analysis|meeting|literature|decision|problem|change)$")
 LIT = "docs/literature-review/README.md"
 QUESTIONS = "docs/understanding/questions"  # one file per question
@@ -115,6 +119,43 @@ def update_contents(project):
     path.write_text(text[:text.index(start)] + start + "\n" + block + "\n" + text[text.index(end):], encoding="utf-8")
 
 
+def has_plan(text):
+    """One Raw -> Processing -> Number -> Compare -> Verify table per characterization, or the older single plan table."""
+    return any(all(c in head for c in PLAN_COLS) and rows if head[0] != "Step" else FLOW <= {r.get("Step", "") for r in rows}
+               for head, rows in tables(text) if head)
+
+
+TOKENS = ("<characterization>", "<PSPP layer>", "<value>", "<date>",  # every placeholder of frame-analysis-template.md, sections 1 and 2 (the selftest reads the file)
+          "<what is measured, samples, data/raw/<date>>", "<how raw data becomes the value>", "<value, unit, error>",
+          "<which samples; statistics: n, spread; literature>", "<check -> accepted range>")
+WHOLE = re.compile(r"<(?!/?(?:sub|sup|br|i|b|em|strong|u|code|span)\b)[A-Za-z].*>", re.S)  # a field that is one `<placeholder>`, as every template cell is
+STEP_ORDER = ("Raw", "Processing", "Number", "Compare", "Verify")
+
+
+def placeholder(field):
+    """True for what the template left: a template token anywhere, `TODO`, or a field that is one `<...>`. Not `Vg<Vth and Id>1 uA` or `R<sub>q</sub>`."""
+    f = field.strip("` ")
+    return bool(re.search(r"\bTODO\b", f) or any(t in f for t in TOKENS) or WHOLE.fullmatch(f))
+
+
+def unfilled(text):
+    """What is still the template in the analysis plan: each `###` heading of sections 1 and 2 of analysis.md needs a two-column
+    `| Step | Plan |` table with the five rows filled (the prose and the later sections are filled by the analysis)."""
+    plan = re.split(r"^## [3-9]\.", text, flags=re.M)[0]
+    out = []
+    for block in re.split(r"^(?=### )", plan, flags=re.M)[1:]:
+        block = re.split(r"^## ", block, flags=re.M)[0]
+        heading = block.splitlines()[0][4:].strip()
+        rows = next((rs for head, rs in tables(block) if head == ["Step", "Plan"]), None)
+        if rows is None:
+            out.append(f"'{heading}' has no two-column `| Step | Plan |` table")
+        said = {r["Step"]: r["Plan"] for r in rows or []}
+        left = (["heading"] if placeholder(heading) else []) + [s for s in STEP_ORDER if rows is not None and (not said.get(s, "").strip("` ") or placeholder(said[s]))]
+        if left:
+            out.append(f"'{heading}' has placeholders or empty rows: {', '.join(left)}")
+    return out
+
+
 def check(project):
     """Return the list of what is missing. Empty means complete."""
     frames, _ = load(project)
@@ -154,16 +195,16 @@ def check(project):
         for r in rows:
             bad += [f"F00 {r.get('ID')}: '{c}' is empty" for c in ("Hypothesis", "Rival", "Wrong if") if c in head and r.get(c, "") in ("", "(yours)")]
     for f in frames:
-        if f["id"] == "F00" or f.get("status") == "planned":
-            continue
         d, fid = root / f["dir"], f["id"]
+        if f["id"] == "F00" or f.get("status") == "planned" and not (d / "analysis.md").is_file():  # a planned frame with an analysis.md is set up
+            continue
         if not any("Wrong if" in h for h, _ in tables(read(d / "frame.md"))):
             bad.append(f"{fid}: hypotheses have no 'Wrong if'")
         proc = "".join(read(x) for x in sorted((d / "procedure").glob("*.md")))
         bad += [f"{fid}: procedure/ has no '{s}'" for s in STEPS if f"## {s}" not in proc]
-        plan = [h for h, rows in tables(read(d / "analysis.md")) if rows and "Quantity" in h]
-        if not any(all(c in h for c in PLAN_COLS) for h in plan):
+        if not has_plan(read(d / "analysis.md")):
             bad.append(f"{fid}: analysis.md has no full analysis plan table")
+        bad += [f"{fid}: analysis.md {u}" for u in unfilled(read(d / "analysis.md"))]
     heads = [l for l in read(root / "log.md").splitlines() if l.startswith("## ")]
     bad += [f"log.md: bad heading '{l}'" for l in heads if not LOG_HEAD.match(l)]
     return bad
@@ -232,7 +273,23 @@ def update_readme(project):
     path.write_text(text[:text.index(start)] + block + text[text.index(end) + len(end):], encoding="utf-8")
 
 
-def files(root):
+def _pdf_preview_data(pdf_path, cache_dir):
+    """Render page 1 of a PDF into cache_dir (never beside the PDF) and return a PNG data URI, or None."""
+    if not shutil.which("pdftoppm") or not cache_dir:
+        return None
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    (cache_dir / ".gitignore").write_text("*\n")  # a draft must not see the cache as new files
+    digest = hashlib.sha256(str(pdf_path.resolve()).encode("utf-8")).hexdigest()[:16]
+    out_png = cache_dir / f"{digest}.png"
+    if not out_png.is_file() or out_png.stat().st_mtime < pdf_path.stat().st_mtime:
+        r = subprocess.run(["pdftoppm", "-png", "-r", "150", "-singlefile", str(pdf_path), str(out_png.with_suffix(""))], capture_output=True)
+        if r.returncode != 0 or not out_png.is_file():
+            return None
+    return f"data:image/png;base64,{base64.b64encode(out_png.read_bytes()).decode()}"
+
+
+def files(root, cache_dir=None):
     out = {}
     for p in sorted(root.rglob("*")):
         rel = p.relative_to(root).as_posix()
@@ -242,6 +299,10 @@ def files(root):
             out[rel] = read(p)
         elif p.suffix in IMG and not (p.suffix == ".png" and p.with_suffix(".svg").is_file()):
             out[rel] = f"data:{IMG[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()}"
+        elif p.suffix == ".pdf" and not p.with_suffix(".svg").is_file() and not p.with_suffix(".png").is_file():
+            uri = _pdf_preview_data(p, cache_dir)
+            if uri:
+                out[rel] = uri
     return out
 
 
@@ -249,18 +310,21 @@ def build(project):
     update_contents(project)
     update_readme(project)
     frames, questions = load(project)
-    fs = files(project / "decision-frames")
+    out = project / "dashboard/views/decision-frames.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fs = files(project / "decision-frames", cache_dir=out.parent / ".cache")
     fs.update({p.relative_to(project).as_posix(): read(p) for p in sorted((project / "docs/understanding").rglob("*.md"))})
     if (project / LIT).is_file():
         fs[LIT] = read(project / LIT)
     data = json.dumps({"frames": frames, "questions": questions, "files": fs, "missing": check(project)}, ensure_ascii=False)
-    out = project / "dashboard/views/decision-frames.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(TPL.read_text(encoding="utf-8").replace("__DATA__", data.replace("</", "<\\/")), encoding="utf-8")
     return out
 
 
 def selftest():
+    step = "| Step | Plan |\n|---|---|\n" + "".join(f"| {s} | x |\n" for s in ("Raw", "Processing", "Number", "Compare"))
+    assert has_plan(step + "| Verify | x |\n") and not has_plan(step), "a characterization table needs all five steps"
+    assert has_plan("| " + " | ".join(PLAN_COLS) + " |\n" + "|---" * len(PLAN_COLS) + "|\n" + "| x " * len(PLAN_COLS) + "|\n")
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp)
         d = p / "decision-frames"
@@ -324,6 +388,51 @@ def selftest():
         update_readme(p)
         r = (p / "README.md").read_text()
         assert "Stage 3 of 5" in r and "| L2 | 1 | 0 | 0 | 1 |" in r and r.endswith("keep\n"), r
+        # a set-up frame: the template's analysis.md is not complete, a filled one is; a planned frame without one is skipped
+        f1 = d / "F01-x"
+        (f1 / "procedure").mkdir(parents=True)
+        (f1 / "procedure" / "procedure.md").write_text("## Pre step\n## Main step\n## Post step\n")
+        (f1 / "frame.md").write_text("---\nframe: F01\nstatus: planned\n---\n# F01 · q\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n")
+        assert check(p) == [], check(p)
+        row = lambda cell: "".join(f"| {s} | {cell} |\n" for s in ("Raw", "Processing", "Number", "Compare", "Verify"))
+        plan = lambda head, cell: f"### {head}\n\n| Step | Plan |\n|---|---|\n{row(cell)}\n"
+        (f1 / "analysis.md").write_text("# F<NN> analysis\n\n## 1. Analysis\n\n" + plan("<characterization> (<PSPP layer>)", "`<what is measured>`") + "## 2. Relations\n\n" + plan("<value> against <value>", "`<x>`")
+                                        + "## 4. Result index\n\n| a | b |\n|---|---|\n| x | `TODO: run` |\n")
+        assert check(p) == [f"F01: analysis.md '{h}' has placeholders or empty rows: heading, Raw, Processing, Number, Compare, Verify"
+                            for h in ("<characterization> (<PSPP layer>)", "<value> against <value>")], check(p)
+        (f1 / "analysis.md").write_text("## 1. Analysis\n\n" + plan("AFM (Structure)", "roughness, 3 maps") + "## 2. Relations\n\n" + plan("Rq against thickness", "(yours)").replace("(yours)", "") + "## 4. Result index\n\n`TODO: run`\n")
+        assert check(p) == ["F01: analysis.md 'Rq against thickness' has placeholders or empty rows: Raw, Processing, Number, Compare, Verify"], check(p)
+        (f1 / "analysis.md").write_text("## 1. Analysis\n\n" + plan("AFM (Structure)", "R<sub>q</sub> of 3 maps<br>n < 5, a > b") + "## 2. Relations\n\n" + plan("Rq against thickness", "(yours)") + "## 4. Result index\n\n`TODO: run`\n")
+        assert check(p) == [], check(p)
+        (f1 / "analysis.md").write_text("## 1. Analysis\n\n" + plan("AFM (Structure)", "TODO"))
+        assert "F01: analysis.md 'AFM (Structure)' has placeholders or empty rows: Raw, Processing, Number, Compare, Verify" in check(p), check(p)
+        fill = "## 1. Analysis\n\n"
+        (f1 / "analysis.md").write_text(fill + plan("Transistor (Performance)", "Vg<Vth and Id>1 uA, n < 5, a > b"))
+        assert check(p) == [], "an inequality written in a cell is not a placeholder"
+        (f1 / "analysis.md").write_text(fill + plan("Transistor (Performance)", "<to be decided>"))
+        assert "Raw, Processing, Number, Compare, Verify" in check(p)[0], "a cell that is one <...> is unfilled"
+        (f1 / "analysis.md").write_text(fill + plan("<to be decided>", "x"))
+        assert check(p) == ["F01: analysis.md '<to be decided>' has placeholders or empty rows: heading"], check(p)
+        (f1 / "analysis.md").write_text(fill + plan("AFM (<PSPP layer>)", "x"))
+        assert "heading" in check(p)[0], "a half-filled heading is unfilled"
+        (f1 / "analysis.md").write_text(fill + plan("AFM", "roughness on data/raw/<date>"))
+        assert "Raw" in check(p)[0], "a half-filled cell is unfilled"
+        cells3 = "| Step | Plan | Note |\n|---|---|---|\n" + "".join(f"| {s} | x | y |\n" for s in STEP_ORDER)
+        (f1 / "analysis.md").write_text(fill + "### AFM\n\n" + cells3)
+        assert check(p) == ["F01: analysis.md 'AFM' has no two-column `| Step | Plan |` table"], check(p)
+        (f1 / "analysis.md").write_text(fill + "### AFM\n\nthe plan is in the log\n\n## 2. Relations\n\n" + plan("Rq against thickness", "x"))
+        assert check(p) == ["F01: analysis.md 'AFM' has no two-column `| Step | Plan |` table"], check(p)
+        (f1 / "analysis.md").write_text(fill + "### AFM\n\n| Step | Plan |\n|---|---|\n| Raw | x |\n| Verify | y |\n")
+        assert check(p)[-1] == "F01: analysis.md 'AFM' has placeholders or empty rows: Processing, Number, Compare", check(p)
+        template = (HERE.parents[1] / "analysis-control/assets/frame-analysis-template.md").read_text(encoding="utf-8")
+        plan_text = re.split(r"^## [3-9]\.", template, flags=re.M)[0]
+        found = re.findall(r"^### (.*)$", plan_text, flags=re.M) + [c.strip("` ") for c in re.findall(r"^\| (?:Raw|Processing|Number|Compare|Verify) \| (.*) \|$", plan_text, flags=re.M)]
+        assert found and all(any(t in f for t in TOKENS) for f in found), "a placeholder of the template is not in TOKENS"
+        (f1 / "analysis.md").write_text(fill + plan("AFM", "Rq in nm, `<value, unit, error>`"))
+        assert "Raw" in check(p)[0], "a cell half filled with a template placeholder is unfilled"
+        assert unfilled(template) == [f"'{h}' has placeholders or empty rows: heading, Raw, Processing, Number, Compare, Verify"
+                                      for h in ("<characterization> (<PSPP layer>)", "<value> against <value>")], unfilled(template)
+        shutil.rmtree(f1)
         html = build(p).read_text(encoding="utf-8")
         assert "__DATA__" not in html and "can we?" in html
     print("ok")

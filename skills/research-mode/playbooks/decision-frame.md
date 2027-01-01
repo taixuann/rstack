@@ -41,7 +41,7 @@ A small, cheap test is allowed before Frame 0 is finished when it answers what r
 
 1. **Pick** the question IDs; set `parent:`.
 2. **Design** from the resources in `procedure/`: **Pre step**, **Main step**, **Post step**.
-3. **Plan the analysis before any data** in `analysis.md`: `Quantity | Model or equation | Verification | Internal comparison | External comparison | Statistics`. A fit reports its errors (χ², residuals, standard error). Compare an external value only when a standard value exists; otherwise only the trend.
+3. **Plan the analysis before any data** in `analysis.md` (template: `analysis-control/assets/frame-analysis-template.md`): per characterization, `Raw`, `Processing`, `Number`, `Compare`, `Verify`. A fit reports its errors (χ², residuals, standard error). Compare an external value only when a standard value exists; otherwise only the trend.
 4. **Run and analyse** with **Experiment log**, **Raw intake** and **Analysis run**. Scripts and runs stay in `analysis/`; `results/<figure>/` links to them.
 5. **Decide** with the supervisor's comments (in `docs/inputs/`, noted in `log.md`). The decision opens the next frame.
 

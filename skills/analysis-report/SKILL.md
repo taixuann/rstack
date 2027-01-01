@@ -205,7 +205,7 @@ Result: <count, dimension or statistic this step produced>
 ## 4. Results
 | Quantity | Estimate | 95% CI | n | Raw p | Adjusted p (method, m) | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-Figures: `figures/fig1.png` (what it shows).
+Figures: `figures/fig1.pdf` (what it shows).
 
 ## 5. Checks performed
 - ...

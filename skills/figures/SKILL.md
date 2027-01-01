@@ -37,13 +37,13 @@ from load import load
 from style import new_figure, save_figure, si_scale
 
 df, tokens = load("dev1")                       # an id from inputs.yaml; raw files go through raw-viewer
-fig, ax = new_figure("nature-single", axes_width_mm=60, axes_height_mm=50)   # closed box; "nature-open" for an L-frame; copies the preset into the run
+fig, ax = new_figure("nature-single")   # closed box; "nature-open" for an L-frame; copies the preset into the run
 y, unit = si_scale(df["I"].to_numpy(), "A")     # rescale data and unit together: µA, nA, mV, kΩ
 ax.plot(df["V"], y, id="iv"); ax.set_xlabel("Voltage (V)"); ax.set_ylabel(f"Current ({unit})")
 save_figure(fig, "iv")                          # sets about 4 ticks, checks the rules, saves with figrecipe
 ```
 
-`save_figure` raises `ValueError` naming every rule that is broken (a title, a wrong tick count, scientific notation). Pick the frame, colours and caption by `principle-frame-follows-the-data`, `principle-color-means-one-thing` and `principle-caption-states-the-conclusion`. A line width or marker size that differs from the preset is allowed and is recorded in the run. It writes `figures/iv/iv.png`, `iv.pdf`, `iv.yaml` (the recipe) and `iv_data/*.csv` (the plotted points, no header). Restyle a saved figure without recomputing: `fr.reproduce(...)`.
+`save_figure` raises `ValueError` naming every rule that is broken (a title, a wrong tick count, scientific notation, or any difference from the loaded preset). Pick the frame, colours and caption by `principle-frame-follows-the-data`, `principle-color-means-one-thing` and `principle-caption-states-the-conclusion`. Differences from the preset in axes size, tick direction, line width, marker size, font family or font size fail by default and require user approval passed as `override_reason="..."` (recorded in `style_overrides.json`). It writes `figures/iv/iv.pdf`, `iv.yaml` (the recipe) and `iv_data/*.csv` (the plotted points, no header); other formats (SVG, PNG) are written only when the user asks via `extra_formats=("svg", "png")`. Restyle a saved figure without recomputing: `fr.reproduce(...)`.
 
 Run figrecipe with `tools/figrecipe/.venv/bin/python`. The venv's console scripts (`figrecipe ...`) have a stale shebang and fail; use `python -m figrecipe`. Give `ax.plot(..., id="name")` an id so the data file has a stable name. Pass `constrained_layout=False` to `fr.subplots` when sizing in mm (`new_figure` does).
 
@@ -55,6 +55,6 @@ uv venv tools/figrecipe/.venv && uv pip install -r pyproject.toml --python tools
 
 ## Before you hand it over
 
-- `check(fig)` passes; open the pdf at printed size and read it.
+- `check(fig, preset=...)` passes; open the pdf at printed size and read it.
 - The figure folder holds a `run.txt` from the runner; `rstack_run.py check` passes.
 - The caption states the finding, n, and what any band or bar means.

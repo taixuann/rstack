@@ -43,6 +43,9 @@ Phase > Goal > Task. Only the Project admin playbook edits this file.
 """
 
 
+GENERATED = ["dashboard/rstack.html", "dashboard/rstack-assets/", "dashboard/views/decision-frames.html", "dashboard/views/.cache/"]  # keep equal to draft.py GENERATED
+
+
 def split_questions(text):
     """The seed tables -> {file name: question note}. One row is one file."""
     notes = {}
@@ -113,6 +116,11 @@ def init(project, title=None, frames=False):
     put("CLAUDE.md", (TPL / "CLAUDE.md").read_text())
     put("docs/rstack/README.md", (TPL / "rstack-README.md").read_text().replace("YYYY-MM-DD", date.today().isoformat()))
     put("docs/rstack/tasks.md", EXPLORE_TASKS)
+    ignore = p / ".gitignore"  # the generated dashboard (not custom views): a draft that rebuilds it must stay clean
+    old = ignore.read_text() if ignore.is_file() else ""
+    if missing := [g for g in GENERATED if g not in old.split()]:
+        ignore.write_text(old + ("\n" if old and not old.endswith("\n") else "") + "".join(g + "\n" for g in missing))
+        made.append(".gitignore")
     # an existing README without the task markers cannot be synced; the caller reports it
     r = subprocess.run([sys.executable, str(HERE / "sync_readme_tasks.py"), str(p)], capture_output=True, text=True)
     if r.returncode:
@@ -131,7 +139,8 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         proj = Path(d) / "demo-device"
         made, skipped = init(proj)
-        assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md", "dashboard/rstack.html"} <= set(made), made
+        assert {"README.md", "AGENTS.md", "CLAUDE.md", "docs/rstack/README.md", "docs/rstack/tasks.md", "dashboard/rstack.html", ".gitignore"} <= set(made), made
+        assert (proj / ".gitignore").read_text().split() == GENERATED
         r = (proj / "README.md").read_text()
         rr = (proj / "docs/rstack/README.md").read_text()
         assert "state: explore" in r and "Demo device" in r and "<Project title>" not in r
@@ -149,6 +158,7 @@ def selftest():
         (proj / "README.md").write_text("mine")
         made2, skipped2 = init(proj)
         assert (proj / "README.md").read_text() == "mine" and "README.md" in skipped2 and not made2, (made2, skipped2)
+        assert (proj / ".gitignore").read_text().split() == GENERATED, "a second init must not repeat the ignore lines"
         assert any("not synced" in s for s in skipped2), skipped2
     with tempfile.TemporaryDirectory() as tmp:
         proj = Path(tmp) / "f"

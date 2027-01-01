@@ -757,6 +757,23 @@ def _parse_float_series(raw_vals: list[str], decimal: object) -> list[float]:
     return out
 
 
+def read_series(doc: dict, path: Path) -> dict:
+    """The numbers of one file through its profile, for analysis scripts: {"meta": {key: text}, "columns": {name: [float]},
+    "quantity": {name: quantity}}. Exactly one variant must match; a column with a non-number in it is an error."""
+    hits = [v for v, cfg in doc.get("variants", {}).items() if variant_matches(cfg, path)]
+    if len(hits) != 1:
+        raise ValueError(f"{path.name}: {len(hits)} variants of the profile match; exactly one is needed")
+    var = doc["variants"][hits[0]]
+    raw, n_rows = _read_tabular_columns(var, path)
+    decimal = (var.get("format") or {}).get("decimal", ".")
+    columns = {name: _parse_float_series(values, decimal) for name, values in raw.items()}
+    short = [name for name, values in columns.items() if len(values) != n_rows]
+    if short:
+        raise ValueError(f"{path.name}: non-numbers in column(s) {short}")
+    return {"meta": extract_metadata(var, path), "columns": columns,
+            "quantity": {name: (var.get("columns") or {})[name].get("quantity") for name in columns}}
+
+
 def summarize_file(doc: dict, path: Path) -> dict:
     hits = [v for v, cfg in doc.get("variants", {}).items() if variant_matches(cfg, path)]
     if len(hits) != 1:

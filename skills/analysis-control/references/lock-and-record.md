@@ -1,32 +1,115 @@
-### Lock, rerun, package & record (`analysis-control`)
+### Draft, lock, rerun & package (`analysis-control`)
 
-Focused playbook for the three post-run lifecycle actions — keeping provenance lean and `analysis.md`, `log.md`, and `docs/rstack/decisions.tsv` cleanly in sync.
+The main folder holds **locked** work. A **draft** is a git branch in its own worktree. Locking merges the draft. Every command is `draft.py`, run from the project folder; `<rstack>` is the plugin folder, the one that holds `skills/`.
 
-## 1. `lock` (promote `draft` → immutable provenance)
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py --selftest    # proves each refusal
+```
 
-Run **only after** the user reviews the `draft` outputs and explicitly approves locking the result:
+```text
+draft open -> work, run, commit in the draft -> draft link -> review -> user says "lock" -> draft lock -> deck page on main
+                                                                    \-> user rejects -> draft discard (keeps sha in log.md)
+```
 
-1. **Write one immutable snapshot** inside `analysis/` (`run_id`, SHA-256 of selected inputs, scripts, `lib/`, environment, verification/check output, figure/table hashes).
-   - **Compact input recording:** for large batches (e.g. `screening-dc-switching` with hundreds of sweeps), summarize by group + count + manifest hash (`q19: 593 files, sha256:<...>`) in readable tables — never paste 500 comma-separated IDs into a markdown table.
-2. **Append to `analysis/.../log.md`** (from [assets/analysis-log-template.md](../assets/analysis-log-template.md)): record the timestamp, `lock`, sample/batch scope, `run_id`, status `locked`, and one-line note.
-3. **Update `decision-frames/F<NN>-<slug>/analysis.md`:** set the row's **`Provenance`** cell to `locked (<run_id>)` and **`Status`** to `pass` / `accepted` (or `caveat`).
-4. **Update `results/<slug>/README.md`:** set `Provenance: locked (<run_id>)`, fill the quantitative table, verification gate, and `log.md` check; leave `Your reading: (yours)` untouched.
-5. **Append one row to `docs/rstack/decisions.tsv`** (only for real human gates: Gate 0 approval on major changes, `lock`, deviations/exclusions, or waivers — cite `analysis/.../log.md` or frame `log.md` directly; reserve `docs/inputs/` for substantive thinking/supervisor notes, **never** routine `draft` tweaks or *"nothing weird observed"*).
+**Two analyses side by side.** Open one draft per analysis and work in them at the same time. A draft changes only its own analysis folder (`analysis/<pillar>/<metric>/`), `analysis/lib/` and its result cards (`decision-frames/<frame>/results/<card>/...`). It never edits `analysis.md`, `log.md` of the frame, `docs/rstack/decisions.tsv`, the frame deck or `dashboard/`: `lock` refuses a draft that does, because two drafts would then conflict. Lock them one after the other; each lock merges the main branch in first, so nothing is merged by hand.
 
-## 2. `rerun` (when data, script, or model changes)
+## 1. Open a draft (before any change to an analysis)
 
-Never overwrite a `locked` snapshot:
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py open <project> analysis/<pillar>/<metric> --frame F<NN>-<slug>
+```
 
-1. Complete a quick Gate 0 delta (what changed, which files/params, why).
-2. Run the new attempt in **`draft`** mode; compare key numbers/figures against the previous `locked` snapshot (`diff`).
-3. Show the user what moved and why (or flag any unexplained shift).
-4. Only on user approval: `lock` a **new** `run_id`, mark the previous one `superseded` in `analysis/.../log.md`, `results/<slug>/README.md`, and `analysis.md`, and log the decision row in `docs/rstack/decisions.tsv`.
+It makes branch `draft/<pillar>-<metric>` and the worktree `<project>.drafts/<pillar>-<metric>/`. Every script run, figure, table, card and log line of this attempt is written **there** and committed there. The main folder does not change.
 
-## 3. `package` (hand off to slides, paper, or supervisor)
+- It refuses until the analysis folder, the frame and `analysis/lib/` are committed on the main branch: the draft would not see them. Committing them is the user's approval to ask for.
+- Raw files that git does not track are linked into the draft, not copied. `data/raw/` stays read-only, and raw intake happens on the main branch.
+- **Each folder that holds a figure writes `inputs.yaml`**: one per `samples/<id>/` that has a figure, or one in the analysis folder when it has no `samples/` ([layout.md](layout.md)), from `assets/atomic-inputs-template.yaml`. `raw_files:` lists every file under `data/raw/` the run reads (a cross-analysis lists `sources:` instead), each written plainly and relative to the project. The `device-analysis` scripts do not write it. `lock` hashes these files and refuses a path outside `data/raw/` and `analysis/`, a malformed file, and a figure folder with no hashed path, unless the user gives a reason for an analysis that reads no raw file (`--raw-waiver`).
+- Commit with `git add analysis decision-frames/<frame>/results`, not `-A`: that would commit the raw links and a review deck. The generated dashboard is ignored by git; run `frames.py build` on the main branch after the lock, not in a draft.
+- A draft may change `analysis/lib/`. Every lock hashes all of it: a lib file that another locked analysis hashes, changed or deleted by this draft, is named in the lock's `decisions.tsv` row and on stderr, and `draft.py check` reports that analysis until it is locked again through its own draft. To leave other locks alone, put new code in a new lib file. `analysis/colors.yaml`, `analysis.md`, the frame `log.md` and `frame.md`, `docs/` and the decks change on the main branch, where they are committed before the draft opens or after it locks.
+- Nothing under the analysis folder may be ignored by git: the draft is deleted after the lock.
+- Commit only `.pdf` figures with their `.yaml` and `_data/`. Other formats exist only when the user asked for them.
+- **Enter each figure in `analysis/<...>/figures.yaml`** as you make it. `name` is the file stem (a pattern such as `iv-*` covers many), so one entry also covers that figure in every `samples/<id>/figures/`.
 
-Before handing a frame's results to `scientific-slides` or `paper-writing`:
+```yaml
+- name: iv-overlay          # figures/iv-overlay.pdf
+  shows: I-V cycles 1-5, sample S1
+- name: vth-cdf
+  shows: distribution of V_th
+  also: [svg]               # only when the user asked for this format
+```
 
-1. Confirm every cited card in `analysis.md` has `Provenance: locked (<run_id>)` (zero `draft` rows cited).
-2. Confirm no open blocking verification failure lacks a user-written `waiver:`.
+`lock` refuses a figure that is not entered, an entry with no PDF or no `shows`, and any other format not listed in `also`. `figures.yaml` is what you declare; `lock.yaml` is the machine's record and is never edited by hand.
+
+## 2. Link the figures into the result card (in the draft)
+
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py link . decision-frames/F<NN>-<slug>/results/<card> analysis/<pillar>/<metric>
+```
+
+Run in the draft folder, it makes one relative symlink per figure PDF in `results/<card>/figures/`, never a copy: `<name>.pdf` for a figure of the analysis, `<sample-id>__<name>.pdf` for `samples/<sample-id>/figures/<name>.pdf`. Run it again after a new figure. Commit the links. The same link shows the draft figure in the draft and the locked figure in the main folder, so slides need no later step.
+
+## 3. Review (in the draft, before lock)
+
+1. Run the analysis's checks.
+2. Start a fresh `critic` in analysis-run mode on the draft. It writes `analysis/<...>/review.md` (front matter from `research-mode/templates/analysis/run-review.md`). Commit it. A change to figures, tables or scripts afterwards makes the review stale.
+3. Show the user the figures, numbers and findings. A review deck (`figures: draft`) is built in the draft, in the untracked folder `decision-frames/F<NN>-<slug>/review/`. `lock` ignores it and deletes it with the draft. The frame's own deck (`slides/`) is not touched in a draft. `lock` deletes `review/` with the draft: what you want to keep goes into the deck on the main branch.
+
+The user may skip the critic review by saying why. Never write the reason for them.
+
+## 4. Lock (only when the user says "lock")
+
+1. In the draft, pick a `run_id` (`YYYYMMDD-HHMMSS`). In each result card set `- **Provenance:** locked (<run_id>)` and fill the **Verification gate** table: `Measured` (a number), `Accepted range` (`[lo, hi]`, `lo..hi`, `>= x`, `> x`, `<= x`, `< x`, or one value `x` for a count) and `Pass?`. A check that is a word, not a number (`units`, `match`), passes when `Measured` and `Accepted range` are the same word. Append a `lock` row to `analysis/.../log.md`. Leave `Your reading: (yours)`. Commit. The lock hashes each card as it is, so a number cited on the card cannot change afterwards. `Your reading` is the exception: the user writes it after the lock, on the main branch, and that text (from the `**Your reading:**` marker to the next heading or table) is left out of the hash.
+2. Run:
+
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py lock <project> analysis/<pillar>/<metric> --approved-by-user --run-id <run_id> \
+    --review analysis/<pillar>/<metric>/review.md \
+    --check "python3 <rstack>/skills/analysis-control/scripts/check_analysis_inputs.py analysis/<pillar>/<metric>/inputs.yaml"
+```
+
+`--check` is repeatable (one per `inputs.yaml`, or the analysis's own script); `--waiver "<the user's reason>"` replaces `--review`; `--raw-waiver "<the user's reason>"` is for an analysis with no raw files. Always give `--run-id`: the cards must already say it.
+
+It merges the main branch into the draft, then refuses:
+
+- a draft that changes anything outside its own folder, `analysis/lib/` and cards (a file in a card's folder, not any path that only contains `results`), another locked analysis (a rename counts, by its source too), a changed `data/raw/`, a figure not in git, or a broken result link;
+- a check that holds an absolute path (use `python3` and paths relative to the project: `lock.yaml` records the command as written);
+- no result card that links the analysis, a card whose `Provenance` is not `locked (<run_id>)`, or a `Measured` value outside its `Accepted range` (or a range it cannot read) in any Verification table of the card;
+- a card that shows what this lock does not hold: a link into an analysis that is not locked, or to a file the lock does not hold, a link to a whole folder, a copy of a figure in any letter case, or a card that says locked and links nothing;
+- an `inputs.yaml` that is malformed or lists a path outside `data/raw/` and `analysis/`, or a folder with a figure and no raw input (without `--raw-waiver`);
+- a run id that is already used (refused before anything is written), a run id that is not a plain name, and a main branch whose `analysis.md` or `decisions.tsv` has uncommitted changes or whose result index cannot take the row (refused before the merge, so a lock is never half recorded);
+- a failing check. Python bytecode a check writes is removed, not a reason to refuse.
+
+Then it writes `analysis/.../lock.yaml` (run IDs, review or waiver, the cards and `card_hashes`, checks with paths relative to the project or `<rstack>` (a plugin reached through a link counts), software, SHA-256 of raw inputs, scripts, `lib/`, tables and figures), copies the figures with that record to `.rstack/provenance/<analysis>/<run_id>/`, merges into the main folder, removes the worktree and branch, and **on the main branch** adds two records, one lock at a time:
+
+- a row in `docs/rstack/decisions.tsv`. The file has one header line and tab-separated rows; `show-me-your-work/scripts/log.py` writes them:
+
+```text
+ts	phase	decision	why	evidence	result
+```
+
+- the card's row in the result index of the frame's `analysis.md`: `Provenance` becomes `locked (<run_id>)` and `Status` becomes `locked`. A card with no row gets one, its other cells say `see card`.
+
+Nothing is pushed. If `lock` fails with `locked, but not recorded` (rare: the records are checked before the merge), fix the cause and run `python3 <rstack>/skills/analysis-control/scripts/draft.py record <project> analysis/<pillar>/<metric> --run-id <run_id>`.
+
+3. On the main branch, one analysis at a time: add its page to the frame deck (`frame-mode/playbooks/slides.md`), then `python3 <rstack>/skills/research-mode/scripts/frames.py build <project>`.
+
+On a merge conflict in the draft (another lock changed a file this draft also changed), resolve it in the draft, commit, and run `lock` again.
+
+## 5. Discard (only when the user rejects the draft)
+
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py discard <project> analysis/<pillar>/<metric> --rejected-by-user --reason "<why>"
+```
+
+Refuses without `--rejected-by-user`, with an empty reason, when no such draft is open, when the draft belongs to another unit or is not on its branch, or when the frame's `log.md` is tracked and has uncommitted edits. Commits the draft's work to the draft branch, appends one dated line with the unit, reason and commit sha (`git branch <name> <sha>` brings it back) to `decision-frames/<frame>/log.md` on the main branch (committing only that file if tracked), moves what no commit keeps (ignored files, the review deck) to `<project>.drafts/discarded/`, then removes the worktree and branch `draft/<slug>`. If that commit fails (a merge in progress, a hook), nothing is removed. Touches no other draft, and leaves the main checkout's `analysis/` and `results/` unchanged. Nothing is pushed. Pass `--frame F<NN>-<slug>` only if the draft has no stored frame, `inputs.yaml` frame, or linked card.
+
+## 6. Rerun (a locked result must change)
+
+Open a new draft, change, compare numbers and figures with the main folder, show the user what moved and why, review, lock again. `lock.yaml` records the run it supersedes. The old figures stay in their snapshot and in git. A redrawn figure is not locked until you lock it again.
+
+## 7. `package` (hand off to slides, paper, or supervisor)
+
+1. `python3 <rstack>/skills/analysis-control/scripts/draft.py check <project>` lists locked analyses whose files, raw inputs or result cards changed or are gone since their lock (the user's `Your reading` is not counted), a figure made after the lock, a card that says `locked (<run_id>)` but cites another run than its lock or is not in its lock's cards, a card with a value outside its range, a card that links an analysis that is not locked (or links nothing, a folder, or holds a copy), a `lock.yaml` check that holds an absolute path, and a lock with no row in `decisions.tsv` or in the result index (`draft.py record` writes them). Fix that through a draft, never in the main folder.
+2. Confirm every cited card in `analysis.md` has `Provenance: locked (<run_id>)` (zero `draft` rows cited).
 3. Confirm every `log.md` caveat tied to a cited card is noted in its `results/<slug>/README.md`.
-4. Export/link the locked figures and tables (tagged with `<run_id>`) so the slide deck or draft cannot silently drift on a later re-run.
+4. Slides link figures through `results/<slug>/` (`scientific-slides`); nothing is copied.
