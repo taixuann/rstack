@@ -29,7 +29,7 @@ data-control -> analysis-control (draft branch, figures in analysis/) -> draft.p
 
 | Process | Playbook | When | Leaves |
 |---|---|---|---|
-| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `frame.md` (intention, goal, question, samples), `analysis.md` (one table per characterization) |
+| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `tasks.md`, `frame.md` (intention, goal, question, samples), `analysis.md` (one table per characterization), setup tag `frame/F<NN>-setup/v<N>` via `frames.py lock` |
 | 2. Analysis | `playbooks/frame-analysis.md` | setup approved and data ready | locked analyses, result cards |
 | 3. Report | `playbooks/slides.md` | at the end of 1 and 2, and for supervisor decks | the frame deck |
 
@@ -71,6 +71,6 @@ Work the user may want goes straight into the frame's `frame.md`, section C, as 
 - Find what the project already knows with the **qmd** skill before asking or reading folders.
 - Ask before anything leaves the machine, and before raw data changes.
 - After a change: append to `log.md`, then `frames.py build <project>`, both on the main branch. A draft never edits `log.md`, `analysis.md` or the dashboard.
-- In `decision-frames/` projects, organize `docs/rstack/tasks.md` by active Frame (`F00`, `F01`, …) with parked future frames and unlock gates; keep `## Phase: explore` solely as a compatibility wrapper for `sync_readme_tasks.py`.
+- Every frame folder (`decision-frames/F<NN>-<slug>/`) has its own `tasks.md` (created from `../research-mode/templates/frame/tasks.md` at the start of frame setup). `docs/rstack/tasks.md` stays the project-level list: organize it by active Frame (`F00`, `F01`, …) with parked future frames and unlock gates; keep `## Phase: explore` solely as a compatibility wrapper for `sync_readme_tasks.py`.
 
 **Reply:** what was written, what is still the user's to fill, and the one next step.

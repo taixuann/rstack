@@ -89,9 +89,9 @@ ts	phase	decision	why	evidence	result
 
 - the card's row in the result index of the frame's `analysis.md`: `Provenance` becomes `locked (<run_id>)` and `Status` becomes `locked`. A card with no row gets one, its other cells say `see card`.
 
-Nothing is pushed. If `lock` fails with `locked, but not recorded` (rare: the records are checked before the merge), fix the cause and run `python3 <rstack>/skills/analysis-control/scripts/draft.py record <project> analysis/<pillar>/<metric> --run-id <run_id>`.
+Nothing is pushed. After the records commit succeeds, `lock` creates an annotated git tag `frame/F<NN>-analysis/<unit-slug>/v<N>` (where `N` is the next unused number) on the commit that holds the lock and its records. An older tag is never moved or deleted. A tag failure does not undo or half-undo the lock: it warns on stderr with the command to tag by hand. `lock` then rebuilds `dashboard/views/decision-frames.html` (`frames.py build`) and `dashboard/rstack.html` (`rstack_dashboard.py`); both are gitignored by init so a rebuilt dashboard never blocks a later lock. If `lock` fails with `locked, but not recorded` (rare: the records are checked before the merge), fix the cause and run `python3 <rstack>/skills/analysis-control/scripts/draft.py record <project> analysis/<pillar>/<metric> --run-id <run_id>` (then tag by hand).
 
-3. On the main branch, one analysis at a time: add its page to the frame deck (`frame-mode/playbooks/slides.md`), then `python3 <rstack>/skills/research-mode/scripts/frames.py build <project>`.
+3. On the main branch, one analysis at a time: add its page to the frame deck (`frame-mode/playbooks/slides.md`). (`draft.py lock` already rebuilt both dashboard pages; re-run `python3 <rstack>/skills/research-mode/scripts/frames.py build <project>` after editing the deck.)
 
 On a merge conflict in the draft (another lock changed a file this draft also changed), resolve it in the draft, commit, and run `lock` again.
 

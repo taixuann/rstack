@@ -12,8 +12,9 @@
 
 `open` makes branch draft/<slug> and the worktree <PROJECT>.drafts/<slug>. `lock` runs only on the user's word:
 it merges the main branch into the draft, runs the gates, writes <analysis>/lock.yaml, copies the figures to
-.rstack/provenance/<analysis>/<run_id>/, merges into the main
-checkout, then removes the worktree and the branch. `discard` removes a draft the user rejected: it commits anything
+.rstack/provenance/<analysis>/<run_id>/, merges into the main checkout, records the rows, creates an annotated git tag
+`frame/F<NN>-analysis/<unit-slug>/v<N>` on the commit holding the lock and its records, removes the worktree and branch,
+and rebuilds the dashboard. `discard` removes a draft the user rejected: it commits anything
 uncommitted to the draft branch, appends one dated line with the unit, reason and commit sha to the frame's log.md on the
 main branch (committing only that file if tracked), moves what no commit keeps (ignored files, the review deck) to
 <PROJECT>.drafts/discarded/, then removes the worktree and branch. Nothing is pushed.
@@ -564,6 +565,54 @@ def locked_units(root: Path, *refs: str) -> set[str]:
             if f.endswith("/lock.yaml")}
 
 
+def next_version_tag(project: Path, prefix: str) -> str:
+    out = git(project, "tag", "--list", f"{prefix}/v*")
+    pat = re.compile(rf"^{re.escape(prefix)}/v(\d+)$")
+    nums = [int(m.group(1)) for t in out.splitlines() if (m := pat.match(t.strip()))]
+    return f"{prefix}/v{max(nums, default=0) + 1}"
+
+
+def _tag_analysis_lock(project: Path, rel: str, owner: str | None, run_id: str) -> str | None:
+    """Create annotated tag frame/F<NN>-analysis/<unit-slug>/v<N> on HEAD. Never moves an old tag and never undoes a lock."""
+    slug = "-".join(Path(rel).parts[1:])
+    fid = owner.split("-", 1)[0] if owner else "<FNN>"
+    prefix = f"frame/{fid}-analysis/{slug}"
+    tag = f"{prefix}/v<N>"
+    head = "HEAD"
+    msg = f"Lock {rel} as {run_id}"
+    try:
+        head = git(project, "rev-parse", "HEAD")
+        if not owner:
+            raise Refused(f"cannot tell which frame owns {rel}")
+        tag = next_version_tag(project, prefix)
+        msg = f"Lock {rel} as {run_id} ({tag})"
+        git(project, "tag", "-a", tag, "-m", msg, head)
+        return tag
+    except Exception as e:
+        print(
+            f"WARN locked and recorded, but tag failed: {e}\n"
+            f'tag by hand with: git -C {project} tag -a {tag} -m "{msg}" {head}',
+            file=sys.stderr,
+        )
+        return None
+
+
+def _rebuild_dashboard(project: Path) -> None:
+    """Rebuild dashboard/views/decision-frames.html and dashboard/rstack.html. Warns on stderr without failing the lock."""
+    scripts = HERE.parents[1] / "research-mode/scripts"
+    for label, cmd in (
+        ("dashboard/views/decision-frames.html", [sys.executable, str(scripts / "frames.py"), "build", str(project)]),
+        ("dashboard/rstack.html", [sys.executable, str(scripts / "rstack_dashboard.py"), str(project)]),
+    ):
+        script = Path(cmd[1])
+        if not script.is_file():
+            continue
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            err = (r.stderr or r.stdout).strip().splitlines()
+            print(f"WARN locked, but {label} was not rebuilt: {err[-1] if err else r.returncode}", file=sys.stderr)
+
+
 def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
          waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None) -> str:
     if not approved:
@@ -688,19 +737,26 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         git(wt, "reset", "-q", "--hard", "HEAD~1")  # drop the lock commit; the worktree was clean
         raise
 
+    try:
+        owner = frame_of(project, wt, rel, branch)
+    except Refused:
+        owner = None
     unrecorded = None
     try:
         record(project, rel, run_id, note)
     except Exception as e:  # the lock is done and must still remove its draft
         unrecorded = e
+    if not unrecorded:
+        _tag_analysis_lock(project, rel, owner, run_id)
     strip_draft_extras(project, wt)
     try:
         git(project, "worktree", "remove", str(wt))
         git(project, "branch", "-q", "-d", branch)
     except Refused as e:
         print(f"WARN locked, but the draft was not removed: {e}", file=sys.stderr)
+    _rebuild_dashboard(project)
     if unrecorded:
-        raise Refused(f"{rel} is locked as {run_id}, but not recorded: {unrecorded}\nrecord it with: draft.py record {project} {rel} --run-id {run_id}")
+        raise Refused(f"{rel} is locked as {run_id}, but not recorded: {unrecorded}\nrecord it with: draft.py record {project} {rel} --run-id {run_id} (then tag frame/<FNN>-analysis/{'-'.join(Path(rel).parts[1:])}/v<N>)")
     return run_id
 
 
@@ -1155,7 +1211,67 @@ def s_discard(tmp: str) -> None:
         assert git(p2, "status", "--porcelain", "--", log_rel).startswith("?? ")
 
 
-SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard)
+def s_tag_and_dashboard(tmp: str) -> None:
+    """Analysis lock creates annotated tag frame/F01-analysis/<slug>/v1 then v2, never moves v1, rebuilds dashboard, and warns without undoing lock when tag fails."""
+    import io
+    from contextlib import redirect_stderr
+
+    project, u = _t_project(tmp, "m"), "analysis/structure/m"
+    (project / ".gitignore").write_text((project / ".gitignore").read_text() + "\n".join(GENERATED) + "\n")
+    (project / "decision-frames/frame.md").write_text("---\nframe: F00\n---\n# F00\n")
+    (project / "decision-frames/F01-x/frame.md").write_text("---\nframe: F01\nstatus: active\n---\n# F01\n")
+    _t_save(project, "add frame files and ignore generated dashboard")
+
+    _t_open(project, "m")
+    assert _t_lock(project, "m", run_id="r-m") == "r-m"
+    tag1 = "frame/F01-analysis/structure-m/v1"
+    sha1 = git(project, "rev-list", "-n", "1", tag1)
+    assert git(project, "cat-file", "-t", tag1) == "tag"
+    assert sha1 == git(project, "rev-parse", "HEAD")
+    assert git(project, "show", "-s", "--format=%s", sha1) == f"record: {u} r-m"
+    assert (project / "dashboard/rstack.html").is_file()
+    assert (project / "dashboard/views/decision-frames.html").is_file()
+    assert check(project) == [], check(project)
+
+    # second lock (v2): dashboard files do not block lock, v1 never moves
+    wt = _t_open(project, "m")
+    (wt / u / "figures/fig-m.pdf").write_text("m v2")
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    card_md.write_text(card_md.read_text().replace("locked (r-m)", "locked (r-m-v2)"))
+    _t_save(wt, "rerun m v2")
+    assert _t_lock(project, "m", run_id="r-m-v2") == "r-m-v2"
+    tag2 = "frame/F01-analysis/structure-m/v2"
+    sha2 = git(project, "rev-list", "-n", "1", tag2)
+    assert git(project, "cat-file", "-t", tag2) == "tag"
+    assert git(project, "rev-list", "-n", "1", tag1) == sha1
+    assert sha2 == git(project, "rev-parse", "HEAD") != sha1
+    assert check(project) == [], check(project)
+
+    # third lock with tag failure: lock and records stay intact, stderr gives manual tag command
+    wt = _t_open(project, "m")
+    (wt / u / "figures/fig-m.pdf").write_text("m v3")
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    card_md.write_text(card_md.read_text().replace("locked (r-m-v2)", "locked (r-m-v3)"))
+    _t_save(wt, "rerun m v3")
+    packed = project / ".git/packed-refs"
+    if packed.is_file():
+        packed.unlink()
+    for t in (tag1, tag2):
+        (project / f".git/refs/tags/{t}").unlink(missing_ok=True)
+    shutil.rmtree(project / ".git/refs/tags/frame", ignore_errors=True)
+    (project / ".git/refs/tags/frame").write_text("block tag creation")
+    buf = io.StringIO()
+    with redirect_stderr(buf):
+        assert _t_lock(project, "m", run_id="r-m-v3") == "r-m-v3"
+    err = buf.getvalue()
+    assert "tag failed" in err and "git -C" in err and "tag -a frame/F01-analysis/structure-m/v1" in err, err
+    assert not wt.exists() and not git(project, "branch", "--list", "draft/structure-m")
+    assert check(project) == [], check(project)
+    assert "locked analysis/structure/m as r-m-v3" in (project / "docs/rstack/decisions.tsv").read_text()
+    assert "locked (r-m-v3)" in (project / _T_INDEX).read_text()
+
+
+SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard)
 
 
 def selftest_more() -> None:

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Decision frames: check the markdown, and build the dashboard canvas from it.
 
-Usage: frames.py check PROJECT | build PROJECT | --selftest
+Usage: frames.py check PROJECT | build PROJECT | lock PROJECT F<NN> --approved-by-user | --selftest
 The markdown under <project>/decision-frames/ is the only source. build writes
 <project>/dashboard/views/decision-frames.html, which the dashboard lists by itself.
+lock checks tasks.md and the frame, ticks Lock, sets status: active, commits only
+that frame and decision-frames/log.md, creates frame/F<NN>-setup/v<N>, and rebuilds
+the dashboard. Nothing is pushed.
 """
 import base64
 import hashlib
@@ -13,18 +16,32 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TPL = HERE.parent / "templates" / "frames-view.html"
+FRAME_TASKS_TPL = HERE.parent / "templates" / "frame" / "tasks.md"
 Q_COLS = ("ID", "Level · PSPP", "Question", "Hypothesis", "Rival", "Wrong if")
 PLAN_COLS = ("Quantity", "Model or equation", "Verification", "Internal comparison", "External comparison", "Statistics")
 STEPS = ("Pre step", "Main step", "Post step")
 FLOW = {"Raw", "Processing", "Number", "Compare", "Verify"}  # one table per characterization
 LOG_HEAD = re.compile(r"## \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} · F\d+ · (experiment|analysis|meeting|literature|decision|problem|change)$")
+TASK_RE = re.compile(r"^(\s*(?:[-*+]|\d+\.)\s*\[)([ xX])(\]\s+)(.+)$")
 LIT = "docs/literature-review/README.md"
 QUESTIONS = "docs/understanding/questions"  # one file per question
 IMG = {".svg": "image/svg+xml", ".png": "image/png"}
+
+
+class Refused(Exception):
+    pass
+
+
+def git(cwd, *args):
+    r = subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True)
+    if r.returncode:
+        raise Refused(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
+    return r.stdout.rstrip("\n")
 
 
 def front_matter(text):
@@ -156,6 +173,22 @@ def unfilled(text):
     return out
 
 
+def _check_frame(root, f, require_analysis=False):
+    d, fid = root / f["dir"], f["id"]
+    bad = []
+    if not any("Wrong if" in h for h, _ in tables(read(d / "frame.md"))):
+        bad.append(f"{fid}: hypotheses have no 'Wrong if'")
+    proc = "".join(read(x) for x in sorted((d / "procedure").glob("*.md")))
+    bad += [f"{fid}: procedure/ has no '{s}'" for s in STEPS if f"## {s}" not in proc]
+    if require_analysis and not (d / "analysis.md").is_file():
+        bad.append(f"{fid}: no analysis.md")
+    else:
+        if not has_plan(read(d / "analysis.md")):
+            bad.append(f"{fid}: analysis.md has no full analysis plan table")
+        bad += [f"{fid}: analysis.md {u}" for u in unfilled(read(d / "analysis.md"))]
+    return bad
+
+
 def check(project):
     """Return the list of what is missing. Empty means complete."""
     frames, _ = load(project)
@@ -195,19 +228,240 @@ def check(project):
         for r in rows:
             bad += [f"F00 {r.get('ID')}: '{c}' is empty" for c in ("Hypothesis", "Rival", "Wrong if") if c in head and r.get(c, "") in ("", "(yours)")]
     for f in frames:
-        d, fid = root / f["dir"], f["id"]
+        d = root / f["dir"]
         if f["id"] == "F00" or f.get("status") == "planned" and not (d / "analysis.md").is_file():  # a planned frame with an analysis.md is set up
             continue
-        if not any("Wrong if" in h for h, _ in tables(read(d / "frame.md"))):
-            bad.append(f"{fid}: hypotheses have no 'Wrong if'")
-        proc = "".join(read(x) for x in sorted((d / "procedure").glob("*.md")))
-        bad += [f"{fid}: procedure/ has no '{s}'" for s in STEPS if f"## {s}" not in proc]
-        if not has_plan(read(d / "analysis.md")):
-            bad.append(f"{fid}: analysis.md has no full analysis plan table")
-        bad += [f"{fid}: analysis.md {u}" for u in unfilled(read(d / "analysis.md"))]
+        bad += _check_frame(root, f)
     heads = [l for l in read(root / "log.md").splitlines() if l.startswith("## ")]
     bad += [f"log.md: bad heading '{l}'" for l in heads if not LOG_HEAD.match(l)]
     return bad
+
+
+def _is_main_branch(project, branch):
+    if not branch or branch.startswith("draft/"):
+        return False
+    r = subprocess.run(["git", "-C", str(project), "symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+                       capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        return branch == r.stdout.strip().split("/", 1)[-1]
+    r = subprocess.run(["git", "-C", str(project), "config", "--get", "init.defaultBranch"], capture_output=True, text=True)
+    return branch in ("main", "master", r.stdout.strip())
+
+
+def next_version_tag(project, prefix):
+    out = git(project, "tag", "--list", f"{prefix}/v*")
+    pat = re.compile(rf"^{re.escape(prefix)}/v(\d+)$")
+    nums = [int(m.group(1)) for t in out.splitlines() if (m := pat.match(t.strip()))]
+    return f"{prefix}/v{max(nums, default=0) + 1}"
+
+
+def set_status_active(text):
+    m = re.match(r"^(---\n)(.*?)(\n---\n)", text, re.S)
+    if not m:
+        raise Refused("frame.md has no YAML front matter")
+    head, body, tail = m.groups()
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        if re.match(r"^\s*status\s*:", line):
+            lines[i] = "status: active"
+            break
+    else:
+        lines.append("status: active")
+    return head + "\n".join(lines) + tail + text[m.end():]
+
+
+def _task_parts(body):
+    """(label, evidence) of one task line."""
+    ev = re.search(r"(?:\|\s*|\s—\s|\s-\s|\s)?\bEvidence:\s*(.*)$", body, re.I)
+    label = body[:ev.start()] if ev else body
+    label = re.sub(r"\(\s*user\s*\)\s*$", "", label.strip().rstrip("|").strip(), flags=re.I).strip(" *")
+    return label, ev.group(1).strip().strip("`| ") if ev else ""
+
+
+def _default_labels():
+    return [_task_parts(m.group(4).strip())[0] for line in FRAME_TASKS_TPL.read_text(encoding="utf-8").splitlines()
+            if (m := TASK_RE.match(line))]
+
+
+def check_frame_tasks(tasks_path):
+    """Return (problems, lock_line_index, lines_with_endings) for a frame's tasks.md. Every default task of the template
+    must be there and ticked, each but Lock with evidence; tasks the user added must be ticked with evidence too."""
+    if not tasks_path.is_file():
+        return [f"no {tasks_path.name} (create from skills/research-mode/templates/frame/tasks.md)"], None, []
+    raw_lines = tasks_path.read_bytes().decode("utf-8").splitlines(keepends=True)
+    problems, lock_idx, seen = [], None, set()
+    for idx, raw in enumerate(raw_lines):
+        m = TASK_RE.match(raw.rstrip("\r\n"))
+        if not m:
+            continue
+        label, ev = _task_parts(m.group(4).strip())
+        seen.add(label.lower())
+        if label.lower() == "lock":
+            if lock_idx is not None:
+                problems.append("multiple 'lock' tasks in tasks.md")
+            lock_idx = idx
+        elif m.group(2).lower() != "x":
+            problems.append(f"unticked task in tasks.md: {label}")
+        elif (len(re.sub(r"\W", "", ev)) < 4 or placeholder(ev) or "(yours)" in ev.lower()
+              or ev.lower().strip(". ") in ("done", "yes", "okay", "checked", "none", "n/a", "tbd")):
+            problems.append(f"task has no evidence in tasks.md: {label}")
+    problems += [f"tasks.md is missing the default task: {d}" for d in _default_labels() if d.lower() not in seen]
+    if lock_idx is None:
+        problems.append("tasks.md has no 'lock' task")
+    return problems, lock_idx, raw_lines
+
+
+def reset_tasks(text, tag):
+    """After a lock: untick every box and drop its evidence, so a later lock needs each one again, the user's reading too.
+    The ticked list stays in the tagged commit."""
+    out = []
+    for raw in text.splitlines(keepends=True):
+        body = raw.rstrip("\r\n")
+        end = raw[len(body):]
+        if body.startswith("Locked as "):
+            continue
+        if TASK_RE.match(body):
+            body = TASK_RE.sub(lambda m: f"{m.group(1)} {m.group(3)}{m.group(4)}", body)
+            body = re.sub(r"(\bEvidence:).*$", r"\1", body)
+        out.append(body + end)
+        if body.startswith("# "):
+            out.append(f"\nLocked as `{tag}`. The boxes below are for the next change; `git show {tag}` has what was ticked.\n")
+    return "".join(out)
+
+
+def _tick_line(raw):
+    end = "\r\n" if raw.endswith("\r\n") else "\n" if raw.endswith("\n") else ""
+    body = raw[:-len(end)] if end else raw
+    return TASK_RE.sub(lambda m: f"{m.group(1)}x{m.group(3)}{m.group(4)}", body, count=1) + end
+
+
+def rebuild_dashboard(project):
+    """Rebuild both dashboard views after a lock. Warns on stderr without failing the lock."""
+    try:
+        build(project)
+    except Exception as e:
+        print(f"WARN locked, but frames dashboard was not rebuilt: {e}", file=sys.stderr)
+    dash = HERE / "rstack_dashboard.py"
+    if dash.is_file():
+        r = subprocess.run([sys.executable, str(dash), str(project)], capture_output=True, text=True)
+        if r.returncode != 0:
+            err = (r.stderr or r.stdout).strip().splitlines()
+            print(f"WARN locked, but dashboard/rstack.html was not rebuilt: {err[-1] if err else r.returncode}", file=sys.stderr)
+
+
+def lock(project, frame_id, *, approved=False):
+    """Gate and lock a frame setup: check flag, branch, staged files, tasks.md and frame checks;
+    then atomically tick Lock, set status: active, commit only that frame and decision-frames/log.md,
+    create annotated tag frame/F<NN>-setup/v<N>, and rebuild the dashboard. Nothing is pushed."""
+    project = Path(project).resolve()
+    if not approved:
+        raise Refused("lock needs --approved-by-user: run it only when the user says lock")
+    fid = frame_id.strip()
+    if not re.fullmatch(r"F\d+", fid) or fid == "F00":
+        raise Refused(f"{frame_id}: give a frame ID like F01 (not F00)")
+    root = project / "decision-frames"
+    matches = sorted(d for d in root.glob(f"{fid}-*") if d.is_dir())
+    if len(matches) != 1:
+        raise Refused(f"expected one decision-frames/{fid}-* folder, found {len(matches)}")
+    frame_path_dir = matches[0]
+    frame_dir = frame_path_dir.name
+    frame_rel = f"decision-frames/{frame_dir}"
+    frame_md = frame_path_dir / "frame.md"
+    tasks_md = frame_path_dir / "tasks.md"
+    log_md = root / "log.md"
+    if not frame_md.is_file():
+        raise Refused(f"no {frame_rel}/frame.md")
+
+    branch = git(project, "branch", "--show-current")
+    if not _is_main_branch(project, branch):
+        raise Refused(f"must be on the main branch (currently on {branch or 'detached HEAD'})")
+    head_before = git(project, "rev-parse", "HEAD")
+    for state in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        if (project / git(project, "rev-parse", "--git-path", state)).exists():
+            raise Refused(f"finish or abort the {state} in progress first")
+
+    prefix = git(project, "rev-parse", "--show-prefix")  # the project may sit inside a larger repository
+
+    def mine(f):
+        return f == f"{prefix}decision-frames/log.md" or f.startswith(f"{prefix}{frame_rel}/")
+
+    staged = [f for f in git(project, "diff", "--cached", "--name-only", "-z").split("\0") if f]
+    unrelated = [f for f in staged if not mine(f)]
+    if unrelated:
+        raise Refused("unrelated staged changes would be swept up:\n" + "\n".join(unrelated))
+
+    task_problems, lock_idx, task_lines = check_frame_tasks(tasks_md)
+    if task_problems:
+        raise Refused("\n".join(f"{fid}: {p}" for p in task_problems))
+
+    frame_meta = {"id": fid, "dir": frame_dir, **front_matter(read(frame_md))}
+    frame_problems = _check_frame(root, frame_meta, require_analysis=True)
+    heads = [l for l in read(log_md).splitlines() if l.startswith("## ")]
+    frame_problems += [f"log.md: bad heading '{l}'" for l in heads if not LOG_HEAD.match(l) and f" {fid} " in l]
+    if frame_problems:
+        raise Refused("frames.py check failed for this frame:\n" + "\n".join(frame_problems))
+
+    tag = next_version_tag(project, f"frame/{fid}-setup")
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    entry = f"## {ts} · {fid} · decision\n\nLocked {fid} setup as `{tag}`.\n"
+
+    tasks_before = tasks_md.read_bytes()
+    frame_before = frame_md.read_bytes()
+    log_old = log_md.read_bytes() if log_md.is_file() else None
+    log_before = None if log_old is None else log_old.decode("utf-8")
+    new_frame = set_status_active(frame_before.decode("utf-8").replace("\r\n", "\n"))
+    if b"\r\n" in frame_before:
+        new_frame = new_frame.replace("\n", "\r\n")
+    task_lines[lock_idx] = _tick_line(task_lines[lock_idx])
+    new_tasks = "".join(task_lines)
+    sep = "" if (not log_before or log_before.endswith("\n\n")) else ("\n" if log_before.endswith("\n") else "\n\n")
+    new_log = (log_before or "") + sep + entry
+
+    raw_idx = Path(git(project, "rev-parse", "--git-path", "index"))
+    index_path = raw_idx if raw_idx.is_absolute() else (project / raw_idx)
+    index_before = index_path.read_bytes() if index_path.is_file() else None
+
+    try:
+        tasks_md.write_bytes(new_tasks.encode("utf-8"))
+        frame_md.write_bytes(new_frame.encode("utf-8"))
+        log_md.write_bytes(new_log.encode("utf-8"))
+        git(project, "add", "-A", "--", frame_rel)
+        git(project, "reset", "-q", "--", f"{frame_rel}/review")
+        log_ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", "--", "decision-frames/log.md"]).returncode == 0
+        if not log_ignored:  # a project may keep log.md out of git
+            git(project, "add", "--", "decision-frames/log.md")
+        git(project, "commit", "-q", "-m", f"lock: {fid} setup ({tag})")
+        commit_sha = git(project, "rev-parse", "HEAD")
+        swept = [f for f in git(project, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", commit_sha).split("\0") if f and not mine(f)]
+        if swept:
+            raise Refused("a commit hook added files outside this frame to the lock:\n" + "\n".join(swept))
+        git(project, "tag", "-a", tag, "-m", f"Lock {fid} setup ({tag})", commit_sha)
+    except BaseException:
+        if subprocess.run(["git", "-C", str(project), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() != head_before:
+            subprocess.run(["git", "-C", str(project), "reset", "-q", "--soft", head_before], capture_output=True)
+        if index_before is not None:
+            index_path.write_bytes(index_before)
+        else:
+            index_path.unlink(missing_ok=True)
+        tasks_md.write_bytes(tasks_before)
+        frame_md.write_bytes(frame_before)
+        if log_old is not None:
+            log_md.write_bytes(log_old)
+        else:
+            log_md.unlink(missing_ok=True)
+        raise
+
+    readme = project / "README.md"
+    readme_clean = readme.is_file() and not git(project, "status", "--porcelain", "--", "README.md")
+    rebuild_dashboard(project)
+    try:  # the lock is done; reopening the checklist is a second commit that must not undo it
+        tasks_md.write_bytes(reset_tasks(new_tasks, tag).encode("utf-8"))
+        after = [f"{frame_rel}/tasks.md"] + (["README.md"] if readme_clean else [])
+        git(project, "add", "--", *after)
+        git(project, "commit", "-q", "--only", "-m", f"lock: {fid} reopen tasks after {tag}", "--", *after)
+    except Refused as e:
+        print(f"WARN locked as {tag}, but the task list was not reopened: {e}", file=sys.stderr)
+    return tag
 
 
 STAGES = [
@@ -435,7 +689,172 @@ def selftest():
         shutil.rmtree(f1)
         html = build(p).read_text(encoding="utf-8")
         assert "__DATA__" not in html and "can we?" in html
+    selftest_lock()
     print("ok")
+
+
+def selftest_lock():
+    """Test frames.py lock refusals, v1 then v2 tagging, atomicity, and dashboard rebuild."""
+    def refused(why, fn):
+        try:
+            fn()
+        except Refused as e:
+            assert why in str(e), (why, str(e))
+        else:
+            raise AssertionError(f"lock was not refused: {why}")
+
+    def ticked_tasks(tpl_text):
+        out = []
+        for ln in tpl_text.splitlines():
+            m = TASK_RE.match(ln)
+            if not m:
+                out.append(ln)
+            elif "lock (user)" in ln.lower():
+                out.append(ln)
+            else:
+                out.append(TASK_RE.sub(lambda x: f"{x.group(1)}x{x.group(3)}{x.group(4)} docs/inputs/r1.md", ln))
+        return "\n".join(out) + "\n"
+
+    assert FRAME_TASKS_TPL.is_file(), "missing templates/frame/tasks.md"
+    tpl_text = FRAME_TASKS_TPL.read_text(encoding="utf-8")
+    assert "·" not in tpl_text, "no middle dot in tasks.md template"
+    probs, lock_i, _ = check_frame_tasks(FRAME_TASKS_TPL)
+    assert lock_i is not None and len(probs) == 8, (lock_i, probs)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp).resolve() / "proj"
+        f1 = p / "decision-frames/F01-test"
+        (f1 / "procedure").mkdir(parents=True)
+        (p / ".gitignore").write_text("dashboard/rstack.html\ndashboard/rstack-assets/\ndashboard/views/decision-frames.html\ndashboard/views/.cache/\n")
+        (p / "decision-frames/frame.md").write_text("---\nframe: F00\nmain_layer:\n---\n# F00\n")  # incomplete F00 must not block F01 lock
+        good_frame = "---\nframe: F01\ntitle: test\nparent: F00\nstatus: planned\nlayer: L2\n---\n# F01 test\n\n## Hypotheses\n\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n| H1 | a | b |\n"
+        good_analysis = "## 1. Analysis\n\n### AFM (Structure)\n\n| Step | Plan |\n|---|---|\n" + "".join(f"| {s} | filled |\n" for s in STEP_ORDER)
+        (f1 / "frame.md").write_text(good_frame)
+        (f1 / "procedure/procedure.md").write_text("## Pre step\nnone\n## Main step\nrun\n## Post step\nnone\n")
+        (f1 / "analysis.md").write_text(good_analysis)
+        (p / "other.txt").write_text("base\n")
+        git(p.parent, "init", "-q", "-b", "main", str(p))
+        git(p, "config", "user.email", "selftest@example.invalid")
+        git(p, "config", "user.name", "selftest")
+        git(p, "add", "-A")
+        git(p, "commit", "-q", "-m", "base")
+
+        # refusals
+        refused("--approved-by-user", lambda: lock(p, "F01", approved=False))
+        refused("not F00", lambda: lock(p, "F00", approved=True))
+        refused("no tasks.md", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(tpl_text.replace("F<NN>", "F01"))
+        refused("unticked task", lambda: lock(p, "F01", approved=True))
+        good_tasks = ticked_tasks(tpl_text.replace("F<NN>", "F01"))
+        no_ev = good_tasks.replace("docs/inputs/r1.md", "", 1)
+        (f1 / "tasks.md").write_text(no_ev)
+        refused("no evidence", lambda: lock(p, "F01", approved=True))
+        todo_ev = good_tasks.replace("docs/inputs/r1.md", "TODO", 1)
+        (f1 / "tasks.md").write_text(todo_ev)
+        refused("no evidence", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(good_tasks)
+
+        # check failure for this frame (including missing analysis.md on a planned frame)
+        (f1 / "analysis.md").unlink()
+        refused("no analysis.md", lambda: lock(p, "F01", approved=True))
+        (f1 / "analysis.md").write_text(good_analysis.replace("filled", "<placeholder>"))
+        refused("frames.py check failed", lambda: lock(p, "F01", approved=True))
+        (f1 / "analysis.md").write_text(good_analysis)
+
+        # not on main branch (feature branch and detached HEAD)
+        git(p, "checkout", "-q", "-b", "topic")
+        refused("main branch", lambda: lock(p, "F01", approved=True))
+        git(p, "checkout", "-q", "--detach")
+        refused("main branch", lambda: lock(p, "F01", approved=True))
+        git(p, "checkout", "-q", "main")
+
+        # unrelated staged changes
+        (p / "other.txt").write_text("edited\n")
+        git(p, "add", "--", "other.txt")
+        refused("unrelated staged", lambda: lock(p, "F01", approved=True))
+        git(p, "reset", "-q", "HEAD", "--", "other.txt")
+        # leave other.txt unstaged to confirm lock never sweeps it up
+
+        # failure during commit leaves nothing half done
+        hook = p / ".git/hooks/pre-commit"
+        hook.parent.mkdir(exist_ok=True)
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        head0 = git(p, "rev-parse", "HEAD")
+        refused("git commit", lambda: lock(p, "F01", approved=True))
+        assert git(p, "rev-parse", "HEAD") == head0
+        assert (f1 / "tasks.md").read_text(encoding="utf-8") == good_tasks
+        assert (f1 / "frame.md").read_text(encoding="utf-8") == good_frame
+        assert not (p / "decision-frames/log.md").exists()
+        assert not git(p, "diff", "--cached", "--name-only")
+        hook.unlink()
+
+        # failure during tag leaves nothing half done (commit undone, files and index restored)
+        tags_blocker = p / ".git/refs/tags/frame"
+        tags_blocker.write_text("block tag creation")
+        refused("git tag", lambda: lock(p, "F01", approved=True))
+        assert git(p, "rev-parse", "HEAD") == head0
+        assert (f1 / "tasks.md").read_text(encoding="utf-8") == good_tasks
+        assert (f1 / "frame.md").read_text(encoding="utf-8") == good_frame
+        assert not (p / "decision-frames/log.md").exists()
+        assert not git(p, "diff", "--cached", "--name-only")
+        tags_blocker.unlink()
+
+        # a task list with default tasks removed, or written with other bullets, is refused
+        (f1 / "tasks.md").write_text("- [ ] Lock (user)\n")
+        refused("missing the default task", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(good_tasks + "* [ ] extra check | Evidence:\n")
+        refused("unticked task", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(good_tasks.replace("docs/inputs/r1.md", "done", 1))
+        refused("no evidence", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(good_tasks)
+
+        # an unfinished merge is refused and survives
+        (p / ".git/MERGE_HEAD").write_text(head0 + "\n")
+        refused("MERGE_HEAD", lambda: lock(p, "F01", approved=True))
+        assert (p / ".git/MERGE_HEAD").is_file()
+        (p / ".git/MERGE_HEAD").unlink()
+
+        # a hook that adds another file to the commit is undone
+        hook.write_text("#!/bin/sh\ngit add other.txt\n")
+        hook.chmod(0o755)
+        refused("outside this frame", lambda: lock(p, "F01", approved=True))
+        assert git(p, "rev-parse", "HEAD") == head0 and not git(p, "diff", "--cached", "--name-only")
+        hook.unlink()
+
+        # success v1: the tagged commit holds the ticks, the working list is reopened
+        tag1 = lock(p, "F01", approved=True)
+        assert tag1 == "frame/F01-setup/v1", tag1
+        sha1 = git(p, "rev-list", "-n", "1", tag1)
+        assert sha1 == git(p, "rev-parse", "HEAD~1")
+        assert git(p, "cat-file", "-t", tag1) == "tag"  # annotated tag
+        assert "status: active" in (f1 / "frame.md").read_text(encoding="utf-8")
+        assert "- [x] Lock (user)" in git(p, "show", f"{tag1}:decision-frames/F01-test/tasks.md")
+        reopened = (f1 / "tasks.md").read_text(encoding="utf-8")
+        assert "[x]" not in reopened and "docs/inputs/r1.md" not in reopened and f"Locked as `{tag1}`" in reopened, reopened
+        assert "Locked F01 setup as `frame/F01-setup/v1`." in (p / "decision-frames/log.md").read_text(encoding="utf-8")
+        committed = set(git(p, "show", "--name-only", "--format=", sha1).splitlines())
+        assert "other.txt" not in committed and "decision-frames/log.md" in committed
+        assert (p / "other.txt").read_text(encoding="utf-8") == "edited\n"
+        assert (p / "dashboard/views/decision-frames.html").is_file()
+        assert (p / "dashboard/rstack.html").is_file()
+
+        # a change cannot be locked on the old ticks; v2 after ticking again, v1 never moves
+        (f1 / "analysis.md").write_text(good_analysis + "\nNote: refined.\n")
+        refused("unticked task", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(ticked_tasks(reopened))
+        tag2 = lock(p, "F01", approved=True)
+        assert tag2 == "frame/F01-setup/v2", tag2
+        assert git(p, "rev-list", "-n", "1", tag1) == sha1
+        assert git(p, "rev-list", "-n", "1", tag2) == git(p, "rev-parse", "HEAD~1") != sha1
+        assert (f1 / "tasks.md").read_text(encoding="utf-8").count("Locked as ") == 1
+
+        # a project that keeps log.md out of git still locks
+        (p / ".gitignore").write_text((p / ".gitignore").read_text() + "decision-frames/log.md\n")
+        git(p, "rm", "-q", "--cached", "decision-frames/log.md")
+        git(p, "commit", "-q", "-m", "ignore the frame log", "--", ".gitignore", "decision-frames/log.md")
+        (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")))
+        assert lock(p, "F01", approved=True) == "frame/F01-setup/v3"
 
 
 if __name__ == "__main__":
@@ -450,6 +869,13 @@ if __name__ == "__main__":
             missing = check(project)
             print("\n".join(missing) or "complete")
             sys.exit(1 if missing else 0)
+    elif len(args) in (3, 4) and args[0] == "lock" and (len(args) == 3 or args[3] == "--approved-by-user"):
+        project = Path(args[1]).resolve()
+        try:
+            tag = lock(project, args[2], approved="--approved-by-user" in args[3:])
+            print(f"locked {args[2]} as {tag}")
+        except Refused as e:
+            sys.exit(f"refused: {e}")
     else:
         print(__doc__)
         sys.exit(2)

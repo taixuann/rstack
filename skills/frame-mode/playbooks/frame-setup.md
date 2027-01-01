@@ -6,9 +6,13 @@ Specific principles: `principle-question-first`, `principle-ask-do-not-fill`, `p
 
 ## 0. Question rounds, before writing or drawing anything
 
+First create `decision-frames/F<NN>-<slug>/tasks.md` from `../../research-mode/templates/frame/tasks.md` (replace `F<NN>` with the frame ID) and show it to the user. Tick each agent task as you finish it, with its evidence on the same line after `Evidence:`. Only the user closes `You have read the documents` and `Lock`; a document counts as complete only when it is verified and the user has read it.
+
 Setup is a discussion in rounds: pull what is known, ask everything at once, the user answers, refine, ask again, until the frame files can be written. Never ask one question per turn, and do not use a multiple-choice tool for a round: it holds too few.
 
 **Pull first.** Run the **qmd** skill's *Project pull* with the study's topic, its samples and each characterization. Directly read only `resources.md`, the sample files and the list of `data/raw/`.
+
+**Use brainstorming during questioning.** Invoke the **brainstorming** skill and run its moves (gap, transfer, inversion, constraint, failure, measurement, composition, mechanism, simplification) on what is known and on each round of answers. Add the best as numbered questions marked `(proposed)`. Do not produce its ranked shortlist unless the user asks for it.
 
 **Round 1: one message, every question, numbered.** As many as the frame needs, grouped:
 
@@ -23,16 +27,16 @@ Setup is a discussion in rounds: pull what is known, ask everything at once, the
 | Understanding | what the user expects and why, and what they cannot explain yet (`interrogate`) |
 
 - Each question carries what the project already holds, as a proposed answer with its source, so the user can reply "ok" or correct it. A hypothesis or a pass range is never proposed as an answer.
-- Add questions the notes do not raise, by the `brainstorming` moves (gap, inversion, failure, measurement, simplification), marked `(proposed)`.
+- Questions generated from the **brainstorming** skill's moves are marked `(proposed)`.
 - Numbers stay the same in later rounds, so the user can answer "3: ok, 7: no, because ..." in any order, skip freely, and write "don't know".
 
-**Later rounds.** Say back what you understood in a few lines, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result). A skipped or unknown item stays `(yours)` and does not block. Stop when nothing open would change the frame files, or when the user says it is enough.
+**Later rounds.** Say back what you understood in a few lines, run the **brainstorming** moves on the new answers, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result, new `(proposed)` questions). A skipped or unknown item stays `(yours)` and does not block. Stop when nothing open would change the frame files, or when the user says it is enough.
 
 **Keep the answers.** Save each round verbatim in `docs/inputs/<date>_interview_f<nn>-r<round>.md` (lower case; never edited), with front matter `created`, `kind: interview`, `voice: user`, `source: interview`, `topic`, `report: none`, `confirmed: user` and re-index (`qmd update && qmd embed`), so no later session asks the same thing again.
 
 A frame uses only the layers it solves. Never add a layer, such as Performance, to fill a table or a diagram. Work that is possible but not now goes under `## Later` in `frame.md`, not on a page. An inferred value is marked `(proposed)`; what the user has not said stays `(yours)`.
 
-**The folder** is `decision-frames/F<NN>-<slug>/`: `frame.md` (from `../../research-mode/templates/frame/frame.md`), `analysis.md` (from `../../analysis-control/assets/frame-analysis-template.md`), `log.md` and `procedure/`.
+**The folder** is `decision-frames/F<NN>-<slug>/`: `tasks.md` (from `../../research-mode/templates/frame/tasks.md`, created first), `frame.md` (from `../../research-mode/templates/frame/frame.md`), `analysis.md` (from `../../analysis-control/assets/frame-analysis-template.md`), `log.md` and `procedure/`.
 
 ## 1. Samples (`frame.md`, one table)
 
@@ -98,12 +102,28 @@ Caption: Fig. 1. AFM processing chain drawn from example data, not this study's 
 
 (Number `Fig. N.` in order of appearance, and keep the `Subtitle:` to 45 characters or fewer. A characterization with no recorded method gets no picture; list it in the `Plan:` line on `Samples` as `method not recorded`.)
 
-These are the setup pages ([slides.md](slides.md), frame deck). The example method pages let pass ranges be set before any own number is seen; setup still runs no analysis of the study's data. At lock, each example method picture is replaced by this frame's own locked method figure linked through `results/<card>/figures/`, and the example data wording is removed; if no method figure was locked, the example page stays, still labelled. Show the deck's path and one line per page, and take the comments as another round: edit the files, rebuild, show again. **Lock only when the user says "lock"**: set `status: active` in `frame.md`, commit the frame's files, log `## <date time> · F<NN> · decision` in `decision-frames/log.md`, then `python3 <rstack>/skills/research-mode/scripts/frames.py check <project>` and `... frames.py build <project>`, on the main branch. `<rstack>` is the plugin folder, the one that holds `skills/`.
+**Verify before asking the user to read or lock.** Check every number, sample ID and claim in `frame.md`, `analysis.md` and the slides against a file or the user's saved answers in `docs/inputs/`. Run `python3 <rstack>/skills/research-mode/scripts/frames.py check <project>`. Tick each agent task in `tasks.md` with its evidence on the same line. Do not tick `You have read the documents` or `Lock`; only the user closes those. A document counts as complete only when it is verified and the user has read it.
+
+These are the setup pages ([slides.md](slides.md), frame deck). The example method pages let pass ranges be set before any own number is seen; setup still runs no analysis of the study's data. At lock, each example method picture is replaced by this frame's own locked method figure linked through `results/<card>/figures/`, and the example data wording is removed; if no method figure was locked, the example page stays, still labelled. Show the deck's path and one line per page, and take the comments as another round: edit the files, rebuild, verify, show again.
+
+**Lock only when the user says "lock"**, on the main branch:
+
+```bash
+python3 <rstack>/skills/research-mode/scripts/frames.py lock <project> F<NN> --approved-by-user
+```
+
+It refuses without `--approved-by-user`, when any task other than `Lock` is unticked or an agent task has no evidence, when `frames.py check` reports anything for this frame, when not on the main branch, or when unrelated staged changes would be swept up. Otherwise it ticks `Lock`, sets `status: active` in `frame.md`, appends the `## <date time> · F<NN> · decision` entry to `decision-frames/log.md`, commits only this frame's files and `decision-frames/log.md`, creates an annotated git tag `frame/F<NN>-setup/v<N>` (where `N` is the next unused number), and rebuilds `dashboard/views/decision-frames.html` and `dashboard/rstack.html`. A failure leaves nothing half done. Nothing is pushed. `<rstack>` is the plugin folder, the one that holds `skills/`.
+
+**The user's reading.** Before asking for "lock", give the file paths and ask whether they have read `frame.md`, `analysis.md` and the slides. Only when they say so, tick `You have read the documents` with their words and the date as evidence.
+
+**Change after lock.** `lock` unticks the list again, so every box, the reading too, is done anew for the next version. Discuss the change with the user, edit the frame files, re-verify (updating evidence in `tasks.md`) and have the user re-read what changed, then run `frames.py lock <project> F<NN> --approved-by-user` again. It creates `frame/F<NN>-setup/v<N+1>` and never moves or deletes an older tag.
 
 ## Done when
 
-- Questions went out in numbered rounds, the answers are saved in `docs/inputs/`, and the reply lists what is still open.
-- The user said "lock", or the reply says the frame is not locked yet.
+- `decision-frames/F<NN>-<slug>/tasks.md` was created from the template at the start and shown to the user, and every finished agent task is ticked with its evidence on the same line.
+- Questions went out in numbered rounds using the **brainstorming** moves (no ranked shortlist unless asked), the answers are saved in `docs/inputs/`, and the reply lists what is still open.
+- Every number, sample ID and claim in `frame.md`, `analysis.md` and the slides was verified against a file or the user's saved answers.
+- The user read the documents and said "lock" (locked via `frames.py lock` as `frame/F<NN>-setup/v<N>` with the dashboard rebuilt), or the reply says the frame is not locked yet.
 - Every sample in focus has its data or says `not done`, and what is still to measure is on the `Plan:` line.
 - `frames.py check` reports nothing for this frame, or the reply lists what it reports.
 - Every characterization in focus has its five rows, and every check a range or `(yours)`.
