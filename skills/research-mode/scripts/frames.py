@@ -283,6 +283,18 @@ def _default_labels():
             if (m := TASK_RE.match(line))]
 
 
+def _in_analysis(lines):
+    """Per line: is it under a "## Analysis ..." heading? Those tasks belong to an analysis lock, not to the setup lock."""
+    inside, fenced, flags = False, False, []
+    for line in lines:
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,2} ", line):
+            inside = bool(re.match(r"## Analysis\s*:", line, re.I))  # "## Analysis: <layer>/<method>", nothing looser
+        flags.append(inside)
+    return flags
+
+
 def check_frame_tasks(tasks_path):
     """Return (problems, lock_line_index, lines_with_endings) for a frame's tasks.md. Every default task of the template
     must be there and ticked, each but Lock with evidence; tasks the user added must be ticked with evidence too."""
@@ -290,9 +302,9 @@ def check_frame_tasks(tasks_path):
         return [f"no {tasks_path.name} (create from skills/research-mode/templates/frame/tasks.md)"], None, []
     raw_lines = tasks_path.read_bytes().decode("utf-8").splitlines(keepends=True)
     problems, lock_idx, seen = [], None, set()
-    for idx, raw in enumerate(raw_lines):
+    for idx, (raw, skip) in enumerate(zip(raw_lines, _in_analysis(raw_lines))):
         m = TASK_RE.match(raw.rstrip("\r\n"))
-        if not m:
+        if skip or not m:
             continue
         label, ev = _task_parts(m.group(4).strip())
         seen.add(label.lower())
@@ -314,13 +326,13 @@ def check_frame_tasks(tasks_path):
 def reset_tasks(text, tag):
     """After a lock: untick every box and drop its evidence, so a later lock needs each one again, the user's reading too.
     The ticked list stays in the tagged commit."""
-    out = []
-    for raw in text.splitlines(keepends=True):
+    out, lines = [], text.splitlines(keepends=True)
+    for raw, skip in zip(lines, _in_analysis(lines)):
         body = raw.rstrip("\r\n")
         end = raw[len(body):]
         if body.startswith("Locked as "):
             continue
-        if TASK_RE.match(body):
+        if not skip and TASK_RE.match(body):
             body = TASK_RE.sub(lambda m: f"{m.group(1)} {m.group(3)}{m.group(4)}", body)
             body = re.sub(r"(\bEvidence:).*$", r"\1", body)
         out.append(body + end)
@@ -849,12 +861,26 @@ def selftest_lock():
         assert git(p, "rev-list", "-n", "1", tag2) == git(p, "rev-parse", "HEAD~1") != sha1
         assert (f1 / "tasks.md").read_text(encoding="utf-8").count("Locked as ") == 1
 
+        # only a real "## Analysis:" heading hides tasks from the setup gate
+        ticked = ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8"))
+        for heading in ("## Analysis plan", "```\n## Analysis: x\n```", "## Analysis: x\n# Extra"):
+            (f1 / "tasks.md").write_text(ticked + f"\n{heading}\n\n- [ ] hidden task | Evidence:\n")
+            refused("unticked task", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(ticked)
+
+        # analysis tasks under their own heading neither block a setup lock nor get reopened by it
+        section = "\n## Analysis: properties/dc-iv\n\n- [x] Run in a draft | Evidence: dc-run-1\n- [ ] Lock (user)\n"
+        (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")) + section)
+        tag3 = lock(p, "F01", approved=True)
+        assert tag3 == "frame/F01-setup/v3", tag3
+        assert (f1 / "tasks.md").read_text(encoding="utf-8").endswith(section)
+
         # a project that keeps log.md out of git still locks
         (p / ".gitignore").write_text((p / ".gitignore").read_text() + "decision-frames/log.md\n")
         git(p, "rm", "-q", "--cached", "decision-frames/log.md")
         git(p, "commit", "-q", "-m", "ignore the frame log", "--", ".gitignore", "decision-frames/log.md")
         (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")))
-        assert lock(p, "F01", approved=True) == "frame/F01-setup/v3"
+        assert lock(p, "F01", approved=True) == "frame/F01-setup/v4"
 
 
 if __name__ == "__main__":

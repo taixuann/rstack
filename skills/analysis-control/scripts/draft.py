@@ -47,7 +47,7 @@ card = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(card)
 
 LOCKED_DIRS = {"figures", "tables", "scripts"}  # what lock.yaml hashes, plus DECLARED and analysis/lib
-DECLARED = {"inputs.yaml", "figures.yaml"}
+DECLARED = {"inputs.yaml", "figures.yaml", "judgements.yaml", "device.yaml"}  # what the user and the run config decided
 PICTURES = {".pdf", ".png", ".svg", ".jpg", ".jpeg", ".tif", ".tiff", ".eps"}
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # it names a folder and sits in a card's `locked (<run_id>)`
 
@@ -466,6 +466,8 @@ def lock_problems(project: Path, lock: Path, doc: dict, rows: list[list[str]]) -
     bad += [f"{shown}: {c} is not hashed in card_hashes: lock it again through a draft" for c in cards if c not in (doc.get("card_hashes") or {})]
     bad += [f"{p.relative_to(project).as_posix()}: not in {shown}" for p in sorted(unit.rglob("*"))
             if p.suffix.lower() in PICTURES and "figures" in p.relative_to(unit).parts and p.is_file() and p.relative_to(project).as_posix() not in doc["files"]]
+    bad += [f"{f}: not in {shown}" for f in unit_files(project, unit_rel)  # a judgement or config added after the lock
+            if Path(f).name in DECLARED and f not in doc["files"]]
     bad += [f"{shown}: check `{c}` holds an absolute path" for c in doc.get("checks") or [] if ABSOLUTE.search(str(c))]
     run = doc.get("run_id")
     if not any(r[2:3] == [f"locked {unit_rel} as {run}"] for r in rows):
@@ -1269,6 +1271,14 @@ def s_tag_and_dashboard(tmp: str) -> None:
     assert check(project) == [], check(project)
     assert "locked analysis/structure/m as r-m-v3" in (project / "docs/rstack/decisions.tsv").read_text()
     assert "locked (r-m-v3)" in (project / _T_INDEX).read_text()
+
+    (project / u / "judgements.yaml").write_text("r1-c1: {all: Short}\n")  # the user's calls are locked with the result
+    (project / u / "samples/s1").mkdir(parents=True)
+    (project / u / "samples/s1/device.yaml").write_text("configuration: single\n")
+    (project / ".git/refs/tags/frame").unlink()
+    _t_save(project, "judgements and config")
+    assert {f"{u}/judgements.yaml", f"{u}/samples/s1/device.yaml"} <= set(unit_files(project, u))
+    assert check(project), "a judgement added after the lock must be reported"
 
 
 SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard)

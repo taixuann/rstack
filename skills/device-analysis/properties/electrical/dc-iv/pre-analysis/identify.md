@@ -14,17 +14,17 @@ A run is **one device** (one sample). `identify.py` is a command-line tool; its 
 | How to read them | `data.profile` | a **`data-control` profile**: columns of quantity `voltage`, `current`, `time`, and the metadata of the current limit and the programmed voltages |
 
 ```yaml
-# device.yaml: paths are relative to this file
+# analysis/properties/dc-iv/samples/<sample-id>/device.yaml: paths are relative to this file
 configuration: crossbar
 crossbar: {rows: 6, cols: 6}
 data:
   junction: 'r(\d+)-c(\d+)'
-  profile: ../../data/profiles/keithley-2400--usth-amsn_v2.yaml    # the project's frozen copy
+  profile: ../../../../../data/profiles/keithley-2400--usth-amsn_v2.yaml    # the project's frozen copy
   inputs: inputs.yaml
-  root: ../..                 # where the paths in inputs.yaml start
-  judgements: judgements.yaml
+  root: ../../../../..        # where the paths in inputs.yaml start: the project
+  judgements: ../../judgements.yaml
 figure:
-  preset: ../../presets/PAPER.yaml
+  preset: ../../../../../presets/PAPER.yaml
 ```
 
 A new instrument needs no code: make its profile with `data-control`'s profile creator (`/rstack:data-control`). If it names the current-limit or programmed-voltage metadata differently, set `data.limit` or `data.programmed`. One file holds one cycle.
@@ -38,7 +38,7 @@ A new instrument needs no code: make its profile with `data-control`'s profile c
 5. Done when the user accepts the types. Only then go on to [analysis](../analysis/analysis.md).
 
 ```bash
-python3 identify.py --config device.yaml --out analysis/properties/dc-iv/pre-analysis/samples/<device> --preset <project preset.yaml>
+python3 identify.py --config device.yaml --out analysis/properties/dc-iv/samples/<sample-id> --preset <project preset.yaml>
 python3 identify.py <files> --out UNIT --profile P.yaml --configuration single   # without a config
 python3 identify.py --config device.yaml --out UNIT --scale log       # |I|; or linear (default), or both
 python3 identify.py --config device.yaml --out UNIT --plots grid map    # any of grid, map, junctions

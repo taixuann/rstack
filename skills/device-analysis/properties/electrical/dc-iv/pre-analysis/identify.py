@@ -75,12 +75,12 @@ def style(out=None):
 
 
 def inputs():
-    """The files of data.inputs: a list, or a YAML file holding a list or analysis-control's `inputs:` entries. An entry
+    """The files of data.inputs: a list, or a YAML file holding a list or analysis-control's `raw_files:` or `inputs:` entries. An entry
     is a path (or a glob) relative to data.root."""
     listed = CFG["data"]["inputs"]
     if isinstance(listed, str):
         listed = yaml.safe_load(Path(listed).read_text(encoding="utf-8"))
-        listed = listed.get("inputs") if isinstance(listed, dict) else listed
+        listed = (listed.get("inputs") or listed.get("raw_files")) if isinstance(listed, dict) else listed
     files = []
     for entry in listed or []:
         p = Path(CFG["data"]["root"] or ".") / (entry["path"] if isinstance(entry, dict) else entry)
