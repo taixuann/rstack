@@ -27,7 +27,7 @@ Learn what the project already knows by searching it, not by opening its notes o
 3. Query the project and `literature-knowledge` (plus any `predecessors:`) for the topic, its samples and its methods, then fetch the hits that matter with `qmd get` or `qmd multi-get`.
 4. Read directly only what `qmd` cannot answer for: the current state files the playbook names, YAML registries (`qmd` indexes Markdown only), and the file list of `data/raw/`.
 
-Without `qmd`, read `docs/understanding/README.md` and the files it points to, and say so.
+`qmd` is required. If `qmd` is not installed, stop and tell the user to install it (`npm install -g @tobilu/qmd`). Do not fall back to reading files one by one.
 
 ## How search works
 

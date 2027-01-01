@@ -11,7 +11,7 @@ The brief for the subagent that runs the **Context pull** (`SKILL.md`). Spawn it
 
 ## What it does
 
-1. Run `qmd update`. Without `qmd`, say so and read by hand the registries, and each report's `README.md` and `log.md`.
+1. Run `qmd update`. `qmd` is required: if it is missing, stop and say to run `npm install -g @tobilu/qmd`.
 2. Read directly, because `qmd` does not index YAML: `docs/reports/resources.yaml`, `docs/reports/samples.yaml`, and each report's `README.md`.
 3. Query `qmd` on the topic with structured queries (see `qmd`): `-c <project>`, `-c literature-knowledge`, and each collection in `predecessors:` in the project `README.md` front matter. Label predecessor hits `[prior-project]`. Query again with the instrument, material and sample names the registries gave.
 4. Write the note, `voice: assistant`, `confirmed: no`, under **Context**, with exactly these headings:
