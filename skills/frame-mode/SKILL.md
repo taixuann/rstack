@@ -35,7 +35,7 @@ data-control -> analysis-control (draft branch, figures in analysis/) -> draft.p
 
 ## Start
 
-1. Read `decision-frames/frame.md`, the last entries of `log.md`, and `docs/understanding/README.md`.
+1. Read `decision-frames/frame.md` and the last entries of `log.md`, which hold the current state. For everything else run the **qmd** skill's *Project pull*; do not read the project folder by folder.
 2. Run `frames.py check <project>`.
 3. Say where the project is and offer one next step. Do only the part the user picks.
 
@@ -67,7 +67,8 @@ Work the user may want goes straight into the frame's `frame.md`, section C, as 
 
 - **Processing methods live in the `device-analysis` skill, and the `device-analysis` command-line tool runs them.** Read the skill before planning or running how a value is obtained. Use the tool where it has the analysis (`device-analysis analyses list`); use the skill's own scripts where it does not or it is not installed. Both follow the same method rules. When the user agrees how a new kind of data is processed, record it in the skill, with its script and an example.
 - The user writes hypotheses, answers and decisions. Ask; never fill them in.
-- One question at a time.
+- Ask in batches: one numbered list with every open question, answered in any order. Never one question per turn.
+- Find what the project already knows with the **qmd** skill before asking or reading folders.
 - Ask before anything leaves the machine, and before raw data changes.
 - After a change: append to `log.md`, then `frames.py build <project>`, both on the main branch. A draft never edits `log.md`, `analysis.md` or the dashboard.
 - In `decision-frames/` projects, organize `docs/rstack/tasks.md` by active Frame (`F00`, `F01`, …) with parked future frames and unlock gates; keep `## Phase: explore` solely as a compatibility wrapper for `sync_readme_tasks.py`.

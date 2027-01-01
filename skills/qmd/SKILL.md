@@ -18,6 +18,17 @@ allowed-tools: Bash(qmd:*), mcp__qmd__*
 - **One collection per project + the lab collection:** Register each project root (`projects/<name>`) as its own collection with `ignore: ["**/data/**"]` in `~/.config/qmd/index.yml`, and `research-space/literature-knowledge` as `literature-knowledge`. Never index `**/data/**` (especially `data/raw/`).
 - **Always scope queries:** The only cross-project reads are the collections a project lists under `predecessors:` in its `README.md` front matter (the Context pull in `research-mode`), read-only and labelled `[prior-project]`. Otherwise pass `-c <project>` (and `-c literature-knowledge` when consulting lab experience) so results never leak across projects.
 
+## Project pull (the opening of init and frame mode)
+
+Learn what the project already knows by searching it, not by opening its notes one by one.
+
+1. Find the project's collection (`qmd collection list`, `qmd collection show <name>`). If it has none, register it as in *Setup and maintenance*.
+2. Refresh it: `qmd update && qmd embed -c <name>`. A pull may do this without a separate request.
+3. Query the project and `literature-knowledge` (plus any `predecessors:`) for the topic, its samples and its methods, then fetch the hits that matter with `qmd get` or `qmd multi-get`.
+4. Read directly only what `qmd` cannot answer for: the current state files the playbook names, YAML registries (`qmd` indexes Markdown only), and the file list of `data/raw/`.
+
+Without `qmd`, read `docs/understanding/README.md` and the files it points to, and say so.
+
 ## How search works
 
 QMD searches local markdown collections: notes, docs, wikis, transcripts, and

@@ -1,22 +1,36 @@
 ### Frame setup (frame-mode, process 1)
 
-Sourcing: rung 1 (bundled). Collects what a frame needs into `frame.md` and `analysis.md`, whether the data exists or not. It runs no analysis.
+Sourcing: rung 1 (bundled). Collects what a frame needs into `frame.md` and `analysis.md` through rounds of questions, shows it on slides, and locks it when the user says so. The data may exist or not. It runs no analysis.
 
 Specific principles: `principle-question-first`, `principle-ask-do-not-fill`, `principle-the-user-writes-the-prose`, `principle-exploratory-vs-confirmatory`, `principle-raw-data-is-read-only`.
 
-## 0. Ask first, before writing or drawing anything
+## 0. Question rounds, before writing or drawing anything
 
-One question at a time:
+Setup is a discussion in rounds: pull what is known, ask everything at once, the user answers, refine, ask again, until the frame files can be written. Never ask one question per turn, and do not use a multiple-choice tool for a round: it holds too few.
 
-1. **Intention:** why this frame now.
-2. **Goal:** what should be known when it closes.
-3. **Main question:** one, at most two. Every branch of the frame comes out of it. Do not write a separate question for each layer.
-4. **Focus:** which PSPP layers this frame solves (`abstraction-pspp`) and which characterizations.
-5. **Hypotheses:** each with its "wrong if". The user writes them; `(yours)` until then.
+**Pull first.** Run the **qmd** skill's *Project pull* with the study's topic, its samples and each characterization. Directly read only `resources.md`, the sample files and the list of `data/raw/`.
 
-A frame uses only the layers it solves. Never add a layer, such as Performance, to fill a table or a diagram. Work that is possible but not now goes under `## Later` in `frame.md`, not on a page.
+**Round 1: one message, every question, numbered.** As many as the frame needs, grouped:
 
-Read what exists first (Frame 0, logs, sample notes, `data/raw/`) so the questions are short and the tables can be pre-filled. An inferred value is marked `(proposed)`; what the user has not said stays `(yours)`.
+| Group | Asks about |
+|---|---|
+| Why | intention, what should be known when the frame closes, what is out of scope |
+| Question and focus | the main question (one, at most two), the PSPP layers (`abstraction-pspp`) and characterizations this frame solves |
+| Hypotheses | each with its "wrong if"; what else would give the same result (rivals) |
+| Samples | what exists, how each was made, what differs, dates, what is still to make |
+| Measurements | the standard setup of each characterization, what is measured or still waiting |
+| Analysis | the number wanted, what it is compared with, repeats, the pass range |
+| Understanding | what the user expects and why, and what they cannot explain yet (`interrogate`) |
+
+- Each question carries what the project already holds, as a proposed answer with its source, so the user can reply "ok" or correct it. A hypothesis or a pass range is never proposed as an answer.
+- Add questions the notes do not raise, by the `brainstorming` moves (gap, inversion, failure, measurement, simplification), marked `(proposed)`.
+- Numbers stay the same in later rounds, so the user can answer "3: ok, 7: no, because ..." in any order, skip freely, and write "don't know".
+
+**Later rounds.** Say back what you understood in a few lines, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result). A skipped or unknown item stays `(yours)` and does not block. Stop when nothing open would change the frame files, or when the user says it is enough.
+
+**Keep the answers.** Save each round verbatim in `docs/inputs/<date>_interview_f<nn>-r<round>.md` (lower case; never edited), with front matter `created`, `kind: interview`, `voice: user`, `source: interview`, `topic`, `report: none`, `confirmed: user` and re-index (`qmd update && qmd embed`), so no later session asks the same thing again.
+
+A frame uses only the layers it solves. Never add a layer, such as Performance, to fill a table or a diagram. Work that is possible but not now goes under `## Later` in `frame.md`, not on a page. An inferred value is marked `(proposed)`; what the user has not said stays `(yours)`.
 
 **The folder** is `decision-frames/F<NN>-<slug>/`: `frame.md` (from `../../research-mode/templates/frame/frame.md`), `analysis.md` (from `../../analysis-control/assets/frame-analysis-template.md`), `log.md` and `procedure/`.
 
@@ -59,7 +73,7 @@ Then `## Relations`: the same table for each value **against** another (for exam
 - A plan written after the data was looked at says so at the top.
 - A measurement not yet chosen is designed with `experimental-design` into `procedure/`.
 
-## 3. Show and approve
+## 3. Show, refine, lock
 
 **At least the `Goal and Overview` and `Samples` pages, plus one `From raw to number - <technique>` page per characterization in focus that has a recorded method, always come out of setup**, even with no data: `scientific-slides`' `python3 <rstack>/skills/scientific-slides/scripts/deck.py frame <frame>/slides` makes the deck from the template in `../../scientific-slides/assets/frame-setup/`; fill `slides/illustration/overview/overview_diagram.yaml` from `analysis.md`, and the `Samples` table in `slides.qmd` from `frame.md`. Unknown is `(yours)`, not done is `todo: true`. Do not draw it by hand and do not edit the script. **After every edit of the YAML, run `python3 overview_diagram.py renders` in `slides/illustration/overview/`:** `deck.py frame` drew the picture once, from the template, and `deck.py build` only checks the sources and renders `slides.qmd`. It never redraws the diagram, so the deck keeps the old picture until you do.
 
@@ -84,11 +98,12 @@ Caption: Fig. 1. AFM processing chain drawn from example data, not this study's 
 
 (Number `Fig. N.` in order of appearance, and keep the `Subtitle:` to 45 characters or fewer. A characterization with no recorded method gets no picture; list it in the `Plan:` line on `Samples` as `method not recorded`.)
 
-These are the setup pages ([slides.md](slides.md), frame deck). The example method pages let pass ranges be set before any own number is seen; setup still runs no analysis of the study's data. At lock, each example method picture is replaced by this frame's own locked method figure linked through `results/<card>/figures/`, and the example data wording is removed; if no method figure was locked, the example page stays, still labelled. The user approves; set `status: active` in `frame.md`, log `## <date time> · F<NN> · decision` in `decision-frames/log.md`, then `python3 <rstack>/skills/research-mode/scripts/frames.py check <project>` and `... frames.py build <project>`, on the main branch. `<rstack>` is the plugin folder, the one that holds `skills/`.
+These are the setup pages ([slides.md](slides.md), frame deck). The example method pages let pass ranges be set before any own number is seen; setup still runs no analysis of the study's data. At lock, each example method picture is replaced by this frame's own locked method figure linked through `results/<card>/figures/`, and the example data wording is removed; if no method figure was locked, the example page stays, still labelled. Show the deck's path and one line per page, and take the comments as another round: edit the files, rebuild, show again. **Lock only when the user says "lock"**: set `status: active` in `frame.md`, commit the frame's files, log `## <date time> · F<NN> · decision` in `decision-frames/log.md`, then `python3 <rstack>/skills/research-mode/scripts/frames.py check <project>` and `... frames.py build <project>`, on the main branch. `<rstack>` is the plugin folder, the one that holds `skills/`.
 
 ## Done when
 
-- The user has answered intention, goal, main question and focus, or the reply lists what is open.
+- Questions went out in numbered rounds, the answers are saved in `docs/inputs/`, and the reply lists what is still open.
+- The user said "lock", or the reply says the frame is not locked yet.
 - Every sample in focus has its data or says `not done`, and what is still to measure is on the `Plan:` line.
 - `frames.py check` reports nothing for this frame, or the reply lists what it reports.
 - Every characterization in focus has its five rows, and every check a range or `(yours)`.
