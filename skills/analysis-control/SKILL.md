@@ -20,6 +20,7 @@ Commands run from the project folder. `<rstack>` is the plugin folder, the one t
 
 - **Draft branch:** `draft/<slug>` in worktree `<project>.drafts/<slug>/` (one per analysis; several may be open together, each editing only its own `analysis/` folder, `analysis/lib/`, and its result cards).
 - **Result card:** `decision-frames/F<NN>-<slug>/results/<card>/README.md` with Verification gate and relative PDF symlinks in `figures/` (never copies).
+- **Approve:** merges approved figures into main (`--no-ff`), writes no `lock.yaml`, keeps the draft open, and creates one annotated tag per figure (`frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>`).
 - **Lock:** merges the main branch in, enforces review/waiver, raw inputs, `figures.yaml`, card ranges, and checks, then merges into main and writes the `analysis.md` index row and `docs/rstack/decisions.tsv` row.
 - **Provenance:** `analysis/.../lock.yaml` (SHA-256 of files, raw inputs, cards, checks, env) plus figure snapshot in `.rstack/provenance/<analysis>/<run_id>/`.
 - **Later check:** verifies locked analyses, raw inputs, result cards, and records have not drifted.
@@ -32,6 +33,7 @@ Commands run from the project folder. `<rstack>` is the plugin folder, the one t
 ```bash
 python3 <rstack>/skills/analysis-control/scripts/draft.py open    <project> analysis/<pillar>/<metric> --frame F<NN>-<slug>
 python3 <rstack>/skills/analysis-control/scripts/draft.py link    <project> decision-frames/F<NN>-<slug>/results/<card> analysis/<pillar>/<metric>
+python3 <rstack>/skills/analysis-control/scripts/draft.py approve <project> analysis/<pillar>/<metric> --figure figures/<name>.pdf [--figure ...] --approved-by-user [--note TEXT]
 python3 <rstack>/skills/analysis-control/scripts/draft.py lock    <project> analysis/<pillar>/<metric> --approved-by-user --run-id <run_id> --check "<cmd>" (--review FILE | --waiver "<reason>") [--raw-waiver "<reason>"]
 python3 <rstack>/skills/analysis-control/scripts/draft.py discard <project> analysis/<pillar>/<metric> --rejected-by-user --reason "<why>" [--frame F<NN>-<slug>]
 python3 <rstack>/skills/analysis-control/scripts/draft.py record  <project> analysis/<pillar>/<metric> --run-id <run_id> [--note TEXT]

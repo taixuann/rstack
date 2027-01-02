@@ -7,8 +7,8 @@ python3 <rstack>/skills/analysis-control/scripts/draft.py --selftest    # proves
 ```
 
 ```text
-draft open -> work, run, commit in the draft -> draft link -> review -> user says "lock" -> draft lock -> deck page on main
-                                                                    \-> user rejects -> draft discard (keeps sha in log.md)
+draft open -> work, run, commit in the draft -> draft link -> approve figure(s) -> review -> user says "lock" -> draft lock -> deck page on main
+                                                                                          \-> user rejects -> draft discard (keeps sha in log.md)
 ```
 
 **Two analyses side by side.** Open one draft per analysis and work in them at the same time. A draft changes only its own analysis folder (`analysis/<pillar>/<metric>/`), `analysis/lib/` and its result cards (`decision-frames/<frame>/results/<card>/...`). It never edits `analysis.md`, `log.md` of the frame, `docs/rstack/decisions.tsv`, the frame deck or `dashboard/`: `lock` refuses a draft that does, because two drafts would then conflict. Lock them one after the other; each lock merges the main branch in first, so nothing is merged by hand.
@@ -47,6 +47,16 @@ python3 <rstack>/skills/analysis-control/scripts/draft.py link . decision-frames
 ```
 
 Run in the draft folder, it makes one relative symlink per figure PDF in `results/<card>/figures/`, never a copy: `<name>.pdf` for a figure of the analysis, `<sample-id>__<name>.pdf` for `samples/<sample-id>/figures/<name>.pdf`. Run it again after a new figure. Commit the links. The same link shows the draft figure in the draft and the locked figure in the main folder, so slides need no later step.
+
+## 2b. Approve figures (only when the user approves each figure)
+
+```bash
+python3 <rstack>/skills/analysis-control/scripts/draft.py approve <project> analysis/<pillar>/<metric> \
+    --figure figures/<name>.pdf [--figure samples/<sample-id>/figures/<name>.pdf ...] \
+    --approved-by-user [--note "<why>"]
+```
+
+It merges the main branch into the draft, checks the draft scope (`data/raw/`, other analyses, shared files), `figures.yaml`, `inputs.yaml`, committed scripts in `<unit>/scripts/`, and that each `--figure` is a committed PDF declared in `figures.yaml`. It merges the draft into the main branch (`--no-ff`), writes no `lock.yaml`, keeps the draft worktree and branch open, and creates one annotated tag per figure: `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>` (`<figure-key>` matches `link`: `<sample>__<stem>` for a sample figure, else `<stem>`). The tag message holds the figure's SHA-256, the raw input hashes, and the note. Prints each tag. `lock` stays the last step after every figure is approved; until then, slides keep `figures: draft`. A change to an already locked figure opens a new draft, approves it (making `v2`), and locks again.
 
 ## 3. Review (in the draft, before lock)
 
