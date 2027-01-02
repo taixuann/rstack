@@ -134,6 +134,21 @@ def failed(text: str) -> list[dict[str, str]]:
     return _inspect_gate(text)[1]
 
 
+def comparisons_problems(text: str) -> list[str]:
+    """Bullets under `## 4. Comparisons` (or `## Comparisons`) that still say TODO."""
+    bad, inside = [], False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if re.match(r"^##\s+(?:\d+\.\s+)?Comparisons\b", s, re.I):
+            inside = True
+            continue
+        if inside and s.startswith("## "):
+            inside = False
+        if inside and re.match(r"^[-*+]\s+", s) and re.search(r"\bTODO\b", s):
+            bad.append(f"Comparisons bullet still says TODO: {s}")
+    return bad
+
+
 def digest(text: str) -> str:
     """SHA-256 of the card as locked: without the user's reading, which is written after the lock. The marker itself stays in."""
     kept, skipping = [], False
@@ -202,6 +217,10 @@ def selftest() -> None:
     assert "not [lo, hi]" in problems(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n")[0] and failed(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n") == []
     assert "holds no number" in problems(table + "| rms | mismatch | [0, 1] | fail: reason |\n")[0]
     assert "holds no number" in problems(table + "| units | TODO | match | fail: reason |\n")[0]
+    assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** `TODO` (A vs B)\n- **External comparison:** none found (searched qmd)\n") == [
+        "Comparisons bullet still says TODO: - **Internal comparison:** `TODO` (A vs B)"
+    ]
+    assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** ex1 vs ex2\n- **External comparison:** none found\n\n## 5. Other\n\n- TODO\n") == []
     assert "no Verification gate" in problems("# card\n")[0]
     assert "outside" in problems(table + "| rms | −0.5 nm | [0, 1] | pass |\n")[0], "a U+2212 minus is a minus"
     assert problems(table + "| rms | −0.5 nm | [−1, 1] | pass |\n") == [] and "outside" in problems(table + "| rms | −2 | [−1, 1] | pass |\n")[0]

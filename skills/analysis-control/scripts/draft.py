@@ -842,14 +842,22 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
 
 TASK_RE = re.compile(r"^(\s*(?:[-*+]|\d+\.)\s*\[)([ xX])(\]\s+)(.+)$")
 BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s*\[[^\]]?\](?!\()")  # any checkbox, readable or not
-FIXED_TASKS = ("checks run", "independent review", "you have read the results")
+FIXED_TASKS = (
+    "what you see",
+    "internal comparison",
+    "external comparison",
+    "checks run",
+    "independent review",
+    "you have read the results",
+)
 
 
-def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
-    """If the owning frame has tasks.md, require '## Analysis: <unit without analysis/>' with every task except Lock ticked."""
+def check_analysis_tasks(project: Path, owner: str, rel: str) -> bool:
+    """If the owning frame has tasks.md, require '## Analysis: <unit without analysis/>' with every task except Lock ticked.
+    Returns True when tasks.md exists and was checked."""
     tasks_path = project / "decision-frames" / owner / "tasks.md"
     if not tasks_path.is_file():
-        return
+        return False
     section = rel.removeprefix("analysis/")
     head_re = re.compile(rf"## Analysis\s*:\s*{re.escape(section)}\s*$", re.I)
     found, inside, fenced, unticked, ticked = False, False, False, [], []
@@ -883,6 +891,7 @@ def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
         missing.insert(0, "<figure-key> approved")
     if missing:
         raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' lacks the task(s):\n" + "\n".join(missing))
+    return True
 
 
 def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
@@ -903,7 +912,7 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
     if (snap / "lock.yaml").exists():
         raise Refused(f"run_id {run_id} is already used: {snap.relative_to(wt)}")
     touched, stale = _check_draft_scope(wt, base, rel)
-    check_analysis_tasks(project, frame_of(project, wt, rel, branch), rel)
+    has_tasks = check_analysis_tasks(project, frame_of(project, wt, rel, branch), rel)
     note = _stale_lib_note(stale, note)
     if git(project, "tag", "--list", f"frame/*-analysis/{'-'.join(Path(rel).parts[1:])}/*/v*") and (
             unapproved := _changed_figures(wt, base, rel, "--diff-filter=d")):
@@ -920,6 +929,8 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
             raise Refused(f"{shown}: Provenance must say `locked ({run_id})`, the run of this lock (it says {card.provenance(text)})")
         if wrong := card.problems(text):
             raise Refused(f"{shown}: a value is outside its range, or a range is not readable:\n" + "\n".join(wrong))
+        if has_tasks and (todo := card.comparisons_problems(text)):
+            raise Refused(f"{shown}: fill `## 4. Comparisons` before locking:\n" + "\n".join(todo))
         failed_checks.extend({**row, "card": shown} for row in card.failed(text))
     if failed_checks and not accept_failed:
         listed = "\n".join(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})" for r in failed_checks)
@@ -1755,19 +1766,44 @@ def s_analysis_tasks(tmp: str) -> None:
 
     # a ticked section without the fixed lines, or with a box that cannot be read, is refused
     head = "# F01 tasks\n\n## Analysis: structure/m\n\n"
+    comp = "- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n- [x] Internal comparison (user) | Evidence: ex1\n- [x] External comparison (user) | Evidence: none found\n"
     rest = "- [x] Checks run | Evidence: card\n- [x] Independent review | Evidence: r\n- [x] You have read the results (user) | Evidence: ok\n"
-    for bad, why in (("", "lacks the task"), ("- [ ] Lock (user)\n", "lacks the task"), (rest, "<figure-key> approved"),
-                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest + "- [] `fig-n` approved\n", "unticked task"),
-                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest + "- [-] not good\n", "unticked task")):
+    for bad, why in (("", "lacks the task"), ("- [ ] Lock (user)\n", "lacks the task"), (comp + rest, "<figure-key> approved"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest, "what you see"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n" + rest, "internal comparison"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n- [x] Internal comparison (user) | Evidence: ex1\n" + rest, "external comparison"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest + "- [] `fig-n` approved\n", "unticked task"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest + "- [-] not good\n", "unticked task")):
         tasks.write_text(head + bad)
         _t_refused(why, lambda: _t_lock(project, "m"))
+
+    # verify the exact template block in frame-analysis.md satisfies check_analysis_tasks
+    fa_text = (HERE.parents[1] / "frame-mode/playbooks/frame-analysis.md").read_text(encoding="utf-8")
+    m_blk = re.search(r"```markdown\n(## Analysis: <layer>/<method>\n.*?)```", fa_text, re.S)
+    assert m_blk, "missing ## Analysis template block in frame-analysis.md"
+    fa_section = m_blk.group(1).replace("<layer>/<method>", "structure/m")
+    fa_ticked = "\n".join(
+        ln if "Lock (user)" in ln else TASK_RE.sub(lambda x: f"{x.group(1)}x{x.group(3)}{x.group(4)} ev", ln)
+        for ln in fa_section.splitlines()
+    ) + "\n"
+    tasks.write_text("# F01 tasks\n\n" + fa_ticked)
+    assert check_analysis_tasks(project, "F01-x", "analysis/structure/m") is True
+
+    # card with TODO in ## 4. Comparisons is refused when tasks.md exists
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    orig_card = card_md.read_text()
+    card_md.write_text(orig_card + "\n## 4. Comparisons\n\n- **Internal comparison:** `TODO` (A vs B)\n- **External comparison:** none found\n")
+    _t_save(wt, "todo comparison")
+    _t_refused("Comparisons", lambda: _t_lock(project, "m"))
+    card_md.write_text(orig_card + "\n## 4. Comparisons\n\n- **Internal comparison:** ex1 vs ex2\n- **External comparison:** none found (searched qmd)\n")
+    _t_save(wt, "filled comparisons")
 
     # all ticked except Lock (other section's unticked task must not block)
     tasks.write_text(
         "# F01 tasks\n\n## Analysis: structure/m\n\n"
         "- [x] Observations saved | Evidence: log.md\n"
         "### Checkpoint 1: read check\n"
-        "- [x] `fig-m` approved (user) | Evidence: tag\n" + rest +
+        "- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest +
         "- [ ] Lock (user)\n"
         "\n## Analysis: other/x\n\n"
         "- [ ] other task | Evidence:\n"

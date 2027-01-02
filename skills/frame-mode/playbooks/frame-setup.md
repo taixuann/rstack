@@ -20,14 +20,15 @@ Setup is a discussion in rounds: pull what is known, ask everything at once, the
 |---|---|
 | Why | intention, what should be known when the frame closes, what is out of scope |
 | Question and focus | the main question (one, at most two), the PSPP layers (`abstraction-pspp`) and characterizations this frame solves |
-| Hypotheses | each with its "wrong if"; what else would give the same result (rivals) |
+| Hypotheses | each with its rival, what would show it wrong, and which measurement shows that (`Shown by`; `not planned yet` is fine) |
 | Samples | per sample: `level` (`material`, `device`, or `circuit`), `structure` bottom to top, `configuration` (`crossbar` or `single`) and crossbar `rows`/`cols`, junction `area`, how and when made (`date`, `differs`), what is still to make |
 | Measurements | the standard setup of each characterization, what is measured or still waiting |
 | Analysis | the number wanted, what it is compared with, repeats, the pass range, which figures they want to see |
 | Understanding | what the user expects and why, and what they cannot explain yet (`interrogate`) |
 
 - Each question carries what the project already holds, as a proposed answer with its source, so the user can reply "ok" or correct it. A hypothesis or a pass range is never proposed as an answer.
-- Questions generated from the **brainstorming** skill's moves are marked `(proposed)`.
+- Questions generated from the **brainstorming** skill's moves are marked `(proposed)`. Rivals from those moves are marked `(proposed)` and enter the hypotheses table only when the user accepts.
+- An existing frame whose hypotheses table lacks the `Rival` column adds it. A frame with no hypothesis writes `none (exploratory): <why>` in `Hypothesis`, `Rival`, and `Wrong if`.
 - Numbers stay the same in later rounds, so the user can answer "3: ok, 7: no, because ..." in any order, skip freely, and write "don't know".
 
 **Later rounds.** Say back what you understood in a few lines, run the **brainstorming** moves on the new answers, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result, new `(proposed)` questions). A skipped or unknown item stays `(yours)` and does not block. Stop when nothing open would change the frame files, or when the user says it is enough.
@@ -82,7 +83,7 @@ One section per characterization in focus. Read the matching analysis skill's me
 | Processing | how the raw data becomes a value; from the `device-analysis` skill when its method is recorded there |
 | Number | the value and its unit, with its error |
 | Compare | which samples against which (change one thing at a time); statistics (what repeats, n, spread); literature at matched conditions |
-| Verify | the check and its accepted range, before the number is used |
+| Verify | the check, accepted range, and which checkpoint runs it, e.g. `<check -> accepted range> (checkpoint 1)` |
 | Figures | the figure PDF stems grouped into checkpoints (for example, checkpoint 1: read check; checkpoint 2: values), following each sample's configuration in `samples.yaml` (`single`: sweeps only, no map or grid; `crossbar`: map and grid at that size, plus sweeps). Mark `(proposed)` until confirmed in a question round |
 
 If there is one sample per condition, say that repeats on it give no spread between samples. Samples that differ in more than one thing are not compared, and say so.
