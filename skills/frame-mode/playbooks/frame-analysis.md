@@ -10,11 +10,11 @@ Commands run from the project folder; `<rstack>` is the plugin folder holding `s
 
 ## Folders
 
-One folder per measurement: `analysis/<layer>/<method>/` (layer: `processing`, `structure`, `properties`, or `performance`). Create it when it runs. After both source analyses are locked, each `## Relations` entry of `analysis.md` is its own cross-analysis (`analysis/cross-analysis/<slug>/`), built from their locked tables and run IDs, never from `data/raw/`, with its own `## Analysis: cross-analysis/<slug>` task section and the same steps below. If a source number locked with a failed check, say the check failed.
+One folder per measurement: `analysis/<layer>/<method>/` (layer: `processing`, `structure`, `properties`, or `performance`). Create it when it runs. After both source analyses are locked, each `## Relations` entry of `analysis.md` is its own cross-analysis (`analysis/cross-analysis/<slug>/`), built from their locked tables and run IDs, never from `data/raw/`, with its own `## Analysis: cross-analysis/<slug>` task section and the same steps below. If a source number locked with a failed check, say so in the card's Description; `lock` marks the cross-analysis as failed too and needs `--accept-failed`.
 
 ## 0. Resume first
 
-Read the frame's `tasks.md` and check for open drafts. If an `## Analysis:` section is partly ticked or a draft is already open, report where it stopped and resume there.
+Read the frame's `tasks.md` and check for open drafts. If an `## Analysis:` section is partly ticked or a draft is already open, report where it stopped and resume there. An older section lacks the `What you see` and comparison lines: add them and do those steps.
 
 ## 1. Observe and plan (main branch, before any draft)
 
@@ -88,7 +88,7 @@ A figure known only after a run, such as the sweep of a doubtful junction, gets 
    - Add the checkpoint's figure pages to the frame deck ([slides.md](slides.md)). Keep `figures: draft` in the deck YAML until the analysis is locked.
 5. **Last checkpoint: `comparisons`.** Run internal comparison (from the map's `Compare` row: which samples, n, spread) and external comparison (literature at matched conditions, searched with `qmd` and the `literature-review` skill; never invent a citation; if nothing matches, say what was searched and write `none found`). External values can be searched again later when a new rival appears. Fill `## 4. Comparisons` in the result card (no `TODO` left). Approve any comparison figure and ask "What do you see in these?" as in step 4. Tick `Internal comparison (user)` and `External comparison (user)` (if nothing to compare, tick with the reason as evidence).
 
-**Changes:** stay in the same draft for edits. A change after a figure was approved (or locked) is done in a draft and approved again, making `v2` (a locked figure must also be locked again). Untick that figure's task and the ones after it (checks, review, reading, lock), with the reason.
+**Changes:** stay in the same draft for edits. A change after a figure was approved (or locked) is done in a draft and approved again, making `v2` (a locked figure must also be locked again). Before the new `approve`, set the card's Provenance back to `draft`. Untick that figure's task and the ones after it (checks, review, reading, lock), with the reason.
 
 ## 3. Check, review, and lock
 

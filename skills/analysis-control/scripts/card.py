@@ -100,7 +100,9 @@ def _inspect_gate(text: str) -> tuple[list[str], list[dict[str, str]]]:
         value = number(measured)
         meas, acc = measured.strip("` ").lower(), accepted.strip("` ").lower()
         if value is None:
-            if meas == acc and acc not in PLACEHOLDERS:
+            if _ack_reason(verdict) and meas not in PLACEHOLDERS and not re.search(r"\d", meas) and (in_range(0, accepted) is not None or _is_word(acc)):
+                inside = False  # `no fit`, `nan`: nothing to compare with the range, and the user accepted that
+            elif meas == acc and acc not in PLACEHOLDERS:
                 inside = True
             elif _is_word(meas) and _is_word(acc):
                 inside = False
@@ -135,18 +137,18 @@ def failed(text: str) -> list[dict[str, str]]:
 
 
 def comparisons_problems(text: str) -> list[str]:
-    """Bullets under `## 4. Comparisons` (or `## Comparisons`) that still say TODO."""
-    bad, inside = [], False
+    """No `## 4. Comparisons` (or `## Comparisons`) section, or a line in it that still says TODO."""
+    bad, inside, found = [], False, False
     for raw in text.splitlines():
         s = raw.strip()
         if re.match(r"^##\s+(?:\d+\.\s+)?Comparisons\b", s, re.I):
-            inside = True
+            inside = found = True
             continue
         if inside and s.startswith("## "):
             inside = False
-        if inside and re.match(r"^[-*+]\s+", s) and re.search(r"\bTODO\b", s):
-            bad.append(f"Comparisons bullet still says TODO: {s}")
-    return bad
+        if inside and re.search(r"\bTODO\b", s):
+            bad.append(f"Comparisons line still says TODO: {s}")
+    return bad if found else ["no `## 4. Comparisons` section"]
 
 
 def digest(text: str) -> str:
@@ -215,10 +217,13 @@ def selftest() -> None:
     assert "Pass? says" in problems(table + "| rms | 0.5 nm | [0, 1] | fail: bad day |\n")[0] and failed(table + "| rms | 0.5 nm | [0, 1] | fail: bad day |\n") == []
     assert "holds no number" in problems(table + "| rms | 1,5 | [0, 2] | fail: reason |\n")[0] and failed(table + "| rms | 1,5 | [0, 2] | fail: reason |\n") == []
     assert "not [lo, hi]" in problems(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n")[0] and failed(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n") == []
-    assert "holds no number" in problems(table + "| rms | mismatch | [0, 1] | fail: reason |\n")[0]
+    for word in ("no fit", "nan", "did not converge"):
+        assert failed(table + f"| rms | {word} | [0, 1] | fail: reason |\n") and problems(table + f"| rms | {word} | [0, 1] | fail: reason |\n") == []
+    assert "holds no number" in problems(table + "| rms | no fit | [0, 1] | fail |\n")[0]
+    assert comparisons_problems("# card\n") == ["no `## 4. Comparisons` section"]
     assert "holds no number" in problems(table + "| units | TODO | match | fail: reason |\n")[0]
     assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** `TODO` (A vs B)\n- **External comparison:** none found (searched qmd)\n") == [
-        "Comparisons bullet still says TODO: - **Internal comparison:** `TODO` (A vs B)"
+        "Comparisons line still says TODO: - **Internal comparison:** `TODO` (A vs B)"
     ]
     assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** ex1 vs ex2\n- **External comparison:** none found\n\n## 5. Other\n\n- TODO\n") == []
     assert "no Verification gate" in problems("# card\n")[0]

@@ -11,7 +11,7 @@ Tick each task as it finishes. Each agent task needs its evidence on the same li
 - [ ] Question rounds answered and saved in `docs/inputs/` | Evidence:
 - [ ] Samples in `decision-frames/samples.yaml` with every field (`level`, `structure`, `configuration`, `crossbar` if crossbar, `area`, `made`) | Evidence:
 - [ ] `frame.md` intention, goal and main question | Evidence:
-- [ ] `frame.md` hypotheses, rivals and "wrong if" (user's words or `(yours)`) | Evidence:
+- [ ] `frame.md` hypotheses, rivals and "wrong if" (user's words, or `none (exploratory): <why>`) | Evidence:
 - [ ] `frame.md` samples table matches `decision-frames/samples.yaml` | Evidence:
 - [ ] Analysis plan in `analysis.md`, one map per characterization (raw, processing, number, compare, verify with ranges) | Evidence:
 - [ ] Figures and checkpoints per characterization in `analysis.md` | Evidence:

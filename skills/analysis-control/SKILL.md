@@ -34,7 +34,7 @@ Commands run from the project folder. `<rstack>` is the plugin folder, the one t
 python3 <rstack>/skills/analysis-control/scripts/draft.py open    <project> analysis/<pillar>/<metric> --frame F<NN>-<slug>
 python3 <rstack>/skills/analysis-control/scripts/draft.py link    <project> decision-frames/F<NN>-<slug>/results/<card> analysis/<pillar>/<metric>
 python3 <rstack>/skills/analysis-control/scripts/draft.py approve <project> analysis/<pillar>/<metric> --figure figures/<name>.pdf [--figure ...] --approved-by-user [--note TEXT]
-python3 <rstack>/skills/analysis-control/scripts/draft.py lock    <project> analysis/<pillar>/<metric> --approved-by-user --run-id <run_id> --check "<cmd>" (--review FILE | --waiver "<reason>") [--raw-waiver "<reason>"]
+python3 <rstack>/skills/analysis-control/scripts/draft.py lock    <project> analysis/<pillar>/<metric> --approved-by-user --run-id <run_id> --check "<cmd>" (--review FILE | --waiver "<reason>") [--raw-waiver "<reason>"] [--accept-failed]
 python3 <rstack>/skills/analysis-control/scripts/draft.py discard <project> analysis/<pillar>/<metric> --rejected-by-user --reason "<why>" [--frame F<NN>-<slug>]
 python3 <rstack>/skills/analysis-control/scripts/draft.py record  <project> analysis/<pillar>/<metric> --run-id <run_id> [--note TEXT]
 python3 <rstack>/skills/analysis-control/scripts/draft.py check   <project>

@@ -4,7 +4,7 @@
   draft.py open    PROJECT analysis/<...> --frame F<NN>-<slug>
   draft.py approve PROJECT analysis/<...> --figure <pdf> [--figure ...] --approved-by-user [--note TEXT]
   draft.py lock    PROJECT analysis/<...> --approved-by-user --check "<command>" (--review FILE | --waiver "<reason>")
-                   [--run-id ID] [--note TEXT] [--raw-waiver "<reason>"]
+                   [--run-id ID] [--note TEXT] [--raw-waiver "<reason>"] [--accept-failed]
   draft.py discard PROJECT analysis/<...> --rejected-by-user --reason "<why>" [--frame F<NN>-<slug>]
   draft.py link    PROJECT decision-frames/<frame>/results/<card> analysis/<...>   one relative link per figure PDF, in the card's figures/
   draft.py record  PROJECT analysis/<...> --run-id ID [--note TEXT]   (lock does this; run it by hand only when lock said it could not)
@@ -932,11 +932,15 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         if has_tasks and (todo := card.comparisons_problems(text)):
             raise Refused(f"{shown}: fill `## 4. Comparisons` before locking:\n" + "\n".join(todo))
         failed_checks.extend({**row, "card": shown} for row in card.failed(text))
+    inputs = raw_inputs(wt, rel, need=not (raw_waiver or "").strip())
+    for source in sorted({lk for p in inputs if p.startswith("analysis/") and (lk := lock_of(wt / p, wt)) and lk.parent != wt / rel}):
+        held = load_yaml(source, source.relative_to(wt).as_posix())
+        failed_checks.extend({**row, "source": source.parent.relative_to(wt).as_posix()}
+                             for row in (held.get("failed_checks") or [] if isinstance(held, dict) else []))
     if failed_checks and not accept_failed:
         listed = "\n".join(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})" for r in failed_checks)
         raise Refused(f"acknowledged failed check(s) need --accept-failed (only on the user's word):\n{listed}")
     record(project, rel, run_id, note, cards=[c.relative_to(wt).as_posix() for c in cards], dry=True, failed_checks=failed_checks)  # the records are written after the merge: refuse now if they cannot be
-    inputs = raw_inputs(wt, rel, need=not (raw_waiver or "").strip())
     if absolute := [c for c in checks if ABSOLUTE.search(portable(c, (wt, "."), (project, ".")))]:
         raise Refused("a check holds an absolute path outside the project and the plugin, and lock.yaml records it as written. "
                       "Use a command on PATH (`python3`) and paths relative to the project:\n" + "\n".join(absolute))
@@ -1066,14 +1070,10 @@ def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list
     Everything is read and checked before anything is written, so a refusal leaves no half record. `dry` only checks (lock does this
     before it merges, with the draft's `cards`, paths relative to the project)."""
     rel = names(project, unit)[0]
-    if failed_checks is None and not dry:
-        lp = project / rel / "lock.yaml"
-        if lp.is_file():
-            try:
-                doc = load_yaml(lp, lp.relative_to(project).as_posix())
-                failed_checks = (doc.get("failed_checks") or []) if isinstance(doc, dict) else []
-            except Refused:
-                failed_checks = []
+    lp = project / rel / "lock.yaml"
+    held = load_yaml(lp, f"{rel}/lock.yaml") if not dry and lp.is_file() else None
+    if failed_checks is None and isinstance(held, dict):
+        failed_checks = held.get("failed_checks") or []
     has_failed = bool(failed_checks)
     log = project / "docs/rstack/decisions.tsv"
     found = [project / c for c in cards] if cards is not None else card.cards_of(project, rel)
@@ -1089,6 +1089,8 @@ def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list
             raise Refused(f"{index.relative_to(project)}: {e}")
     if dry:
         return
+    if not isinstance(held, dict) or str(held.get("run_id")) != run_id:
+        raise Refused(f"{rel} has no lock of run {run_id}: record only follows draft.py lock")
     why = note or "the user said lock"
     if has_failed:
         metrics = ", ".join(str(r.get("metric", "?")) for r in failed_checks)
@@ -1738,6 +1740,27 @@ def s_approve(tmp: str) -> None:
         assert check(p2) == [], check(p2)
 
 
+def s_failed_source(tmp: str) -> None:
+    """An analysis built on a number locked with a failed check is itself marked, and record needs a lock."""
+    project = _t_project(tmp, "a", "b")
+    _t_refused("has no lock of run", lambda: record(project, "analysis/structure/a", "r-a"))
+    card_a = project / _T_CARD.format("a") / "README.md"
+    card_a.write_text(card_a.read_text().replace("| 0.5 nm | [0, 1] | pass |", "| 1.5 nm | [0, 1] | fail: film cracked |"))
+    (project / "analysis/structure/b/inputs.yaml").write_text("raw_files: [data/raw/b.txt]\nsources: [{path: analysis/structure/a/figures.yaml}]\n")
+    _t_save(project, "a fails, b reads a")
+    wt = _t_open(project, "a")
+    (wt / "analysis/structure/a/figures/fig-a.pdf").write_text("a v2")
+    _t_save(wt, "a v2")
+    _t_lock(project, "a", accept_failed=True)
+    wt = _t_open(project, "b")
+    (wt / "analysis/structure/b/figures/fig-b.pdf").write_text("b v2")
+    _t_save(wt, "b v2")
+    _t_refused("need --accept-failed", lambda: _t_lock(project, "b"))
+    _t_lock(project, "b", accept_failed=True)
+    held = load_yaml(project / "analysis/structure/b/lock.yaml", "lock")["failed_checks"]
+    assert [r["source"] for r in held] == ["analysis/structure/a"] and check(project) == [], (held, check(project))
+
+
 def s_analysis_tasks(tmp: str) -> None:
     """When the owning frame has tasks.md, lock refuses a missing '## Analysis: <unit>' section or any unticked task other than Lock."""
     project = _t_project(tmp, "m")
@@ -1863,7 +1886,7 @@ def s_failed_checks(tmp: str) -> None:
     assert check(project) == [], check(project)
 
 
-SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks, s_failed_checks)
+SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks, s_failed_checks, s_failed_source)
 
 
 def selftest_more() -> None:
