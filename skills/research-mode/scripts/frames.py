@@ -808,7 +808,7 @@ def selftest_lock():
     tpl_text = FRAME_TASKS_TPL.read_text(encoding="utf-8")
     assert "·" not in tpl_text, "no middle dot in tasks.md template"
     probs, lock_i, _ = check_frame_tasks(FRAME_TASKS_TPL)
-    assert lock_i is not None and len(probs) == 8, (lock_i, probs)
+    assert lock_i is not None and len(probs) == 15, (lock_i, probs)
 
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp).resolve() / "proj"
