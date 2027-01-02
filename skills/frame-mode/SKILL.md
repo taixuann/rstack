@@ -16,20 +16,20 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 Frame mode owns this order. Do not skip a step or take a shortcut around it.
 
 ```text
-data-control -> analysis-control (draft branch, figures in analysis/) -> draft.py link -> draft.py approve (per figure) -> the user says "lock" -> scientific-slides
+data-control -> analysis-control (draft branch, figures in analysis/) -> draft.py link -> draft.py approve (per checkpoint) -> the user says "lock" -> scientific-slides
 ```
 
 1. **data-control:** raw intake and profiles, on the main branch. `data/raw/` is read-only.
 2. **analysis-control:** `draft.py open`, copy the analysis skill's scripts into `<unit>/scripts/`, then run and plot in the draft worktree (one draft per analysis; several can be open together). Run the skill's scripts first; use the `device-analysis` command-line tool only when the user asks. Figures are PDF, follow the preset of the `figures` skill (`nature-single` or `nature-open`; an override needs the user's approval), and stay in `analysis/`.
-3. **Link and approve per figure:** `draft.py link` makes each figure a card uses its own relative symlink in `results/<card>/figures/`, never a copy. Show one figure at a time; on the user's OK, tick its task, run `draft.py approve` (merges `--no-ff`, keeps the draft open, tags `v<N>`), and put it on the slides (`figures: draft` until lock).
-4. **Review and lock:** a `critic` review (the user may skip it with a reason), the user reads the results, then `draft.py lock` only when the user says "lock". It writes `lock.yaml`, the result-index row of `analysis.md` and the `decisions.tsv` row on the main branch. After lock, ask once about `playbooks/keep-method.md`.
-5. **Slides:** `playbooks/slides.md`. Adds an `Analysis plan` page before running, per-figure pages with `figures: draft` while unlocked, and drops `figures: draft` once locked. Slides read PDF figures through `results/` and draw nothing.
+3. **Link and approve per checkpoint:** `draft.py link` makes each figure a card uses its own relative symlink in `results/<card>/figures/`, never a copy. Show all figures of a checkpoint together; on the user's OK, run `draft.py approve` with a repeated `--figure` (merges `--no-ff`, keeps the draft open, tags `v<N>` per figure), then tick each figure's task with its tag as evidence, and put the pages on the slides (`figures: draft` until lock).
+4. **Review and lock:** a `critic` review (the user may skip it with a reason), the user reads the results, then `draft.py lock` only when the user says "lock" (refuses if the frame has `tasks.md` with a missing or unticked `## Analysis: <layer>/<method>` section, other than `Lock (user)`). It writes `lock.yaml`, the result-index row of `analysis.md` and the `decisions.tsv` row on the main branch. After lock, ask once about `playbooks/keep-method.md`.
+5. **Slides:** `playbooks/slides.md`. Adds an `Analysis plan` page before running, per-figure pages with `figures: draft` after each checkpoint is approved, and drops `figures: draft` once locked. Slides read PDF figures through `results/` and draw nothing.
 
 ## Three processes of a frame
 
 | Process | Playbook | When | Leaves |
 |---|---|---|---|
-| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `tasks.md`, `frame.md` (intention, goal, question, samples), `analysis.md` (one table per characterization), setup tag `frame/F<NN>-setup/v<N>` via `frames.py lock` |
+| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `decision-frames/samples.yaml`, `tasks.md`, `frame.md` (intention, goal, question, samples), `analysis.md` (one table per characterization, figures in checkpoints), setup tag `frame/F<NN>-setup/v<N>` via `frames.py lock` |
 | 2. Analysis | `playbooks/frame-analysis.md` (then `playbooks/keep-method.md` if wanted) | setup approved and data ready | approved figure tags, locked analyses, result cards |
 | 3. Report | `playbooks/slides.md` | at the end of 1 and 2, and for supervisor decks | the frame deck |
 

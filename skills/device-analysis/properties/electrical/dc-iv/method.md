@@ -17,31 +17,33 @@ These add to the general questions in the frame-analysis playbook. Confirm the f
 
 ## Figures
 
-Figure names are PDF file stems under `figures/` (without `.pdf`). Under `junctions/`, `<junction>` is the junction id matched by `data.junction`.
+Figure names are PDF file stems under `figures/` (without `.pdf`). Under `junctions/`, `<junction>` is the junction id matched by `data.junction`. Figures are approved in two checkpoints.
 
-| Order | Figure | Shows | When |
+| Checkpoint | Figure | Shows | When |
 |---|---|---|---|
-| 1 | `dc-junction-map` | one square per junction, coloured by type, corner mark for then short | first (`crossbar`) |
-| 2 | `dc-junction-grid` | every cycle of each junction overlaid at its row and column, linear signed current | first (`crossbar`) |
-| 3 | `dc-junction-grid-log` | same crossbar grid on a shared log `\|I\|` axis | on request (`identify.py --scale log` or `both`) |
-| 4 | `junctions/<junction>` | every cycle of one junction in order measured, going out and coming back | on request (`identify.py --plots junctions --junctions r2-c2`) |
-| 5 | `junctions/<junction>-log` | same junction panels on a log `\|I\|` axis | on request (`identify.py --scale log` or `both`) |
-| 6 | `dc-iv-method` | overview of cycle types, junction naming, device map, and branches by type | on request (`dc_iv.py` files mode) |
-| 7 | `dc-extract` | current at a read voltage per junction, with median and quartiles per group | on request (`dc_iv.py extract` or `compare`) |
-| 8 | `dc-vth-vmem` | `Vth` per junction for volatile switching sweeps | on request (`dc_iv.py extract --value vth`) |
-| 9 | `dc-vth-nvmem` | `Vth` per junction for non-volatile switching sweeps | on request (`dc_iv.py extract --value vth`) |
-| 10 | `dc-hysteresis-vmem` | hysteresis ratio per junction for volatile switching sweeps | on request (`dc_iv.py extract --value hysteresis`) |
-| 11 | `dc-hysteresis-nvmem` | hysteresis ratio per junction for non-volatile switching sweeps | on request (`dc_iv.py extract --value hysteresis`) |
-| 12 | `dc-overlay` | median curve and 25 to 75% band per group (MJ junctions only) | on request (`dc_iv.py overlay` or `compare`) |
-| 13 | `dc-fit` | points with spread and fitted line (`exp`, `arrhenius`, or `loglog`) | on request (`dc_iv.py fit` or `compare --fit`) |
-| 14 | `dc-main-method` | extract, overlay, and fit on one page | on request (`dc_iv.py compare`) |
+| 1 (read check) | `dc-junction-map` | one square per junction, coloured by type, corner mark for then short | `crossbar` only |
+| 1 (read check) | `dc-junction-grid` | every cycle of each junction overlaid at its row and column, linear signed current | `crossbar` only |
+| 1 (read check) | `dc-junction-grid-log` | same crossbar grid on a shared log `\|I\|` axis | `crossbar`, on request (`--scale log` or `both`) |
+| 1 (read check) | `junctions/<junction>` | every cycle of one junction in order measured, going out and coming back | `crossbar`: doubtful junctions only (short steady run, noisy, or one the user names). `single`: all junction sweeps |
+| 1 (read check) | `junctions/<junction>-log` | same junction panels on a log `\|I\|` axis | on request (`--scale log` or `both`) |
+| 2 (values) | `dc-iv-method` | overview of cycle types, junction naming, device map, and branches by type | on request (`dc_iv.py` files mode) |
+| 2 (values) | `dc-extract` | current at a read voltage per junction, with median and quartiles per group | after checkpoint 1 (`dc_iv.py extract` or `compare`) |
+| 2 (values) | `dc-vth-vmem` | `Vth` per junction for volatile switching sweeps | after checkpoint 1 (`dc_iv.py extract --value vth`) |
+| 2 (values) | `dc-vth-nvmem` | `Vth` per junction for non-volatile switching sweeps | after checkpoint 1 (`dc_iv.py extract --value vth`) |
+| 2 (values) | `dc-hysteresis-vmem` | hysteresis ratio per junction for volatile switching sweeps | after checkpoint 1 (`dc_iv.py extract --value hysteresis`) |
+| 2 (values) | `dc-hysteresis-nvmem` | hysteresis ratio per junction for non-volatile switching sweeps | after checkpoint 1 (`dc_iv.py extract --value hysteresis`) |
+| 2 (values) | `dc-overlay` | median curve and 25 to 75% band per group (MJ junctions only) | after checkpoint 1 (`dc_iv.py overlay` or `compare`) |
+| 2 (values) | `dc-fit` | points with spread and fitted line (`exp`, `arrhenius`, or `loglog`) | after checkpoint 1 (`dc_iv.py fit` or `compare --fit`) |
+| 2 (values) | `dc-main-method` | extract, overlay, and fit on one page | after checkpoint 1 (`dc_iv.py compare`) |
 
 ## Check order
 
-1. Start with `dc-junction-map` and `dc-junction-grid`. Open `junctions/<junction>` (and `-log` to inspect the ten-times rule) for any junction in doubt or with a short steady run.
-2. When the user approves `dc-junction-map` and `dc-junction-grid`, that accepts the junction types. Record any manual overrides in the sample's `judgements.yaml` and rerun `identify.py` before approving. To look at a doubtful junction first, draw it outside the draft (`--out` a temporary folder): a junction figure in the draft has to be approved or removed before the map and grid can be approved.
-3. Only after types are accepted do values follow: `dc_iv.py` mean I-V, `extract`, `overlay`, and `fit`.
-4. If any junction type changes after approval, make a new version of `dc-junction-map` and `dc-junction-grid`, and of every value, table, and figure that follows from them.
+1. **Checkpoint 1 (is the data read correctly):**
+   - For `crossbar`: draw `dc-junction-map`, `dc-junction-grid`, and `junctions/<junction>` for the doubtful junctions only (short steady run, noisy, or one the user names), not every junction. Add `-log` to inspect the ten-times rule when needed.
+   - For `single`: draw the junction sweeps only (`junctions/<junction>`), with no map and no grid.
+   - Record any manual overrides in the sample's `judgements.yaml` and rerun `identify.py`. Show all figures of checkpoint 1 together. When the user confirms the junction types, approve the map, grid, and doubtful sweeps in one `draft.py approve` call (repeated `--figure`).
+2. **Checkpoint 2 (values):** only after checkpoint 1 is approved, run the planned `extract`, `overlay`, and `fit` figures together, show them together, and approve them in one `draft.py approve` call (repeated `--figure`).
+3. If any junction type changes after approval, make a new version of checkpoint 1 and of every value, table, and figure in checkpoint 2 that follows from them.
 
 ## Run from the analysis folder
 
@@ -63,27 +65,27 @@ cp "$RSTACK"/skills/device-analysis/properties/electrical/dc-iv/pre-analysis/{id
 cp "$RSTACK"/skills/scientific-illustration/themes/*.yaml "$UNIT/scripts/themes/"
 ```
 
-Before the first run, write three files. `samples/ex1/device.yaml` (paths are relative to it; the other keys are in [identify.md](pre-analysis/identify.md)):
+Before the first run, write three files. `samples/ex1/device.yaml` (paths are relative to it; `configuration` and `crossbar` come from `decision-frames/samples.yaml`; the other keys are in [identify.md](pre-analysis/identify.md)):
 
 ```yaml
-configuration: crossbar
-crossbar: {rows: 6, cols: 6}
 data:
+  samples: ../../../../../decision-frames/samples.yaml
+  sample: ex1
   junction: 'r(\d+)-c(\d+)'
   profile: ../../../../../data/profiles/<profile>.yaml    # the project's frozen copy
   inputs: inputs.yaml
   root: ../../../../..
   judgements: judgements.yaml    # this sample's calls
 figure:
-  plots: [map, grid]    # junction figures only when asked
+  junctions: []    # doubtful junctions for checkpoint 1, e.g. [r1-c5]; single ignores map and grid
 ```
 
 `samples/ex1/inputs.yaml` lists every raw file under `raw_files:` (paths from the project root, `data/raw/...`). `samples/ex1/judgements.yaml` starts as `{}` and holds the user's calls for that sample. A figure made at the unit level (extract, overlay, fit) also needs `$UNIT/inputs.yaml`, listing the raw files it reads.
 
-Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws the map and grid; the other two are on request:
+Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws checkpoint 1 (for `crossbar`: map, grid, and the doubtful junction sweeps passed with `--junctions` or listed in `figure.junctions`; for `single`: sweeps only). The other two draw checkpoint 2 figures after checkpoint 1 is approved:
 
 ```bash
-python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1"
+python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1" --junctions r1-c5
 python3 -B "$UNIT/scripts/dc_iv.py" data/raw/<files>.txt --out "$UNIT/samples/ex1" \
   --config "$UNIT/samples/ex1/device.yaml"
 python3 -B "$UNIT/scripts/dc_iv.py" extract "$UNIT/groups.yaml" --out "$UNIT" --read 0.2 \

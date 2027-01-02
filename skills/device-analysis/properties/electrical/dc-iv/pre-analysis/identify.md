@@ -8,16 +8,16 @@ A run is **one device** (one sample). `identify.py` is a command-line tool; its 
 
 | What | Key | Holds |
 |---|---|---|
-| Configuration | `configuration` | `crossbar` (two-terminal): grid, map and each junction's sweeps. `single` (any other two-terminal layout): each junction's sweeps only |
-| The crossbar | `crossbar.rows`, `crossbar.cols`, `data.junction` | the size as made, and how a file name gives row and column |
+| Configuration | `data.samples`, `data.sample` (or `configuration`) | read `configuration` and `crossbar` from `decision-frames/samples.yaml` (`crossbar`: grid, map and sweeps; `single`: sweeps only). A config that also states a different value stops |
+| The crossbar | `crossbar.rows`, `crossbar.cols`, `data.junction` | the size as made (from `samples.yaml` when `data.samples` is set), and how a file name gives row and column |
 | The files | `data.inputs` | file names: a list of paths or globs, or a YAML file of them (`analysis-control`'s `inputs.yaml` works), relative to `data.root` |
 | How to read them | `data.profile` | a **`data-control` profile**: columns of quantity `voltage`, `current`, `time`, and the metadata of the current limit and the programmed voltages |
 
 ```yaml
 # analysis/properties/dc-iv/samples/<sample-id>/device.yaml: paths are relative to this file
-configuration: crossbar
-crossbar: {rows: 6, cols: 6}
 data:
+  samples: ../../../../../decision-frames/samples.yaml
+  sample: ex1
   junction: 'r(\d+)-c(\d+)'
   profile: ../../../../../data/profiles/keithley-2400--usth-amsn_v2.yaml    # the project's frozen copy
   inputs: inputs.yaml
@@ -25,6 +25,7 @@ data:
   judgements: judgements.yaml
 figure:
   preset: ../../../../../presets/PAPER.yaml
+  junctions: []               # doubtful junctions for checkpoint 1, e.g. [r1-c5]
 ```
 
 A new instrument needs no code: make its profile with `data-control`'s profile creator (`/rstack:data-control`). If it names the current-limit or programmed-voltage metadata differently, set `data.limit` or `data.programmed`. One file holds one cycle.
@@ -33,9 +34,9 @@ A new instrument needs no code: make its profile with `data-control`'s profile c
 
 1. Check that the device was measured with the fixed settings of the pathway ([electrical.md](../../electrical.md), step 1). Say which settings differ.
 2. If the instrument has no profile yet, make one (`data-control`). Write the device's config and run `identify.py`. Each cycle gets a type, each junction the type of its steady behaviour, the device its counts.
-3. **Look at the grid** for the whole device, then open a junction's own file for any you doubt.
+3. **Checkpoint 1 (is the data read correctly):** for `crossbar`, look at the map and grid together with `junctions/<junction>` for the doubtful junctions only (short steady run, noisy, or one the user names). For `single`, look at the junction sweeps only.
 4. Where you disagree, write it in the judgements file (`{junction: {cycle number|all|auto type or family: type}}`; the families `Mem` and `MJ` may be given, and the rule then splits them) and run again. The user's call wins and is recorded as theirs.
-5. Done when the user accepts the types. Only then go on to [analysis](../analysis/analysis.md).
+5. Done when the user accepts the types and approves checkpoint 1 in one `draft.py approve` call (map, grid, and doubtful sweeps for `crossbar`; sweeps for `single`). Only then go on to checkpoint 2 in [analysis](../analysis/analysis.md).
 
 ```bash
 python3 identify.py --config device.yaml --out analysis/properties/dc-iv/samples/<sample-id> --preset <project preset.yaml>

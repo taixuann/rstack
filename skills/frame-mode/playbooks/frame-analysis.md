@@ -1,6 +1,6 @@
 ### Frame analysis (frame-mode, process 2)
 
-Sourcing: rung 1 (bundled). Runs one analysis from an approved setup, one figure at a time. The method lives in the analysis skill (`device-analysis` for the device level today); the branch, approval tags, lock and records live in `analysis-control`.
+Sourcing: rung 1 (bundled). Runs one analysis from an approved setup, one checkpoint (group of figures) at a time. The method lives in the analysis skill (`device-analysis` for the device level today); the branch, approval tags, lock and records live in `analysis-control`.
 
 Specific principles: `principle-raw-data-is-read-only`, `principle-exploratory-vs-confirmatory`, `principle-prove-it-works`.
 
@@ -18,64 +18,75 @@ Read the frame's `tasks.md` and check for open drafts. If an `## Analysis:` sect
 
 ## 1. Observe and plan (main branch, before any draft)
 
-Read `analysis.md` (the map and its `Figures` row) and the matching method file in the analysis skill. Look for these four sections: `## Ask about the recording day`, `## Figures`, `## Check order`, and `## Run from the analysis folder`. If a method file lacks them, ask the general questions below and take the figures from `analysis.md`.
+Read `decision-frames/samples.yaml` first, then `analysis.md` (the map and its `Figures` row) and the matching method file in the analysis skill. Each sample's `level` picks the skill; its `configuration` (and `crossbar` size) sets the planned figures (`single`: sweeps only, no map or grid; `crossbar`: map and grid at that size, plus sweeps). Look for these four sections: `## Ask about the recording day`, `## Figures`, `## Check order`, and `## Run from the analysis folder`. If a method file lacks them, ask the general questions below and take the figures from `analysis.md`.
 
 Send **one message** that asks and shows everything:
 
 - **What was observed:** first read what the frame already holds (`frame.md`, `analysis.md`, `log.md`), show it, and ask only what is missing. For any property, ask for each recording date: did anything change or go wrong in the setup or instrument; was any sample damaged or unusual before measuring; was any run odd, interrupted or repeated; did the conditions (temperature, humidity, light, time since processing) matter. Then add the method file's `## Ask about the recording day` questions.
 - **Folder and how:** the analysis folder, raw folders and samples (intake status, `.intake.log`, `data-control` profile check via `validate_profile.py summarize`; ask to run raw intake if missing, list unmatched files), and how it runs (the skill's scripts copied into `<unit>/scripts/`; use the `device-analysis` CLI only if the user asks).
-- **Figures and order:** the planned figures in order (from `analysis.md` and `## Figures`), and ask if they want others.
+- **Checkpoints and figures:** the planned figures grouped into checkpoints (from `analysis.md` and `## Figures`, matching the configuration in `samples.yaml`), and ask if they want others.
 - **Checks and choices:** each `Verify` check and accepted range from `analysis.md`, the method's `## Check order`, and every choice the method leaves open. Unknown stays unknown, never guessed.
 
 Add an `Analysis plan` page to the frame deck ([slides.md](slides.md)).
 
 Append the user's observations to the frame's `log.md` marked `[user]` (never state a cause) and commit only that file (`git add <log.md> && git commit -m "log: observations" -- <log.md>`). If the project ignores `log.md`, leave it uncommitted and say so.
 
-Add the task section to the frame's `tasks.md` (one `<figure-key>` line per figure on the map, per sample; `<sample>__<stem>` for a sample figure, else `<stem>`) and commit `tasks.md`:
+Build the task section in the frame's `tasks.md` from the analysis map (under each checkpoint, one `<figure-key>` line per figure, `<sample>__<stem>` for a sample figure else `<stem>`, and one line per `Verify` check from the map), then commit `tasks.md`:
 
 ```markdown
 ## Analysis: <layer>/<method>
 
 - [ ] Observations saved for each recording date | Evidence:
 - [ ] Plan shown and approved (user) | Evidence:
+
+### Checkpoint 1: <name>
+
 - [ ] `<figure-key>` approved (user) | Evidence:
+
+### Checkpoint 2: <name>
+
+- [ ] `<figure-key>` approved (user) | Evidence:
+
+- [ ] Verify: <check and range> | Evidence:
 - [ ] Checks run | Evidence:
 - [ ] Independent review, or why it was skipped | Evidence:
 - [ ] You have read the results (user) | Evidence:
 - [ ] Lock (user)
 ```
 
+For each figure line: tick only when the user says it is good; if not good, leave it unticked with their words; if a figure is dropped, tick it with their words as the reason. `draft.py lock` refuses while any task line in this section other than `Lock (user)` is unticked, or when the section is missing.
+
 **Hard stop:** run nothing and write nothing in `analysis/` or `results/` until the user approves the plan.
 
-## 2. Open the draft and run one figure at a time
+## 2. Open the draft and run one checkpoint at a time
 
 1. Commit the frame first, then open the draft:
    `draft.py open <project> analysis/<layer>/<method> --frame F<NN>-<slug>`
 2. Copy the method's scripts into `analysis/<layer>/<method>/scripts/` and commit them (per `## Run from the analysis folder`; `approve` refuses without a committed script there). Keep run configs beside the run. `inputs.yaml` must list every raw file read under `data/raw/`. Log each run (`draft`, `rerun`, or `failed`) in `analysis/<layer>/<method>/log.md`.
 3. Create the result card `decision-frames/F<NN>-<slug>/results/<card>/README.md` from the [result card template](../../analysis-control/assets/result-card-template.md) (one card per analysis folder). Its Provenance stays `draft` until lock.
-4. **For each figure, in the planned order** (figures the method shows together, such as a pair of overview figures, are one step). Make the next one only after this one is approved: `approve` refuses while the draft holds a new or changed figure it was not given.
-   - Run the copied script to make the PDF figure (with its recipe file and CSV tables; follow the `figures` skill preset). Enter it in `figures.yaml` and commit.
-   - Link it in the draft: `draft.py link . decision-frames/F<NN>-<slug>/results/<card> analysis/<layer>/<method>`. Commit.
-   - Show the figure (and its numbers, if any) to the user. Wait for their OK (where the method's `## Check order` puts a decision, get it before making later figures).
-   - On the user's OK, approve it:
-     `draft.py approve <project> analysis/<layer>/<method> --figure <pdf path relative to the analysis folder> --approved-by-user [--note TEXT]`
-     (`--figure` is repeatable; it merges the draft `--no-ff` into main, keeps the draft open, writes no `lock.yaml`, and tags `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>`). Tell the user any other file it says also went to main.
-   - Then tick that `<figure-key>` task in `tasks.md` on the main branch, with the tag and the user's words as evidence, and commit `tasks.md`.
-   - Add the figure page to the frame deck ([slides.md](slides.md)). Keep `figures: draft` in the deck YAML until the analysis is locked.
+4. **For each checkpoint, in the planned order.** Make the next checkpoint's figures only after this checkpoint is approved: `approve` refuses while the draft holds a new or changed figure it was not given.
+   - Run the copied script to make all PDF figures of this checkpoint (with their recipe files and CSV tables; follow the `figures` skill preset). Enter each in `figures.yaml` and commit.
+   - Link them in the draft: `draft.py link . decision-frames/F<NN>-<slug>/results/<card> analysis/<layer>/<method>`. Commit.
+   - Show all figures of the checkpoint together (and their numbers, if any) to the user. Wait for their OK (where the method's `## Check order` puts a decision, get it before making later checkpoints).
+   - On the user's OK, run one `approve` with a repeated `--figure` for every PDF in the checkpoint:
+     `draft.py approve <project> analysis/<layer>/<method> --figure <pdf-1> --figure <pdf-2> --approved-by-user [--note TEXT]`
+     (each path is relative to the analysis folder; it merges the draft `--no-ff` into main, keeps the draft open, writes no `lock.yaml`, and tags `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>` per figure). Tell the user any other file it says also went to main.
+   - Then tick each `<figure-key>` line of the checkpoint in `tasks.md` on the main branch, with its tag and the user's words as evidence, and commit `tasks.md`. If a figure is not good, leave it unticked with their words; if dropped, tick it with their words as the reason.
+   - Add the checkpoint's figure pages to the frame deck ([slides.md](slides.md)). Keep `figures: draft` in the deck YAML until the analysis is locked.
 
 **Changes:** stay in the same draft for edits. A change after a figure was approved (or locked) is done in a draft and approved again, making `v2` (a locked figure must also be locked again). Untick that figure's task and the ones after it (checks, review, reading, lock), with the reason.
 
 ## 3. Check, review, and lock
 
-After every figure is approved:
+After every checkpoint is approved:
 
-- **Checks** (then tick `Checks run`): run every `Verify` check and write measured value, accepted range and pass or fail in the result card's Verification gate. Never move a range to pass; a change follows the "changed after seeing results" rule. Report every failure. Every number carries value, unit, spread and `n`; recompute the main one from the saved tables. **Excluding data is the user's call:** propose it with evidence, and record what was excluded and why in the card and config. Offer a rival explanation marked `(proposed)`.
+- **Checks** (then tick each `Verify:` line and `Checks run`): run every `Verify` check and write measured value, accepted range and pass or fail in the result card's Verification gate. Never move a range to pass; a change follows the "changed after seeing results" rule. Report every failure. Every number carries value, unit, spread and `n`; recompute the main one from the saved tables. **Excluding data is the user's call:** propose it with evidence, and record what was excluded and why in the card and config. Offer a rival explanation marked `(proposed)`.
 - **Independent review:** run `critic` (analysis-run mode) on the draft to write `analysis/<layer>/<method>/review.md` (`blocking: 0` once fixed), or record the user's reason for skipping it; then tick `Independent review`. Set outliers against the frame's `log.md`.
 - **Question rounds** on the results, as in setup: one numbered list, with the **brainstorming** skill's moves (a rival, a missing control, what would prove it wrong), until nothing open would change the result or the user says it is enough.
 - **User reads results:** show the deck and a short table of numbers and checks. Ask whether they have read the results and tick that task with their words.
 - **Lock (only on the user's word):** set `Provenance: locked (<run_id>)` in each card, verify each `inputs.yaml` (`check_analysis_inputs.py`), commit, then run:
   `draft.py lock <project> analysis/<layer>/<method> --approved-by-user --run-id <run_id> --check "<command>" (--review analysis/<layer>/<method>/review.md | --waiver "<reason>")`
-  ([lock-and-record.md](../../analysis-control/references/lock-and-record.md)). It writes `lock.yaml`, the result-index and `decisions.tsv` rows, tags `frame/F<NN>-analysis/<unit-slug>/v<N>`, removes the draft, and rebuilds the dashboard. Then tick `Lock (user)` with the run id.
+  ([lock-and-record.md](../../analysis-control/references/lock-and-record.md)). If the owning frame has a `tasks.md`, `lock` refuses unless `## Analysis: <layer>/<method>` exists and every task line in it except `Lock (user)` is ticked. It writes `lock.yaml`, the result-index and `decisions.tsv` rows, tags `frame/F<NN>-analysis/<unit-slug>/v<N>`, removes the draft, and rebuilds the dashboard. Then tick `Lock (user)` with the run id.
 - **After lock:** once every figure on the frame deck is locked, remove `figures: draft` and rebuild ([slides.md](slides.md)). The user writes the reading in `frame.md`.
 
 **A quantity the map does not have:** add it to `analysis.md` with its check on the main branch and ask, before running it. Keep one result card per analysis folder.
@@ -88,7 +99,7 @@ After the lock, ask once: "should this go into the skill?" If yes, run [keep-met
 
 ## Done when
 
-- Every planned figure is approved and its task ticked with evidence.
+- Every checkpoint is approved and its figure and `Verify:` tasks are ticked with evidence (or dropped with the user's reason).
 - Checks ran, review (or recorded reason) is stored, the user read the results, and the analysis is locked (or the card says why not).
 - `draft.py check <project>` is clean and no draft is left open without the user knowing.
 - The user was asked once about [keep-method.md](keep-method.md).

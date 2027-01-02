@@ -24,7 +24,7 @@ Write only the general procedure. **Never include project data, results, or samp
 Include the four method-file sections:
 
 - `## Ask about the recording day`
-- `## Figures` (table: `Order | Figure | Shows | When`, where `Figure` is the PDF file stem)
+- `## Figures` (table: `Checkpoint | Figure | Shows | When`, where `Figure` is the PDF file stem)
 - `## Check order` (where the user decides before later steps)
 - `## Run from the analysis folder` (copy the method's scripts into `<unit>/scripts/` and run the copies)
 

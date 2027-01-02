@@ -7,8 +7,8 @@ python3 <rstack>/skills/analysis-control/scripts/draft.py --selftest    # proves
 ```
 
 ```text
-draft open -> work, run, commit in the draft -> draft link -> approve figure(s) -> review -> user says "lock" -> draft lock -> deck page on main
-                                                                                          \-> user rejects -> draft discard (keeps sha in log.md)
+draft open -> work, run, commit in the draft -> draft link -> approve checkpoint -> review -> user says "lock" -> draft lock -> deck page on main
+                                                                                           \-> user rejects -> draft discard (keeps sha in log.md)
 ```
 
 **Two analyses side by side.** Open one draft per analysis and work in them at the same time. A draft changes only its own analysis folder (`analysis/<pillar>/<metric>/`), `analysis/lib/` and its result cards (`decision-frames/<frame>/results/<card>/...`). It never edits `analysis.md`, `log.md` of the frame, `docs/rstack/decisions.tsv`, the frame deck or `dashboard/`: `lock` refuses a draft that does, because two drafts would then conflict. Lock them one after the other; each lock merges the main branch in first, so nothing is merged by hand.
@@ -48,7 +48,7 @@ python3 <rstack>/skills/analysis-control/scripts/draft.py link . decision-frames
 
 Run in the draft folder, it makes one relative symlink per figure PDF in `results/<card>/figures/`, never a copy: `<name>.pdf` for a figure of the analysis, `<sample-id>__<name>.pdf` for `samples/<sample-id>/figures/<name>.pdf`. Run it again after a new figure. Commit the links. The same link shows the draft figure in the draft and the locked figure in the main folder, so slides need no later step.
 
-## 2b. Approve figures (only when the user approves each figure)
+## 2b. Approve figures (per checkpoint, on the user's OK)
 
 ```bash
 python3 <rstack>/skills/analysis-control/scripts/draft.py approve <project> analysis/<pillar>/<metric> \
@@ -82,6 +82,7 @@ python3 <rstack>/skills/analysis-control/scripts/draft.py lock <project> analysi
 It merges the main branch into the draft, then refuses:
 
 - a draft that changes anything outside its own folder, `analysis/lib/` and cards (a file in a card's folder, not any path that only contains `results`), another locked analysis (a rename counts, by its source too), a changed `data/raw/`, a figure not in git, or a broken result link;
+- an owning frame whose `tasks.md` has no `## Analysis: <unit without leading analysis/>` section, or has any unticked task line in that section other than `Lock (user)` (a frame without `tasks.md` is unaffected);
 - a check that holds an absolute path (use `python3` and paths relative to the project: `lock.yaml` records the command as written);
 - no result card that links the analysis, a card whose `Provenance` is not `locked (<run_id>)`, or a `Measured` value outside its `Accepted range` (or a range it cannot read) in any Verification table of the card;
 - a card that shows what this lock does not hold: a link into an analysis that is not locked, or to a file the lock does not hold, a link to a whole folder, a copy of a figure in any letter case, or a card that says locked and links nothing;
