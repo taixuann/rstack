@@ -351,7 +351,7 @@ def raw_inputs(root: Path, rel: str, need: bool = True) -> dict[str, str]:
         for holder in sorted(figure_holders(root, rel)):
             if not named.get(holder):
                 raise Refused(f"no raw input is named for {holder}: write {holder}/inputs.yaml with `raw_files:` (paths under data/raw/), "
-                              "or give --raw-waiver with the user's reason")
+                              "or, at lock only, give --raw-waiver with the user's reason")
     return dict(sorted(out.items()))
 
 
