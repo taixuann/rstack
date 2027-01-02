@@ -46,7 +46,7 @@ Scripts read raw files through a `data-control` profile, not their own parser; a
 
 ## Record a new or changed method
 
-Only after the user agrees the processing. Follow skills/frame-mode/playbooks/keep-method.md when capturing a method from a finished analysis. Edit this skill **in the rstack repository** (`playbook-control`), never in the installed plugin copy; other sessions get it after the plugin is updated.
+Only after the user agrees the processing. Follow [keep-method](../frame-mode/playbooks/keep-method.md) when capturing a method from a finished analysis. Edit this skill **in the rstack repository** (`playbook-control`), never in the installed plugin copy; other sessions get it after the plugin is updated.
 
 1. `structure/<technique>/method.md` or `properties/<category>/<technique>/method.md`: the chain from raw data to each value, the choices the user makes, and how to run it (with the four sections above when recorded for frame analysis).
 2. `<technique>.py` beside it: runs it, draws its method figure, and has a `--selftest` with known answers.
