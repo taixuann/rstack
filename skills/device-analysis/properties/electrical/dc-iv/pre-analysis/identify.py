@@ -481,11 +481,15 @@ def run(files, out, judgements=None, steady=None):
     if wanted:
         (out / "figures" / "junctions").mkdir(exist_ok=True)
     for log, tail in ((False, ""), (True, "-log")):
-        if FIGURE["scale"] in ("both", "log" if log else "linear"):
-            if "grid" in plots:
-                junction_grid(J, out / "figures" / f"dc-junction-grid{tail}.pdf", log)
-            for j in wanted:
-                junction_cycles(J[j], out / "figures" / "junctions" / f"{j}{tail}.pdf", log)
+        asked = FIGURE["scale"] in ("both", "log" if log else "linear")
+        # a figure already drawn is redrawn even when not asked again, so it never keeps an old type
+        grid = out / "figures" / f"dc-junction-grid{tail}.pdf"
+        if "grid" in plots and (asked or grid.is_file()):
+            junction_grid(J, grid, log)
+        for j in J:
+            path = out / "figures" / "junctions" / f"{j}{tail}.pdf"
+            if (asked and j in wanted) or path.is_file():
+                junction_cycles(J[j], path, log)
     print("device: {}, {} of {} junctions".format(*device_type(J)))
     print("junctions per type:", {k: sum(d["name"] == k for d in J.values()) for k in TYPES})
     return J
@@ -531,7 +535,14 @@ def selftest():
         CFG["configuration"], FIGURE["junctions"] = "single", []
         run(files[:1], Path(tmp) / "one", steady=1)
         assert list((Path(tmp) / "one" / "figures" / "junctions").glob("*.pdf")), "a single layout draws its sweeps"
-        CFG["configuration"], FIGURE["junctions"] = "crossbar", "all"
+        CFG["configuration"], FIGURE["junctions"] = "crossbar", ["r1-c1"]
+        run(files, Path(tmp) / "again", steady=1)
+        sweep = Path(tmp) / "again" / "figures" / "junctions" / "r1-c1.pdf"
+        before = sweep.read_bytes()
+        FIGURE["junctions"] = []
+        run(files, Path(tmp) / "again", {"r1-c1": {"all": "Noisy"}}, steady=1)
+        assert sweep.read_bytes() != before, "a junction figure on disk follows the user's new call"
+        FIGURE["junctions"] = "all"
         synthetic(Path(tmp) / "diode_r9-c1.txt", lambda v: np.where(v > 0, v ** 3 * 1e-5, v ** 3 * 1e-6))
         diode = parse(Path(tmp) / "diode_r9-c1.txt")
         assert kind(diode) == "MJ.R" and typed([diode], {"all": "MJ"}) == [("MJ.R", "user")], kind(diode)

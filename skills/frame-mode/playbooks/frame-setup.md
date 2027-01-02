@@ -53,6 +53,8 @@ devices:                       # sample id -> entry; ids match the Sample column
     made: {date: (yours), differs: (yours)}
 ```
 
+`decision-frames/samples.md`, when there is one, is the planning list of what exists or is considered; `samples.yaml` records the samples a frame uses. A `tasks.md` made from an older template lacks lines: add them from the template.
+
 Build the `frame.md` samples table from `samples.yaml`. One table for conditions and measurements together. It is also the `Samples` page of the deck, written as in the template. A sample is always named by its ID. `frames.py check` and `frames.py lock` verify every `Sample` ID in `frame.md` against `decision-frames/samples.yaml`.
 
 | Columns | Rule |

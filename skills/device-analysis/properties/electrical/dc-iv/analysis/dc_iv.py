@@ -270,7 +270,8 @@ def run(files, out, judgements=None, steady=None, read=(0.2, 0.5)):
             k = int(np.argmin(np.abs(mean["grid"] - v)))
             if abs(mean["grid"][k] - v) < 0.006:
                 print(f"at {v} V: {mean['mean'][k] * 1e6:.3g} +- {mean['sd'][k] * 1e6:.3g} uA over {len(mean['per'])} MJ junctions")
-    method_figure(J, mean, out / "figures", steady)
+    if identify.CFG["configuration"] != "single":  # the method figure is built around the crossbar map
+        method_figure(J, mean, out / "figures", steady)
     return J
 
 

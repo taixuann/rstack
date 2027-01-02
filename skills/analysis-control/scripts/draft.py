@@ -157,7 +157,7 @@ def open_draft(project: Path, unit: str, frame: str) -> Path:
     frame_dir = f"decision-frames/{frame}"
     if not (project / frame_dir).is_dir():
         raise Refused(f"no {frame_dir}")
-    dirty = git(project, "status", "--porcelain", "--untracked-files=all", "--", rel, frame_dir, "analysis/lib")
+    dirty = git(project, "status", "--porcelain", "--untracked-files=all", "--", rel, frame_dir, "analysis/lib", "decision-frames/samples.yaml")
     if dirty:
         raise Refused(f"commit these first, the draft would not see them:\n{dirty}")
     git(project, "worktree", "add", "-q", "-b", branch, str(wt))
@@ -836,6 +836,8 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
 
 
 TASK_RE = re.compile(r"^(\s*(?:[-*+]|\d+\.)\s*\[)([ xX])(\]\s+)(.+)$")
+BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s*\[[^\]]?\](?!\()")  # any checkbox, readable or not
+FIXED_TASKS = ("checks run", "independent review", "you have read the results")
 
 
 def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
@@ -845,7 +847,7 @@ def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
         return
     section = rel.removeprefix("analysis/")
     head_re = re.compile(rf"## Analysis\s*:\s*{re.escape(section)}\s*$", re.I)
-    found, inside, fenced, unticked = False, False, False, []
+    found, inside, fenced, unticked, ticked = False, False, False, [], []
     for raw in tasks_path.read_text(encoding="utf-8").splitlines():
         if raw.lstrip().startswith(("```", "~~~")):
             fenced = not fenced
@@ -858,17 +860,24 @@ def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
             continue
         m = TASK_RE.match(raw)
         if not m:
+            if BOX_RE.match(raw):
+                unticked.append(raw.strip())
             continue
         body = m.group(4).strip()
         ev = re.search(r"(?:\|\s*|\s—\s|\s-\s|\s)?\bEvidence:\s*.*$", body, re.I)
         label = body[:ev.start()] if ev else body
         label = re.sub(r"\(\s*user\s*\)\s*$", "", label.strip().rstrip("|").strip(), flags=re.I).strip(" *")
-        if label.lower() != "lock" and m.group(2).lower() != "x":
-            unticked.append(label)
+        if label.lower() != "lock":
+            (ticked if m.group(2).lower() == "x" else unticked).append(label)
     if not found:
         raise Refused(f"decision-frames/{owner}/tasks.md has no section '## Analysis: {section}'")
     if unticked:
         raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' has unticked task(s):\n" + "\n".join(unticked))
+    missing = [t for t in FIXED_TASKS if not any(x.lower().startswith(t) for x in ticked)]
+    if not any("approved" in x.lower() for x in ticked):
+        missing.insert(0, "<figure-key> approved")
+    if missing:
+        raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' lacks the task(s):\n" + "\n".join(missing))
 
 
 def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
@@ -1711,12 +1720,21 @@ def s_analysis_tasks(tmp: str) -> None:
     )
     _t_refused("unticked task", lambda: _t_lock(project, "m"))
 
+    # a ticked section without the fixed lines, or with a box that cannot be read, is refused
+    head = "# F01 tasks\n\n## Analysis: structure/m\n\n"
+    rest = "- [x] Checks run | Evidence: card\n- [x] Independent review | Evidence: r\n- [x] You have read the results (user) | Evidence: ok\n"
+    for bad, why in (("", "lacks the task"), ("- [ ] Lock (user)\n", "lacks the task"), (rest, "<figure-key> approved"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest + "- [] `fig-n` approved\n", "unticked task"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest + "- [-] not good\n", "unticked task")):
+        tasks.write_text(head + bad)
+        _t_refused(why, lambda: _t_lock(project, "m"))
+
     # all ticked except Lock (other section's unticked task must not block)
     tasks.write_text(
         "# F01 tasks\n\n## Analysis: structure/m\n\n"
         "- [x] Observations saved | Evidence: log.md\n"
         "### Checkpoint 1: read check\n"
-        "- [x] `fig-m` approved (user) | Evidence: tag\n"
+        "- [x] `fig-m` approved (user) | Evidence: tag\n" + rest +
         "- [ ] Lock (user)\n"
         "\n## Analysis: other/x\n\n"
         "- [ ] other task | Evidence:\n"

@@ -54,7 +54,7 @@ Build the task section in the frame's `tasks.md` from the analysis map (under ea
 - [ ] Lock (user)
 ```
 
-For each figure line: tick only when the user says it is good; if not good, leave it unticked with their words; if a figure is dropped, tick it with their words as the reason. `draft.py lock` refuses while any task line in this section other than `Lock (user)` is unticked, or when the section is missing.
+A figure known only after a run, such as the sweep of a doubtful junction, gets its line as soon as it is known. For each figure line: tick only when the user says it is good; if not good, leave it unticked with their words; if a figure is dropped, tick it with their words as the reason. `draft.py lock` refuses while any task line in this section other than `Lock (user)` is unticked, or when the section is missing.
 
 **Hard stop:** run nothing and write nothing in `analysis/` or `results/` until the user approves the plan.
 
