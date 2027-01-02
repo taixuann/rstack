@@ -835,6 +835,42 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
     return tags
 
 
+TASK_RE = re.compile(r"^(\s*(?:[-*+]|\d+\.)\s*\[)([ xX])(\]\s+)(.+)$")
+
+
+def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
+    """If the owning frame has tasks.md, require '## Analysis: <unit without analysis/>' with every task except Lock ticked."""
+    tasks_path = project / "decision-frames" / owner / "tasks.md"
+    if not tasks_path.is_file():
+        return
+    section = rel.removeprefix("analysis/")
+    head_re = re.compile(rf"## Analysis\s*:\s*{re.escape(section)}\s*$", re.I)
+    found, inside, fenced, unticked = False, False, False, []
+    for raw in tasks_path.read_text(encoding="utf-8").splitlines():
+        if raw.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            continue
+        if not fenced and re.match(r"#{1,2} ", raw):
+            inside = bool(head_re.match(raw))
+            found = found or inside
+            continue
+        if not inside or fenced:
+            continue
+        m = TASK_RE.match(raw)
+        if not m:
+            continue
+        body = m.group(4).strip()
+        ev = re.search(r"(?:\|\s*|\s—\s|\s-\s|\s)?\bEvidence:\s*.*$", body, re.I)
+        label = body[:ev.start()] if ev else body
+        label = re.sub(r"\(\s*user\s*\)\s*$", "", label.strip().rstrip("|").strip(), flags=re.I).strip(" *")
+        if label.lower() != "lock" and m.group(2).lower() != "x":
+            unticked.append(label)
+    if not found:
+        raise Refused(f"decision-frames/{owner}/tasks.md has no section '## Analysis: {section}'")
+    if unticked:
+        raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' has unticked task(s):\n" + "\n".join(unticked))
+
+
 def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
          waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None) -> str:
     if not approved:
@@ -852,6 +888,7 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
     if (snap / "lock.yaml").exists():
         raise Refused(f"run_id {run_id} is already used: {snap.relative_to(wt)}")
     touched, stale = _check_draft_scope(wt, base, rel)
+    check_analysis_tasks(project, frame_of(project, wt, rel, branch), rel)
     note = _stale_lib_note(stale, note)
     if git(project, "tag", "--list", f"frame/*-analysis/{'-'.join(Path(rel).parts[1:])}/*/v*") and (
             unapproved := _changed_figures(wt, base, rel, "--diff-filter=d")):
@@ -1648,7 +1685,46 @@ def s_approve(tmp: str) -> None:
         assert check(p2) == [], check(p2)
 
 
-SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve)
+def s_analysis_tasks(tmp: str) -> None:
+    """When the owning frame has tasks.md, lock refuses a missing '## Analysis: <unit>' section or any unticked task other than Lock."""
+    project = _t_project(tmp, "m")
+    tasks = project / "decision-frames/F01-x/tasks.md"
+    wt = _t_open(project, "m")
+    (wt / "analysis/structure/m/figures/fig-m.pdf").write_text("m v2")
+    _t_save(wt, "m v2")
+
+    # fenced heading does not count as the section
+    tasks.write_text("# F01 tasks\n\n```\n## Analysis: structure/m\n- [x] fake\n```\n")
+    _t_refused("has no section '## Analysis: structure/m'", lambda: _t_lock(project, "m"))
+
+    # missing section
+    tasks.write_text("# F01 tasks\n\n## Analysis: other/x\n\n- [ ] other task | Evidence:\n")
+    _t_refused("has no section '## Analysis: structure/m'", lambda: _t_lock(project, "m"))
+
+    # unticked line (including under a checkpoint subheading)
+    tasks.write_text(
+        "# F01 tasks\n\n## Analysis: structure/m\n\n"
+        "- [x] Observations saved | Evidence: log.md\n"
+        "### Checkpoint 1: read check\n"
+        "- [ ] `fig-m` approved (user) | Evidence:\n"
+        "- [ ] Lock (user)\n"
+    )
+    _t_refused("unticked task", lambda: _t_lock(project, "m"))
+
+    # all ticked except Lock (other section's unticked task must not block)
+    tasks.write_text(
+        "# F01 tasks\n\n## Analysis: structure/m\n\n"
+        "- [x] Observations saved | Evidence: log.md\n"
+        "### Checkpoint 1: read check\n"
+        "- [x] `fig-m` approved (user) | Evidence: tag\n"
+        "- [ ] Lock (user)\n"
+        "\n## Analysis: other/x\n\n"
+        "- [ ] other task | Evidence:\n"
+    )
+    assert _t_lock(project, "m") == "r-m" and check(project) == [], check(project)
+
+
+SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks)
 
 
 def selftest_more() -> None:
