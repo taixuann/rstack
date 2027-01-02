@@ -15,6 +15,7 @@ all drawn by figrecipe under the preset, which is copied into UNIT/config/.
 import argparse
 import csv
 import itertools
+import os
 import re
 import shutil
 import sys
@@ -25,6 +26,7 @@ import matplotlib
 import numpy as np
 
 matplotlib.use("Agg")
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # no creation date: a rerun keeps the bytes
 import yaml  # noqa: E402
 
 HERE = Path(__file__).resolve().parent

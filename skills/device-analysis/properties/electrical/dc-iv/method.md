@@ -29,7 +29,7 @@ Figure names are PDF file stems under `figures/` (without `.pdf`). Under `juncti
 | 1 | `dc-junction-map` | one square per junction, coloured by type, corner mark for then short | first (`crossbar`) |
 | 2 | `dc-junction-grid` | every cycle of each junction overlaid at its row and column, linear signed current | first (`crossbar`) |
 | 3 | `dc-junction-grid-log` | same crossbar grid on a shared log `\|I\|` axis | on request (`identify.py --scale log` or `both`) |
-| 4 | `junctions/<junction>` | every cycle of one junction in order measured, going out and coming back | on request (`identify.py --plots junctions`, `--junctions ...`) |
+| 4 | `junctions/<junction>` | every cycle of one junction in order measured, going out and coming back | on request (`identify.py --plots junctions --junctions r2-c2`) |
 | 5 | `junctions/<junction>-log` | same junction panels on a log `\|I\|` axis | on request (`identify.py --scale log` or `both`) |
 | 6 | `dc-iv-method` | overview of cycle types, junction naming, device map, and branches by type | on request (`dc_iv.py` files mode) |
 | 7 | `dc-extract` | current at a read voltage per junction, with median and quartiles per group | on request (`dc_iv.py extract` or `compare`) |
@@ -68,15 +68,33 @@ cp "$RSTACK"/skills/device-analysis/properties/electrical/dc-iv/pre-analysis/{id
 cp "$RSTACK"/skills/scientific-illustration/themes/*.yaml "$UNIT/scripts/themes/"
 ```
 
-Run the copies from the project root with `-B` so Python writes no bytecode:
+Before the first run, write three files. `samples/ex1/device.yaml` (paths are relative to it; the other keys are in [identify.md](pre-analysis/identify.md)):
+
+```yaml
+configuration: crossbar
+crossbar: {rows: 6, cols: 6}
+data:
+  junction: 'r(\d+)-c(\d+)'
+  profile: ../../../../../data/profiles/<profile>.yaml    # the project's frozen copy
+  inputs: inputs.yaml
+  root: ../../../../..
+  judgements: ../../judgements.yaml
+figure:
+  plots: [map, grid]    # junction figures only when asked
+```
+
+`samples/ex1/inputs.yaml` lists every raw file under `raw_files:` (paths from the project root, `data/raw/...`). `$UNIT/judgements.yaml` starts as `{}` and holds the user's calls.
+
+Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws the map and grid; the other two are on request:
 
 ```bash
 python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1"
 python3 -B "$UNIT/scripts/dc_iv.py" data/raw/<files>.txt --out "$UNIT/samples/ex1" \
   --config "$UNIT/samples/ex1/device.yaml" --judgements "$UNIT/judgements.yaml"
-python3 -B "$UNIT/scripts/dc_iv.py" extract "$UNIT/groups.yaml" --out "$UNIT" --read 0.2
+python3 -B "$UNIT/scripts/dc_iv.py" extract "$UNIT/groups.yaml" --out "$UNIT" --read 0.2 \
+  --config "$UNIT/samples/ex1/device.yaml"    # groups.yaml: see analysis/analysis.md
 ```
 
-For `dc_iv.py` subcommands (`extract`, `overlay`, `fit`, `compare`), pass `--config "$UNIT/samples/ex1/device.yaml"` when `data.profile` is not the default bundled profile. When `figure.preset` is not set in `device.yaml` or `--preset`, `identify.py` uses the copied `nature-single.yaml`.
+Every `dc_iv.py` subcommand (`extract`, `overlay`, `fit`, `compare`) needs `--config`: the copies have no bundled data profile. When `figure.preset` is not set in `device.yaml` or `--preset`, `identify.py` uses the copied `nature-single.yaml`.
 
 Note: `identify.py --selftest`, `crossbar.py`, and `dc_iv.py --selftest` read `example/profile.yaml` when run inside the plugin. Do not copy `example/` into `<unit>/scripts/`.

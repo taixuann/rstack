@@ -15,6 +15,8 @@
 figures: it merges the main branch into the draft, checks the draft gates, declared figures, raw inputs and committed scripts,
 merges into the main checkout (--no-ff), writes no lock.yaml, keeps the draft open, and creates one annotated git tag
 `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>` per figure with the figure SHA-256, raw input hashes and note.
+It refuses while the draft holds a new or changed figure that is not named, and once figures are
+approved this way `lock` refuses one too. `discard` does not undo what `approve` already merged.
 `lock` runs only on the user's word:
 it merges the main branch into the draft, runs the gates, writes <analysis>/lock.yaml, copies the figures to
 .rstack/provenance/<analysis>/<run_id>/, merges into the main checkout, records the rows, creates an annotated git tag
@@ -635,7 +637,17 @@ def _open_draft_context(project: Path, unit: str) -> tuple[str, str, Path, str]:
     base = git(project, "branch", "--show-current")
     if not base or base.startswith("draft/"):
         raise Refused("the main folder must be on its main branch")
+    gitdir = Path(git(project, "rev-parse", "--absolute-git-dir"))
+    for state in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        if (gitdir / state).exists():
+            raise Refused(f"the main folder has an unfinished git operation ({state}): finish or abort it first")
     return rel, branch, wt, base
+
+
+def _changed_figures(wt: Path, base: str, rel: str, *filters: str) -> list[str]:
+    """Figure PDFs the draft adds, changes or removes against the main branch (paths from the project root)."""
+    out = git(wt, "diff", "--name-only", "--no-renames", "-z", *filters, f"{base}...HEAD", "--", rel).split("\0")
+    return [f for f in out if f and figure_link_name(PurePosixPath(f[len(rel) + 1:]))]
 
 
 def _require_clean_draft(wt: Path, when: str) -> None:
@@ -765,7 +777,19 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
             raise Refused(f"{full_rel}: figure not committed")
         requested.append((fig_arg, fig_key))
 
+    named = {f"{rel}/{fig_arg}" for fig_arg, _ in requested}
+    if unapproved := [f for f in _changed_figures(wt, base, rel) if f not in named]:
+        raise Refused("the merge would put figures the user has not approved on the main branch. Name them with --figure if the user "
+                      "approved them, else take them out of the draft and make them after this approve:\n" + "\n".join(unapproved))
+    if claimed := [f for f in touched if part_of(f, "results", 5) and f.endswith("/README.md") and (wt / f).is_file()
+                   and (card.provenance((wt / f).read_text(encoding="utf-8")) or ("",))[0] == "locked"]:
+        raise Refused("a changed result card says `locked`, and only `lock` can say that. Set Provenance to `draft`:\n" + "\n".join(claimed))
     owner = frame_of(project, wt, rel, branch)
+    for _, fig_key in requested:
+        try:
+            git(project, "check-ref-format", f"refs/tags/{_analysis_tag_prefix(rel, owner)}/{fig_key}/v1")
+        except Refused:
+            raise Refused(f"`{fig_key}` cannot be a git tag name: rename the figure (no spaces or ~^:?*[)")
     full_note = _stale_lib_note(stale, (note or "").strip())
     fig_shas = {fig_arg: sha256(wt / rel / fig_arg) for fig_arg, _ in requested}
     keys = [key for _, key in requested]
@@ -780,6 +804,10 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
     tags = []
     for fig_arg, fig_key in requested:
         tag = next_version_tag(project, f"{prefix}/{fig_key}")
+        last = f"{prefix}/{fig_key}/v{int(tag.rsplit('/v', 1)[1]) - 1}"
+        if git(project, "tag", "--list", last) and fig_shas[fig_arg] in git(project, "tag", "-l", "--format=%(contents)", last):
+            tags.append(last)  # the same bytes: v2 means the figure changed
+            continue
         lines = [
             f"Approve {rel}/{fig_arg} ({tag})",
             f"figure_sha256: {fig_shas[fig_arg]}",
@@ -811,6 +839,10 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         raise Refused(f"run_id {run_id} is already used: {snap.relative_to(wt)}")
     touched, stale = _check_draft_scope(wt, base, rel)
     note = _stale_lib_note(stale, note)
+    if git(project, "tag", "--list", f"frame/*-analysis/{'-'.join(Path(rel).parts[1:])}/*/v*") and (
+            unapproved := _changed_figures(wt, base, rel, "--diff-filter=d")):
+        raise Refused("figures of this analysis are approved one by one, and these are new or changed since. Approve each "
+                      "(draft.py approve) or take it out of the draft:\n" + "\n".join(unapproved))
     reviewed = review_gate(wt, rel, review, waiver)
     cards = card.cards_of(wt, rel)
     if not cards:
@@ -1489,6 +1521,27 @@ def s_approve(tmp: str) -> None:
     git(project, "reset", "-q", "--hard", "HEAD~1")
     git(wt, "reset", "-q", "--hard", "HEAD~1")
 
+    # Refusal: another changed figure is not named (approving one must not carry the rest onto main)
+    (wt / u / "figures/fig-m.pdf").write_text("m draft")
+    (wt / u / "figures/fig-b.pdf").write_text("b draft")
+    _t_save(wt, "two figures")
+    _t_refused("has not approved", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    assert (project / u / "figures/fig-b.pdf").read_text() == "b v1"
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: a changed card claims a lock
+    m_wt_card = wt / _T_CARD.format("m") / "README.md"
+    m_wt_card.write_text(m_wt_card.read_text().replace("`draft`", "locked (r-x)"))
+    _t_save(wt, "card says locked")
+    _t_refused("only `lock` can say that", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: a half-finished merge in the main folder is left alone
+    (project / ".git/MERGE_HEAD").write_text(git(project, "rev-parse", "HEAD") + "\n")
+    _t_refused("MERGE_HEAD", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    assert (project / ".git/MERGE_HEAD").is_file()
+    (project / ".git/MERGE_HEAD").unlink()
+
     # Happy path: approve fig-m (v1) + sample figure fig-s (s1__fig-s v1)
     (wt / u / "figures/fig-m.pdf").write_text("m approved v1")
     _t_save(wt, "m v1 ready")
@@ -1514,6 +1567,15 @@ def s_approve(tmp: str) -> None:
     msg2 = git(project, "tag", "-l", "--format=%(contents)", tags2[0])
     assert m_sha2 in msg2 and f"data/raw/m.txt: {raw_sha}" in msg2 and "note: rescaled" in msg2, msg2
     assert check(project) == [], check(project)
+
+    # The same bytes again keep their version
+    assert approve(project, u, figures=["figures/fig-m.pdf"], approved=True) == tags2
+
+    # Once figures are approved one by one, lock takes no new one
+    (wt / u / "figures/fig-b.pdf").write_text("b unapproved")
+    _t_save(wt, "b changed")
+    _t_refused("approved one by one", lambda: _t_lock(project, "m"))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
 
     # Approve a second figure (fig-b -> v1) with no new commit
     tags3 = approve(project, u, figures=["figures/fig-b.pdf"], approved=True)

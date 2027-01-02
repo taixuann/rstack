@@ -9,7 +9,7 @@ Sourcing: rung 1 (bundled). Turns a good analysis into a reusable method inside 
 Send one numbered message asking about how the raw data was treated and why the analysis worked:
 
 1. What do you look at first in the raw data?
-2. What makes a file, cycle or junction bad or unusable?
+2. What makes a file or a measured unit bad or unusable?
 3. What choice did you make at each step, and why?
 4. Which figures should be shown, and in which order?
 5. What did you check, and in what order (including where the user decides)?

@@ -14,6 +14,7 @@ import argparse
 import base64
 import csv
 import itertools
+import os
 import re
 import sys
 import tempfile
@@ -24,6 +25,7 @@ import matplotlib
 import numpy as np
 
 matplotlib.use("Agg")
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # no creation date: a rerun keeps the bytes
 import matplotlib.pyplot as plt  # noqa: E402
 import pymupdf  # noqa: E402
 import yaml  # noqa: E402
