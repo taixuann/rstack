@@ -650,6 +650,13 @@ def _changed_figures(wt: Path, base: str, rel: str, *filters: str) -> list[str]:
     return [f for f in out if f and figure_link_name(PurePosixPath(f[len(rel) + 1:]))]
 
 
+def _decides(f: str, rel: str) -> bool:
+    """A file that changes what a figure would show: lib code, or this analysis's tables, scripts or YAML (not a figure's recipe)."""
+    p = PurePosixPath(f)
+    return f.startswith("analysis/lib/") or f.startswith(f"{rel}/") and "figures" not in p.parts and bool(
+        {"tables", "scripts"} & set(p.parts) or p.suffix in (".yaml", ".yml"))
+
+
 def _require_clean_draft(wt: Path, when: str) -> None:
     drop_bytecode(wt)
     left = [ln for ln in git(wt, "status", "--porcelain", "-z", "--untracked-files=all").split("\0") if ln
@@ -783,10 +790,9 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
         raise Refused("the merge would put figures the user has not approved on the main branch. Name them with --figure if the user "
                       "approved them, else take them out of the draft and make them after this approve:\n" + "\n".join(unapproved))
     if not named & set(changed):
-        if moved := [f for f in touched if f.startswith(f"{rel}/") and ({"tables", "scripts"} & set(PurePosixPath(f).parts)
-                                                                        or PurePosixPath(f).name in DECLARED)]:
-            raise Refused("no named figure changed, but these did, and the user has seen no figure of them. Rerun the figure, "
-                          "or take the change out of the draft:\n" + "\n".join(moved))
+        if moved := [f for f in touched if _decides(f, rel)]:
+            raise Refused("no named figure changed, but these did, and the user has seen no figure of them. Rerun the figure; if it "
+                          "comes out the same, leave the change in the draft for the next figure or the lock:\n" + "\n".join(moved))
     if claimed := [f for f in touched if part_of(f, "results", 5) and f.endswith("/README.md") and (wt / f).is_file()
                    and (card.provenance((wt / f).read_text(encoding="utf-8")) or ("",))[0] == "locked"]:
         raise Refused("a changed result card says `locked`, and only `lock` can say that. Set Provenance to `draft`:\n" + "\n".join(claimed))
@@ -805,6 +811,8 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
         subprocess.run(["git", "-C", str(project), "merge", "--abort"], capture_output=True)
         raise Refused(f"merge {branch} into {base} failed: {e}")
 
+    if also := [f for f in touched if _decides(f, rel) and "scripts" not in PurePosixPath(f).parts]:
+        print("also on the main branch now, tell the user:\n" + "\n".join(also), file=sys.stderr)
     head = git(project, "rev-parse", "HEAD")
     prefix = _analysis_tag_prefix(rel, owner)
     tags = []
@@ -947,6 +955,9 @@ def link(project: Path, card_dir: str, unit: str) -> list[str]:
     if not links:
         raise Refused(f"{rel} has no PDF in a figures/ folder")
     (dest / "figures").mkdir(parents=True, exist_ok=True)
+    for old in (dest / "figures").iterdir():  # a renamed or removed figure leaves a dead link, which approve refuses
+        if old.is_symlink() and not old.exists() and old.resolve().is_relative_to((project / rel).resolve()):
+            old.unlink()
     for name, fig in links.items():
         dst = dest / "figures" / name
         if dst.exists() and not dst.is_symlink():
@@ -1577,11 +1588,13 @@ def s_approve(tmp: str) -> None:
     # The same bytes again keep their version
     assert approve(project, u, figures=["figures/fig-m.pdf"], approved=True) == tags2
 
-    # Edited judgements or tables do not ride along with an unchanged figure
-    (wt / u / "judgements.yaml").write_text("r1-c1: {all: Ohmic}\n")
-    _t_save(wt, "judged, figure not redrawn")
-    _t_refused("no named figure changed", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
-    git(wt, "reset", "-q", "--hard", "HEAD~1")
+    # Edited judgements, group specs or lib code do not ride along with an unchanged figure
+    for edited in (f"{u}/judgements.yaml", f"{u}/groups.yaml", "analysis/lib/helper.py"):
+        (wt / edited).parent.mkdir(parents=True, exist_ok=True)
+        (wt / edited).write_text("x: 1\n")
+        _t_save(wt, "changed, figure not redrawn")
+        _t_refused("no named figure changed", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+        git(wt, "reset", "-q", "--hard", "HEAD~1")
 
     # Once figures are approved one by one, lock takes no new one
     (wt / u / "figures/fig-b.pdf").write_text("b unapproved")
@@ -1595,8 +1608,12 @@ def s_approve(tmp: str) -> None:
     assert check(project) == [], check(project)
 
     # A renamed figure is approved under its new name
+    link(wt, _T_CARD.format("m"), u)
+    _t_save(wt, "link b")
+    approve(project, u, figures=["figures/fig-b.pdf"], approved=True)
     git(wt, "mv", f"{u}/figures/fig-b.pdf", f"{u}/figures/fig-b2.pdf")
     (wt / u / "figures.yaml").write_text((wt / u / "figures.yaml").read_text().replace("fig-b", "fig-b2"))
+    link(wt, _T_CARD.format("m"), u)
     _t_save(wt, "rename b")
     assert approve(project, u, figures=["figures/fig-b2.pdf"], approved=True) == ["frame/F01-analysis/structure-m/fig-b2/v1"]
 

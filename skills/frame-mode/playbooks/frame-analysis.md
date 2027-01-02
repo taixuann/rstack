@@ -59,7 +59,7 @@ Add the task section to the frame's `tasks.md` (one `<figure-key>` line per figu
    - Show the figure (and its numbers, if any) to the user. Wait for their OK (where the method's `## Check order` puts a decision, get it before making later figures).
    - On the user's OK, approve it:
      `draft.py approve <project> analysis/<layer>/<method> --figure <pdf path relative to the analysis folder> --approved-by-user [--note TEXT]`
-     (`--figure` is repeatable; it merges the draft `--no-ff` into main, keeps the draft open, writes no `lock.yaml`, and tags `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>`).
+     (`--figure` is repeatable; it merges the draft `--no-ff` into main, keeps the draft open, writes no `lock.yaml`, and tags `frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>`). Tell the user any other file it says also went to main.
    - Then tick that `<figure-key>` task in `tasks.md` on the main branch, with the tag and the user's words as evidence, and commit `tasks.md`.
    - Add the figure page to the frame deck ([slides.md](slides.md)). Keep `figures: draft` in the deck YAML until the analysis is locked.
 

@@ -291,9 +291,9 @@ def load_groups(spec_path):
         if not files:
             raise SystemExit(f"group {g['label']}: no files")
         judged, config = g.get("judgements"), identify.CFG["data"]["judgements"]
-        if judged is None and config and yaml.safe_load(Path(config).read_text(encoding="utf-8")):
+        if judged is None and config:
             if len(spec["groups"]) > 1:
-                raise SystemExit(f"group {g['label']}: the config holds judgements ({config}); give each group its own "
+                raise SystemExit(f"group {g['label']}: the config names one sample's judgements; give each group its own "
                                  "`judgements:` (a file, or {} for none)")
             judged = config
         if isinstance(judged, str):
@@ -602,6 +602,11 @@ def selftest():
             raise AssertionError("two samples, one without its own calls, must stop")
         except SystemExit:
             pass
+        calls.write_text("r1-c1: {all: Noisy}\n")
+        argv, sys.argv = sys.argv, ["dc_iv.py", *map(str, files), "--out", str(Path(tmp) / "told"), "--steady", "1"]
+        main()
+        sys.argv = argv
+        assert "r1-c1,Noisy" in (Path(tmp) / "told/tables/dc-junction-types.csv").read_text(), "the files command takes the config's calls"
         identify.CFG["data"]["judgements"] = None
         mean = mj_mean({"r1-c3": J["r1-c3"]})
         assert abs(mean["mean"][int(np.argmin(np.abs(mean["grid"] - 0.5)))] - 0.125e-5) < 2e-8, "mean of a cubic at 0.5 V"
@@ -699,7 +704,8 @@ def main():
     if a.preset:
         matplotlib.rcParams.update(preset_style(a.preset))
         identify.FIGURE["preset"] = a.preset
-    judgements = yaml.safe_load(Path(a.judgements).read_text(encoding="utf-8")) if a.judgements else None
+    judged = a.judgements or identify.CFG["data"]["judgements"]
+    judgements = yaml.safe_load(Path(judged).read_text(encoding="utf-8")) if judged else None
     run(a.files, a.out, judgements, a.steady, a.read)
 
 
