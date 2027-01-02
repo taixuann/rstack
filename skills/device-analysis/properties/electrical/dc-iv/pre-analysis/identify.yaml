@@ -4,6 +4,8 @@
 configuration: crossbar       # crossbar: grid, map and each junction's sweeps; single: each junction's sweeps only
 
 data:                         # what is the project's own
+  samples: null               # path to decision-frames/samples.yaml, relative to the config
+  sample: null                # sample id inside devices: of data.samples
   junction: 'r(\d+)-c(\d+)'   # row and column of the junction, in the file name (single: null, or any one group)
   profile: null               # the data-control profile that reads the files; null: the catalog's Keithley 2400
   limit: Compliance_A         # the profile's metadata key of the current limit, in A

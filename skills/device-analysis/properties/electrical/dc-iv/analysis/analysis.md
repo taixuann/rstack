@@ -48,11 +48,11 @@ With repeated x the interval comes from resampling the points at each x; with on
 ## Run
 
 ```bash
-python3 dc_iv.py <one device's files> --out analysis/properties/<metric>/samples/<id> --judgements judgements.yaml --preset <project preset.yaml>
+python3 dc_iv.py <one device's files> --out analysis/properties/dc-iv/samples/<sample-id> --config analysis/properties/dc-iv/samples/<sample-id>/device.yaml
 python3 dc_iv.py --selftest
 ```
 
-With files it runs identify, then writes the mean I-V of the MJ junctions (`dc-mean-iv.csv`) and the method figure (`dc-iv-method.pdf`).
+With files it runs identify, then writes the mean I-V of the MJ junctions (`dc-mean-iv.csv`) and, for a crossbar, the method figure (`dc-iv-method.pdf`).
 
 ## The method figure on a slide
 

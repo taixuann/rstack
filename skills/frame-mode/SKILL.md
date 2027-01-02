@@ -16,28 +16,29 @@ The project has no phase `state:`. Each frame has its own status, and work loops
 Frame mode owns this order. Do not skip a step or take a shortcut around it.
 
 ```text
-data-control -> analysis-control (draft branch, figures in analysis/) -> draft.py link -> the user says "lock" -> scientific-slides
+data-control -> analysis-control (draft branch, figures in analysis/) -> draft.py link -> draft.py approve (per checkpoint) -> the user says "lock" -> scientific-slides
 ```
 
 1. **data-control:** raw intake and profiles, on the main branch. `data/raw/` is read-only.
-2. **analysis-control:** `draft.py open`, then run and plot in the draft worktree, one draft per analysis (several can be open together). Run the `device-analysis` command-line tool where it has the analysis, the skill's scripts where it does not. Figures are PDF, follow the preset of the `figures` skill (`nature-single` or `nature-open`; an override needs the user's approval), and stay in `analysis/`.
-3. **Result links:** `draft.py link` makes each figure a card uses its own relative symlink in `results/<card>/figures/`, never a copy. Commit them in the draft.
-4. **Review and lock:** a `critic` review (the user may skip it with a reason), then `draft.py lock` only when the user says "lock". It writes the result-index row of `analysis.md` and the `decisions.tsv` row on the main branch.
-5. **Slides:** `playbooks/slides.md`. They read PDF figures through `results/` and draw nothing.
+2. **analysis-control:** `draft.py open`, copy the analysis skill's scripts into `<unit>/scripts/`, then run and plot in the draft worktree (one draft per analysis; several can be open together). Run the skill's scripts first; use the `device-analysis` command-line tool only when the user asks. Figures are PDF, follow the preset of the `figures` skill (`nature-single` or `nature-open`; an override needs the user's approval), and stay in `analysis/`.
+3. **Link and approve per checkpoint:** `draft.py link` makes each figure a card uses its own relative symlink in `results/<card>/figures/`, never a copy. Run that checkpoint's `Verify:` checks and write their rows into the card's Verification gate before showing it. Show all figures and checks of the checkpoint together, then ask "What do you see in these?" and save the answer verbatim to `decision-frames/log.md` (`## YYYY-MM-DD HH:MM:SS · F<NN> · analysis`). On the user's OK, run `draft.py approve` with a repeated `--figure` (merges `--no-ff`, keeps the draft open, tags `v<N>` per figure), then tick each figure's task with its tag as evidence, and put the pages on the slides (`figures: draft` until lock). The last checkpoint is `comparisons` (internal and external; fill `## 4. Comparisons`).
+4. **Review and lock:** a `critic` review (the user may skip it with a reason), result question rounds saved to `docs/inputs/`, the user reads the results, then `draft.py lock` only when the user says "lock" (refuses if the frame has `tasks.md` with a missing or unticked `## Analysis: <layer>/<method>` section, other than `Lock (user)`, or a `TODO` bullet in `## 4. Comparisons`; accepts a `fail: <reason>` row only with `--accept-failed` on the user's word). It writes `lock.yaml`, the result-index row of `analysis.md` and the `decisions.tsv` row on the main branch. After lock, ask once about `playbooks/keep-method.md`.
+5. **Slides:** `playbooks/slides.md`. Adds an `Analysis plan` page before running, per-figure pages with `figures: draft` after each checkpoint is approved, and drops `figures: draft` once locked. Slides read PDF figures through `results/` and draw nothing.
 
 ## Three processes of a frame
 
 | Process | Playbook | When | Leaves |
 |---|---|---|---|
-| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `tasks.md`, `frame.md` (intention, goal, question, samples), `analysis.md` (one table per characterization), setup tag `frame/F<NN>-setup/v<N>` via `frames.py lock` |
-| 2. Analysis | `playbooks/frame-analysis.md` | setup approved and data ready | locked analyses, result cards |
+| 1. Setup | `playbooks/frame-setup.md` | a new frame, or one with information missing; data ready or waiting | `decision-frames/samples.yaml`, `tasks.md`, `frame.md` (intention, goal, question, samples, hypotheses with rivals and wrong if), `analysis.md` (one table per characterization, checks and figures in checkpoints), setup tag `frame/F<NN>-setup/v<N>` via `frames.py lock` |
+| 2. Analysis | `playbooks/frame-analysis.md` (then `playbooks/keep-method.md` if wanted) | setup approved and data ready | approved figure tags, `comparisons` checkpoint, locked analyses (and `cross-analysis/<slug>` for relations), result cards |
 | 3. Report | `playbooks/slides.md` | at the end of 1 and 2, and for supervisor decks | the frame deck |
 
 ## Start
 
 1. Read `decision-frames/frame.md` and the last entries of `log.md`, which hold the current state. For everything else run the **qmd** skill's *Project pull*; do not read the project folder by folder.
 2. Run `frames.py check <project>`.
-3. Say where the project is and offer one next step. Do only the part the user picks.
+3. Read each open frame's `tasks.md` and check for open drafts. If a task section is partly ticked or a draft is open, say so and offer to resume there.
+4. Say where the project is and offer one next step. Do only the part the user picks.
 
 ## Parts
 
@@ -65,7 +66,7 @@ Work the user may want goes straight into the frame's `frame.md`, section C, as 
 
 ## Rules
 
-- **Processing methods live in the `device-analysis` skill, and the `device-analysis` command-line tool runs them.** Read the skill before planning or running how a value is obtained. Use the tool where it has the analysis (`device-analysis analyses list`); use the skill's own scripts where it does not or it is not installed. Both follow the same method rules. When the user agrees how a new kind of data is processed, record it in the skill, with its script and an example.
+- **Processing methods live in the analysis skill (`device-analysis` for the device level today).** Read the skill first before planning or running how a value is obtained, and run its scripts (copied into `<unit>/scripts/`). Use the `device-analysis` command-line tool only when the user asks. When an analysis turns out good, ask once whether to record the general method with `playbooks/keep-method.md`.
 - The user writes hypotheses, answers and decisions. Ask; never fill them in.
 - Ask in batches: one numbered list with every open question, answered in any order. Never one question per turn.
 - Find what the project already knows with the **qmd** skill before asking or reading folders.

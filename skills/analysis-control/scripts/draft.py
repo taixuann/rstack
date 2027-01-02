@@ -2,15 +2,22 @@
 """Draft -> review -> lock for one analysis folder. Main checkout = locked, a git worktree = draft.
 
   draft.py open    PROJECT analysis/<...> --frame F<NN>-<slug>
+  draft.py approve PROJECT analysis/<...> --figure <pdf> [--figure ...] --approved-by-user [--note TEXT]
   draft.py lock    PROJECT analysis/<...> --approved-by-user --check "<command>" (--review FILE | --waiver "<reason>")
-                   [--run-id ID] [--note TEXT] [--raw-waiver "<reason>"]
+                   [--run-id ID] [--note TEXT] [--raw-waiver "<reason>"] [--accept-failed]
   draft.py discard PROJECT analysis/<...> --rejected-by-user --reason "<why>" [--frame F<NN>-<slug>]
   draft.py link    PROJECT decision-frames/<frame>/results/<card> analysis/<...>   one relative link per figure PDF, in the card's figures/
   draft.py record  PROJECT analysis/<...> --run-id ID [--note TEXT]   (lock does this; run it by hand only when lock said it could not)
   draft.py check   PROJECT          locked analyses whose files, raw inputs or cards changed since the lock, or that lack their records
   draft.py --selftest               prove each gate refuses
 
-`open` makes branch draft/<slug> and the worktree <PROJECT>.drafts/<slug>. `lock` runs only on the user's word:
+`open` makes branch draft/<slug> and the worktree <PROJECT>.drafts/<slug>. `approve` runs when the user approves one or more
+figures: it merges the main branch into the draft, checks the draft gates, declared figures, raw inputs and committed scripts,
+merges into the main checkout (--no-ff), writes no lock.yaml, keeps the draft open, and creates one annotated git tag
+`frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N>` per figure with the figure SHA-256, raw input hashes and note.
+It refuses while the draft holds a new or changed figure that is not named, and once figures are
+approved this way `lock` refuses one too. `discard` does not undo what `approve` already merged.
+`lock` runs only on the user's word:
 it merges the main branch into the draft, runs the gates, writes <analysis>/lock.yaml, copies the figures to
 .rstack/provenance/<analysis>/<run_id>/, merges into the main checkout, records the rows, creates an annotated git tag
 `frame/F<NN>-analysis/<unit-slug>/v<N>` on the commit holding the lock and its records, removes the worktree and branch,
@@ -47,7 +54,7 @@ card = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(card)
 
 LOCKED_DIRS = {"figures", "tables", "scripts"}  # what lock.yaml hashes, plus DECLARED and analysis/lib
-DECLARED = {"inputs.yaml", "figures.yaml"}
+DECLARED = {"inputs.yaml", "figures.yaml", "judgements.yaml", "device.yaml"}  # what the user and the run config decided
 PICTURES = {".pdf", ".png", ".svg", ".jpg", ".jpeg", ".tif", ".tiff", ".eps"}
 RUN_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # it names a folder and sits in a card's `locked (<run_id>)`
 
@@ -150,7 +157,7 @@ def open_draft(project: Path, unit: str, frame: str) -> Path:
     frame_dir = f"decision-frames/{frame}"
     if not (project / frame_dir).is_dir():
         raise Refused(f"no {frame_dir}")
-    dirty = git(project, "status", "--porcelain", "--untracked-files=all", "--", rel, frame_dir, "analysis/lib")
+    dirty = git(project, "status", "--porcelain", "--untracked-files=all", "--", rel, frame_dir, "analysis/lib", "decision-frames/samples.yaml")
     if dirty:
         raise Refused(f"commit these first, the draft would not see them:\n{dirty}")
     git(project, "worktree", "add", "-q", "-b", branch, str(wt))
@@ -346,7 +353,7 @@ def raw_inputs(root: Path, rel: str, need: bool = True) -> dict[str, str]:
         for holder in sorted(figure_holders(root, rel)):
             if not named.get(holder):
                 raise Refused(f"no raw input is named for {holder}: write {holder}/inputs.yaml with `raw_files:` (paths under data/raw/), "
-                              "or give --raw-waiver with the user's reason")
+                              "or, at lock only, give --raw-waiver with the user's reason")
     return dict(sorted(out.items()))
 
 
@@ -431,7 +438,7 @@ def cut(line: str) -> list[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
-def index_problem(text: str, card_md: Path, run_id: str) -> str | None:
+def index_problem(text: str, card_md: Path, run_id: str, *, has_failed: bool = False) -> str | None:
     """Why the card has no `locked (<run_id>)` row in the result index, or None."""
     try:
         lines, cols, head, last = index_table(text)
@@ -442,8 +449,9 @@ def index_problem(text: str, card_md: Path, run_id: str) -> str | None:
     cells = cut(row) if row else []
     if len(cells) != len(cols):
         return f"no row for {link}" if not row else f"the row of {link} has {len(cells)} cells, the header {len(cols)}"
+    want_status = "locked (failed check)" if has_failed else "locked"
     got = (cells[cols.index("Provenance")], cells[cols.index("Status")])
-    return None if got == (f"locked ({run_id})", "locked") else f"the row of {link} says {got[0]} / {got[1]}, the lock says locked ({run_id})"
+    return None if got == (f"locked ({run_id})", want_status) else f"the row of {link} says {got[0]} / {got[1]}, the lock says locked ({run_id}) / {want_status}"
 
 
 def lock_problems(project: Path, lock: Path, doc: dict, rows: list[list[str]]) -> list[str]:
@@ -466,13 +474,19 @@ def lock_problems(project: Path, lock: Path, doc: dict, rows: list[list[str]]) -
     bad += [f"{shown}: {c} is not hashed in card_hashes: lock it again through a draft" for c in cards if c not in (doc.get("card_hashes") or {})]
     bad += [f"{p.relative_to(project).as_posix()}: not in {shown}" for p in sorted(unit.rglob("*"))
             if p.suffix.lower() in PICTURES and "figures" in p.relative_to(unit).parts and p.is_file() and p.relative_to(project).as_posix() not in doc["files"]]
+    bad += [f"{f}: not in {shown}" for f in unit_files(project, unit_rel)  # a judgement or config added after the lock
+            if Path(f).name in DECLARED and f not in doc["files"]]
     bad += [f"{shown}: check `{c}` holds an absolute path" for c in doc.get("checks") or [] if ABSOLUTE.search(str(c))]
     run = doc.get("run_id")
-    if not any(r[2:3] == [f"locked {unit_rel} as {run}"] for r in rows):
+    has_failed = bool(doc.get("failed_checks"))
+    matched = [r for r in rows if r[2:3] == [f"locked {unit_rel} as {run}"]]
+    if not matched:
         bad.append(f"{unit_rel}: {shown} has no `locked {unit_rel} as {run}` row in docs/rstack/decisions.tsv: draft.py record {project.name} {unit_rel} --run-id {run}")
+    elif has_failed and not any(r[5:6] == ["locked (failed check)"] for r in matched):
+        bad.append(f"{unit_rel}: {shown} has failed_checks, but its docs/rstack/decisions.tsv row is not marked `locked (failed check)`")
     for c in cards:
         index = project / PurePosixPath(c).parents[2] / "analysis.md"
-        if why := index_problem(index.read_text(encoding="utf-8") if index.is_file() else "", project / c, str(run)):
+        if why := index_problem(index.read_text(encoding="utf-8") if index.is_file() else "", project / c, str(run), has_failed=has_failed):
             bad.append(f"{index.relative_to(project).as_posix()}: {why}: draft.py record {project.name} {unit_rel} --run-id {run}")
     return bad
 
@@ -572,6 +586,12 @@ def next_version_tag(project: Path, prefix: str) -> str:
     return f"{prefix}/v{max(nums, default=0) + 1}"
 
 
+def _analysis_tag_prefix(rel: str, owner: str) -> str:
+    slug = "-".join(Path(rel).parts[1:])
+    fid = owner.split("-", 1)[0]
+    return f"frame/{fid}-analysis/{slug}"
+
+
 def _tag_analysis_lock(project: Path, rel: str, owner: str | None, run_id: str) -> str | None:
     """Create annotated tag frame/F<NN>-analysis/<unit-slug>/v<N> on HEAD. Never moves an old tag and never undoes a lock."""
     slug = "-".join(Path(rel).parts[1:])
@@ -584,6 +604,7 @@ def _tag_analysis_lock(project: Path, rel: str, owner: str | None, run_id: str) 
         head = git(project, "rev-parse", "HEAD")
         if not owner:
             raise Refused(f"cannot tell which frame owns {rel}")
+        prefix = _analysis_tag_prefix(rel, owner)
         tag = next_version_tag(project, prefix)
         msg = f"Lock {rel} as {run_id} ({tag})"
         git(project, "tag", "-a", tag, "-m", msg, head)
@@ -613,39 +634,54 @@ def _rebuild_dashboard(project: Path) -> None:
             print(f"WARN locked, but {label} was not rebuilt: {err[-1] if err else r.returncode}", file=sys.stderr)
 
 
-def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
-         waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None) -> str:
-    if not approved:
-        raise Refused("lock needs --approved-by-user: run it only when the user says lock")
-    if not checks:
-        raise Refused("no checks: give --check with the command that verifies this analysis")
+def _open_draft_context(project: Path, unit: str) -> tuple[str, str, Path, str]:
+    """Return (unit_rel, branch, worktree, base_branch) after verifying the draft is open and main is on its base branch."""
     rel, branch, wt = names(project, unit)
     if not wt.is_dir():
         raise Refused(f"no open draft for {rel}")
     base = git(project, "branch", "--show-current")
     if not base or base.startswith("draft/"):
         raise Refused("the main folder must be on its main branch")
-    run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
-    if not RUN_ID.fullmatch(run_id):
-        raise Refused(f"run id `{run_id}`: letters, digits, `.`, `_`, `-` only (it names a folder)")
+    gitdir = Path(git(project, "rev-parse", "--absolute-git-dir"))
+    for state in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply"):
+        if (gitdir / state).exists():
+            raise Refused(f"the main folder has an unfinished git operation ({state}): finish or abort it first")
+    return rel, branch, wt, base
 
-    def clean(when: str) -> None:
-        drop_bytecode(wt)
-        left = [ln for ln in git(wt, "status", "--porcelain", "-z", "--untracked-files=all").split("\0") if ln
-                and not generated(ln[3:])  # built by frames.py or deck.py, never part of a lock
-                and not (ln.startswith("?? data/raw") and (wt / ln[3:]).is_symlink())]
-        if left:
-            raise Refused(f"commit the draft first ({when}):\n" + "\n".join(left))
 
-    clean("before lock")
+def _changed_figures(wt: Path, base: str, rel: str, *filters: str) -> list[str]:
+    """Figure PDFs the draft adds, changes or removes against the main branch (paths from the project root)."""
+    out = git(wt, "diff", "--name-only", "--no-renames", "-z", *filters, f"{base}...HEAD", "--", rel).split("\0")
+    return [f for f in out if f and figure_link_name(PurePosixPath(f[len(rel) + 1:]))]
+
+
+def _decides(f: str, rel: str) -> bool:
+    """A file that changes what a figure would show: lib code, or this analysis's tables, scripts or YAML (not a figure's recipe)."""
+    p = PurePosixPath(f)
+    return f.startswith("analysis/lib/") or f.startswith(f"{rel}/") and "figures" not in p.parts and bool(
+        {"tables", "scripts"} & set(p.parts) or p.suffix in (".yaml", ".yml"))
+
+
+def _require_clean_draft(wt: Path, when: str) -> None:
+    drop_bytecode(wt)
+    left = [ln for ln in git(wt, "status", "--porcelain", "-z", "--untracked-files=all").split("\0") if ln
+            and not generated(ln[3:])  # built by frames.py or deck.py, never part of a lock
+            and not (ln.startswith("?? data/raw") and (wt / ln[3:]).is_symlink())]
+    if left:
+        raise Refused(f"commit the draft first ({when}):\n" + "\n".join(left))
+
+
+def _merge_base_into_draft(wt: Path, base: str, action: str) -> None:
     try:
         git(wt, "merge", "-q", "--no-edit", base)
     except Refused as e:
         subprocess.run(["git", "-C", str(wt), "merge", "--abort"], capture_output=True)
-        raise Refused(f"merge {base} into the draft by hand, commit, then lock again\n{e}")
-    snap = wt / ".rstack/provenance" / "-".join(Path(rel).parts[1:]) / run_id  # the figures as locked, kept for good
-    if (snap / "lock.yaml").exists():
-        raise Refused(f"run_id {run_id} is already used: {snap.relative_to(wt)}")
+        raise Refused(f"merge {base} into the draft by hand, commit, then {action} again\n{e}")
+
+
+def _check_draft_scope(wt: Path, base: str, rel: str) -> tuple[list[str], dict[str, list[str]]]:
+    """Refuse changes to data/raw/, other locked analyses (or their locked cards), or shared files outside this unit,
+    analysis/lib/, and result cards. Returns (touched, stale_lib_map)."""
     if changed := git(wt, "diff", "--name-only", f"{base}...HEAD", "--", "data/raw"):
         raise Refused(f"the draft changes data/raw/, raw intake belongs on {base} (a raw link committed by "
                       f"`git add -A`: `git rm -r --cached data/raw`, then commit):\n{changed}")
@@ -669,45 +705,254 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         for f in touched:
             if f.startswith("analysis/lib/") and f in held:
                 stale.setdefault(f, []).append(u)
-    if stale:
-        named = "; ".join(f"{f} is hashed by {', '.join(us)}" for f, us in stale.items())
-        said = f"lib changed, so draft.py check reports those locks until each is locked again: {named}"
-        note = f"{note}; {said}" if note else said
-        print(f"WARN {said}", file=sys.stderr)
+    return touched, stale
+
+
+def _stale_lib_note(stale: dict[str, list[str]], note: str) -> str:
+    if not stale:
+        return note
+    named = "; ".join(f"{f} is hashed by {', '.join(us)}" for f, us in stale.items())
+    said = f"lib changed, so draft.py check reports those locks until each is locked again: {named}"
+    print(f"WARN {said}", file=sys.stderr)
+    return f"{note}; {said}" if note else said
+
+
+def _check_draft_outputs(wt: Path, rel: str, touched: list[str]) -> list[str]:
+    """Check result links, figures.yaml, and no copied files in touched result folders. Returns unit_files(wt, rel)."""
+    if links := bad_links(wt):
+        raise Refused("\n".join(links))
+    files = unit_files(wt, rel)
+    if problems := registry_problems(wt, rel, files):
+        raise Refused("\n".join(problems))
+    if copies := [f for f in touched if part_of(f, "results", 5) and (wt / f).is_file() and not (wt / f).is_symlink()
+                  and (wt / f).resolve().is_relative_to((wt / Path(*Path(f).parts[:4])).resolve())  # a file reached through a folder link lives in analysis/
+                  and (Path(f).suffix.lower() in PICTURES or "figures" in Path(f).parts[4:-1])]:
+        raise Refused("a result folder holds a copy, link the analysis figure:\n" + "\n".join(copies))
+    return files
+
+
+def _check_no_ignored(wt: Path, rel: str) -> None:
+    if loose := [f for f in git(wt, "ls-files", "-z", "-o", "-i", "--exclude-standard", "--", rel, "analysis/lib").split("\0")
+                 if f and not ("__pycache__" in f or f.endswith((".pyc", ".DS_Store")))]:
+        raise Refused("ignored files are not in git and would be deleted with the draft:\n" + "\n".join(loose))
+
+
+def figure_link_name(fig_in_unit: Path | PurePosixPath) -> str | None:
+    """Link filename for a PDF relative to its analysis folder (`<sample>__<name>.pdf` or `<name>.pdf`),
+    or None if it is not a PDF in a figures/ folder outside *_data/."""
+    parts = fig_in_unit.parts[:-1]
+    if fig_in_unit.suffix.lower() != ".pdf" or "figures" not in parts or any(p.endswith("_data") for p in parts):
+        return None
+    prefix = "__".join(p for p in parts[:parts.index("figures")] if p != "samples")
+    return f"{prefix}__{fig_in_unit.name}" if prefix else fig_in_unit.name
+
+
+def approve(project: Path, unit: str, *, figures: list[str], approved: bool, note: str = "") -> list[str]:
+    """Merge approved figures from an open draft into the main checkout (--no-ff), keep the draft open, write no lock.yaml,
+    and create one annotated tag frame/F<NN>-analysis/<unit-slug>/<figure-key>/v<N> per figure."""
+    if not approved:
+        raise Refused("approve needs --approved-by-user: run it only when the user approves the figure")
+    if not figures:
+        raise Refused("approve needs at least one --figure <pdf path relative to the analysis folder>")
+    rel, branch, wt, base = _open_draft_context(project, unit)
+    _require_clean_draft(wt, "before approve")
+    _merge_base_into_draft(wt, base, "approve")
+    touched, stale = _check_draft_scope(wt, base, rel)
+    inputs = raw_inputs(wt, rel, need=True)
+    files = _check_draft_outputs(wt, rel, touched)
+    _check_no_ignored(wt, rel)
+    if not any(f.startswith(f"{rel}/scripts/") for f in files):
+        raise Refused(f"{rel}/scripts/ holds no committed file")
+
+    file_set = set(files)
+    requested: list[tuple[str, str]] = []
+    seen_args: set[str] = set()
+    seen_keys: dict[str, str] = {}
+    for fig_arg in figures:
+        norm = posixpath.normpath(fig_arg)
+        if not fig_arg or fig_arg.startswith("/") or norm != fig_arg or norm == ".." or norm.startswith("../"):
+            raise Refused(f"{fig_arg}: give a figure PDF path relative to {rel} (no `..`, no leading `/`)")
+        if fig_arg in seen_args:
+            continue
+        seen_args.add(fig_arg)
+        link_name = figure_link_name(PurePosixPath(fig_arg))
+        if not link_name:
+            raise Refused(f"{fig_arg}: give a PDF path inside figures/ (not *_data/) relative to {rel}")
+        fig_key = PurePosixPath(link_name).stem
+        if fig_key in seen_keys:
+            raise Refused(f"{fig_arg} and {seen_keys[fig_key]} would both have figure key `{fig_key}`")
+        seen_keys[fig_key] = fig_arg
+        full_rel = f"{rel}/{fig_arg}"
+        if not (wt / full_rel).is_file():
+            raise Refused(f"{full_rel}: figure missing")
+        if full_rel not in file_set:
+            raise Refused(f"{full_rel}: figure not committed")
+        requested.append((fig_arg, fig_key))
+
+    named = {f"{rel}/{fig_arg}" for fig_arg, _ in requested}
+    changed = _changed_figures(wt, base, rel, "--diff-filter=d")  # a renamed or removed figure keeps its tag
+    if unapproved := [f for f in changed if f not in named]:
+        raise Refused("the merge would put figures the user has not approved on the main branch. Name them with --figure if the user "
+                      "approved them, else take them out of the draft and make them after this approve:\n" + "\n".join(unapproved))
+    if not named & set(changed):
+        if moved := [f for f in touched if _decides(f, rel)]:
+            raise Refused("no named figure changed, but these did, and the user has seen no figure of them. Rerun the figure; if it "
+                          "comes out the same, leave the change in the draft for the next figure or the lock:\n" + "\n".join(moved))
+    if claimed := [f for f in touched if part_of(f, "results", 5) and f.endswith("/README.md") and (wt / f).is_file()
+                   and (card.provenance((wt / f).read_text(encoding="utf-8")) or ("",))[0] == "locked"]:
+        raise Refused("a changed result card says `locked`, and only `lock` can say that. Set Provenance to `draft`:\n" + "\n".join(claimed))
+    owner = frame_of(project, wt, rel, branch)
+    for _, fig_key in requested:
+        try:
+            git(project, "check-ref-format", f"refs/tags/{_analysis_tag_prefix(rel, owner)}/{fig_key}/v1")
+        except Refused:
+            raise Refused(f"`{fig_key}` cannot be a git tag name: rename the figure (no spaces or ~^:?*[)")
+    full_note = _stale_lib_note(stale, (note or "").strip())
+    fig_shas = {fig_arg: sha256(wt / rel / fig_arg) for fig_arg, _ in requested}
+    keys = [key for _, key in requested]
+    try:
+        git(project, "merge", "-q", "--no-ff", "-m", f"approve: {rel} ({', '.join(keys)})", branch)
+    except Refused as e:
+        subprocess.run(["git", "-C", str(project), "merge", "--abort"], capture_output=True)
+        raise Refused(f"merge {branch} into {base} failed: {e}")
+
+    if also := [f for f in touched if _decides(f, rel) and "scripts" not in PurePosixPath(f).parts]:
+        print("also on the main branch now, tell the user:\n" + "\n".join(also), file=sys.stderr)
+    head = git(project, "rev-parse", "HEAD")
+    prefix = _analysis_tag_prefix(rel, owner)
+    tags = []
+    for fig_arg, fig_key in requested:
+        tag = next_version_tag(project, f"{prefix}/{fig_key}")
+        last = f"{prefix}/{fig_key}/v{int(tag.rsplit('/v', 1)[1]) - 1}"
+        if git(project, "tag", "--list", last) and fig_shas[fig_arg] in git(project, "tag", "-l", "--format=%(contents)", last):
+            tags.append(last)  # the same bytes: v2 means the figure changed
+            continue
+        lines = [
+            f"Approve {rel}/{fig_arg} ({tag})",
+            f"figure_sha256: {fig_shas[fig_arg]}",
+            "inputs:",
+            *(f"  {path}: {digest}" for path, digest in inputs.items()),
+        ]
+        if full_note:
+            lines.append(f"note: {full_note}")
+        git(project, "tag", "-a", tag, "-m", "\n".join(lines), head)
+        tags.append(tag)
+    return tags
+
+
+TASK_RE = re.compile(r"^(\s*(?:[-*+]|\d+\.)\s*\[)([ xX])(\]\s+)(.+)$")
+BOX_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s*\[[^\]]?\](?!\()")  # any checkbox, readable or not
+FIXED_TASKS = (
+    "what you see",
+    "internal comparison",
+    "external comparison",
+    "checks run",
+    "independent review",
+    "you have read the results",
+)
+
+
+def check_analysis_tasks(project: Path, owner: str, rel: str) -> bool:
+    """If the owning frame has tasks.md, require '## Analysis: <unit without analysis/>' with every task except Lock ticked.
+    Returns True when tasks.md exists and was checked."""
+    tasks_path = project / "decision-frames" / owner / "tasks.md"
+    if not tasks_path.is_file():
+        return False
+    section = rel.removeprefix("analysis/")
+    head_re = re.compile(rf"## Analysis\s*:\s*{re.escape(section)}\s*$", re.I)
+    found, inside, fenced, unticked, ticked = False, False, False, [], []
+    for raw in tasks_path.read_text(encoding="utf-8").splitlines():
+        if raw.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            continue
+        if not fenced and re.match(r"#{1,2} ", raw):
+            inside = bool(head_re.match(raw))
+            found = found or inside
+            continue
+        if not inside or fenced:
+            continue
+        m = TASK_RE.match(raw)
+        if not m:
+            if BOX_RE.match(raw):
+                unticked.append(raw.strip())
+            continue
+        body = m.group(4).strip()
+        ev = re.search(r"(?:\|\s*|\s—\s|\s-\s|\s)?\bEvidence:\s*.*$", body, re.I)
+        label = body[:ev.start()] if ev else body
+        label = re.sub(r"\(\s*user\s*\)\s*$", "", label.strip().rstrip("|").strip(), flags=re.I).strip(" *")
+        if label.lower() != "lock":
+            (ticked if m.group(2).lower() == "x" else unticked).append(label)
+    if not found:
+        raise Refused(f"decision-frames/{owner}/tasks.md has no section '## Analysis: {section}'")
+    if unticked:
+        raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' has unticked task(s):\n" + "\n".join(unticked))
+    missing = [t for t in FIXED_TASKS if not any(x.lower().startswith(t) for x in ticked)]
+    if not any("approved" in x.lower() for x in ticked):
+        missing.insert(0, "<figure-key> approved")
+    if missing:
+        raise Refused(f"decision-frames/{owner}/tasks.md '## Analysis: {section}' lacks the task(s):\n" + "\n".join(missing))
+    return True
+
+
+def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
+         waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None,
+         accept_failed: bool = False) -> str:
+    if not approved:
+        raise Refused("lock needs --approved-by-user: run it only when the user says lock")
+    if not checks:
+        raise Refused("no checks: give --check with the command that verifies this analysis")
+    rel, branch, wt, base = _open_draft_context(project, unit)
+    run_id = run_id or datetime.now().strftime("%Y%m%d-%H%M%S")
+    if not RUN_ID.fullmatch(run_id):
+        raise Refused(f"run id `{run_id}`: letters, digits, `.`, `_`, `-` only (it names a folder)")
+
+    _require_clean_draft(wt, "before lock")
+    _merge_base_into_draft(wt, base, "lock")
+    snap = wt / ".rstack/provenance" / "-".join(Path(rel).parts[1:]) / run_id  # the figures as locked, kept for good
+    if (snap / "lock.yaml").exists():
+        raise Refused(f"run_id {run_id} is already used: {snap.relative_to(wt)}")
+    touched, stale = _check_draft_scope(wt, base, rel)
+    has_tasks = check_analysis_tasks(project, frame_of(project, wt, rel, branch), rel)
+    note = _stale_lib_note(stale, note)
+    if git(project, "tag", "--list", f"frame/*-analysis/{'-'.join(Path(rel).parts[1:])}/*/v*") and (
+            unapproved := _changed_figures(wt, base, rel, "--diff-filter=d")):
+        raise Refused("figures of this analysis are approved one by one, and these are new or changed since. Approve each "
+                      "(draft.py approve) or take it out of the draft:\n" + "\n".join(unapproved))
     reviewed = review_gate(wt, rel, review, waiver)
     cards = card.cards_of(wt, rel)
     if not cards:
         raise Refused(f"no result card links a figure of {rel}: draft.py link {project} decision-frames/<frame>/results/<card> {rel}")
+    failed_checks: list[dict[str, str]] = []
     for md in cards:
         text, shown = md.read_text(encoding="utf-8"), md.relative_to(wt).as_posix()
         if card.provenance(text) != ("locked", run_id):
             raise Refused(f"{shown}: Provenance must say `locked ({run_id})`, the run of this lock (it says {card.provenance(text)})")
         if wrong := card.problems(text):
             raise Refused(f"{shown}: a value is outside its range, or a range is not readable:\n" + "\n".join(wrong))
-    record(project, rel, run_id, note, cards=[c.relative_to(wt).as_posix() for c in cards], dry=True)  # the records are written after the merge: refuse now if they cannot be
+        if has_tasks and (todo := card.comparisons_problems(text)):
+            raise Refused(f"{shown}: fill `## 4. Comparisons` before locking:\n" + "\n".join(todo))
+        failed_checks.extend({**row, "card": shown} for row in card.failed(text))
     inputs = raw_inputs(wt, rel, need=not (raw_waiver or "").strip())
+    for source in sorted({lk for p in inputs if p.startswith("analysis/") and (lk := lock_of(wt / p, wt)) and lk.parent != wt / rel}):
+        held = load_yaml(source, source.relative_to(wt).as_posix())
+        failed_checks.extend({**row, "source": source.parent.relative_to(wt).as_posix()}
+                             for row in (held.get("failed_checks") or [] if isinstance(held, dict) else []))
+    if failed_checks and not accept_failed:
+        listed = "\n".join(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})" for r in failed_checks)
+        raise Refused(f"acknowledged failed check(s) need --accept-failed (only on the user's word):\n{listed}")
+    record(project, rel, run_id, note, cards=[c.relative_to(wt).as_posix() for c in cards], dry=True, failed_checks=failed_checks)  # the records are written after the merge: refuse now if they cannot be
     if absolute := [c for c in checks if ABSOLUTE.search(portable(c, (wt, "."), (project, ".")))]:
         raise Refused("a check holds an absolute path outside the project and the plugin, and lock.yaml records it as written. "
                       "Use a command on PATH (`python3`) and paths relative to the project:\n" + "\n".join(absolute))
     for cmd in checks:
         if subprocess.run(cmd, shell=True, cwd=wt).returncode:
             raise Refused(f"check failed: {cmd}")
-    clean("a check wrote files")
-    if links := bad_links(wt):
-        raise Refused("\n".join(links))
-    files = unit_files(wt, rel)
-    if problems := registry_problems(wt, rel, files):
-        raise Refused("\n".join(problems))
+    _require_clean_draft(wt, "a check wrote files")
+    files = _check_draft_outputs(wt, rel, touched)
     touched_cards = [wt / f for f in touched if part_of(f, "results", 5) and len(PurePosixPath(f).parts) == 5 and f.endswith("/README.md") and (wt / f).is_file()]
-    if copies := [f for f in touched if part_of(f, "results", 5) and (wt / f).is_file() and not (wt / f).is_symlink()
-                  and (wt / f).resolve().is_relative_to((wt / Path(*Path(f).parts[:4])).resolve())  # a file reached through a folder link lives in analysis/
-                  and (Path(f).suffix.lower() in PICTURES or "figures" in Path(f).parts[4:-1])]:
-        raise Refused("a result folder holds a copy, link the analysis figure:\n" + "\n".join(copies))
     if shown := [p for md in dict.fromkeys(cards + touched_cards) for p in card_problems(wt, md, (rel, set(files)))]:
         raise Refused("a result card shows what this lock does not hold:\n" + "\n".join(shown))
-    if loose := [f for f in git(wt, "ls-files", "-z", "-o", "-i", "--exclude-standard", "--", rel, "analysis/lib").split("\0")
-                 if f and not ("__pycache__" in f or f.endswith((".pyc", ".DS_Store")))]:
-        raise Refused("ignored files are not in git and would be deleted with the draft:\n" + "\n".join(loose))
+    _check_no_ignored(wt, rel)
     try:
         old = (load_yaml(git(project, "show", f"{base}:{rel}/lock.yaml")) or {}).get("run_id")
     except Refused:
@@ -716,7 +961,9 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
             "cards": [c.relative_to(wt).as_posix() for c in cards],
             "card_hashes": {c.relative_to(wt).as_posix(): card.digest(c.read_text(encoding="utf-8")) for c in cards},
             "checks": [portable(c, (wt, "."), (project, ".")) for c in checks], "note": note, "env": {"python": platform.python_version(), "platform": platform.platform()},
-            "inputs": inputs, **({"inputs_waiver": raw_waiver.strip()} if (raw_waiver or "").strip() else {}), "files": {f: sha256(wt / f) for f in files}}
+            "inputs": inputs, **({"inputs_waiver": raw_waiver.strip()} if (raw_waiver or "").strip() else {}),
+            **({"failed_checks": failed_checks} if failed_checks else {}),
+            "files": {f: sha256(wt / f) for f in files}}
     try:  # nothing below may refuse: a failure here puts the draft back as it was
         (wt / rel / "lock.yaml").write_text(yaml.safe_dump(body, sort_keys=False, allow_unicode=True), encoding="utf-8")
         for f in ["lock.yaml"] + [f"{Path(f).relative_to(rel)}" for f in files if f.startswith(f"{rel}/") and ("figures" in Path(f).parts or Path(f).name == "figures.yaml")]:
@@ -743,7 +990,7 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         owner = None
     unrecorded = None
     try:
-        record(project, rel, run_id, note)
+        record(project, rel, run_id, note, failed_checks=failed_checks)
     except Exception as e:  # the lock is done and must still remove its draft
         unrecorded = e
     if not unrecorded:
@@ -757,6 +1004,10 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
     _rebuild_dashboard(project)
     if unrecorded:
         raise Refused(f"{rel} is locked as {run_id}, but not recorded: {unrecorded}\nrecord it with: draft.py record {project} {rel} --run-id {run_id} (then tag frame/<FNN>-analysis/{'-'.join(Path(rel).parts[1:])}/v<N>)")
+    if failed_checks:
+        print("locked with failed check(s):")
+        for r in failed_checks:
+            print(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})")
     return run_id
 
 
@@ -770,18 +1021,21 @@ def link(project: Path, card_dir: str, unit: str) -> list[str]:
     if (dest / "figures").is_symlink():
         raise Refused(f"{card_dir}/figures is one link to a folder: remove it, a card links one file at a time")
     links = {}
-    for fig in sorted(p for p in (project / rel).rglob("*") if p.suffix.lower() == ".pdf" and p.is_file()):
-        parts = fig.relative_to(project / rel).parts[:-1]
-        if "figures" not in parts or any(p.endswith("_data") for p in parts):
+    for fig in sorted((project / rel).rglob("*")):
+        if not fig.is_file():
             continue
-        prefix = "__".join(p for p in parts[:parts.index("figures")] if p != "samples")
-        name = f"{prefix}__{fig.name}" if prefix else fig.name
+        name = figure_link_name(fig.relative_to(project / rel))
+        if not name:
+            continue
         if name in links:
             raise Refused(f"{fig.relative_to(project)} and {links[name].relative_to(project)} would both be {card_dir}/figures/{name}")
         links[name] = fig
     if not links:
         raise Refused(f"{rel} has no PDF in a figures/ folder")
     (dest / "figures").mkdir(parents=True, exist_ok=True)
+    for old in (dest / "figures").iterdir():  # a renamed or removed figure leaves a dead link, which approve refuses
+        if old.is_symlink() and not old.exists() and old.resolve().is_relative_to((project / rel).resolve()):
+            old.unlink()
     for name, fig in links.items():
         dst = dest / "figures" / name
         if dst.exists() and not dst.is_symlink():
@@ -791,7 +1045,7 @@ def link(project: Path, card_dir: str, unit: str) -> list[str]:
     return sorted(links)
 
 
-def index_row(text: str, card_md: Path, run_id: str) -> str:
+def index_row(text: str, card_md: Path, run_id: str, *, has_failed: bool = False) -> str:
     """The result index of analysis.md with the card's row set to locked, or added; Refused when the table cannot be read safely."""
     lines, cols, head, last = index_table(text)
     link = f"results/{card_md.parent.name}/"
@@ -799,7 +1053,8 @@ def index_row(text: str, card_md: Path, run_id: str) -> str:
     cells = cut(lines[row]) if row is not None else [f"[{link}]({link}README.md)"] + ["see card"] * (len(cols) - 1)
     if len(cells) != len(cols):
         raise Refused(f"the row of {link} has {len(cells)} cells, the header {len(cols)} (a `|` inside a cell must be written `\\|`)")
-    cells[cols.index("Provenance")], cells[cols.index("Status")] = f"locked ({run_id})", "locked"
+    cells[cols.index("Provenance")] = f"locked ({run_id})"
+    cells[cols.index("Status")] = "locked (failed check)" if has_failed else "locked"
     new = "| " + " | ".join(cells) + " |\n"
     if row is None:
         lines[last] = lines[last].rstrip("\n") + "\n"
@@ -809,11 +1064,17 @@ def index_row(text: str, card_md: Path, run_id: str) -> str:
     return "".join(lines)
 
 
-def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list[str] | None = None, dry: bool = False) -> None:
+def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list[str] | None = None, dry: bool = False,
+           failed_checks: list[dict[str, str]] | None = None) -> None:
     """On the main branch, after a lock: one row in docs/rstack/decisions.tsv and the index row of each card that links the analysis.
     Everything is read and checked before anything is written, so a refusal leaves no half record. `dry` only checks (lock does this
     before it merges, with the draft's `cards`, paths relative to the project)."""
     rel = names(project, unit)[0]
+    lp = project / rel / "lock.yaml"
+    held = load_yaml(lp, f"{rel}/lock.yaml") if not dry and lp.is_file() else None
+    if failed_checks is None and isinstance(held, dict):
+        failed_checks = held.get("failed_checks") or []
+    has_failed = bool(failed_checks)
     log = project / "docs/rstack/decisions.tsv"
     found = [project / c for c in cards] if cards is not None else card.cards_of(project, rel)
     indexes = {c.parents[2] / "analysis.md": None for c in found}
@@ -823,17 +1084,24 @@ def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list
     for c in found:
         index = c.parents[2] / "analysis.md"
         try:
-            indexes[index] = index_row(indexes[index] if indexes[index] is not None else index.read_text(encoding="utf-8"), c, run_id)
+            indexes[index] = index_row(indexes[index] if indexes[index] is not None else index.read_text(encoding="utf-8"), c, run_id, has_failed=has_failed)
         except (Refused, OSError) as e:
             raise Refused(f"{index.relative_to(project)}: {e}")
     if dry:
         return
+    if not isinstance(held, dict) or str(held.get("run_id")) != run_id:
+        raise Refused(f"{rel} has no lock of run {run_id}: record only follows draft.py lock")
+    why = note or "the user said lock"
+    if has_failed:
+        metrics = ", ".join(str(r.get("metric", "?")) for r in failed_checks)
+        why = f"{why}; failed check(s): {metrics}"
+    status = "locked (failed check)" if has_failed else "locked"
     before = {p: p.read_text(encoding="utf-8") if p.is_file() else None for p in paths}
     try:
         for index, text in indexes.items():
             index.write_text(text, encoding="utf-8")
         subprocess.run([sys.executable, str(HERE.parent.parent / "show-me-your-work/scripts/log.py"), str(log), "lock",
-                        f"locked {rel} as {run_id}", note or "the user said lock", f"{rel}/lock.yaml", "locked"], check=True)
+                        f"locked {rel} as {run_id}", why, f"{rel}/lock.yaml", status], check=True)
         git(project, "add", "--", *[p.relative_to(project).as_posix() for p in paths])
         git(project, "commit", "-q", "-m", f"record: {rel} {run_id}")
     except BaseException:  # no half record: put the files back
@@ -1270,8 +1538,355 @@ def s_tag_and_dashboard(tmp: str) -> None:
     assert "locked analysis/structure/m as r-m-v3" in (project / "docs/rstack/decisions.tsv").read_text()
     assert "locked (r-m-v3)" in (project / _T_INDEX).read_text()
 
+    (project / u / "judgements.yaml").write_text("r1-c1: {all: Short}\n")  # the user's calls are locked with the result
+    (project / u / "samples/s1").mkdir(parents=True)
+    (project / u / "samples/s1/device.yaml").write_text("configuration: single\n")
+    (project / ".git/refs/tags/frame").unlink()
+    _t_save(project, "judgements and config")
+    assert {f"{u}/judgements.yaml", f"{u}/samples/s1/device.yaml"} <= set(unit_files(project, u))
+    assert check(project), "a judgement added after the lock must be reported"
 
-SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard)
+
+def s_approve(tmp: str) -> None:
+    """approve merges into main (--no-ff), keeps the draft open, writes no lock.yaml, tags <figure-key>/v<N> (with sample prefix),
+    allows v2 on change, a second figure at v1, then lock and check are clean; discard after approve keeps approved files and tags;
+    every contract refusal is enforced."""
+    project, u = _t_project(tmp, "m", "n"), "analysis/structure/m"
+    m_card = project / _T_CARD.format("m") / "README.md"
+    m_card.write_text(m_card.read_text().replace("locked (r-m)", "`draft`"))
+    n_card = project / _T_CARD.format("n") / "README.md"
+    n_card.write_text(n_card.read_text().replace("locked (r-n)", "`draft`"))
+    log_rel = "decision-frames/F01-x/log.md"
+    (project / log_rel).write_text("# F01 log\n")
+    (project / f"{u}/figures/fig-b.pdf").write_text("b v1")
+    (project / f"{u}/samples/s1/figures").mkdir(parents=True)
+    (project / f"{u}/samples/s1/figures/fig-s.pdf").write_text("s v1")
+    (project / f"{u}/samples/s1/inputs.yaml").write_text("raw_files: [data/raw/m.txt]\n")
+    (project / f"{u}/figures.yaml").write_text("- name: fig-m\n  shows: first\n- name: fig-b\n  shows: second\n- name: fig-s\n  shows: sample\n")
+    git(project, "add", "--", log_rel, _T_CARD.format("m") + "/README.md", _T_CARD.format("n") + "/README.md", f"{u}/figures/fig-b.pdf",
+        f"{u}/samples/s1/figures/fig-s.pdf", f"{u}/samples/s1/inputs.yaml", f"{u}/figures.yaml")
+    git(project, "commit", "-q", "-m", "prepare approve test")
+
+    # Refusal: no open draft
+    _t_refused("no open draft", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    wt = _t_open(project, "m")
+    raw_sha = sha256(project / "data/raw/m.txt")
+
+    # Refusals before modifying draft
+    _t_refused("--approved-by-user", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=False))
+    _t_refused("at least one --figure", lambda: approve(project, u, figures=[], approved=True))
+    _t_refused("figure missing", lambda: approve(project, u, figures=["figures/nope.pdf"], approved=True))
+    _t_refused("no `..`, no leading `/`", lambda: approve(project, u, figures=["../m/figures/fig-m.pdf"], approved=True))
+    _t_refused("inside figures/", lambda: approve(project, u, figures=["scripts/helper.py"], approved=True))
+
+    # Refusal: uncommitted draft
+    (wt / u / "figures/fig-m.pdf").write_text("uncommitted")
+    _t_refused("commit the draft first", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "checkout", "-q", "--", f"{u}/figures/fig-m.pdf")
+
+    # Refusal: draft changes data/raw/
+    (wt / "data/raw/bad.txt").write_text("raw")
+    git(wt, "add", "-f", "data/raw/bad.txt")
+    git(wt, "commit", "-q", "-m", "raw in draft")
+    _t_refused("changes data/raw", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: draft changes another analysis
+    (wt / "analysis/structure/n/figures/fig-n.pdf").write_text("touched n")
+    _t_save(wt, "touch n")
+    _t_refused("changes only its own analysis folder", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: draft changes shared file (analysis.md)
+    (wt / _T_INDEX).write_text((wt / _T_INDEX).read_text() + "| bad | bad | bad |\n")
+    _t_save(wt, "touch index")
+    _t_refused("changes only its own analysis folder", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: figure not declared in figures.yaml
+    (wt / u / "figures/undeclared.pdf").write_text("u")
+    _t_save(wt, "undeclared")
+    _t_refused("not in figures.yaml", lambda: approve(project, u, figures=["figures/undeclared.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: inputs.yaml names no raw file
+    (wt / u / "inputs.yaml").write_text("raw_files: []\n")
+    _t_save(wt, "empty inputs")
+    _t_refused("no raw input is named", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: <unit>/scripts/ holds no committed file
+    git(wt, "rm", "-q", f"{u}/scripts/helper.py")
+    git(wt, "commit", "-q", "-m", "drop script")
+    _t_refused("scripts/ holds no committed file", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: merge conflict (main changes same file)
+    (wt / u / "figures/fig-m.pdf").write_text("draft conflict")
+    _t_save(wt, "draft edit")
+    (project / u / "figures/fig-m.pdf").write_text("main conflict")
+    _t_save(project, "main edit")
+    _t_refused("merge main into the draft", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(project, "reset", "-q", "--hard", "HEAD~1")
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: another changed figure is not named (approving one must not carry the rest onto main)
+    (wt / u / "figures/fig-m.pdf").write_text("m draft")
+    (wt / u / "figures/fig-b.pdf").write_text("b draft")
+    _t_save(wt, "two figures")
+    _t_refused("has not approved", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    assert (project / u / "figures/fig-b.pdf").read_text() == "b v1"
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: a changed card claims a lock
+    m_wt_card = wt / _T_CARD.format("m") / "README.md"
+    m_wt_card.write_text(m_wt_card.read_text().replace("`draft`", "locked (r-x)"))
+    _t_save(wt, "card says locked")
+    _t_refused("only `lock` can say that", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Refusal: a half-finished merge in the main folder is left alone
+    (project / ".git/MERGE_HEAD").write_text(git(project, "rev-parse", "HEAD") + "\n")
+    _t_refused("MERGE_HEAD", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    assert (project / ".git/MERGE_HEAD").is_file()
+    (project / ".git/MERGE_HEAD").unlink()
+
+    # Happy path: approve fig-m (v1) + sample figure fig-s (s1__fig-s v1)
+    (wt / u / "figures/fig-m.pdf").write_text("m approved v1")
+    _t_save(wt, "m v1 ready")
+    tags1 = approve(project, u, figures=["figures/fig-m.pdf", "samples/s1/figures/fig-s.pdf"], approved=True, note="looks clean")
+    assert tags1 == ["frame/F01-analysis/structure-m/fig-m/v1", "frame/F01-analysis/structure-m/s1__fig-s/v1"], tags1
+    assert wt.is_dir() and git(project, "branch", "--list", "draft/structure-m"), "approve must keep draft open"
+    assert not (project / u / "lock.yaml").exists() and not (wt / u / "lock.yaml").exists(), "approve must write no lock.yaml"
+    assert (project / u / "figures/fig-m.pdf").read_text() == "m approved v1"
+    m_sha1 = sha256(project / u / "figures/fig-m.pdf")
+    msg1 = git(project, "tag", "-l", "--format=%(contents)", tags1[0])
+    assert m_sha1 in msg1 and f"data/raw/m.txt: {raw_sha}" in msg1 and "note: looks clean" in msg1, msg1
+    assert git(project, "cat-file", "-t", tags1[0]) == "tag"
+    assert check(project) == [], check(project)
+
+    # Approve fig-m again after a change (v2), v1 does not move
+    tag1_commit = git(project, "rev-list", "-n", "1", tags1[0])
+    (wt / u / "figures/fig-m.pdf").write_text("m approved v2")
+    _t_save(wt, "m v2 ready")
+    tags2 = approve(project, u, figures=["figures/fig-m.pdf"], approved=True, note="rescaled")
+    assert tags2 == ["frame/F01-analysis/structure-m/fig-m/v2"], tags2
+    assert git(project, "rev-list", "-n", "1", tags1[0]) == tag1_commit
+    m_sha2 = sha256(project / u / "figures/fig-m.pdf")
+    msg2 = git(project, "tag", "-l", "--format=%(contents)", tags2[0])
+    assert m_sha2 in msg2 and f"data/raw/m.txt: {raw_sha}" in msg2 and "note: rescaled" in msg2, msg2
+    assert check(project) == [], check(project)
+
+    # The same bytes again keep their version
+    assert approve(project, u, figures=["figures/fig-m.pdf"], approved=True) == tags2
+
+    # Edited judgements, group specs or lib code do not ride along with an unchanged figure
+    for edited in (f"{u}/judgements.yaml", f"{u}/groups.yaml", "analysis/lib/helper.py"):
+        (wt / edited).parent.mkdir(parents=True, exist_ok=True)
+        (wt / edited).write_text("x: 1\n")
+        _t_save(wt, "changed, figure not redrawn")
+        _t_refused("no named figure changed", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+        git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Once figures are approved one by one, lock takes no new one
+    (wt / u / "figures/fig-b.pdf").write_text("b unapproved")
+    _t_save(wt, "b changed")
+    _t_refused("approved one by one", lambda: _t_lock(project, "m"))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
+    # Approve a second figure (fig-b -> v1) with no new commit
+    tags3 = approve(project, u, figures=["figures/fig-b.pdf"], approved=True)
+    assert tags3 == ["frame/F01-analysis/structure-m/fig-b/v1"], tags3
+    assert check(project) == [], check(project)
+
+    # A renamed figure is approved under its new name
+    link(wt, _T_CARD.format("m"), u)
+    _t_save(wt, "link b")
+    approve(project, u, figures=["figures/fig-b.pdf"], approved=True)
+    git(wt, "mv", f"{u}/figures/fig-b.pdf", f"{u}/figures/fig-b2.pdf")
+    (wt / u / "figures.yaml").write_text((wt / u / "figures.yaml").read_text().replace("fig-b", "fig-b2"))
+    link(wt, _T_CARD.format("m"), u)
+    _t_save(wt, "rename b")
+    assert approve(project, u, figures=["figures/fig-b2.pdf"], approved=True) == ["frame/F01-analysis/structure-m/fig-b2/v1"]
+
+    # Lock still succeeds afterwards, gets v1 for the analysis lock, and check is clean
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    card_md.write_text(card_md.read_text().replace("`draft`", "locked (r-m)"))
+    link(wt, _T_CARD.format("m"), u)
+    _t_save(wt, "ready to lock")
+    assert _t_lock(project, "m") == "r-m" and not wt.exists() and check(project) == [], check(project)
+    assert git(project, "tag", "--list", "frame/F01-analysis/structure-m/v1") == "frame/F01-analysis/structure-m/v1"
+    assert git(project, "rev-list", "-n", "1", tags1[0]) == tag1_commit
+
+    # Discard after approve keeps approved files and tags and still records the rejection
+    with tempfile.TemporaryDirectory() as tmp2:
+        p2 = _t_project(tmp2, "m")
+        (p2 / log_rel).write_text("# F01 log\n")
+        c2 = p2 / _T_CARD.format("m") / "README.md"
+        c2.write_text(c2.read_text().replace("locked (r-m)", "`draft`"))
+        git(p2, "add", "--", log_rel, _T_CARD.format("m") + "/README.md")
+        git(p2, "commit", "-q", "-m", "add log")
+        wt2 = _t_open(p2, "m")
+        (wt2 / u / "figures/fig-m.pdf").write_text("approved before discard")
+        _t_save(wt2, "approve me")
+        t_app = approve(p2, u, figures=["figures/fig-m.pdf"], approved=True, note="kept")
+        t_commit = git(p2, "rev-list", "-n", "1", t_app[0])
+        (wt2 / u / "figures/fig-m.pdf").write_text("rejected v2")
+        sha_disc = discard(p2, u, rejected=True, reason="bad rerun")
+        assert not wt2.exists() and not git(p2, "branch", "--list", "draft/structure-m")
+        assert (p2 / u / "figures/fig-m.pdf").read_text() == "approved before discard"
+        assert git(p2, "rev-list", "-n", "1", t_app[0]) == t_commit
+        assert sha_disc in (p2 / log_rel).read_text() and "bad rerun" in (p2 / log_rel).read_text()
+        assert check(p2) == [], check(p2)
+
+
+def s_failed_source(tmp: str) -> None:
+    """An analysis built on a number locked with a failed check is itself marked, and record needs a lock."""
+    project = _t_project(tmp, "a", "b")
+    _t_refused("has no lock of run", lambda: record(project, "analysis/structure/a", "r-a"))
+    card_a = project / _T_CARD.format("a") / "README.md"
+    card_a.write_text(card_a.read_text().replace("| 0.5 nm | [0, 1] | pass |", "| 1.5 nm | [0, 1] | fail: film cracked |"))
+    (project / "analysis/structure/b/inputs.yaml").write_text("raw_files: [data/raw/b.txt]\nsources: [{path: analysis/structure/a/figures.yaml}]\n")
+    _t_save(project, "a fails, b reads a")
+    wt = _t_open(project, "a")
+    (wt / "analysis/structure/a/figures/fig-a.pdf").write_text("a v2")
+    _t_save(wt, "a v2")
+    _t_lock(project, "a", accept_failed=True)
+    wt = _t_open(project, "b")
+    (wt / "analysis/structure/b/figures/fig-b.pdf").write_text("b v2")
+    _t_save(wt, "b v2")
+    _t_refused("need --accept-failed", lambda: _t_lock(project, "b"))
+    _t_lock(project, "b", accept_failed=True)
+    held = load_yaml(project / "analysis/structure/b/lock.yaml", "lock")["failed_checks"]
+    assert [r["source"] for r in held] == ["analysis/structure/a"] and check(project) == [], (held, check(project))
+
+
+def s_analysis_tasks(tmp: str) -> None:
+    """When the owning frame has tasks.md, lock refuses a missing '## Analysis: <unit>' section or any unticked task other than Lock."""
+    project = _t_project(tmp, "m")
+    tasks = project / "decision-frames/F01-x/tasks.md"
+    wt = _t_open(project, "m")
+    (wt / "analysis/structure/m/figures/fig-m.pdf").write_text("m v2")
+    _t_save(wt, "m v2")
+
+    # fenced heading does not count as the section
+    tasks.write_text("# F01 tasks\n\n```\n## Analysis: structure/m\n- [x] fake\n```\n")
+    _t_refused("has no section '## Analysis: structure/m'", lambda: _t_lock(project, "m"))
+
+    # missing section
+    tasks.write_text("# F01 tasks\n\n## Analysis: other/x\n\n- [ ] other task | Evidence:\n")
+    _t_refused("has no section '## Analysis: structure/m'", lambda: _t_lock(project, "m"))
+
+    # unticked line (including under a checkpoint subheading)
+    tasks.write_text(
+        "# F01 tasks\n\n## Analysis: structure/m\n\n"
+        "- [x] Observations saved | Evidence: log.md\n"
+        "### Checkpoint 1: read check\n"
+        "- [ ] `fig-m` approved (user) | Evidence:\n"
+        "- [ ] Lock (user)\n"
+    )
+    _t_refused("unticked task", lambda: _t_lock(project, "m"))
+
+    # a ticked section without the fixed lines, or with a box that cannot be read, is refused
+    head = "# F01 tasks\n\n## Analysis: structure/m\n\n"
+    comp = "- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n- [x] Internal comparison (user) | Evidence: ex1\n- [x] External comparison (user) | Evidence: none found\n"
+    rest = "- [x] Checks run | Evidence: card\n- [x] Independent review | Evidence: r\n- [x] You have read the results (user) | Evidence: ok\n"
+    for bad, why in (("", "lacks the task"), ("- [ ] Lock (user)\n", "lacks the task"), (comp + rest, "<figure-key> approved"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + rest, "what you see"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n" + rest, "internal comparison"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n- [x] What you see at checkpoint 1, saved (user) | Evidence: log\n- [x] Internal comparison (user) | Evidence: ex1\n" + rest, "external comparison"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest + "- [] `fig-n` approved\n", "unticked task"),
+                     ("- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest + "- [-] not good\n", "unticked task")):
+        tasks.write_text(head + bad)
+        _t_refused(why, lambda: _t_lock(project, "m"))
+
+    # verify the exact template block in frame-analysis.md satisfies check_analysis_tasks
+    fa_text = (HERE.parents[1] / "frame-mode/playbooks/frame-analysis.md").read_text(encoding="utf-8")
+    m_blk = re.search(r"```markdown\n(## Analysis: <layer>/<method>\n.*?)```", fa_text, re.S)
+    assert m_blk, "missing ## Analysis template block in frame-analysis.md"
+    fa_section = m_blk.group(1).replace("<layer>/<method>", "structure/m")
+    fa_ticked = "\n".join(
+        ln if "Lock (user)" in ln else TASK_RE.sub(lambda x: f"{x.group(1)}x{x.group(3)}{x.group(4)} ev", ln)
+        for ln in fa_section.splitlines()
+    ) + "\n"
+    tasks.write_text("# F01 tasks\n\n" + fa_ticked)
+    assert check_analysis_tasks(project, "F01-x", "analysis/structure/m") is True
+
+    # card with TODO in ## 4. Comparisons is refused when tasks.md exists
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    orig_card = card_md.read_text()
+    card_md.write_text(orig_card + "\n## 4. Comparisons\n\n- **Internal comparison:** `TODO` (A vs B)\n- **External comparison:** none found\n")
+    _t_save(wt, "todo comparison")
+    _t_refused("Comparisons", lambda: _t_lock(project, "m"))
+    card_md.write_text(orig_card + "\n## 4. Comparisons\n\n- **Internal comparison:** ex1 vs ex2\n- **External comparison:** none found (searched qmd)\n")
+    _t_save(wt, "filled comparisons")
+
+    # all ticked except Lock (other section's unticked task must not block)
+    tasks.write_text(
+        "# F01 tasks\n\n## Analysis: structure/m\n\n"
+        "- [x] Observations saved | Evidence: log.md\n"
+        "### Checkpoint 1: read check\n"
+        "- [x] `fig-m` approved (user) | Evidence: tag\n" + comp + rest +
+        "- [ ] Lock (user)\n"
+        "\n## Analysis: other/x\n\n"
+        "- [ ] other task | Evidence:\n"
+    )
+    assert _t_lock(project, "m") == "r-m" and check(project) == [], check(project)
+
+
+def s_failed_checks(tmp: str) -> None:
+    """Acknowledged failures (`fail: <reason>`) are refused without --accept-failed, recorded in lock.yaml/index/decisions.tsv with it, and pass check()."""
+    import io
+    from contextlib import redirect_stdout
+
+    project, u = _t_project(tmp, "m"), "analysis/structure/m"
+    wt = _t_open(project, "m")
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    base_card = card_md.read_text()
+
+    # bare fail and inside-range fail are refused even with --accept-failed
+    card_md.write_text(base_card.replace("0.5 nm | [0, 1] | pass", "1.5 nm | [0, 1] | fail"))
+    _t_save(wt, "bare fail")
+    _t_refused("outside [0, 1]", lambda: _t_lock(project, "m", accept_failed=True))
+    card_md.write_text(base_card.replace("0.5 nm | [0, 1] | pass", "0.5 nm | [0, 1] | fail: not right"))
+    _t_save(wt, "inside range fail")
+    _t_refused("Pass? says", lambda: _t_lock(project, "m", accept_failed=True))
+
+    # acknowledged numeric failure + word mismatch: refused without --accept-failed
+    card_md.write_text(
+        base_card.replace(
+            "| rms | 0.5 nm | [0, 1] | pass |",
+            "| rms | 1.5 nm | [0, 1] | fail: film cracked |\n| units | mismatch | match | fail: tip drift |",
+        )
+    )
+    _t_save(wt, "ack failed")
+    _t_refused("--accept-failed", lambda: _t_lock(project, "m"))
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        assert _t_lock(project, "m", accept_failed=True) == "r-m"
+    out = buf.getvalue()
+    assert "rms" in out and "film cracked" in out and "units" in out and "tip drift" in out, out
+
+    held = yaml.safe_load((project / u / "lock.yaml").read_text())
+    assert len(held["failed_checks"]) == 2 and held["failed_checks"][0]["reason"] == "film cracked", held
+    idx_text = (project / _T_INDEX).read_text()
+    assert "locked (r-m) | locked (failed check)" in idx_text, idx_text
+    tsv_text = (project / "docs/rstack/decisions.tsv").read_text()
+    assert "locked (failed check)" in tsv_text and "rms" in tsv_text, tsv_text
+    assert check(project) == [], check(project)
+
+    # dropping the failed-check mark from analysis.md or decisions.tsv is caught by check()
+    (project / _T_INDEX).write_text(idx_text.replace("locked (failed check)", "locked"))
+    _t_has(check(project), "locked (failed check)")
+    (project / _T_INDEX).write_text(idx_text)
+    (project / "docs/rstack/decisions.tsv").write_text(tsv_text.replace("locked (failed check)", "locked"))
+    _t_has(check(project), "not marked `locked (failed check)`")
+    (project / "docs/rstack/decisions.tsv").write_text(tsv_text)
+    assert check(project) == [], check(project)
+
+
+SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks, s_failed_checks, s_failed_source)
 
 
 def selftest_more() -> None:
@@ -1510,7 +2125,7 @@ def main() -> None:
         return
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("open", "lock", "discard", "record", "link", "check"):
+    for name in ("open", "approve", "lock", "discard", "record", "link", "check"):
         p = sub.add_parser(name)
         p.add_argument("project", type=lambda s: Path(s).resolve())
         if name == "link":
@@ -1519,11 +2134,16 @@ def main() -> None:
             p.add_argument("unit")
         if name in ("open", "discard"):
             p.add_argument("--frame", required=name == "open")
+        if name in ("approve", "lock", "record"):
+            p.add_argument("--note", default="")
         if name in ("lock", "record"):
             p.add_argument("--run-id", required=name == "record")
-            p.add_argument("--note", default="")
+        if name == "approve":
+            p.add_argument("--figure", action="append", default=[])
+            p.add_argument("--approved-by-user", action="store_true")
         if name == "lock":
             p.add_argument("--approved-by-user", action="store_true")
+            p.add_argument("--accept-failed", action="store_true")
             p.add_argument("--check", action="append", default=[])
             p.add_argument("--review")
             p.add_argument("--waiver")
@@ -1535,9 +2155,12 @@ def main() -> None:
     try:
         if a.cmd == "open":
             print(f"draft open: work, run and commit in {open_draft(a.project, a.unit, a.frame)}")
+        elif a.cmd == "approve":
+            print("\n".join(approve(a.project, a.unit, figures=a.figure, approved=a.approved_by_user, note=a.note)))
         elif a.cmd == "lock":
             run = lock(a.project, a.unit, approved=a.approved_by_user, checks=a.check, review=a.review,
-                       waiver=a.waiver, run_id=a.run_id, note=a.note, raw_waiver=a.raw_waiver)
+                       waiver=a.waiver, run_id=a.run_id, note=a.note, raw_waiver=a.raw_waiver,
+                       accept_failed=a.accept_failed)
             print(f"locked {a.unit} as {run}")
         elif a.cmd == "discard":
             sha = discard(a.project, a.unit, rejected=a.rejected_by_user, reason=a.reason, frame=a.frame)

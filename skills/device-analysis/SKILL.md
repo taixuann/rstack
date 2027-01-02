@@ -11,7 +11,7 @@ metadata:
 
 How raw data from a device becomes a value, agreed once and reused. Another level (material, circuit) gets its own skill. **Look here before planning or writing a processing script.** Where the run lives, how it is checked and locked is `analysis-control`.
 
-**The command-line tool first, this skill second.** The `device-analysis` command-line tool (`device-analysis analyses list` names what it runs) carries out these methods. Where it has the analysis, use it. Where it has none, or is not installed, run the scripts of this skill, which stay runnable on their own. Both follow the method files below: a change to a method is made in both, or the reply says which one is behind.
+**Skills first.** Run the scripts in this skill, copied into the analysis folder (`<unit>/scripts/`) so a locked result can be rerun. The `device-analysis` command-line tool (`device-analysis analyses list` names what it runs) is kept with no new features; use it only when the user asks.
 
 Folders follow PSPP. Pick the layer and the property first, then the measurement.
 
@@ -38,17 +38,17 @@ Never a bare mean or a bare line. Repeats on one unit are not independent: reduc
 
 ## Use one
 
-1. Read the method file. Ask the user for every choice it leaves open (for AFM: which region the tilt plane is fitted on).
-2. Run the script into the analysis folder, in a draft. Declare its figures in `figures.yaml`.
+1. Read the method file. A method file may hold four sections: `Ask about the recording day`, `Figures`, `Check order`, and `Run from the analysis folder`. Ask the user for every choice it leaves open (for AFM: which region the tilt plane is fitted on).
+2. Copy the method's scripts into `<unit>/scripts/` and run the copies into the analysis folder, in a draft. Declare its figures in `figures.yaml`.
 3. A measurement with no row here: agree the processing with the user first, then record it.
 
 Scripts read raw files through a `data-control` profile, not their own parser; a new instrument gets a profile there.
 
 ## Record a new or changed method
 
-Only after the user agrees the processing. Edit this skill **in the rstack repository** (`playbook-control`), never in the installed plugin copy; other sessions get it after the plugin is updated.
+Only after the user agrees the processing. Follow [keep-method](../frame-mode/playbooks/keep-method.md) when capturing a method from a finished analysis. Edit this skill **in the rstack repository** (`playbook-control`), never in the installed plugin copy; other sessions get it after the plugin is updated.
 
-1. `structure/<technique>/method.md` or `properties/<category>/<technique>/method.md`: the chain from raw data to each value, the choices the user makes, and how to run it.
+1. `structure/<technique>/method.md` or `properties/<category>/<technique>/method.md`: the chain from raw data to each value, the choices the user makes, and how to run it (with the four sections above when recorded for frame analysis).
 2. `<technique>.py` beside it: runs it, draws its method figure, and has a `--selftest` with known answers.
 3. `example/` beside it: one raw file per kind of input. This repository is public: commit a real measurement only when the user says so. The self-test uses synthetic data.
 4. A new property category gets `properties/<category>/<category>.md` (identify, values of each type, general analyses). A new technique or category gets a row in the table above.

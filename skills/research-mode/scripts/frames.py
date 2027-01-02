@@ -173,11 +173,77 @@ def unfilled(text):
     return out
 
 
+SAMPLE_LEVELS = ("material", "device", "circuit")
+DEVICE_CONFIGS = ("crossbar", "single")
+SAMPLE_FIELDS = ("level", "structure", "area", "made")
+
+
+def _check_samples(root, fid, frame_text):
+    """Check each id in the frame.md samples table against decision-frames/samples.yaml. An empty table reports nothing."""
+    ids = [r.get("Sample", "").strip() for head, rows in tables(frame_text) if head and head[0] == "Sample" for r in rows if r.get("Sample", "").strip()]
+    if not ids:
+        return []
+    try:
+        import yaml  # only this check needs it; the rest of frames.py runs without
+    except ImportError:
+        return [f"{fid}: samples.yaml cannot be checked: this Python has no PyYAML"]
+    path = root / "samples.yaml"
+    if not path.is_file():
+        return [f"{fid}: no decision-frames/samples.yaml (needed for sample(s): {', '.join(ids)})"]
+    try:
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (yaml.YAMLError, OSError, UnicodeDecodeError) as e:
+        return [f"{fid}: decision-frames/samples.yaml is not readable yaml ({e})"]
+    devices = doc.get("devices") if isinstance(doc, dict) else None
+    if not isinstance(devices, dict):
+        return [f"{fid}: decision-frames/samples.yaml has no 'devices:' mapping"]
+    by_id = {str(k): v for k, v in devices.items()}
+    pos_int = lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0
+    bad = []
+    for sid in ids:
+        if sid not in by_id:
+            bad.append(f"{fid}: sample '{sid}' not in decision-frames/samples.yaml")
+            continue
+        entry = by_id[sid]
+        if not isinstance(entry, dict):
+            bad.append(f"{fid}: samples.yaml '{sid}' must be a mapping")
+            continue
+        for field in SAMPLE_FIELDS:
+            val = entry.get(field)
+            if field not in entry or val in (None, "", [], {}):
+                bad.append(f"{fid}: samples.yaml '{sid}' is missing '{field}'")
+        level = entry.get("level")
+        if level is not None and level != "" and level not in SAMPLE_LEVELS:
+            bad.append(f"{fid}: samples.yaml '{sid}' has bad level '{level}' (use {', '.join(SAMPLE_LEVELS)})")
+        if level == "device":
+            conf = entry.get("configuration")
+            if conf not in DEVICE_CONFIGS:
+                bad.append(f"{fid}: samples.yaml '{sid}' has bad configuration '{conf}' (use {', '.join(DEVICE_CONFIGS)})")
+            elif conf == "crossbar":
+                cb = entry.get("crossbar")
+                if not (isinstance(cb, dict) and pos_int(cb.get("rows")) and pos_int(cb.get("cols"))):
+                    bad.append(f"{fid}: samples.yaml '{sid}' crossbar needs positive integer rows and cols")
+    return bad
+
+
 def _check_frame(root, f, require_analysis=False):
     d, fid = root / f["dir"], f["id"]
     bad = []
-    if not any("Wrong if" in h for h, _ in tables(read(d / "frame.md"))):
+    frame_text = read(d / "frame.md")
+    htables = [(h, rows) for h, rows in tables(frame_text) if "Wrong if" in h]
+    if not htables:
         bad.append(f"{fid}: hypotheses have no 'Wrong if'")
+    for head, rows in htables:
+        if "Rival" not in head:
+            bad.append(f"{fid}: hypotheses have no 'Rival' column")
+        if not rows:
+            bad.append(f"{fid}: hypotheses table has no rows")
+        for r in rows:
+            rid = r.get("ID") or "?"
+            for col in ("Hypothesis", "Rival", "Wrong if"):
+                if col in head and r.get(col, "").strip() in ("", "(yours)"):
+                    bad.append(f"{fid} {rid}: '{col}' is empty")
+    bad += _check_samples(root, fid, frame_text)
     proc = "".join(read(x) for x in sorted((d / "procedure").glob("*.md")))
     bad += [f"{fid}: procedure/ has no '{s}'" for s in STEPS if f"## {s}" not in proc]
     if require_analysis and not (d / "analysis.md").is_file():
@@ -283,6 +349,18 @@ def _default_labels():
             if (m := TASK_RE.match(line))]
 
 
+def _in_analysis(lines):
+    """Per line: is it under a "## Analysis ..." heading? Those tasks belong to an analysis lock, not to the setup lock."""
+    inside, fenced, flags = False, False, []
+    for line in lines:
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+        elif not fenced and re.match(r"#{1,2} ", line):
+            inside = bool(re.match(r"## Analysis\s*:", line, re.I))  # "## Analysis: <layer>/<method>", nothing looser
+        flags.append(inside)
+    return flags
+
+
 def check_frame_tasks(tasks_path):
     """Return (problems, lock_line_index, lines_with_endings) for a frame's tasks.md. Every default task of the template
     must be there and ticked, each but Lock with evidence; tasks the user added must be ticked with evidence too."""
@@ -290,9 +368,9 @@ def check_frame_tasks(tasks_path):
         return [f"no {tasks_path.name} (create from skills/research-mode/templates/frame/tasks.md)"], None, []
     raw_lines = tasks_path.read_bytes().decode("utf-8").splitlines(keepends=True)
     problems, lock_idx, seen = [], None, set()
-    for idx, raw in enumerate(raw_lines):
+    for idx, (raw, skip) in enumerate(zip(raw_lines, _in_analysis(raw_lines))):
         m = TASK_RE.match(raw.rstrip("\r\n"))
-        if not m:
+        if skip or not m:
             continue
         label, ev = _task_parts(m.group(4).strip())
         seen.add(label.lower())
@@ -314,13 +392,13 @@ def check_frame_tasks(tasks_path):
 def reset_tasks(text, tag):
     """After a lock: untick every box and drop its evidence, so a later lock needs each one again, the user's reading too.
     The ticked list stays in the tagged commit."""
-    out = []
-    for raw in text.splitlines(keepends=True):
+    out, lines = [], text.splitlines(keepends=True)
+    for raw, skip in zip(lines, _in_analysis(lines)):
         body = raw.rstrip("\r\n")
         end = raw[len(body):]
         if body.startswith("Locked as "):
             continue
-        if TASK_RE.match(body):
+        if not skip and TASK_RE.match(body):
             body = TASK_RE.sub(lambda m: f"{m.group(1)} {m.group(3)}{m.group(4)}", body)
             body = re.sub(r"(\bEvidence:).*$", r"\1", body)
         out.append(body + end)
@@ -383,7 +461,7 @@ def lock(project, frame_id, *, approved=False):
     prefix = git(project, "rev-parse", "--show-prefix")  # the project may sit inside a larger repository
 
     def mine(f):
-        return f == f"{prefix}decision-frames/log.md" or f.startswith(f"{prefix}{frame_rel}/")
+        return f in (f"{prefix}decision-frames/log.md", f"{prefix}decision-frames/samples.yaml") or f.startswith(f"{prefix}{frame_rel}/")
 
     staged = [f for f in git(project, "diff", "--cached", "--name-only", "-z").split("\0") if f]
     unrelated = [f for f in staged if not mine(f)]
@@ -430,6 +508,10 @@ def lock(project, frame_id, *, approved=False):
         log_ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", "--", "decision-frames/log.md"]).returncode == 0
         if not log_ignored:  # a project may keep log.md out of git
             git(project, "add", "--", "decision-frames/log.md")
+        if (root / "samples.yaml").is_file():
+            samples_ignored = subprocess.run(["git", "-C", str(project), "check-ignore", "-q", "--", "decision-frames/samples.yaml"]).returncode == 0
+            if not samples_ignored:
+                git(project, "add", "--", "decision-frames/samples.yaml")
         git(project, "commit", "-q", "-m", f"lock: {fid} setup ({tag})")
         commit_sha = git(project, "rev-parse", "HEAD")
         swept = [f for f in git(project, "diff-tree", "--no-commit-id", "--name-only", "-r", "-z", commit_sha).split("\0") if f and not mine(f)]
@@ -646,10 +728,24 @@ def selftest():
         f1 = d / "F01-x"
         (f1 / "procedure").mkdir(parents=True)
         (f1 / "procedure" / "procedure.md").write_text("## Pre step\n## Main step\n## Post step\n")
-        (f1 / "frame.md").write_text("---\nframe: F01\nstatus: planned\n---\n# F01 · q\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n")
+        (f1 / "frame.md").write_text("---\nframe: F01\nstatus: planned\n---\n# F01 · q\n| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | not planned yet |\n")
         assert check(p) == [], check(p)
         row = lambda cell: "".join(f"| {s} | {cell} |\n" for s in ("Raw", "Processing", "Number", "Compare", "Verify"))
         plan = lambda head, cell: f"### {head}\n\n| Step | Plan |\n|---|---|\n{row(cell)}\n"
+        # hypotheses table checks for F01+
+        h_base = "---\nframe: F01\nstatus: planned\n---\n# F01 · q\n"
+        (f1 / "analysis.md").write_text("## 1. Analysis\n\n" + plan("AFM (Structure)", "roughness"))
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Wrong if |\n|---|---|---|\n| H1 | a | b |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01: hypotheses have no 'Rival' column"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01: hypotheses table has no rows"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 |  | (yours) |  |  |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01 H1: 'Hypothesis' is empty", "F01 H1: 'Rival' is empty", "F01 H1: 'Wrong if' is empty"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | none (exploratory): first sweep | none (exploratory): first sweep | none (exploratory): first sweep |  |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == []
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | not planned yet |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == []
+        (f1 / "analysis.md").unlink()
         (f1 / "analysis.md").write_text("# F<NN> analysis\n\n## 1. Analysis\n\n" + plan("<characterization> (<PSPP layer>)", "`<what is measured>`") + "## 2. Relations\n\n" + plan("<value> against <value>", "`<x>`")
                                         + "## 4. Result index\n\n| a | b |\n|---|---|\n| x | `TODO: run` |\n")
         assert check(p) == [f"F01: analysis.md '{h}' has placeholders or empty rows: heading, Raw, Processing, Number, Compare, Verify"
@@ -686,6 +782,26 @@ def selftest():
         assert "Raw" in check(p)[0], "a cell half filled with a template placeholder is unfilled"
         assert unfilled(template) == [f"'{h}' has placeholders or empty rows: heading, Raw, Processing, Number, Compare, Verify"
                                       for h in ("<characterization> (<PSPP layer>)", "<value> against <value>")], unfilled(template)
+        # samples.yaml checks against frame.md samples table
+        (f1 / "analysis.md").write_text(fill + plan("AFM (Structure)", "roughness"))
+        base_f1 = (f1 / "frame.md").read_text()
+        samples_table = "\n## Samples\n\n| Sample | Date |\n|---|---|\n| ex1 | (yours) |\n"
+        (f1 / "frame.md").write_text(base_f1 + "\n## Samples\n\n| Sample | Date |\n|---|---|\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == [], "empty samples table reports nothing"
+        (f1 / "frame.md").write_text(base_f1 + samples_table)
+        assert any("no decision-frames/samples.yaml" in b for b in _check_frame(d, {"id": "F01", "dir": "F01-x"}))
+        (d / "samples.yaml").write_text("devices: {}\n")
+        assert any("sample 'ex1' not in" in b for b in _check_frame(d, {"id": "F01", "dir": "F01-x"}))
+        (d / "samples.yaml").write_text("devices:\n  ex1:\n    level: widget\n    structure: []\n")
+        s_bad = _check_frame(d, {"id": "F01", "dir": "F01-x"})
+        assert any("missing 'structure'" in b for b in s_bad) and any("missing 'area'" in b for b in s_bad) and any("missing 'made'" in b for b in s_bad) and any("bad level" in b for b in s_bad), s_bad
+        (d / "samples.yaml").write_text("devices:\n  ex1:\n    level: device\n    structure: [a, b]\n    area: (yours)\n    made: {date: (yours), differs: (yours)}\n    configuration: bad\n")
+        assert any("bad configuration" in b for b in _check_frame(d, {"id": "F01", "dir": "F01-x"}))
+        (d / "samples.yaml").write_text("devices:\n  ex1:\n    level: device\n    structure: [a, b]\n    area: (yours)\n    made: {date: (yours), differs: (yours)}\n    configuration: crossbar\n    crossbar: {rows: 0, cols: 6}\n")
+        assert any("positive integer rows and cols" in b for b in _check_frame(d, {"id": "F01", "dir": "F01-x"}))
+        (d / "samples.yaml").write_text("devices:\n  ex1:\n    level: device\n    structure: [a, b]\n    area: (yours)\n    made: {date: (yours), differs: (yours)}\n    configuration: crossbar\n    crossbar: {rows: 6, cols: 6}\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == [], _check_frame(d, {"id": "F01", "dir": "F01-x"})
+        (d / "samples.yaml").unlink()
         shutil.rmtree(f1)
         html = build(p).read_text(encoding="utf-8")
         assert "__DATA__" not in html and "can we?" in html
@@ -719,7 +835,7 @@ def selftest_lock():
     tpl_text = FRAME_TASKS_TPL.read_text(encoding="utf-8")
     assert "·" not in tpl_text, "no middle dot in tasks.md template"
     probs, lock_i, _ = check_frame_tasks(FRAME_TASKS_TPL)
-    assert lock_i is not None and len(probs) == 8, (lock_i, probs)
+    assert lock_i is not None and len(probs) == 15, (lock_i, probs)
 
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(tmp).resolve() / "proj"
@@ -727,7 +843,7 @@ def selftest_lock():
         (f1 / "procedure").mkdir(parents=True)
         (p / ".gitignore").write_text("dashboard/rstack.html\ndashboard/rstack-assets/\ndashboard/views/decision-frames.html\ndashboard/views/.cache/\n")
         (p / "decision-frames/frame.md").write_text("---\nframe: F00\nmain_layer:\n---\n# F00\n")  # incomplete F00 must not block F01 lock
-        good_frame = "---\nframe: F01\ntitle: test\nparent: F00\nstatus: planned\nlayer: L2\n---\n# F01 test\n\n## Hypotheses\n\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n| H1 | a | b |\n"
+        good_frame = "---\nframe: F01\ntitle: test\nparent: F00\nstatus: planned\nlayer: L2\n---\n# F01 test\n\n## Hypotheses\n\n| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | fig-1 |\n"
         good_analysis = "## 1. Analysis\n\n### AFM (Structure)\n\n| Step | Plan |\n|---|---|\n" + "".join(f"| {s} | filled |\n" for s in STEP_ORDER)
         (f1 / "frame.md").write_text(good_frame)
         (f1 / "procedure/procedure.md").write_text("## Pre step\nnone\n## Main step\nrun\n## Post step\nnone\n")
@@ -849,12 +965,40 @@ def selftest_lock():
         assert git(p, "rev-list", "-n", "1", tag2) == git(p, "rev-parse", "HEAD~1") != sha1
         assert (f1 / "tasks.md").read_text(encoding="utf-8").count("Locked as ") == 1
 
+        # only a real "## Analysis:" heading hides tasks from the setup gate
+        ticked = ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8"))
+        for heading in ("## Analysis plan", "```\n## Analysis: x\n```", "## Analysis: x\n# Extra"):
+            (f1 / "tasks.md").write_text(ticked + f"\n{heading}\n\n- [ ] hidden task | Evidence:\n")
+            refused("unticked task", lambda: lock(p, "F01", approved=True))
+        (f1 / "tasks.md").write_text(ticked)
+
+        # analysis tasks under their own heading neither block a setup lock nor get reopened by it
+        section = "\n## Analysis: properties/dc-iv\n\n- [x] Run in a draft | Evidence: dc-run-1\n- [ ] Lock (user)\n"
+        (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")) + section)
+        tag3 = lock(p, "F01", approved=True)
+        assert tag3 == "frame/F01-setup/v3", tag3
+        assert (f1 / "tasks.md").read_text(encoding="utf-8").endswith(section)
+
         # a project that keeps log.md out of git still locks
         (p / ".gitignore").write_text((p / ".gitignore").read_text() + "decision-frames/log.md\n")
         git(p, "rm", "-q", "--cached", "decision-frames/log.md")
         git(p, "commit", "-q", "-m", "ignore the frame log", "--", ".gitignore", "decision-frames/log.md")
         (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")))
-        assert lock(p, "F01", approved=True) == "frame/F01-setup/v3"
+        assert lock(p, "F01", approved=True) == "frame/F01-setup/v4"
+
+        # lock commits decision-frames/samples.yaml when staged or modified
+        (f1 / "frame.md").write_text(good_frame + "\n## Samples\n\n| Sample | Date |\n|---|---|\n| ex1 | (yours) |\n")
+        (p / "decision-frames/samples.yaml").write_text(
+            "devices:\n  ex1:\n    level: device\n    structure: [be, film, te]\n    configuration: single\n"
+            "    area: (yours)\n    made: {date: (yours), differs: (yours)}\n"
+        )
+        git(p, "add", "--", "decision-frames/samples.yaml")
+        (f1 / "tasks.md").write_text(ticked_tasks((f1 / "tasks.md").read_text(encoding="utf-8")))
+        tag5 = lock(p, "F01", approved=True)
+        assert tag5 == "frame/F01-setup/v5", tag5
+        sha5 = git(p, "rev-list", "-n", "1", tag5)
+        committed5 = set(git(p, "show", "--name-only", "--format=", sha5).splitlines())
+        assert "decision-frames/samples.yaml" in committed5, committed5
 
 
 if __name__ == "__main__":

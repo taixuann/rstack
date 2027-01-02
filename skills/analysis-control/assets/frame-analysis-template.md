@@ -14,7 +14,8 @@ Set each check and its accepted range before any number is seen; a later change 
 | Processing | `<how raw data becomes the value>` |
 | Number | `<value, unit, error>` |
 | Compare | `<which samples; statistics: n, spread; literature>` |
-| Verify | `<check -> accepted range>` |
+| Verify | `<check -> accepted range> (checkpoint 1)` |
+| Figures | `<stems in order; (proposed) until confirmed>` |
 
 ## 2. Relations
 
@@ -26,7 +27,8 @@ Set each check and its accepted range before any number is seen; a later change 
 | Processing | `<how raw data becomes the value>` |
 | Number | `<value, unit, error>` |
 | Compare | `<which samples; statistics: n, spread; literature>` |
-| Verify | `<check -> accepted range>` |
+| Verify | `<check -> accepted range> (checkpoint 1)` |
+| Figures | `<stems in order; (proposed) until confirmed>` |
 
 ## 3. PSPP -> characterization -> result map
 

@@ -20,17 +20,18 @@ Setup is a discussion in rounds: pull what is known, ask everything at once, the
 |---|---|
 | Why | intention, what should be known when the frame closes, what is out of scope |
 | Question and focus | the main question (one, at most two), the PSPP layers (`abstraction-pspp`) and characterizations this frame solves |
-| Hypotheses | each with its "wrong if"; what else would give the same result (rivals) |
-| Samples | what exists, how each was made, what differs, dates, what is still to make |
+| Hypotheses | each with its rival, what would show it wrong, and which measurement shows that (`Shown by`; `not planned yet` is fine) |
+| Samples | per sample: `level` (`material`, `device`, or `circuit`), `structure` bottom to top, `configuration` (`crossbar` or `single`) and crossbar `rows`/`cols`, junction `area`, how and when made (`date`, `differs`), what is still to make |
 | Measurements | the standard setup of each characterization, what is measured or still waiting |
-| Analysis | the number wanted, what it is compared with, repeats, the pass range |
+| Analysis | the number wanted, what it is compared with, repeats, the pass range, which figures they want to see |
 | Understanding | what the user expects and why, and what they cannot explain yet (`interrogate`) |
 
 - Each question carries what the project already holds, as a proposed answer with its source, so the user can reply "ok" or correct it. A hypothesis or a pass range is never proposed as an answer.
-- Questions generated from the **brainstorming** skill's moves are marked `(proposed)`.
+- Questions generated from the **brainstorming** skill's moves are marked `(proposed)`. Rivals from those moves are marked `(proposed)` and enter the hypotheses table only when the user accepts.
+- An existing frame whose hypotheses table lacks the `Rival` column adds it. A frame with no hypothesis writes `none (exploratory): <why>` in `Hypothesis`, `Rival`, and `Wrong if`.
 - Numbers stay the same in later rounds, so the user can answer "3: ok, 7: no, because ..." in any order, skip freely, and write "don't know".
 
-**Later rounds.** Say back what you understood in a few lines, run the **brainstorming** moves on the new answers, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result, new `(proposed)` questions). A skipped or unknown item stays `(yours)` and does not block. Stop when nothing open would change the frame files, or when the user says it is enough.
+**Later rounds.** Say back what you understood in a few lines, run the **brainstorming** moves on the new answers, then send one numbered list of what is still open: unanswered items, contradictions with the notes or data, and follow-ups their answers raise (a counter-case, a missing control, a second reading of a result, new `(proposed)` questions). A skipped or unknown item stays `(yours)` and does not block, except the hypothesis table: before the lock, `Hypothesis`, `Rival` and `Wrong if` hold the user's words (`none known yet` is fine) or `none (exploratory): <why>`. Stop when nothing open would change the frame files, or when the user says it is enough.
 
 **Keep the answers.** Save each round verbatim in `docs/inputs/<date>_interview_f<nn>-r<round>.md` (lower case; never edited), with front matter `created`, `kind: interview`, `voice: user`, `source: interview`, `topic`, `report: none`, `confirmed: user` and re-index (`qmd update && qmd embed`), so no later session asks the same thing again.
 
@@ -38,9 +39,24 @@ A frame uses only the layers it solves. Never add a layer, such as Performance, 
 
 **The folder** is `decision-frames/F<NN>-<slug>/`: `tasks.md` (from `../../research-mode/templates/frame/tasks.md`, created first), `frame.md` (from `../../research-mode/templates/frame/frame.md`), `analysis.md` (from `../../analysis-control/assets/frame-analysis-template.md`), `log.md` and `procedure/`.
 
-## 1. Samples (`frame.md`, one table)
+## 1. Samples (`decision-frames/samples.yaml` and `frame.md`)
 
-One table for conditions and measurements together. It is also the `Samples` page of the deck, written as in the template. A sample is always named by its ID.
+Write one shared `decision-frames/samples.yaml` for all frames of the project. Add samples; never remove existing entries or guess unknown values. `level`, `configuration` (for `device`), and `crossbar` size must be real values. Unknown `structure`, `area`, or `made` stays written as `(yours)`.
+
+```yaml
+devices:                       # sample id -> entry; ids match the Sample column of each frame.md
+  ex1:
+    level: device              # material | device | circuit: picks the analysis skill
+    structure: [bottom electrode, film, top electrode]   # bottom to top
+    configuration: crossbar    # crossbar | single (device level)
+    crossbar: {rows: 6, cols: 6}   # only for crossbar
+    area: (yours)              # junction area
+    made: {date: (yours), differs: (yours)}
+```
+
+`decision-frames/samples.md`, when there is one, is the planning list of what exists or is considered; `samples.yaml` records the samples a frame uses. A `tasks.md` made from an older template lacks lines: add them from the template.
+
+Build the `frame.md` samples table from `samples.yaml`. One table for conditions and measurements together. It is also the `Samples` page of the deck, written as in the template. A sample is always named by its ID. `frames.py check` and `frames.py lock` verify every `Sample` ID in `frame.md` against `decision-frames/samples.yaml`.
 
 | Columns | Rule |
 |---|---|
@@ -59,7 +75,7 @@ Write the procedure in `procedure/` under `## Pre step`, `## Main step` and `## 
 
 ## 2. Analysis per characterization (`analysis.md`)
 
-One section per characterization in focus, each with the same five rows:
+One section per characterization in focus. Read the matching analysis skill's method file (`device-analysis` today) and its `## Figures` section when present. Write the same six rows:
 
 | Row | Holds |
 |---|---|
@@ -67,7 +83,8 @@ One section per characterization in focus, each with the same five rows:
 | Processing | how the raw data becomes a value; from the `device-analysis` skill when its method is recorded there |
 | Number | the value and its unit, with its error |
 | Compare | which samples against which (change one thing at a time); statistics (what repeats, n, spread); literature at matched conditions |
-| Verify | the check and its accepted range, before the number is used |
+| Verify | the check, accepted range, and which checkpoint runs it, e.g. `<check -> accepted range> (checkpoint 1)` |
+| Figures | the figure PDF stems grouped into checkpoints (for example, checkpoint 1: read check; checkpoint 2: values), following each sample's configuration in `samples.yaml` (`single`: sweeps only, no map or grid; `crossbar`: map and grid at that size, plus sweeps). Mark `(proposed)` until confirmed in a question round |
 
 If there is one sample per condition, say that repeats on it give no spread between samples. Samples that differ in more than one thing are not compared, and say so.
 
@@ -112,7 +129,7 @@ These are the setup pages ([slides.md](slides.md), frame deck). The example meth
 python3 <rstack>/skills/research-mode/scripts/frames.py lock <project> F<NN> --approved-by-user
 ```
 
-It refuses without `--approved-by-user`, when any task other than `Lock` is unticked or an agent task has no evidence, when `frames.py check` reports anything for this frame, when not on the main branch, or when unrelated staged changes would be swept up. Otherwise it ticks `Lock`, sets `status: active` in `frame.md`, appends the `## <date time> · F<NN> · decision` entry to `decision-frames/log.md`, commits only this frame's files and `decision-frames/log.md`, creates an annotated git tag `frame/F<NN>-setup/v<N>` (where `N` is the next unused number), and rebuilds `dashboard/views/decision-frames.html` and `dashboard/rstack.html`. A failure leaves nothing half done. Nothing is pushed. `<rstack>` is the plugin folder, the one that holds `skills/`.
+It refuses without `--approved-by-user`, when any task other than `Lock` is unticked or an agent task has no evidence, when `frames.py check` reports anything for this frame (including missing or incomplete entries in `decision-frames/samples.yaml`), when not on the main branch, or when unrelated staged changes would be swept up. Otherwise it ticks `Lock`, sets `status: active` in `frame.md`, appends the `## <date time> · F<NN> · decision` entry to `decision-frames/log.md`, commits only this frame's files, `decision-frames/samples.yaml` and `decision-frames/log.md`, creates an annotated git tag `frame/F<NN>-setup/v<N>` (where `N` is the next unused number), and rebuilds `dashboard/views/decision-frames.html` and `dashboard/rstack.html`. A failure leaves nothing half done. Nothing is pushed. `<rstack>` is the plugin folder, the one that holds `skills/`.
 
 **The user's reading.** Before asking for "lock", give the file paths and ask whether they have read `frame.md`, `analysis.md` and the slides. Only when they say so, tick `You have read the documents` with their words and the date as evidence.
 
@@ -124,9 +141,10 @@ It refuses without `--approved-by-user`, when any task other than `Lock` is unti
 - Questions went out in numbered rounds using the **brainstorming** moves (no ranked shortlist unless asked), the answers are saved in `docs/inputs/`, and the reply lists what is still open.
 - Every number, sample ID and claim in `frame.md`, `analysis.md` and the slides was verified against a file or the user's saved answers.
 - The user read the documents and said "lock" (locked via `frames.py lock` as `frame/F<NN>-setup/v<N>` with the dashboard rebuilt), or the reply says the frame is not locked yet.
+- Every sample in focus is entered in `decision-frames/samples.yaml` with every field (`level`, `structure`, `configuration`, `crossbar` if crossbar, `area`, `made`; unknown text stays `(yours)`), and the `frame.md` samples table matches it.
 - Every sample in focus has its data or says `not done`, and what is still to measure is on the `Plan:` line.
 - `frames.py check` reports nothing for this frame, or the reply lists what it reports.
-- Every characterization in focus has its five rows, and every check a range or `(yours)`.
+- Every characterization in focus has its six rows (including `Figures` grouped into checkpoints for the configuration, confirmed or marked `(proposed)`), and every check a range or `(yours)`.
 - The `Goal and Overview` page is built from the template and shows every value in `analysis.md`.
 - The `Samples` page follows the template; every ID and value on it comes from a file or the user.
 - Every characterization in focus with a recorded method has its `From raw to number - <technique>` page generated via `deck.py method` from example data (never this study's samples) and labelled as example data in its caption; any with no recorded method is listed in `Plan:` as `method not recorded`.

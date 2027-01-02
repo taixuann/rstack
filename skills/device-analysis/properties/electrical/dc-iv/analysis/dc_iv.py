@@ -14,6 +14,7 @@ import argparse
 import base64
 import csv
 import itertools
+import os
 import re
 import sys
 import tempfile
@@ -24,13 +25,18 @@ import matplotlib
 import numpy as np
 
 matplotlib.use("Agg")
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # no creation date: a rerun keeps the bytes
 import matplotlib.pyplot as plt  # noqa: E402
 import pymupdf  # noqa: E402
 import yaml  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "pre-analysis"), str(HERE.parents[3] / "structure" / "afm"),
-                str(HERE.parents[4] / "scientific-illustration" / "scripts")]
+_fallback = [HERE.parent / "pre-analysis"]
+if len(HERE.parents) > 3:
+    _fallback.append(HERE.parents[3] / "structure" / "afm")
+if len(HERE.parents) > 4:
+    _fallback.append(HERE.parents[4] / "scientific-illustration" / "scripts")
+sys.path[:0] = [str(HERE), *(str(p) for p in _fallback if p.is_dir())]
 import fig  # noqa: E402
 import identify  # noqa: E402
 from afm import STYLE, _png, preset_style  # noqa: E402
@@ -264,7 +270,8 @@ def run(files, out, judgements=None, steady=None, read=(0.2, 0.5)):
             k = int(np.argmin(np.abs(mean["grid"] - v)))
             if abs(mean["grid"][k] - v) < 0.006:
                 print(f"at {v} V: {mean['mean'][k] * 1e6:.3g} +- {mean['sd'][k] * 1e6:.3g} uA over {len(mean['per'])} MJ junctions")
-    method_figure(J, mean, out / "figures", steady)
+    if identify.CFG["configuration"] != "single":  # the method figure is built around the crossbar map
+        method_figure(J, mean, out / "figures", steady)
     return J
 
 
@@ -272,7 +279,8 @@ def run(files, out, judgements=None, steady=None, read=(0.2, 0.5)):
 # Three separate operations. Extract and overlay always show the junctions' spread; fit always shows its points.
 
 def load_groups(spec_path):
-    """SPEC: {x_name, groups: [{label, x, files: [path or glob], judgements: {...}}]}; paths relative to the SPEC."""
+    """SPEC: {x_name, groups: [{label, x, files: [path or glob], judgements: {...} or a file}]}; paths relative to the SPEC.
+    A single group without `judgements:` takes the config's file; with more groups each names its own, so no call is lost."""
     spec_path = Path(spec_path)
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     groups = []
@@ -283,7 +291,15 @@ def load_groups(spec_path):
             files += sorted(p.parent.glob(p.name)) if "*" in p.name else [p]
         if not files:
             raise SystemExit(f"group {g['label']}: no files")
-        groups.append(dict(label=str(g["label"]), x=float(g["x"]), files=files, judged=g.get("judgements")))
+        judged, config = g.get("judgements"), identify.CFG["data"]["judgements"]
+        if judged is None and config:
+            if len(spec["groups"]) > 1:
+                raise SystemExit(f"group {g['label']}: the config names one sample's judgements; give each group its own "
+                                 "`judgements:` (a file, or {} for none)")
+            judged = config
+        if isinstance(judged, str):
+            judged = yaml.safe_load((spec_path.parent / judged).read_text(encoding="utf-8"))
+        groups.append(dict(label=str(g["label"]), x=float(g["x"]), files=files, judged=judged))
     return spec.get("x_name", "x"), sorted(groups, key=lambda g: g["x"])
 
 
@@ -575,6 +591,24 @@ def selftest():
             files.append(Path(tmp) / f"one_r1-c{n}.txt")
             synthetic(files[-1], current)
         J = run(files, Path(tmp) / "unit", steady=1, read=(0.5,))
+        spec, calls = Path(tmp) / "spec.yaml", Path(tmp) / "calls.yaml"
+        calls.write_text("r1-c2: {all: Ohmic}\n")
+        one = {"label": "a", "x": 1, "files": [files[0].name]}
+        identify.CFG["data"]["judgements"] = str(calls)
+        spec.write_text(yaml.safe_dump({"groups": [one]}))
+        assert load_groups(spec)[1][0]["judged"] == {"r1-c2": {"all": "Ohmic"}}, "the user's calls reach the values"
+        spec.write_text(yaml.safe_dump({"groups": [one, {**one, "label": "b", "judgements": {}}]}))
+        try:
+            load_groups(spec)
+            raise AssertionError("two samples, one without its own calls, must stop")
+        except SystemExit:
+            pass
+        calls.write_text("r1-c1: {all: Noisy}\n")
+        argv, sys.argv = sys.argv, ["dc_iv.py", *map(str, files), "--out", str(Path(tmp) / "told"), "--steady", "1"]
+        main()
+        sys.argv = argv
+        assert "r1-c1,Noisy" in (Path(tmp) / "told/tables/dc-junction-types.csv").read_text(), "the files command takes the config's calls"
+        identify.CFG["data"]["judgements"] = None
         mean = mj_mean({"r1-c3": J["r1-c3"]})
         assert abs(mean["mean"][int(np.argmin(np.abs(mean["grid"] - 0.5)))] - 0.125e-5) < 2e-8, "mean of a cubic at 0.5 V"
         assert (Path(tmp) / "unit/figures/dc-iv-method.pdf").is_file(), "no method figure (is rsvg-convert installed?)"
@@ -671,7 +705,8 @@ def main():
     if a.preset:
         matplotlib.rcParams.update(preset_style(a.preset))
         identify.FIGURE["preset"] = a.preset
-    judgements = yaml.safe_load(Path(a.judgements).read_text(encoding="utf-8")) if a.judgements else None
+    judged = a.judgements or identify.CFG["data"]["judgements"]
+    judgements = yaml.safe_load(Path(judged).read_text(encoding="utf-8")) if judged else None
     run(a.files, a.out, judgements, a.steady, a.read)
 
 

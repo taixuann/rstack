@@ -29,8 +29,8 @@ One table, the same as the deck's `Samples` page: `Sample`, then `Pre`/`Main`/`P
 
 ## Hypotheses
 
-| ID | Hypothesis | Wrong if |
-|---|---|---|
+| ID | Hypothesis | Rival | Wrong if | Shown by |
+|---|---|---|---|---|
 
 ## Later
 

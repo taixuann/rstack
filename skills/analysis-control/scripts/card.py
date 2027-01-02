@@ -9,6 +9,7 @@ A card cites its run on one line, `- **Provenance:** locked (<run_id>)` (or `dra
 `lo to hi`, `>= x`, `> x`, `<= x`, `< x`, or one value `x` (a count: `= 593`); Measured is its first number. Units after a number are ignored.
 A minus may be `-` or `−` (U+2212). `1,200` is twelve hundred (groups of three); `1,5` is refused, write `1.5`; inside `[lo, hi]` a comma separates.
 A check that is a word, not a number (`units`: Measured `match`, Accepted range `match`) passes when the two are the same word and Pass? says pass.
+A row outside its range (or a word check that does not match) is accepted only when Pass? says `fail: <reason>` (non-empty reason); `failed()` returns those rows.
 Every table whose header starts with `Metric` is read, not only the first. A card's `**Your reading:**` is the user's, written after the lock: `digest()`
 hashes the card without what follows that marker on its line and on the lines after it, up to the next heading or table row.
 """
@@ -27,6 +28,19 @@ MORE = r"(?![,.\-]?\d)"  # a number is not cut short: `1,5`, `0-2`, `1.2.3` are 
 MINUS = dict.fromkeys(map(ord, "\u2212\u2012\u2013\u2014\u2010\u2011\ufe63\uff0d"), "-")  # the minus and dashes a table may hold
 READING = re.compile(r"(\*\*Your reading:?\*\*)")
 PROVENANCE = re.compile(r"\*\*Provenance:\*\*\s*`?(draft|locked \(([^)\s]+)\))`?")
+ACK_FAIL = re.compile(r"^fail:\s*(.+)$", re.I)
+PLACEHOLDERS = ("", "todo", "(yours)", "(fill)", "pending")
+WORD = re.compile(r"[a-z][a-z0-9_ -]*")
+
+
+def _ack_reason(verdict: str) -> str | None:
+    """The reason in `fail: <reason>`, or None for bare `fail`, empty reason, or anything else."""
+    m = ACK_FAIL.fullmatch(verdict.strip("` ").strip())
+    return m.group(1).strip() if m and m.group(1).strip() else None
+
+
+def _is_word(cell: str) -> bool:
+    return bool(WORD.fullmatch(cell)) and not any(p in cell for p in PLACEHOLDERS[1:])
 
 
 def provenance(text: str) -> tuple[str, str | None] | None:
@@ -76,27 +90,65 @@ def gate_rows(text: str) -> list[list[str]]:
     return rows
 
 
-def problems(text: str) -> list[str]:
-    """What is wrong with the card's Verification gate tables: no rows, an unreadable range, a value outside it, a row not passed."""
+def _inspect_gate(text: str) -> tuple[list[str], list[dict[str, str]]]:
+    """(problems, acknowledged_failed_rows) for every Verification gate table in the card."""
     rows = gate_rows(text)
     if not rows:
-        return ["no Verification gate table (`| Metric | Measured | Accepted range | Pass? |`) with rows"]
-    bad = []
+        return ["no Verification gate table (`| Metric | Measured | Accepted range | Pass? |`) with rows"], []
+    bad, acked = [], []
     for metric, measured, accepted, verdict, *_ in (r + [""] * 4 for r in rows):
         value = number(measured)
-        word = accepted.strip("` ").lower()
-        if value is None and not (measured.strip("` ").lower() == word and word not in ("", "todo", "(yours)", "(fill)", "pending")):
-            bad.append(f"{metric}: Measured `{measured}` holds no number I can read, and is not the same word as the accepted range "
-                       "(a comma decimal `1,5` is refused: write 1.5)")
-            continue
-        inside = True if value is None else in_range(value, accepted)  # a word check is inside when the two words are the same
+        meas, acc = measured.strip("` ").lower(), accepted.strip("` ").lower()
+        if value is None:
+            if _ack_reason(verdict) and meas not in PLACEHOLDERS and not re.search(r"\d", meas) and (in_range(0, accepted) is not None or _is_word(acc)):
+                inside = False  # `no fit`, `nan`: nothing to compare with the range, and the user accepted that
+            elif meas == acc and acc not in PLACEHOLDERS:
+                inside = True
+            elif _is_word(meas) and _is_word(acc):
+                inside = False
+            else:
+                bad.append(f"{metric}: Measured `{measured}` holds no number I can read, and is not the same word as the accepted range "
+                           "(a comma decimal `1,5` is refused: write 1.5)")
+                continue
+        else:
+            inside = in_range(value, accepted)
         if inside is None:
             bad.append(f"{metric}: Accepted range `{accepted}` is not [lo, hi], lo..hi, or >=, >, <=, < a number")
         elif not inside:
-            bad.append(f"{metric}: measured {value:g} is outside {accepted}")
+            if reason := _ack_reason(verdict):
+                acked.append({"metric": metric, "measured": measured, "accepted": accepted, "reason": reason})
+            elif value is None:
+                bad.append(f"{metric}: measured `{measured}` does not match `{accepted}`")
+            else:
+                bad.append(f"{metric}: measured {value:g} is outside {accepted}")
         elif verdict.strip("` ").lower() != "pass":
             bad.append(f"{metric}: inside {accepted} but Pass? says `{verdict}`")
-    return bad
+    return bad, acked
+
+
+def problems(text: str) -> list[str]:
+    """What is wrong with the card's Verification gate tables: no rows, an unreadable range, a value outside it without `fail: <reason>`, or a row not passed."""
+    return _inspect_gate(text)[0]
+
+
+def failed(text: str) -> list[dict[str, str]]:
+    """Rows that fail their range or word check and are acknowledged with `fail: <reason>`."""
+    return _inspect_gate(text)[1]
+
+
+def comparisons_problems(text: str) -> list[str]:
+    """No `## 4. Comparisons` (or `## Comparisons`) section, or a line in it that still says TODO."""
+    bad, inside, found = [], False, False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if re.match(r"^##\s+(?:\d+\.\s+)?Comparisons\b", s, re.I):
+            inside = found = True
+            continue
+        if inside and s.startswith("## "):
+            inside = False
+        if inside and re.search(r"\bTODO\b", s):
+            bad.append(f"Comparisons line still says TODO: {s}")
+    return bad if found else ["no `## 4. Comparisons` section"]
 
 
 def digest(text: str) -> str:
@@ -132,7 +184,9 @@ def main() -> None:
     if len(sys.argv) < 3 or sys.argv[1] != "check":
         sys.exit(__doc__)
     bad = [f"{c}: {p}" for c in sys.argv[2:] for p in problems(Path(c).read_text(encoding="utf-8"))]
-    print("\n".join(bad) or "every card is inside its ranges")
+    acked = sum(len(failed(Path(c).read_text(encoding="utf-8"))) for c in sys.argv[2:])
+    note = f"every card is inside its ranges ({acked} acknowledged failed check(s))" if acked else "every card is inside its ranges"
+    print("\n".join(bad) or note)
     sys.exit(1 if bad else 0)
 
 
@@ -151,8 +205,27 @@ def selftest() -> None:
     assert "not [lo, hi]" in problems(table + "| rms | 0.5 | TODO: confirm | pending |\n")[0]
     assert "holds no number" in problems(table + "| rms | TODO | [0, 1] | pending |\n")[0]
     assert problems(table + "| files | 593 | 593 | pass |\n| units | match | match | pass |\n| rms | 0.5 | [0, 1] nm | pass |\n") == []
-    assert "outside" in problems(table + "| files | 592 | 593 | pass |\n")[0] and "holds no number" in problems(table + "| units | mismatch | match | pass |\n")[0]
+    assert "outside" in problems(table + "| files | 592 | 593 | pass |\n")[0] and "does not match" in problems(table + "| units | mismatch | match | pass |\n")[0]
     assert "holds no number" in problems(table + "| units | TODO | TODO | pass |\n")[0]
+    # acknowledged failures: `fail: <reason>` on out-of-range or mismatched word only
+    ack_num = table + "| rms | 1.5 nm | [0, 1] | fail: film cracked |\n"
+    assert problems(ack_num) == [] and failed(ack_num) == [{"metric": "rms", "measured": "1.5 nm", "accepted": "[0, 1]", "reason": "film cracked"}]
+    ack_word = table + "| units | mismatch | match | fail: tip drift |\n"
+    assert problems(ack_word) == [] and failed(ack_word) == [{"metric": "units", "measured": "mismatch", "accepted": "match", "reason": "tip drift"}]
+    assert "outside" in problems(table + "| rms | 1.5 nm | [0, 1] | fail |\n")[0] and failed(table + "| rms | 1.5 nm | [0, 1] | fail |\n") == []
+    assert "outside" in problems(table + "| rms | 1.5 nm | [0, 1] | fail:   |\n")[0]
+    assert "Pass? says" in problems(table + "| rms | 0.5 nm | [0, 1] | fail: bad day |\n")[0] and failed(table + "| rms | 0.5 nm | [0, 1] | fail: bad day |\n") == []
+    assert "holds no number" in problems(table + "| rms | 1,5 | [0, 2] | fail: reason |\n")[0] and failed(table + "| rms | 1,5 | [0, 2] | fail: reason |\n") == []
+    assert "not [lo, hi]" in problems(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n")[0] and failed(table + "| rms | 1.5 | TODO: confirm | fail: reason |\n") == []
+    for word in ("no fit", "nan", "did not converge"):
+        assert failed(table + f"| rms | {word} | [0, 1] | fail: reason |\n") and problems(table + f"| rms | {word} | [0, 1] | fail: reason |\n") == []
+    assert "holds no number" in problems(table + "| rms | no fit | [0, 1] | fail |\n")[0]
+    assert comparisons_problems("# card\n") == ["no `## 4. Comparisons` section"]
+    assert "holds no number" in problems(table + "| units | TODO | match | fail: reason |\n")[0]
+    assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** `TODO` (A vs B)\n- **External comparison:** none found (searched qmd)\n") == [
+        "Comparisons line still says TODO: - **Internal comparison:** `TODO` (A vs B)"
+    ]
+    assert comparisons_problems("## 4. Comparisons\n\n- **Internal comparison:** ex1 vs ex2\n- **External comparison:** none found\n\n## 5. Other\n\n- TODO\n") == []
     assert "no Verification gate" in problems("# card\n")[0]
     assert "outside" in problems(table + "| rms | −0.5 nm | [0, 1] | pass |\n")[0], "a U+2212 minus is a minus"
     assert problems(table + "| rms | −0.5 nm | [−1, 1] | pass |\n") == [] and "outside" in problems(table + "| rms | −2 | [−1, 1] | pass |\n")[0]
