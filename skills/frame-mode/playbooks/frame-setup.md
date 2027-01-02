@@ -23,7 +23,7 @@ Setup is a discussion in rounds: pull what is known, ask everything at once, the
 | Hypotheses | each with its "wrong if"; what else would give the same result (rivals) |
 | Samples | what exists, how each was made, what differs, dates, what is still to make |
 | Measurements | the standard setup of each characterization, what is measured or still waiting |
-| Analysis | the number wanted, what it is compared with, repeats, the pass range |
+| Analysis | the number wanted, what it is compared with, repeats, the pass range, which figures they want to see |
 | Understanding | what the user expects and why, and what they cannot explain yet (`interrogate`) |
 
 - Each question carries what the project already holds, as a proposed answer with its source, so the user can reply "ok" or correct it. A hypothesis or a pass range is never proposed as an answer.
@@ -59,7 +59,7 @@ Write the procedure in `procedure/` under `## Pre step`, `## Main step` and `## 
 
 ## 2. Analysis per characterization (`analysis.md`)
 
-One section per characterization in focus, each with the same five rows:
+One section per characterization in focus. Read the matching analysis skill's method file (`device-analysis` today) and its `## Figures` section when present. Write the same six rows:
 
 | Row | Holds |
 |---|---|
@@ -68,6 +68,7 @@ One section per characterization in focus, each with the same five rows:
 | Number | the value and its unit, with its error |
 | Compare | which samples against which (change one thing at a time); statistics (what repeats, n, spread); literature at matched conditions |
 | Verify | the check and its accepted range, before the number is used |
+| Figures | the figure PDF stems in order; `(proposed)` until confirmed in a question round (ask which figures they want to see) |
 
 If there is one sample per condition, say that repeats on it give no spread between samples. Samples that differ in more than one thing are not compared, and say so.
 
@@ -126,7 +127,7 @@ It refuses without `--approved-by-user`, when any task other than `Lock` is unti
 - The user read the documents and said "lock" (locked via `frames.py lock` as `frame/F<NN>-setup/v<N>` with the dashboard rebuilt), or the reply says the frame is not locked yet.
 - Every sample in focus has its data or says `not done`, and what is still to measure is on the `Plan:` line.
 - `frames.py check` reports nothing for this frame, or the reply lists what it reports.
-- Every characterization in focus has its five rows, and every check a range or `(yours)`.
+- Every characterization in focus has its six rows (including `Figures`, confirmed or marked `(proposed)`), and every check a range or `(yours)`.
 - The `Goal and Overview` page is built from the template and shows every value in `analysis.md`.
 - The `Samples` page follows the template; every ID and value on it comes from a file or the user.
 - Every characterization in focus with a recorded method has its `From raw to number - <technique>` page generated via `deck.py method` from example data (never this study's samples) and labelled as example data in its caption; any with no recorded method is listed in `Plan:` as `method not recorded`.

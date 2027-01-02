@@ -15,13 +15,17 @@ One per frame (F01 and later), in the frame's `slides/`. The user reads the slid
 | After | Pages |
 |---|---|
 | [frame-setup.md](frame-setup.md) | `Goal and Overview` (one diagram), `Samples` (one table), and one `From raw to number - <technique>` page per characterization in focus with a recorded method (example data via `deck.py method`, never this study's samples; no recorded method goes in `Plan:` as `method not recorded`) |
-| analysis, still in the draft | the method page and the figures, in a review deck (`figures: draft`), built in the untracked `review/` folder of the draft, not in `slides/` |
-| lock | the same pages (each `From raw to number` picture replaced by this frame's own locked method figure linked through `results/<card>/figures/`, with the "example data" wording removed) and the results pages, figures from `results/`, added to the frame deck on the main branch, one analysis at a time |
+| analysis plan ([frame-analysis.md](frame-analysis.md)) | `Analysis plan` page: what will be analyzed, the planned figures in order, and the checks (no measured values yet) |
+| figure approved, not yet locked | per-figure pages added to the frame deck with `figures: draft` in the YAML (`DRAFT` stamp); an unapproved draft uses a review deck in the untracked `review/` folder, not `slides/` |
+| lock | the same pages (each `From raw to number` picture replaced by this frame's own locked method figure linked through `results/<card>/figures/`, with the "example data" wording removed) and the results pages, figures from `results/`, on the main branch with `figures: draft` removed |
 
 The templates are in `scientific-slides`, `../../scientific-slides/assets/frame-setup/`: `slides.qmd` (the deck's starting pages) and `overview_diagram.py` with its YAML.
 
 - **Goal and Overview:** always from the template; edit its YAML only, never draw it by hand. It starts from the main question, shows only the layers the frame solves, and reads left to right: characterization, raw data, processed values, quantitative analysis, comparison (which samples, statistics, literature). **This page never has a caption**; its legend is in the picture.
 - **Method page (`From raw to number - <technique>`):** during setup, run `deck.py method <frame>/slides <technique>` to draw the method figure from the recorded method's committed example data (never this study's samples), copy it to `media/method-<technique>.pdf` with its provenance note in `media/sources.yaml`, and label it as example data in its caption so pass ranges are set before any own number is seen. At lock, replace that page's picture with this frame's own locked method figure linked through `results/<card>/figures/` and remove the "example data" wording. If no method figure was locked, the example page stays, still labelled as example data. A characterization with no recorded method gets no picture during setup (listed in `Plan:` as `method not recorded`); agree and record the method first.
+
+- **Analysis plan page:** added before running an analysis. Single column or compact table (no two-column text): what will be analyzed, the planned figures in order, and the checks. `Subtitle:` is 45 characters or fewer; no file paths, no frame IDs, and no measured values yet. Add a `QUESTION` band when the user must approve the plan.
+- **Per-figure pages:** added one at a time after `draft.py approve`, while the analysis is not yet locked. One figure (or 2 to 3 panels) per page, PDF linked through `results/<card>/figures/`, `Subtitle:` 45 characters or fewer (label only, never a finding), and `Fig. N.` caption below saying what is shown and conditions. Keep `figures: draft` in the deck YAML until every figure on the deck is locked. No file paths and no frame IDs on visible pages.
 
 Do not spread one characterization over separate plan, verification and data pages. Samples are named by ID. No file paths or frame IDs on a page, and no middle dot anywhere (the build fails). A table header written `Group :: Column` is drawn as a merged group above its columns.
 
@@ -32,15 +36,15 @@ All slide rules (page types, coverage table, headings, bands, captions, tables, 
 ## Every deck: where figures come from
 
 ```text
-data-control -> analysis-control (draft) -> "lock" -> results/<card>/figures (one symlink per file) -> this deck
+data-control -> analysis-control (draft) -> draft.py approve (per figure) -> "lock" -> results/<card>/figures (one symlink per file) -> this deck
 ```
 
 Hard rules, checked by `deck.py build`:
 
 - A data figure is a **PDF** linked through `results/<card>/`. The deck never draws, composes or copies one, and `media/` holds no copy. The build only turns the PDF into a PNG.
 - Each panel is its own figure; A, B, C are PowerPoint text. No composed multi-panel images.
-- A figure must be **locked**. To change one, go back to `analysis-control`: open a draft, change, review, lock.
-- A **review deck** sets `figures: draft` in the YAML and is built inside the draft worktree. It warns about unlocked figures and shows `DRAFT` on its pages. The final deck in `slides/` never sets it; the build warns if it does and every figure is locked.
+- A figure must be **approved** (with `figures: draft` in the deck YAML, showing `DRAFT`) or **locked**. To change one, go back to `analysis-control`: open a draft, change, approve again (`v2`), review, lock.
+- `figures: draft` in the YAML warns about unlocked figures and shows `DRAFT` on each page. Use it in a draft review deck (`review/`), and in the frame deck (`slides/`) while approved figures are not yet locked; remove it once every figure is locked (the build warns if it is left in).
 - Diagrams (`scientific-illustration`: procedure, overview) are allowed and hold no measured data; a builder script that reads `results/` or `analysis/` fails the build.
 
 Name the type and draw it with `scientific-illustration` (*Before drawing*), into `slides/illustration/<figure>/`. A procedure slide shows representative settings, labelled as such; a results slide reports what was actually logged.
