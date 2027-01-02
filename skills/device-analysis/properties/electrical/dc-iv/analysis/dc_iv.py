@@ -29,8 +29,12 @@ import pymupdf  # noqa: E402
 import yaml  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / "pre-analysis"), str(HERE.parents[3] / "structure" / "afm"),
-                str(HERE.parents[4] / "scientific-illustration" / "scripts")]
+_fallback = [HERE.parent / "pre-analysis"]
+if len(HERE.parents) > 3:
+    _fallback.append(HERE.parents[3] / "structure" / "afm")
+if len(HERE.parents) > 4:
+    _fallback.append(HERE.parents[4] / "scientific-illustration" / "scripts")
+sys.path[:0] = [str(HERE), *(str(p) for p in _fallback if p.is_dir())]
 import fig  # noqa: E402
 import identify  # noqa: E402
 from afm import STYLE, _png, preset_style  # noqa: E402

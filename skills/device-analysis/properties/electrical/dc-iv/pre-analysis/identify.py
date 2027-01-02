@@ -28,12 +28,16 @@ matplotlib.use("Agg")
 import yaml  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[4] / "data-control" / "scripts")]
+PLUGIN = HERE.parents[4] if len(HERE.parents) > 4 else HERE
+sys.path[:0] = [str(HERE), *(str(p) for p in (PLUGIN / "data-control" / "scripts",) if p.is_dir())]
 import crossbar  # noqa: E402
 import validate_profile  # noqa: E402
 
-PRESET = HERE.parents[4] / "figures" / "presets" / "nature-single.yaml"  # when the config names none
-PROFILE = HERE.parents[4] / "data-control" / "references" / "profiles" / "keithley-2400--usth-amsn_v2.yaml"  # likewise
+PRESET = next((p for p in (HERE / "nature-single.yaml", PLUGIN / "figures" / "presets" / "nature-single.yaml") if p.is_file()),
+              PLUGIN / "figures" / "presets" / "nature-single.yaml")  # when the config names none
+PROFILE = next((p for p in (HERE / "keithley-2400--usth-amsn_v2.yaml",
+                            PLUGIN / "data-control" / "references" / "profiles" / "keithley-2400--usth-amsn_v2.yaml") if p.is_file()),
+               PLUGIN / "data-control" / "references" / "profiles" / "keithley-2400--usth-amsn_v2.yaml")  # likewise
 PLOTS = {"crossbar": ("grid", "map", "junctions"), "single": ("junctions",)}  # grid and map need rows and columns
 
 CFG = yaml.safe_load((HERE / "identify.yaml").read_text(encoding="utf-8"))

@@ -161,7 +161,11 @@ def cycle_panels(path, cycles, preset, *, xlabel, ylabel, per_row=4, cell_mm=(44
 
 if __name__ == "__main__":
     assert size([(1, 2), (8, 1)], 6, 6) == (8, 6)
-    preset = load_preset(Path(__file__).resolve().parents[5] / "figures/presets/nature-single.yaml")
+    _here = Path(__file__).resolve().parent
+    _preset = _here / "nature-single.yaml"
+    if not _preset.is_file() and len(_here.parents) > 4:
+        _preset = _here.parents[4] / "figures/presets/nature-single.yaml"
+    preset = load_preset(_preset)
     with tempfile.TemporaryDirectory() as tmp:
         x = np.linspace(0, 10, 20)  # any x, not only a voltage
         grid(Path(tmp) / "g.pdf", {(1, 1): dict(curves=[(x, x, "#000000")], title="r1-c1")}, 2, 3, preset, xlabel="t (s)",
