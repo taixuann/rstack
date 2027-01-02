@@ -48,6 +48,36 @@ TYPES = tuple(COLOUR)  # of a sweep and of a junction
 GREY = "#9CA3AF"
 
 
+def _apply_sample(path, samples_path, sample_id, mine):
+    """Load configuration and crossbar size for sample_id from samples.yaml; refuse missing id or conflicting config."""
+    if not samples_path.is_file():
+        raise SystemExit(f"{path}: samples file not found: {samples_path}")
+    doc = yaml.safe_load(samples_path.read_text(encoding="utf-8")) or {}
+    devices = doc.get("devices") if isinstance(doc, dict) else None
+    if not isinstance(devices, dict) or sample_id not in devices:
+        raise SystemExit(f"{path}: sample {sample_id!r} not in {samples_path}")
+    entry = devices[sample_id]
+    if not isinstance(entry, dict):
+        raise SystemExit(f"{samples_path}: sample {sample_id!r} must be a mapping")
+    conf = entry.get("configuration")
+    if conf not in PLOTS:
+        raise SystemExit(f"{samples_path}: sample {sample_id!r} configuration {conf!r} must be one of {sorted(PLOTS)}")
+    if "configuration" in mine and mine["configuration"] != conf:
+        raise SystemExit(f"{path}: configuration {mine['configuration']!r} differs from {samples_path} {sample_id!r} ({conf!r})")
+    CFG["configuration"] = conf
+    if conf == "crossbar":
+        cb = entry.get("crossbar")
+        ok = lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0
+        if not isinstance(cb, dict) or not (ok(cb.get("rows")) and ok(cb.get("cols"))):
+            raise SystemExit(f"{samples_path}: sample {sample_id!r} crossbar needs positive integer rows and cols")
+        for k, v in (mine.get("crossbar") or {}).items():
+            if k in ("rows", "cols") and v != cb[k]:
+                raise SystemExit(f"{path}: crossbar.{k} {v!r} differs from {samples_path} {sample_id!r} ({cb[k]!r})")
+        CFG["crossbar"]["rows"], CFG["crossbar"]["cols"] = cb["rows"], cb["cols"]
+    elif "crossbar" in mine:
+        raise SystemExit(f"{path}: crossbar is set, but {samples_path} {sample_id!r} is single")
+
+
 def configure(path):
     """Override defaults from a YAML with the same sections and keys; an unknown one is an error."""
     base = Path(path).resolve().parent
@@ -61,9 +91,13 @@ def configure(path):
             raise SystemExit(f"{path}: unknown {sorted(unknown) or section}; see identify.yaml")
         CFG[section].update(values)
     data = mine.get("data", {})
-    for key in ("profile", "judgements", "root"):
+    for key in ("profile", "judgements", "root", "samples"):
         if data.get(key):
             CFG["data"][key] = str(base / data[key])
+    if bool(data.get("samples")) != bool(data.get("sample")):
+        raise SystemExit(f"{path}: give both data.samples and data.sample")
+    if data.get("samples") and data.get("sample"):
+        _apply_sample(path, Path(CFG["data"]["samples"]), data["sample"], mine)
     if "inputs" in data:
         CFG["data"]["inputs"] = str(base / data["inputs"]) if isinstance(data["inputs"], str) else data["inputs"]
         CFG["data"]["root"] = CFG["data"]["root"] or str(base)
@@ -558,6 +592,60 @@ def selftest():
         FIGURE["plots"], FIGURE["junctions"], CFG["data"]["junction"], CFG["configuration"] = None, "all", None, "single"
         run(inputs(), Path(tmp) / "one", steady=1)
         assert (Path(tmp) / "one/figures/junctions/device.pdf").is_file() and not (Path(tmp) / "one/figures/dc-junction-map.pdf").exists()
+        CFG["configuration"] = "crossbar"
+        for k, v in saved.items():
+            CFG[k].clear()
+            CFG[k].update(v)
+        # data.samples / data.sample lookup, conflict checks, and single layout
+        samples_yaml = Path(tmp) / "samples.yaml"
+        samples_yaml.write_text(
+            "devices:\n"
+            "  ex1:\n"
+            "    level: device\n"
+            "    structure: [bottom electrode, film, top electrode]\n"
+            "    configuration: crossbar\n"
+            "    crossbar: {rows: 3, cols: 4}\n"
+            "    area: (yours)\n"
+            "    made: {date: (yours), differs: (yours)}\n"
+            "  ex2:\n"
+            "    level: device\n"
+            "    structure: [bottom electrode, film, top electrode]\n"
+            "    configuration: single\n"
+            "    area: (yours)\n"
+            "    made: {date: (yours), differs: (yours)}\n"
+        )
+        def must_stop(cfg_text, expected):
+            cfg_path = Path(tmp) / "bad.yaml"
+            cfg_path.write_text(cfg_text)
+            try:
+                configure(cfg_path)
+            except SystemExit as e:
+                assert expected in str(e), (expected, str(e))
+            else:
+                raise AssertionError(f"expected stop ({expected}): {cfg_text}")
+
+        must_stop("data: {samples: samples.yaml}\n", "both data.samples and data.sample")
+        must_stop("data: {sample: ex1}\n", "both data.samples and data.sample")
+        must_stop("data: {samples: missing.yaml, sample: ex1}\n", "not found")
+        must_stop("data: {samples: samples.yaml, sample: ghost}\n", "not in")
+        must_stop("configuration: single\ndata: {samples: samples.yaml, sample: ex1}\n", "differs")
+        must_stop("crossbar: {rows: 6, cols: 6}\ndata: {samples: samples.yaml, sample: ex1}\n", "differs")
+        must_stop("crossbar: {rows: 2, cols: 2}\ndata: {samples: samples.yaml, sample: ex2}\n", "is single")
+        for k, v in saved.items():
+            CFG[k].clear()
+            CFG[k].update(v)
+        CFG["configuration"] = "crossbar"
+        (Path(tmp) / "from_samples.yaml").write_text("data: {samples: samples.yaml, sample: ex1}\n")
+        configure(Path(tmp) / "from_samples.yaml")
+        assert CFG["configuration"] == "crossbar" and CFG["crossbar"] == {"rows": 3, "cols": 4}, CFG["crossbar"]
+        # matching override is allowed
+        (Path(tmp) / "from_samples_same.yaml").write_text("configuration: crossbar\ncrossbar: {rows: 3, cols: 4}\ndata: {samples: samples.yaml, sample: ex1}\n")
+        configure(Path(tmp) / "from_samples_same.yaml")
+        assert CFG["configuration"] == "crossbar" and CFG["crossbar"] == {"rows": 3, "cols": 4}
+        # single entry from samples.yaml
+        (Path(tmp) / "from_samples_single.yaml").write_text("data: {samples: samples.yaml, sample: ex2}\n")
+        configure(Path(tmp) / "from_samples_single.yaml")
+        assert CFG["configuration"] == "single"
         CFG["configuration"] = "crossbar"
         for k, v in saved.items():
             CFG[k].clear()
