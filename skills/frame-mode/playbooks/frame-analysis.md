@@ -18,11 +18,11 @@ Read the frame's `tasks.md` and check for open drafts. If an `## Analysis:` sect
 
 ## 1. Observe and plan (main branch, before any draft)
 
-Read `analysis.md` (the map and its `Figures` row) and the matching method file in the analysis skill. Look for these four sections: `## Ask about the recording day`, `## Figures`, `## Check order`, and `## Run from the analysis folder`. If a method file lacks them, ask only what was observed and take the figures from `analysis.md`.
+Read `analysis.md` (the map and its `Figures` row) and the matching method file in the analysis skill. Look for these four sections: `## Ask about the recording day`, `## Figures`, `## Check order`, and `## Run from the analysis folder`. If a method file lacks them, ask the general questions below and take the figures from `analysis.md`.
 
 Send **one message** that asks and shows everything:
 
-- **What was observed:** for each recording date, ask using the method file's `## Ask about the recording day` questions. If the frame's `log.md` already holds a date, show it and ask only what is missing.
+- **What was observed:** first read what the frame already holds (`frame.md`, `analysis.md`, `log.md`), show it, and ask only what is missing. For any property, ask for each recording date: did anything change or go wrong in the setup or instrument; was any sample damaged or unusual before measuring; was any run odd, interrupted or repeated; did the conditions (temperature, humidity, light, time since processing) matter. Then add the method file's `## Ask about the recording day` questions.
 - **Folder and how:** the analysis folder, raw folders and samples (intake status, `.intake.log`, `data-control` profile check via `validate_profile.py summarize`; ask to run raw intake if missing, list unmatched files), and how it runs (the skill's scripts copied into `<unit>/scripts/`; use the `device-analysis` CLI only if the user asks).
 - **Figures and order:** the planned figures in order (from `analysis.md` and `## Figures`), and ask if they want others.
 - **Checks and choices:** each `Verify` check and accepted range from `analysis.md`, the method's `## Check order`, and every choice the method leaves open. Unknown stays unknown, never guessed.

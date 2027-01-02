@@ -9,16 +9,11 @@ The first measurement of [the pathway](../electrical.md): dual sweeps, 0 to +V t
 
 ## Ask about the recording day
 
-DRAFT (not yet confirmed by the owner).
-
-Before typing junctions, ask what happened on each recording date and save the answers. Confirm the fixed settings from [electrical.md](../electrical.md) (voltage range, current limit, sweep order and rate, cycles per junction, junctions per device), then ask:
+These add to the general questions in the frame-analysis playbook. Confirm the fixed settings from [electrical.md](../electrical.md) (voltage range, current limit, sweep order and rate, cycles per junction, junctions per device), then ask:
 
 1. Were probe tips changed, cleaned, or worn during the session?
 2. Were there contact problems on any junction or row/column?
 3. Was the current limit changed between sweeps or devices?
-4. Were any junctions damaged or already shorted before the sweep?
-5. Were any sweeps odd, interrupted, or repeated out of order?
-6. Did humidity or temperature change during the session?
 
 ## Figures
 
