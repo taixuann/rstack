@@ -438,7 +438,7 @@ def cut(line: str) -> list[str]:
     return [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
 
 
-def index_problem(text: str, card_md: Path, run_id: str) -> str | None:
+def index_problem(text: str, card_md: Path, run_id: str, *, has_failed: bool = False) -> str | None:
     """Why the card has no `locked (<run_id>)` row in the result index, or None."""
     try:
         lines, cols, head, last = index_table(text)
@@ -449,8 +449,9 @@ def index_problem(text: str, card_md: Path, run_id: str) -> str | None:
     cells = cut(row) if row else []
     if len(cells) != len(cols):
         return f"no row for {link}" if not row else f"the row of {link} has {len(cells)} cells, the header {len(cols)}"
+    want_status = "locked (failed check)" if has_failed else "locked"
     got = (cells[cols.index("Provenance")], cells[cols.index("Status")])
-    return None if got == (f"locked ({run_id})", "locked") else f"the row of {link} says {got[0]} / {got[1]}, the lock says locked ({run_id})"
+    return None if got == (f"locked ({run_id})", want_status) else f"the row of {link} says {got[0]} / {got[1]}, the lock says locked ({run_id}) / {want_status}"
 
 
 def lock_problems(project: Path, lock: Path, doc: dict, rows: list[list[str]]) -> list[str]:
@@ -477,11 +478,15 @@ def lock_problems(project: Path, lock: Path, doc: dict, rows: list[list[str]]) -
             if Path(f).name in DECLARED and f not in doc["files"]]
     bad += [f"{shown}: check `{c}` holds an absolute path" for c in doc.get("checks") or [] if ABSOLUTE.search(str(c))]
     run = doc.get("run_id")
-    if not any(r[2:3] == [f"locked {unit_rel} as {run}"] for r in rows):
+    has_failed = bool(doc.get("failed_checks"))
+    matched = [r for r in rows if r[2:3] == [f"locked {unit_rel} as {run}"]]
+    if not matched:
         bad.append(f"{unit_rel}: {shown} has no `locked {unit_rel} as {run}` row in docs/rstack/decisions.tsv: draft.py record {project.name} {unit_rel} --run-id {run}")
+    elif has_failed and not any(r[5:6] == ["locked (failed check)"] for r in matched):
+        bad.append(f"{unit_rel}: {shown} has failed_checks, but its docs/rstack/decisions.tsv row is not marked `locked (failed check)`")
     for c in cards:
         index = project / PurePosixPath(c).parents[2] / "analysis.md"
-        if why := index_problem(index.read_text(encoding="utf-8") if index.is_file() else "", project / c, str(run)):
+        if why := index_problem(index.read_text(encoding="utf-8") if index.is_file() else "", project / c, str(run), has_failed=has_failed):
             bad.append(f"{index.relative_to(project).as_posix()}: {why}: draft.py record {project.name} {unit_rel} --run-id {run}")
     return bad
 
@@ -881,7 +886,8 @@ def check_analysis_tasks(project: Path, owner: str, rel: str) -> None:
 
 
 def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review: str | None = None,
-         waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None) -> str:
+         waiver: str | None = None, run_id: str | None = None, note: str = "", raw_waiver: str | None = None,
+         accept_failed: bool = False) -> str:
     if not approved:
         raise Refused("lock needs --approved-by-user: run it only when the user says lock")
     if not checks:
@@ -907,13 +913,18 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
     cards = card.cards_of(wt, rel)
     if not cards:
         raise Refused(f"no result card links a figure of {rel}: draft.py link {project} decision-frames/<frame>/results/<card> {rel}")
+    failed_checks: list[dict[str, str]] = []
     for md in cards:
         text, shown = md.read_text(encoding="utf-8"), md.relative_to(wt).as_posix()
         if card.provenance(text) != ("locked", run_id):
             raise Refused(f"{shown}: Provenance must say `locked ({run_id})`, the run of this lock (it says {card.provenance(text)})")
         if wrong := card.problems(text):
             raise Refused(f"{shown}: a value is outside its range, or a range is not readable:\n" + "\n".join(wrong))
-    record(project, rel, run_id, note, cards=[c.relative_to(wt).as_posix() for c in cards], dry=True)  # the records are written after the merge: refuse now if they cannot be
+        failed_checks.extend({**row, "card": shown} for row in card.failed(text))
+    if failed_checks and not accept_failed:
+        listed = "\n".join(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})" for r in failed_checks)
+        raise Refused(f"acknowledged failed check(s) need --accept-failed (only on the user's word):\n{listed}")
+    record(project, rel, run_id, note, cards=[c.relative_to(wt).as_posix() for c in cards], dry=True, failed_checks=failed_checks)  # the records are written after the merge: refuse now if they cannot be
     inputs = raw_inputs(wt, rel, need=not (raw_waiver or "").strip())
     if absolute := [c for c in checks if ABSOLUTE.search(portable(c, (wt, "."), (project, ".")))]:
         raise Refused("a check holds an absolute path outside the project and the plugin, and lock.yaml records it as written. "
@@ -935,7 +946,9 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
             "cards": [c.relative_to(wt).as_posix() for c in cards],
             "card_hashes": {c.relative_to(wt).as_posix(): card.digest(c.read_text(encoding="utf-8")) for c in cards},
             "checks": [portable(c, (wt, "."), (project, ".")) for c in checks], "note": note, "env": {"python": platform.python_version(), "platform": platform.platform()},
-            "inputs": inputs, **({"inputs_waiver": raw_waiver.strip()} if (raw_waiver or "").strip() else {}), "files": {f: sha256(wt / f) for f in files}}
+            "inputs": inputs, **({"inputs_waiver": raw_waiver.strip()} if (raw_waiver or "").strip() else {}),
+            **({"failed_checks": failed_checks} if failed_checks else {}),
+            "files": {f: sha256(wt / f) for f in files}}
     try:  # nothing below may refuse: a failure here puts the draft back as it was
         (wt / rel / "lock.yaml").write_text(yaml.safe_dump(body, sort_keys=False, allow_unicode=True), encoding="utf-8")
         for f in ["lock.yaml"] + [f"{Path(f).relative_to(rel)}" for f in files if f.startswith(f"{rel}/") and ("figures" in Path(f).parts or Path(f).name == "figures.yaml")]:
@@ -962,7 +975,7 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
         owner = None
     unrecorded = None
     try:
-        record(project, rel, run_id, note)
+        record(project, rel, run_id, note, failed_checks=failed_checks)
     except Exception as e:  # the lock is done and must still remove its draft
         unrecorded = e
     if not unrecorded:
@@ -976,6 +989,10 @@ def lock(project: Path, unit: str, *, approved: bool, checks: list[str], review:
     _rebuild_dashboard(project)
     if unrecorded:
         raise Refused(f"{rel} is locked as {run_id}, but not recorded: {unrecorded}\nrecord it with: draft.py record {project} {rel} --run-id {run_id} (then tag frame/<FNN>-analysis/{'-'.join(Path(rel).parts[1:])}/v<N>)")
+    if failed_checks:
+        print("locked with failed check(s):")
+        for r in failed_checks:
+            print(f"  {r['metric']}: {r['measured']} vs {r['accepted']} (fail: {r['reason']})")
     return run_id
 
 
@@ -1013,7 +1030,7 @@ def link(project: Path, card_dir: str, unit: str) -> list[str]:
     return sorted(links)
 
 
-def index_row(text: str, card_md: Path, run_id: str) -> str:
+def index_row(text: str, card_md: Path, run_id: str, *, has_failed: bool = False) -> str:
     """The result index of analysis.md with the card's row set to locked, or added; Refused when the table cannot be read safely."""
     lines, cols, head, last = index_table(text)
     link = f"results/{card_md.parent.name}/"
@@ -1021,7 +1038,8 @@ def index_row(text: str, card_md: Path, run_id: str) -> str:
     cells = cut(lines[row]) if row is not None else [f"[{link}]({link}README.md)"] + ["see card"] * (len(cols) - 1)
     if len(cells) != len(cols):
         raise Refused(f"the row of {link} has {len(cells)} cells, the header {len(cols)} (a `|` inside a cell must be written `\\|`)")
-    cells[cols.index("Provenance")], cells[cols.index("Status")] = f"locked ({run_id})", "locked"
+    cells[cols.index("Provenance")] = f"locked ({run_id})"
+    cells[cols.index("Status")] = "locked (failed check)" if has_failed else "locked"
     new = "| " + " | ".join(cells) + " |\n"
     if row is None:
         lines[last] = lines[last].rstrip("\n") + "\n"
@@ -1031,11 +1049,21 @@ def index_row(text: str, card_md: Path, run_id: str) -> str:
     return "".join(lines)
 
 
-def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list[str] | None = None, dry: bool = False) -> None:
+def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list[str] | None = None, dry: bool = False,
+           failed_checks: list[dict[str, str]] | None = None) -> None:
     """On the main branch, after a lock: one row in docs/rstack/decisions.tsv and the index row of each card that links the analysis.
     Everything is read and checked before anything is written, so a refusal leaves no half record. `dry` only checks (lock does this
     before it merges, with the draft's `cards`, paths relative to the project)."""
     rel = names(project, unit)[0]
+    if failed_checks is None and not dry:
+        lp = project / rel / "lock.yaml"
+        if lp.is_file():
+            try:
+                doc = load_yaml(lp, lp.relative_to(project).as_posix())
+                failed_checks = (doc.get("failed_checks") or []) if isinstance(doc, dict) else []
+            except Refused:
+                failed_checks = []
+    has_failed = bool(failed_checks)
     log = project / "docs/rstack/decisions.tsv"
     found = [project / c for c in cards] if cards is not None else card.cards_of(project, rel)
     indexes = {c.parents[2] / "analysis.md": None for c in found}
@@ -1045,17 +1073,22 @@ def record(project: Path, unit: str, run_id: str, note: str = "", *, cards: list
     for c in found:
         index = c.parents[2] / "analysis.md"
         try:
-            indexes[index] = index_row(indexes[index] if indexes[index] is not None else index.read_text(encoding="utf-8"), c, run_id)
+            indexes[index] = index_row(indexes[index] if indexes[index] is not None else index.read_text(encoding="utf-8"), c, run_id, has_failed=has_failed)
         except (Refused, OSError) as e:
             raise Refused(f"{index.relative_to(project)}: {e}")
     if dry:
         return
+    why = note or "the user said lock"
+    if has_failed:
+        metrics = ", ".join(str(r.get("metric", "?")) for r in failed_checks)
+        why = f"{why}; failed check(s): {metrics}"
+    status = "locked (failed check)" if has_failed else "locked"
     before = {p: p.read_text(encoding="utf-8") if p.is_file() else None for p in paths}
     try:
         for index, text in indexes.items():
             index.write_text(text, encoding="utf-8")
         subprocess.run([sys.executable, str(HERE.parent.parent / "show-me-your-work/scripts/log.py"), str(log), "lock",
-                        f"locked {rel} as {run_id}", note or "the user said lock", f"{rel}/lock.yaml", "locked"], check=True)
+                        f"locked {rel} as {run_id}", why, f"{rel}/lock.yaml", status], check=True)
         git(project, "add", "--", *[p.relative_to(project).as_posix() for p in paths])
         git(project, "commit", "-q", "-m", f"record: {rel} {run_id}")
     except BaseException:  # no half record: put the files back
@@ -1742,7 +1775,59 @@ def s_analysis_tasks(tmp: str) -> None:
     assert _t_lock(project, "m") == "r-m" and check(project) == [], check(project)
 
 
-SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks)
+def s_failed_checks(tmp: str) -> None:
+    """Acknowledged failures (`fail: <reason>`) are refused without --accept-failed, recorded in lock.yaml/index/decisions.tsv with it, and pass check()."""
+    import io
+    from contextlib import redirect_stdout
+
+    project, u = _t_project(tmp, "m"), "analysis/structure/m"
+    wt = _t_open(project, "m")
+    card_md = wt / _T_CARD.format("m") / "README.md"
+    base_card = card_md.read_text()
+
+    # bare fail and inside-range fail are refused even with --accept-failed
+    card_md.write_text(base_card.replace("0.5 nm | [0, 1] | pass", "1.5 nm | [0, 1] | fail"))
+    _t_save(wt, "bare fail")
+    _t_refused("outside [0, 1]", lambda: _t_lock(project, "m", accept_failed=True))
+    card_md.write_text(base_card.replace("0.5 nm | [0, 1] | pass", "0.5 nm | [0, 1] | fail: not right"))
+    _t_save(wt, "inside range fail")
+    _t_refused("Pass? says", lambda: _t_lock(project, "m", accept_failed=True))
+
+    # acknowledged numeric failure + word mismatch: refused without --accept-failed
+    card_md.write_text(
+        base_card.replace(
+            "| rms | 0.5 nm | [0, 1] | pass |",
+            "| rms | 1.5 nm | [0, 1] | fail: film cracked |\n| units | mismatch | match | fail: tip drift |",
+        )
+    )
+    _t_save(wt, "ack failed")
+    _t_refused("--accept-failed", lambda: _t_lock(project, "m"))
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        assert _t_lock(project, "m", accept_failed=True) == "r-m"
+    out = buf.getvalue()
+    assert "rms" in out and "film cracked" in out and "units" in out and "tip drift" in out, out
+
+    held = yaml.safe_load((project / u / "lock.yaml").read_text())
+    assert len(held["failed_checks"]) == 2 and held["failed_checks"][0]["reason"] == "film cracked", held
+    idx_text = (project / _T_INDEX).read_text()
+    assert "locked (r-m) | locked (failed check)" in idx_text, idx_text
+    tsv_text = (project / "docs/rstack/decisions.tsv").read_text()
+    assert "locked (failed check)" in tsv_text and "rms" in tsv_text, tsv_text
+    assert check(project) == [], check(project)
+
+    # dropping the failed-check mark from analysis.md or decisions.tsv is caught by check()
+    (project / _T_INDEX).write_text(idx_text.replace("locked (failed check)", "locked"))
+    _t_has(check(project), "locked (failed check)")
+    (project / _T_INDEX).write_text(idx_text)
+    (project / "docs/rstack/decisions.tsv").write_text(tsv_text.replace("locked (failed check)", "locked"))
+    _t_has(check(project), "not marked `locked (failed check)`")
+    (project / "docs/rstack/decisions.tsv").write_text(tsv_text)
+    assert check(project) == [], check(project)
+
+
+SCENARIOS = (s_inputs, s_waiver, s_atomic, s_review_card, s_foreign, s_cards_shown, s_records, s_plugin_link, s_paths, s_discard, s_tag_and_dashboard, s_approve, s_analysis_tasks, s_failed_checks)
 
 
 def selftest_more() -> None:
@@ -1999,6 +2084,7 @@ def main() -> None:
             p.add_argument("--approved-by-user", action="store_true")
         if name == "lock":
             p.add_argument("--approved-by-user", action="store_true")
+            p.add_argument("--accept-failed", action="store_true")
             p.add_argument("--check", action="append", default=[])
             p.add_argument("--review")
             p.add_argument("--waiver")
@@ -2014,7 +2100,8 @@ def main() -> None:
             print("\n".join(approve(a.project, a.unit, figures=a.figure, approved=a.approved_by_user, note=a.note)))
         elif a.cmd == "lock":
             run = lock(a.project, a.unit, approved=a.approved_by_user, checks=a.check, review=a.review,
-                       waiver=a.waiver, run_id=a.run_id, note=a.note, raw_waiver=a.raw_waiver)
+                       waiver=a.waiver, run_id=a.run_id, note=a.note, raw_waiver=a.raw_waiver,
+                       accept_failed=a.accept_failed)
             print(f"locked {a.unit} as {run}")
         elif a.cmd == "discard":
             sha = discard(a.project, a.unit, rejected=a.rejected_by_user, reason=a.reason, frame=a.frame)

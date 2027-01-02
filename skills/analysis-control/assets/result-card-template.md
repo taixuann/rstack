@@ -17,7 +17,7 @@ For screening/overlay analyses (e.g. raw I-V overlays), write `none (raw overlay
 
 ## 2. Verification gate (errors and/or statistics)
 
-Use the verification metrics suited to this analysis (fit errors such as reduced $\chi^2$, $R^2$, residual RMS, or statistical checks such as `n`, spread, CI, effect size, `p`/FDR). `draft.py lock` reads this table: `Measured` starts with a number, `Accepted range` is `[lo, hi]`, `lo..hi`, `>= x`, `> x`, `<= x`, `< x` or one value (a count), and `Pass?` says `pass` for a value inside it. A word check (`units | match | match`) passes when both cells are the same word.
+Use the verification metrics suited to this analysis (fit errors such as reduced $\chi^2$, $R^2$, residual RMS, or statistical checks such as `n`, spread, CI, effect size, `p`/FDR). `draft.py lock` reads this table: `Measured` starts with a number, `Accepted range` is `[lo, hi]`, `lo..hi`, `>= x`, `> x`, `<= x`, `< x` or one value (a count), and `Pass?` says `pass` for a value inside it. A word check (`units | match | match`) passes when both cells are the same word. Never move a range to pass: if a check fails and the user chooses to lock it as failed, write `fail: <reason>` in `Pass?` (the agent passes `--accept-failed` only on the user's word). Bare `fail`, an empty reason, an inside-range `fail`, or an unreadable value or range is refused.
 
 | Metric | Measured | Accepted range | Pass? |
 |---|---|---|---|
