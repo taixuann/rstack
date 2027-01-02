@@ -16,7 +16,7 @@ One per frame (F01 and later), in the frame's `slides/`. The user reads the slid
 |---|---|
 | [frame-setup.md](frame-setup.md) | `Goal and Overview` (one diagram), `Samples` (one table), and one `From raw to number - <technique>` page per characterization in focus with a recorded method (example data via `deck.py method`, never this study's samples; no recorded method goes in `Plan:` as `method not recorded`) |
 | analysis plan ([frame-analysis.md](frame-analysis.md)) | `Analysis plan` page: what will be analyzed, the planned figures in order, and the checks (no measured values yet) |
-| checkpoint approved, not yet locked | per-figure pages added to the frame deck with `figures: draft` in the YAML (`DRAFT` stamp); an unapproved draft uses a review deck in the untracked `review/` folder, not `slides/` |
+| checkpoint approved, not yet locked | per-figure pages added to the frame deck with `figures: draft` in the YAML (`DRAFT` stamp); each checkpoint's `Verify:` rows were shown with its figures, and the last checkpoint is `comparisons`; an unapproved draft uses a review deck in the untracked `review/` folder, not `slides/` |
 | lock | the same pages (each `From raw to number` picture replaced by this frame's own locked method figure linked through `results/<card>/figures/`, with the "example data" wording removed) and the results pages, figures from `results/`, on the main branch with `figures: draft` removed |
 
 The templates are in `scientific-slides`, `../../scientific-slides/assets/frame-setup/`: `slides.qmd` (the deck's starting pages) and `overview_diagram.py` with its YAML.

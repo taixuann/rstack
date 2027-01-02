@@ -25,7 +25,7 @@ Include the four method-file sections:
 
 - `## Ask about the recording day`
 - `## Figures` (table: `Checkpoint | Figure | Shows | When`, where `Figure` is the PDF file stem)
-- `## Check order` (where the user decides before later steps)
+- `## Check order` (which checkpoint runs each check before showing it, where the user decides before later steps, and any extra check beyond the `comparisons` checkpoint)
 - `## Run from the analysis folder` (copy the method's scripts into `<unit>/scripts/` and run the copies)
 
 If the script changed, update the script and its `--selftest` with synthetic data.

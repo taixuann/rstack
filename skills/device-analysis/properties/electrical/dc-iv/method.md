@@ -17,7 +17,7 @@ These add to the general questions in the frame-analysis playbook. Confirm the f
 
 ## Figures
 
-Figure names are PDF file stems under `figures/` (without `.pdf`). Under `junctions/`, `<junction>` is the junction id matched by `data.junction`. Figures are approved in two checkpoints.
+Figure names are PDF file stems under `figures/` (without `.pdf`). Under `junctions/`, `<junction>` is the junction id matched by `data.junction`. Figures are approved in two checkpoints, followed by the frame-analysis `comparisons` checkpoint.
 
 | Checkpoint | Figure | Shows | When |
 |---|---|---|---|
@@ -41,9 +41,10 @@ Figure names are PDF file stems under `figures/` (without `.pdf`). Under `juncti
 1. **Checkpoint 1 (is the data read correctly):**
    - For `crossbar`: draw `dc-junction-map`, `dc-junction-grid`, and `junctions/<junction>` for the doubtful junctions only (short steady run, noisy, or one the user names), not every junction. Add `-log` to inspect the ten-times rule when needed.
    - For `single`: draw the junction sweeps only (`junctions/<junction>`), with no map and no grid.
-   - Record any manual overrides in the sample's `judgements.yaml` and rerun `identify.py`. Show all figures of checkpoint 1 together. When the user confirms the junction types, approve the map, grid, and doubtful sweeps in one `draft.py approve` call (repeated `--figure`). A figure already drawn is redrawn on every rerun, so it follows the latest calls.
-2. **Checkpoint 2 (values):** only after checkpoint 1 is approved, run the planned `extract`, `overlay`, and `fit` figures together, show them together, and approve them in one `draft.py approve` call (repeated `--figure`). The `dc_iv.py` files command also draws `dc-iv-method` (crossbar only): include it in that call, or do not run that command.
-3. If any junction type changes after approval, make a new version of checkpoint 1 and of every value, table, and figure in checkpoint 2 that follows from them.
+   - Record any manual overrides in the sample's `judgements.yaml` and rerun `identify.py`. Run checkpoint 1's `Verify:` checks before showing it. Show all figures and verification rows of checkpoint 1 together, then ask "What do you see in these?" and save the answer in `decision-frames/log.md`. When the user confirms the junction types, approve the map, grid, and doubtful sweeps in one `draft.py approve` call (repeated `--figure`). A figure already drawn is redrawn on every rerun, so it follows the latest calls.
+2. **Checkpoint 2 (values):** only after checkpoint 1 is approved, run the planned `extract`, `overlay`, and `fit` figures together, run checkpoint 2's `Verify:` checks before showing it, show them together, ask "What do you see in these?", and approve them in one `draft.py approve` call (repeated `--figure`). The `dc_iv.py` files command also draws `dc-iv-method` (crossbar only): include it in that call, or do not run that command.
+3. **Checkpoint 3 (`comparisons`):** run internal and external comparisons per `frame-analysis.md`, fill `## 4. Comparisons` in the result card, approve any comparison figure, and ask "What do you see in these?".
+4. If any junction type changes after approval, make a new version of checkpoint 1 and of every value, table, and figure in checkpoint 2 that follows from them.
 
 ## Run from the analysis folder
 
