@@ -19,8 +19,6 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-import yaml
-
 HERE = Path(__file__).resolve().parent
 TPL = HERE.parent / "templates" / "frames-view.html"
 FRAME_TASKS_TPL = HERE.parent / "templates" / "frame" / "tasks.md"
@@ -185,6 +183,10 @@ def _check_samples(root, fid, frame_text):
     ids = [r.get("Sample", "").strip() for head, rows in tables(frame_text) if head and head[0] == "Sample" for r in rows if r.get("Sample", "").strip()]
     if not ids:
         return []
+    try:
+        import yaml  # only this check needs it; the rest of frames.py runs without
+    except ImportError:
+        return [f"{fid}: samples.yaml cannot be checked: this Python has no PyYAML"]
     path = root / "samples.yaml"
     if not path.is_file():
         return [f"{fid}: no decision-frames/samples.yaml (needed for sample(s): {', '.join(ids)})"]

@@ -77,15 +77,15 @@ data:
   root: ../../../../..
   judgements: judgements.yaml    # this sample's calls
 figure:
-  junctions: []    # doubtful junctions for checkpoint 1, e.g. [r1-c5]; single ignores map and grid
+  junctions: []    # crossbar: doubtful junctions get a sweep figure; a single sample always gets its sweeps
 ```
 
 `samples/ex1/inputs.yaml` lists every raw file under `raw_files:` (paths from the project root, `data/raw/...`). `samples/ex1/judgements.yaml` starts as `{}` and holds the user's calls for that sample. A figure made at the unit level (extract, overlay, fit) also needs `$UNIT/inputs.yaml`, listing the raw files it reads.
 
-Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws checkpoint 1 (for `crossbar`: map, grid, and the doubtful junction sweeps passed with `--junctions` or listed in `figure.junctions`; for `single`: sweeps only). The other two draw checkpoint 2 figures after checkpoint 1 is approved:
+Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws checkpoint 1 (`crossbar`: map and grid; `single`: sweeps). For a doubtful crossbar junction, run it again with `--junctions <ids>` or list them in `figure.junctions`. The other two draw checkpoint 2 figures after checkpoint 1 is approved:
 
 ```bash
-python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1" --junctions r1-c5
+python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1"
 python3 -B "$UNIT/scripts/dc_iv.py" data/raw/<files>.txt --out "$UNIT/samples/ex1" \
   --config "$UNIT/samples/ex1/device.yaml"
 python3 -B "$UNIT/scripts/dc_iv.py" extract "$UNIT/groups.yaml" --out "$UNIT" --read 0.2 \

@@ -465,7 +465,8 @@ def run(files, out, judgements=None, steady=None):
     if set(plots) - set(PLOTS[CFG["configuration"]]):
         raise SystemExit(f"figure.plots: a {CFG['configuration']} configuration has only {PLOTS[CFG['configuration']]}")
     J = classify(files, judgements, steady)
-    wanted = J if FIGURE["junctions"] == "all" else FIGURE["junctions"]
+    # a single layout has no map or grid, so its sweeps are all there is to show
+    wanted = J if FIGURE["junctions"] == "all" or CFG["configuration"] == "single" else FIGURE["junctions"]
     missing = [j for j in wanted if j not in J]
     if missing:
         raise SystemExit(f"figure.junctions: not among the files: {missing}")
@@ -527,6 +528,10 @@ def selftest():
         assert name(["MJ"] * 3 + ["vmem.G"] * 3) == "vmem.G", "a tie: the later run"
         assert name(["MJ", "Short", "MJ", "MJ"]) == "MJ" and name(["MJ", "vmem.T"] * 3) == "Unidentified"
         assert name(["Ohmic"] * 3) == "Ohmic" and name(["Noisy"] * 3) == "Noisy" and name(["MJ", "MJ"]) == "Unidentified"
+        CFG["configuration"], FIGURE["junctions"] = "single", []
+        run(files[:1], Path(tmp) / "one", steady=1)
+        assert list((Path(tmp) / "one" / "figures" / "junctions").glob("*.pdf")), "a single layout draws its sweeps"
+        CFG["configuration"], FIGURE["junctions"] = "crossbar", "all"
         synthetic(Path(tmp) / "diode_r9-c1.txt", lambda v: np.where(v > 0, v ** 3 * 1e-5, v ** 3 * 1e-6))
         diode = parse(Path(tmp) / "diode_r9-c1.txt")
         assert kind(diode) == "MJ.R" and typed([diode], {"all": "MJ"}) == [("MJ.R", "user")], kind(diode)
