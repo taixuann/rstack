@@ -778,9 +778,15 @@ def approve(project: Path, unit: str, *, figures: list[str], approved: bool, not
         requested.append((fig_arg, fig_key))
 
     named = {f"{rel}/{fig_arg}" for fig_arg, _ in requested}
-    if unapproved := [f for f in _changed_figures(wt, base, rel) if f not in named]:
+    changed = _changed_figures(wt, base, rel, "--diff-filter=d")  # a renamed or removed figure keeps its tag
+    if unapproved := [f for f in changed if f not in named]:
         raise Refused("the merge would put figures the user has not approved on the main branch. Name them with --figure if the user "
                       "approved them, else take them out of the draft and make them after this approve:\n" + "\n".join(unapproved))
+    if not named & set(changed):
+        if moved := [f for f in touched if f.startswith(f"{rel}/") and ({"tables", "scripts"} & set(PurePosixPath(f).parts)
+                                                                        or PurePosixPath(f).name in DECLARED)]:
+            raise Refused("no named figure changed, but these did, and the user has seen no figure of them. Rerun the figure, "
+                          "or take the change out of the draft:\n" + "\n".join(moved))
     if claimed := [f for f in touched if part_of(f, "results", 5) and f.endswith("/README.md") and (wt / f).is_file()
                    and (card.provenance((wt / f).read_text(encoding="utf-8")) or ("",))[0] == "locked"]:
         raise Refused("a changed result card says `locked`, and only `lock` can say that. Set Provenance to `draft`:\n" + "\n".join(claimed))
@@ -1571,6 +1577,12 @@ def s_approve(tmp: str) -> None:
     # The same bytes again keep their version
     assert approve(project, u, figures=["figures/fig-m.pdf"], approved=True) == tags2
 
+    # Edited judgements or tables do not ride along with an unchanged figure
+    (wt / u / "judgements.yaml").write_text("r1-c1: {all: Ohmic}\n")
+    _t_save(wt, "judged, figure not redrawn")
+    _t_refused("no named figure changed", lambda: approve(project, u, figures=["figures/fig-m.pdf"], approved=True))
+    git(wt, "reset", "-q", "--hard", "HEAD~1")
+
     # Once figures are approved one by one, lock takes no new one
     (wt / u / "figures/fig-b.pdf").write_text("b unapproved")
     _t_save(wt, "b changed")
@@ -1581,6 +1593,12 @@ def s_approve(tmp: str) -> None:
     tags3 = approve(project, u, figures=["figures/fig-b.pdf"], approved=True)
     assert tags3 == ["frame/F01-analysis/structure-m/fig-b/v1"], tags3
     assert check(project) == [], check(project)
+
+    # A renamed figure is approved under its new name
+    git(wt, "mv", f"{u}/figures/fig-b.pdf", f"{u}/figures/fig-b2.pdf")
+    (wt / u / "figures.yaml").write_text((wt / u / "figures.yaml").read_text().replace("fig-b", "fig-b2"))
+    _t_save(wt, "rename b")
+    assert approve(project, u, figures=["figures/fig-b2.pdf"], approved=True) == ["frame/F01-analysis/structure-m/fig-b2/v1"]
 
     # Lock still succeeds afterwards, gets v1 for the analysis lock, and check is clean
     card_md = wt / _T_CARD.format("m") / "README.md"

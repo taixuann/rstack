@@ -44,7 +44,7 @@ Figure names are PDF file stems under `figures/` (without `.pdf`). Under `juncti
 ## Check order
 
 1. Start with `dc-junction-map` and `dc-junction-grid`. Open `junctions/<junction>` (and `-log` to inspect the ten-times rule) for any junction in doubt or with a short steady run.
-2. When the user approves `dc-junction-map` and `dc-junction-grid`, that accepts the junction types. Record any manual overrides in `judgements.yaml` and rerun `identify.py` before approving.
+2. When the user approves `dc-junction-map` and `dc-junction-grid`, that accepts the junction types. Record any manual overrides in the sample's `judgements.yaml` and rerun `identify.py` before approving. To look at a doubtful junction first, draw it outside the draft (`--out` a temporary folder): a junction figure in the draft has to be approved or removed before the map and grid can be approved.
 3. Only after types are accepted do values follow: `dc_iv.py` mean I-V, `extract`, `overlay`, and `fit`.
 4. If any junction type changes after approval, make a new version of `dc-junction-map` and `dc-junction-grid`, and of every value, table, and figure that follows from them.
 
@@ -78,21 +78,21 @@ data:
   profile: ../../../../../data/profiles/<profile>.yaml    # the project's frozen copy
   inputs: inputs.yaml
   root: ../../../../..
-  judgements: ../../judgements.yaml
+  judgements: judgements.yaml    # this sample's calls
 figure:
   plots: [map, grid]    # junction figures only when asked
 ```
 
-`samples/ex1/inputs.yaml` lists every raw file under `raw_files:` (paths from the project root, `data/raw/...`). `$UNIT/judgements.yaml` starts as `{}` and holds the user's calls.
+`samples/ex1/inputs.yaml` lists every raw file under `raw_files:` (paths from the project root, `data/raw/...`). `samples/ex1/judgements.yaml` starts as `{}` and holds the user's calls for that sample. A figure made at the unit level (extract, overlay, fit) also needs `$UNIT/inputs.yaml`, listing the raw files it reads.
 
 Run the copies from the project root with `-B` so Python writes no bytecode. The first command draws the map and grid; the other two are on request:
 
 ```bash
 python3 -B "$UNIT/scripts/identify.py" --config "$UNIT/samples/ex1/device.yaml" --out "$UNIT/samples/ex1"
 python3 -B "$UNIT/scripts/dc_iv.py" data/raw/<files>.txt --out "$UNIT/samples/ex1" \
-  --config "$UNIT/samples/ex1/device.yaml" --judgements "$UNIT/judgements.yaml"
+  --config "$UNIT/samples/ex1/device.yaml"
 python3 -B "$UNIT/scripts/dc_iv.py" extract "$UNIT/groups.yaml" --out "$UNIT" --read 0.2 \
-  --config "$UNIT/samples/ex1/device.yaml"    # groups.yaml: see analysis/analysis.md
+  --config "$UNIT/samples/ex1/device.yaml"    # groups.yaml: see analysis/analysis.md; with several groups each names its judgements
 ```
 
 Every `dc_iv.py` subcommand (`extract`, `overlay`, `fit`, `compare`) needs `--config`: the copies have no bundled data profile. When `figure.preset` is not set in `device.yaml` or `--preset`, `identify.py` uses the copied `nature-single.yaml`.

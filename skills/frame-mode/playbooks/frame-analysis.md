@@ -80,7 +80,7 @@ After every figure is approved:
 
 **A quantity the map does not have:** add it to `analysis.md` with its check on the main branch and ask, before running it. Keep one result card per analysis folder.
 
-**Reject / discard:** `draft.py discard <project> analysis/<layer>/<method> --rejected-by-user --reason "<their reason>"`. Observations stay on main; the draft stays recoverable. Figures already approved stay on main with their tags: say so. If the analysis was locked before, `draft.py check` reports it until it is locked again.
+**Reject / discard:** `draft.py discard <project> analysis/<layer>/<method> --rejected-by-user --reason "<their reason>"`. Observations stay on main; the draft stays recoverable. Figures already approved stay on main with their tags, tables and judgements: say so. If the analysis was locked before, `draft.py check` reports it until it is locked again.
 
 ## 4. Keep the method
 

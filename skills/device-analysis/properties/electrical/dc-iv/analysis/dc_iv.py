@@ -278,7 +278,8 @@ def run(files, out, judgements=None, steady=None, read=(0.2, 0.5)):
 # Three separate operations. Extract and overlay always show the junctions' spread; fit always shows its points.
 
 def load_groups(spec_path):
-    """SPEC: {x_name, groups: [{label, x, files: [path or glob], judgements: {...}}]}; paths relative to the SPEC."""
+    """SPEC: {x_name, groups: [{label, x, files: [path or glob], judgements: {...} or a file}]}; paths relative to the SPEC.
+    A single group without `judgements:` takes the config's file; with more groups each names its own, so no call is lost."""
     spec_path = Path(spec_path)
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     groups = []
@@ -289,7 +290,15 @@ def load_groups(spec_path):
             files += sorted(p.parent.glob(p.name)) if "*" in p.name else [p]
         if not files:
             raise SystemExit(f"group {g['label']}: no files")
-        groups.append(dict(label=str(g["label"]), x=float(g["x"]), files=files, judged=g.get("judgements")))
+        judged, config = g.get("judgements"), identify.CFG["data"]["judgements"]
+        if judged is None and config and yaml.safe_load(Path(config).read_text(encoding="utf-8")):
+            if len(spec["groups"]) > 1:
+                raise SystemExit(f"group {g['label']}: the config holds judgements ({config}); give each group its own "
+                                 "`judgements:` (a file, or {} for none)")
+            judged = config
+        if isinstance(judged, str):
+            judged = yaml.safe_load((spec_path.parent / judged).read_text(encoding="utf-8"))
+        groups.append(dict(label=str(g["label"]), x=float(g["x"]), files=files, judged=judged))
     return spec.get("x_name", "x"), sorted(groups, key=lambda g: g["x"])
 
 
@@ -581,6 +590,19 @@ def selftest():
             files.append(Path(tmp) / f"one_r1-c{n}.txt")
             synthetic(files[-1], current)
         J = run(files, Path(tmp) / "unit", steady=1, read=(0.5,))
+        spec, calls = Path(tmp) / "spec.yaml", Path(tmp) / "calls.yaml"
+        calls.write_text("r1-c2: {all: Ohmic}\n")
+        one = {"label": "a", "x": 1, "files": [files[0].name]}
+        identify.CFG["data"]["judgements"] = str(calls)
+        spec.write_text(yaml.safe_dump({"groups": [one]}))
+        assert load_groups(spec)[1][0]["judged"] == {"r1-c2": {"all": "Ohmic"}}, "the user's calls reach the values"
+        spec.write_text(yaml.safe_dump({"groups": [one, {**one, "label": "b", "judgements": {}}]}))
+        try:
+            load_groups(spec)
+            raise AssertionError("two samples, one without its own calls, must stop")
+        except SystemExit:
+            pass
+        identify.CFG["data"]["judgements"] = None
         mean = mj_mean({"r1-c3": J["r1-c3"]})
         assert abs(mean["mean"][int(np.argmin(np.abs(mean["grid"] - 0.5)))] - 0.125e-5) < 2e-8, "mean of a cubic at 0.5 V"
         assert (Path(tmp) / "unit/figures/dc-iv-method.pdf").is_file(), "no method figure (is rsvg-convert installed?)"

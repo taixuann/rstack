@@ -48,7 +48,7 @@ With repeated x the interval comes from resampling the points at each x; with on
 ## Run
 
 ```bash
-python3 dc_iv.py <one device's files> --out analysis/properties/dc-iv/samples/<sample-id> --judgements analysis/properties/dc-iv/judgements.yaml --preset <project preset.yaml>
+python3 dc_iv.py <one device's files> --out analysis/properties/dc-iv/samples/<sample-id> --judgements analysis/properties/dc-iv/samples/<sample-id>/judgements.yaml --preset <project preset.yaml>
 python3 dc_iv.py --selftest
 ```
 

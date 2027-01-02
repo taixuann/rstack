@@ -22,7 +22,7 @@ data:
   profile: ../../../../../data/profiles/keithley-2400--usth-amsn_v2.yaml    # the project's frozen copy
   inputs: inputs.yaml
   root: ../../../../..        # where the paths in inputs.yaml start: the project
-  judgements: ../../judgements.yaml
+  judgements: judgements.yaml
 figure:
   preset: ../../../../../presets/PAPER.yaml
 ```
