@@ -230,8 +230,19 @@ def _check_frame(root, f, require_analysis=False):
     d, fid = root / f["dir"], f["id"]
     bad = []
     frame_text = read(d / "frame.md")
-    if not any("Wrong if" in h for h, _ in tables(frame_text)):
+    htables = [(h, rows) for h, rows in tables(frame_text) if "Wrong if" in h]
+    if not htables:
         bad.append(f"{fid}: hypotheses have no 'Wrong if'")
+    for head, rows in htables:
+        if "Rival" not in head:
+            bad.append(f"{fid}: hypotheses have no 'Rival' column")
+        if not rows:
+            bad.append(f"{fid}: hypotheses table has no rows")
+        for r in rows:
+            rid = r.get("ID") or "?"
+            for col in ("Hypothesis", "Rival", "Wrong if"):
+                if col in head and r.get(col, "").strip() in ("", "(yours)"):
+                    bad.append(f"{fid} {rid}: '{col}' is empty")
     bad += _check_samples(root, fid, frame_text)
     proc = "".join(read(x) for x in sorted((d / "procedure").glob("*.md")))
     bad += [f"{fid}: procedure/ has no '{s}'" for s in STEPS if f"## {s}" not in proc]
@@ -717,10 +728,24 @@ def selftest():
         f1 = d / "F01-x"
         (f1 / "procedure").mkdir(parents=True)
         (f1 / "procedure" / "procedure.md").write_text("## Pre step\n## Main step\n## Post step\n")
-        (f1 / "frame.md").write_text("---\nframe: F01\nstatus: planned\n---\n# F01 · q\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n")
+        (f1 / "frame.md").write_text("---\nframe: F01\nstatus: planned\n---\n# F01 · q\n| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | not planned yet |\n")
         assert check(p) == [], check(p)
         row = lambda cell: "".join(f"| {s} | {cell} |\n" for s in ("Raw", "Processing", "Number", "Compare", "Verify"))
         plan = lambda head, cell: f"### {head}\n\n| Step | Plan |\n|---|---|\n{row(cell)}\n"
+        # hypotheses table checks for F01+
+        h_base = "---\nframe: F01\nstatus: planned\n---\n# F01 · q\n"
+        (f1 / "analysis.md").write_text("## 1. Analysis\n\n" + plan("AFM (Structure)", "roughness"))
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Wrong if |\n|---|---|---|\n| H1 | a | b |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01: hypotheses have no 'Rival' column"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01: hypotheses table has no rows"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 |  | (yours) |  |  |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == ["F01 H1: 'Hypothesis' is empty", "F01 H1: 'Rival' is empty", "F01 H1: 'Wrong if' is empty"]
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | none (exploratory): first sweep | none (exploratory): first sweep | none (exploratory): first sweep |  |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == []
+        (f1 / "frame.md").write_text(h_base + "| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | not planned yet |\n")
+        assert _check_frame(d, {"id": "F01", "dir": "F01-x"}) == []
+        (f1 / "analysis.md").unlink()
         (f1 / "analysis.md").write_text("# F<NN> analysis\n\n## 1. Analysis\n\n" + plan("<characterization> (<PSPP layer>)", "`<what is measured>`") + "## 2. Relations\n\n" + plan("<value> against <value>", "`<x>`")
                                         + "## 4. Result index\n\n| a | b |\n|---|---|\n| x | `TODO: run` |\n")
         assert check(p) == [f"F01: analysis.md '{h}' has placeholders or empty rows: heading, Raw, Processing, Number, Compare, Verify"
@@ -818,7 +843,7 @@ def selftest_lock():
         (f1 / "procedure").mkdir(parents=True)
         (p / ".gitignore").write_text("dashboard/rstack.html\ndashboard/rstack-assets/\ndashboard/views/decision-frames.html\ndashboard/views/.cache/\n")
         (p / "decision-frames/frame.md").write_text("---\nframe: F00\nmain_layer:\n---\n# F00\n")  # incomplete F00 must not block F01 lock
-        good_frame = "---\nframe: F01\ntitle: test\nparent: F00\nstatus: planned\nlayer: L2\n---\n# F01 test\n\n## Hypotheses\n\n| ID | Hypothesis | Wrong if |\n|---|---|---|\n| H1 | a | b |\n"
+        good_frame = "---\nframe: F01\ntitle: test\nparent: F00\nstatus: planned\nlayer: L2\n---\n# F01 test\n\n## Hypotheses\n\n| ID | Hypothesis | Rival | Wrong if | Shown by |\n|---|---|---|---|---|\n| H1 | a | r | b | fig-1 |\n"
         good_analysis = "## 1. Analysis\n\n### AFM (Structure)\n\n| Step | Plan |\n|---|---|\n" + "".join(f"| {s} | filled |\n" for s in STEP_ORDER)
         (f1 / "frame.md").write_text(good_frame)
         (f1 / "procedure/procedure.md").write_text("## Pre step\nnone\n## Main step\nrun\n## Post step\nnone\n")
